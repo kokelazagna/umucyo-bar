@@ -8,13 +8,20 @@ require_once __DIR__ . '/../Helpers/php_helper.php';
 // Used by the login: finds the user by username OR email (an exact username match wins).
 function find_user_by_username(string $login, $conn)
 {
+    $orgId = current_organization_id();
+    if ($orgId <= 0) {
+        // The login page runs before the tenant context is set, so fall back
+        // to working in the default organization rather than hiding the user.
+        $orgId = 1;
+    }
+
     $query = 'SELECT u.*, r.name AS role_name
            FROM users u
            JOIN roles r ON r.id = u.role_id
-          WHERE u.username = ? OR u.email = ?
+          WHERE (u.username = ? OR u.email = ?) AND u.organization_id = ?
           ORDER BY (u.username = ?) DESC
           LIMIT 1';
-    return executeQuery($query, [$login, $login, $login], $conn);
+    return executeQuery($query, [$login, $login, $orgId, $login], $conn);
 }
 
 // Used by the middleware after login: reads only the status and the role name.
@@ -46,8 +53,9 @@ function get_users_page(int $page, int $perPage, $conn)
 
 function find_user(int $id, $conn)
 {
-    $query = 'SELECT u.*, r.name AS role_name FROM users u JOIN roles r ON r.id = u.role_id WHERE u.id = ?';
-    return executeQuery($query, [$id], $conn);
+    $query = 'SELECT u.*, r.name AS role_name FROM users u JOIN roles r ON r.id = u.role_id
+          WHERE u.id = ? AND u.organization_id = ?';
+    return executeQuery($query, [$id, current_organization_id()], $conn);
 }
 
 function get_roles($conn)

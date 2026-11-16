@@ -6,6 +6,11 @@
 
 require_once __DIR__ . '/../Helpers/php_helper.php';
 
+function product_tenant_id(): int
+{
+    return function_exists('current_organization_id') ? (int)(current_organization_id() ?? 0) : 0;
+}
+
 // The units a product can be sold in, and the ones that can be its base unit.
 function product_unit_names(): array
 {
@@ -24,8 +29,8 @@ function search_products(array $f, int $page, int $perPage, $conn)
     $query = 'SELECT p.*, c.name AS category_name
               FROM products p
               JOIN categories c ON c.id = p.category_id
-             WHERE 1 = 1';
-    $params = [];
+             WHERE p.organization_id = ? AND c.organization_id = ?';
+    $params = [product_tenant_id(), product_tenant_id()];
 
     if (($f['q'] ?? '') !== '') {
         $query .= ' AND (p.name LIKE ? OR p.brand LIKE ? OR p.barcode LIKE ? OR p.product_code LIKE ?)';
@@ -78,8 +83,8 @@ function get_units_for_products(array $ids, $conn): array
 
 function find_product(int $id, $conn)
 {
-    $query = 'SELECT * FROM products WHERE id = ?';
-    return executeQuery($query, [$id], $conn);
+    $query = 'SELECT * FROM products WHERE id = ? AND organization_id = ?';
+    return executeQuery($query, [$id, product_tenant_id()], $conn);
 }
 
 // The selling units except the base unit (crate, pack...).
@@ -92,16 +97,16 @@ function get_extra_units(int $productId, $conn)
 // id, name and code of every product (for drop-downs).
 function get_product_names($conn)
 {
-    $query = 'SELECT id, name, product_code FROM products ORDER BY id DESC';
-    return executeQuery($query, null, $conn);
+    $query = 'SELECT id, name, product_code FROM products WHERE organization_id = ? ORDER BY id DESC';
+    return executeQuery($query, [product_tenant_id()], $conn);
 }
 
 // Products that are past their expiry date but still in stock.
 function get_expired_products_in_stock($conn)
 {
     $query = 'SELECT id, name, quantity_in_stock, base_unit, expiry_date FROM products
-          WHERE expiry_date IS NOT NULL AND expiry_date < CURDATE() AND quantity_in_stock > 0 ORDER BY expiry_date';
-    return executeQuery($query, null, $conn);
+          WHERE organization_id = ? AND expiry_date IS NOT NULL AND expiry_date < CURDATE() AND quantity_in_stock > 0 ORDER BY expiry_date';
+    return executeQuery($query, [product_tenant_id()], $conn);
 }
 
 // PRD-0001, PRD-0002, ...
@@ -117,11 +122,11 @@ function next_product_code($conn): string
 function insert_product(array $d, $conn)
 {
     $query = 'INSERT INTO products
-               (product_code, category_id, name, brand, barcode, base_unit,
+               (organization_id, product_code, category_id, name, brand, barcode, base_unit,
                 purchase_price, selling_price, min_stock, expiry_date, status)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)';
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)';
     $result = executeQuery($query, [
-        next_product_code($conn), $d['category_id'], $d['name'], $d['brand'], $d['barcode'], $d['base_unit'],
+        product_tenant_id(), next_product_code($conn), $d['category_id'], $d['name'], $d['brand'], $d['barcode'], $d['base_unit'],
         $d['purchase_price'], $d['selling_price'], $d['min_stock'], $d['expiry_date'], $d['status'],
     ], $conn);
     if ($result['success']) {
@@ -161,10 +166,10 @@ function update_product_row(int $id, array $d, $conn)
     $query = 'UPDATE products
                 SET category_id = ?, name = ?, brand = ?, barcode = ?, base_unit = ?,
                     purchase_price = ?, selling_price = ?, min_stock = ?, expiry_date = ?, status = ?
-              WHERE id = ?';
+              WHERE id = ? AND organization_id = ?';
     return executeQuery($query, [
         $d['category_id'], $d['name'], $d['brand'], $d['barcode'], $d['base_unit'],
-        $d['purchase_price'], $d['selling_price'], $d['min_stock'], $d['expiry_date'], $d['status'], $id,
+        $d['purchase_price'], $d['selling_price'], $d['min_stock'], $d['expiry_date'], $d['status'], $id, product_tenant_id(),
     ], $conn);
 }
 
@@ -172,12 +177,12 @@ function update_product_row(int $id, array $d, $conn)
 
 function find_product_locked(int $productId, $conn)
 {
-    $query = 'SELECT id, name, status, base_unit, quantity_in_stock, avg_cost FROM products WHERE id = ? FOR UPDATE';
-    return executeQuery($query, [$productId], $conn);
+    $query = 'SELECT id, name, status, base_unit, quantity_in_stock, avg_cost FROM products WHERE id = ? AND organization_id = ? FOR UPDATE';
+    return executeQuery($query, [$productId, product_tenant_id()], $conn);
 }
 
 function set_product_status(int $id, string $status, $conn)
 {
-    $query = 'UPDATE products SET status = ? WHERE id = ?';
-    return executeQuery($query, [$status, $id], $conn);
+    $query = 'UPDATE products SET status = ? WHERE id = ? AND organization_id = ?';
+    return executeQuery($query, [$status, $id, product_tenant_id()], $conn);
 }

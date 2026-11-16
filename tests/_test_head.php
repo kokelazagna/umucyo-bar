@@ -1,0 +1,35 @@
+<?php
+
+define('BASE_PATH', dirname(__DIR__));
+define('APP_PATH', BASE_PATH . '/app');
+define('APP_DEBUG', false);
+
+require APP_PATH . '/config/connection.php';
+require APP_PATH . '/Helpers/php_helper.php';
+require APP_PATH . '/Helpers/app_helper.php';
+require APP_PATH . '/Middleware/auth.php';
+require APP_PATH . '/Helpers/tenant_context.php';
+require_once APP_PATH . '/Services/audit_service.php';
+require_once APP_PATH . '/Services/cash_service.php';
+require_once APP_PATH . '/Services/stock_service.php';
+require_once APP_PATH . '/Services/product_service.php';
+require_once APP_PATH . '/Services/settings_service.php';
+require_once APP_PATH . '/Services/table_service.php';
+require_once APP_PATH . '/Services/sale_service.php';
+require_once APP_PATH . '/Services/backup_service.php';
+require_once APP_PATH . '/Services/dashboard_service.php';
+require_once APP_PATH . '/Services/report_service.php';
+require_once APP_PATH . '/Services/debt_service.php';
+require_once APP_PATH . '/Services/expense_service.php';
+require_once APP_PATH . '/Services/purchase_service.php';
+require BASE_PATH . '/tests/Helpers/Tenant.php';
+require APP_PATH . '/validators/product_validator.php';
+require APP_PATH . '/validators/supplier_validator.php';
+require APP_PATH . '/validators/purchase_validator.php';
+require APP_PATH . '/validators/customer_validator.php';
+require APP_PATH . '/validators/expense_validator.php';
+require APP_PATH . '/validators/user_validator.php';
+require APP_PATH . '/validators/settings_validator.php';
+require APP_PATH . '/validators/stock_validator.php';
+require APP_PATH . '/helpers/xlsx_helper.php';
+

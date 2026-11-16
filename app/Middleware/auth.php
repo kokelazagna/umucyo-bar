@@ -95,6 +95,8 @@ function login_user($conn, string $username, string $password): bool
         'full_name' => $user['full_name'],
         'username'  => $user['username'],
         'role'      => $user['role_name'],
+        'organization_id' => (int)$user['organization_id'],
+        'organization_name' => $user['organization_name'],
     ];
     touch_last_login($conn, (int)$user['id']);
     return true;
@@ -109,12 +111,14 @@ function sync_login($conn): bool
         return false;
     }
     $row = get_user_role_status($conn, $id);
-    if (!$row['success'] || empty($row['data']) || $row['data'][0]['uStatus'] !== 'active') {
+    if (!$row['success'] || empty($row['data']) || $row['data'][0]['uStatus'] !== 'active'
+        || $row['data'][0]['organizationStatus'] !== 'active') {
         logout_user();
         return false;
     }
     $_SESSION['user']['role']      = $row['data'][0]['uRoleName'];
     $_SESSION['user']['full_name'] = $row['data'][0]['uFullName'];
+    $_SESSION['user']['organization_id'] = (int)$row['data'][0]['organizationId'];
     return true;
 }
 
@@ -137,6 +141,11 @@ function current_user_id(): ?int
 function current_role(): ?string
 {
     return $_SESSION['user']['role'] ?? null;
+}
+
+function current_organization_id(): ?int
+{
+    return isset($_SESSION['user']['organization_id']) ? (int)$_SESSION['user']['organization_id'] : null;
 }
 
 // $roles: list of allowed role names. The owner is always allowed.

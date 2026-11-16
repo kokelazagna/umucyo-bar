@@ -23,6 +23,7 @@ require_once __DIR__ . '/app/config/connection.php';
 require_once __DIR__ . '/app/Middleware/auth.php';
 require_once __DIR__ . '/app/Helpers/php_helper.php';
 require_once __DIR__ . '/app/Helpers/app_helper.php';
+require_once __DIR__ . '/app/Helpers/tenant_context.php';
 
 boot_session();                             // starts the PHP session
 
@@ -64,6 +65,12 @@ if (!$isPublicRoute) {
         flash('warning', 'Your account is no longer active. Please log in again.');
         redirect('auth/login');
     }
+
+    // Tenant context: a logged-in user always operates inside exactly one
+    // active organization. require_active_organization() blocks the request
+    // with 403 when no organization is stored or the organization is not
+    // active (e.g. suspended).
+    require_active_organization();
 }
 
 // ---- the form data of the request ----

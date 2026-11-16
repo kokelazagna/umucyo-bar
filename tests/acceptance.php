@@ -14,13 +14,13 @@ require APP_PATH . '/config/connection.php';
 require APP_PATH . '/Helpers/php_helper.php';
 require APP_PATH . '/Helpers/app_helper.php';
 require APP_PATH . '/Middleware/auth.php';
-require APP_PATH . '/Services/audit_service.php';
-require APP_PATH . '/Services/cash_service.php';
-require APP_PATH . '/Services/stock_service.php';
-require APP_PATH . '/Services/product_service.php';
-require APP_PATH . '/Services/settings_service.php';
-require APP_PATH . '/Services/table_service.php';
-require APP_PATH . '/Services/sale_service.php';
+require_once APP_PATH . '/Services/audit_service.php';
+require_once APP_PATH . '/Services/cash_service.php';
+require_once APP_PATH . '/Services/stock_service.php';
+require_once APP_PATH . '/Services/product_service.php';
+require_once APP_PATH . '/Services/settings_service.php';
+require_once APP_PATH . '/Services/table_service.php';
+require_once APP_PATH . '/Services/sale_service.php';
 
 date_default_timezone_set('Africa/Kigali');
 

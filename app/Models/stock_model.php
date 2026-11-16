@@ -25,7 +25,7 @@ function search_stock_movements(array $f, int $page, int $perPage, $conn)
               FROM stock_movements m
               JOIN products p   ON p.id = m.product_id
               LEFT JOIN users u ON u.id = m.created_by
-             WHERE 1 = 1';
+             WHERE m.organization_id = ? AND p.organization_id = ?';
     $params = [];
     if (($f['product'] ?? 0) > 0) {
         $query .= ' AND m.product_id = ?';

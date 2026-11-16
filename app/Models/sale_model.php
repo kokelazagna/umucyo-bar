@@ -42,8 +42,8 @@ function find_sale(int $id, $conn)
            LEFT JOIN customers c ON c.id = s.customer_id
            LEFT JOIN users u     ON u.id = s.sold_by
            LEFT JOIN users x     ON x.id = s.cancelled_by
-          WHERE s.id = ?';
-    return executeQuery($query, [$id], $conn);
+          WHERE s.id = ? AND s.organization_id = ?';
+    return executeQuery($query, [$id, current_organization_id()], $conn);
 }
 
 function get_sale_items(int $saleId, $conn)
@@ -52,22 +52,22 @@ function get_sale_items(int $saleId, $conn)
            FROM sale_items i
            JOIN products p      ON p.id = i.product_id
            JOIN product_units u ON u.id = i.unit_id
-          WHERE i.sale_id = ? ORDER BY i.id';
-    return executeQuery($query, [$saleId], $conn);
+          WHERE i.sale_id = ? AND i.organization_id = ? ORDER BY i.id';
+    return executeQuery($query, [$saleId, current_organization_id()], $conn);
 }
 
 function get_sale_payments(int $saleId, $conn)
 {
-    $query = 'SELECT * FROM payments WHERE sale_id = ? ORDER BY id';
-    return executeQuery($query, [$saleId], $conn);
+    $query = 'SELECT * FROM payments WHERE sale_id = ? AND organization_id = ? ORDER BY id';
+    return executeQuery($query, [$saleId, current_organization_id()], $conn);
 }
 
 // ---------- rows used by the sale service (business logic) transactions ----------
 
 function find_sale_row(int $id, $conn)
 {
-    $query = 'SELECT * FROM sales WHERE id = ?';
-    return executeQuery($query, [$id], $conn);
+    $query = 'SELECT * FROM sales WHERE id = ? AND organization_id = ?';
+    return executeQuery($query, [$id, current_organization_id()], $conn);
 }
 
 // REC-20261107-0001, REC-20261107-0002, ... (the counter restarts every day)
