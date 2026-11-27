@@ -1,4 +1,5 @@
 <?php
+if (PHP_SAPI !== 'cli') { http_response_code(404); exit; } // S0 safety: command-line only
 // Renders the v2.1 screens through the real front controller (route.php), one
 // fresh process per page, and fails on PHP notices or missing content.
 // Run from the project folder:   php tests/render.php
@@ -9,32 +10,13 @@ define('APP_DEBUG', false);
 $mode = $argv[1] ?? 'run';
 
 if ($mode === 'page') {
-    require APP_PATH . '/config/connection.php';
-    require APP_PATH . '/helpers/php_helper.php';
-    require APP_PATH . '/helpers/app_helper.php';
-    require APP_PATH . '/middleware/auth.php';
-    require APP_PATH . '/services/audit_service.php';
-    require APP_PATH . '/services/cash_service.php';
-    require APP_PATH . '/services/stock_service.php';
-    require APP_PATH . '/services/product_service.php';
-    require APP_PATH . '/services/settings_service.php';
-    require APP_PATH . '/services/purchase_service.php';
-    require APP_PATH . '/services/sale_service.php';
-    require APP_PATH . '/services/table_service.php';
-    require APP_PATH . '/services/backup_service.php';
-    require APP_PATH . '/services/dashboard_service.php';
-    require APP_PATH . '/services/report_service.php';
-    require APP_PATH . '/services/debt_service.php';
-    require APP_PATH . '/services/expense_service.php';
-    require APP_PATH . '/validators/product_validator.php';
-    require APP_PATH . '/validators/supplier_validator.php';
-    require APP_PATH . '/validators/purchase_validator.php';
-    require APP_PATH . '/validators/customer_validator.php';
-    require APP_PATH . '/validators/expense_validator.php';
-    require APP_PATH . '/validators/user_validator.php';
-    require APP_PATH . '/validators/settings_validator.php';
-    require APP_PATH . '/validators/stock_validator.php';
-    require APP_PATH . '/helpers/xlsx_helper.php';
+    // Load exactly what route.php loads, with the SAME paths (require_once then
+    // skips them in route.php): different casing would declare functions twice.
+    require_once BASE_PATH . '/app/config/connection.php';
+    require_once BASE_PATH . '/app/Middleware/auth.php';
+    require_once BASE_PATH . '/app/Helpers/php_helper.php';
+    require_once BASE_PATH . '/app/Helpers/app_helper.php';
+    require_once BASE_PATH . '/app/Helpers/tenant_context.php';
 
     date_default_timezone_set('Africa/Kigali');
 
@@ -42,10 +24,11 @@ if ($mode === 'page') {
     $uid  = (int)($argv[3] ?? 1);
 
     boot_session();
-    $user = executeQuery('SELECT u.id, u.full_name, u.username, r.name AS role FROM users u JOIN roles r ON r.id = u.role_id WHERE u.id = ?', [$uid], $conn);
+    $user = executeQuery('SELECT u.id, u.full_name, u.username, u.organization_id, r.name AS role FROM users u JOIN roles r ON r.id = u.role_id WHERE u.id = ?', [$uid], $conn);
     $_SESSION['user'] = [
         'id' => (int)$user['data'][0]['id'], 'full_name' => $user['data'][0]['full_name'],
         'username' => $user['data'][0]['username'], 'role' => $user['data'][0]['role'],
+        'organization_id' => (int)$user['data'][0]['organization_id'], 'organization_name' => '',
     ];
 
     $query = parse_url($path, PHP_URL_QUERY);
@@ -96,12 +79,21 @@ function page(string $path, int $uid = 1): string
         . escapeshellarg($path) . ' ' . $uid . ' 2>&1');
 }
 
-require APP_PATH . '/config/connection.php';
-require APP_PATH . '/helpers/php_helper.php';
-require APP_PATH . '/helpers/app_helper.php';
-require APP_PATH . '/models/product_model.php';
-require APP_PATH . '/models/table_model.php';
-require APP_PATH . '/services/table_service.php';
+require_once BASE_PATH . '/app/config/connection.php';
+require_once BASE_PATH . '/app/Middleware/auth.php';
+require_once BASE_PATH . '/app/Helpers/php_helper.php';
+require_once BASE_PATH . '/app/Helpers/app_helper.php';
+require_once BASE_PATH . '/app/Helpers/tenant_context.php';
+require_once BASE_PATH . '/app/Models/product_model.php';
+require_once BASE_PATH . '/app/Models/table_model.php';
+require_once BASE_PATH . '/app/Services/table_service.php';
+
+// The fixture runs as user 1 inside user 1's organization (S1 tenancy).
+$_SESSION['user'] = [
+    'id' => 1, 'full_name' => 'Render test', 'username' => 'render', 'role' => 'owner',
+    'organization_id' => (int)(executeQuery('SELECT organization_id FROM users WHERE id = 1', null, $conn)['data'][0]['organization_id'] ?? 0),
+    'organization_name' => '',
+];
 
 try {
     $areaResult  = create_area('Render Area ' . substr(bin2hex(random_bytes(2)), 0, 4), 98, $conn);

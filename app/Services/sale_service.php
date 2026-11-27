@@ -128,7 +128,7 @@ function create_sale(array $in, int $userId, string $role, $conn): array
 
             $customer = null;
             if ($customerId > 0) {
-                $customerResult = executeQuery('SELECT * FROM customers WHERE id = ? FOR UPDATE', [$customerId], $conn);
+                $customerResult = executeQuery('SELECT * FROM customers WHERE id = ? AND organization_id = ? FOR UPDATE', [$customerId, current_organization_id()], $conn);
                 if (!$customerResult['success'] || empty($customerResult['data']) || $customerResult['data'][0]['status'] !== 'active') {
                     throw new RuntimeException('The selected customer is not active.');
                 }
@@ -228,19 +228,19 @@ function cancel_sale(int $saleId, string $reason, int $userId, $conn): void
         }
 
         // Credit part: remove the debt (only possible when nothing was repaid yet)
-        $debtResult = executeQuery('SELECT * FROM customer_debts WHERE sale_id = ? FOR UPDATE', [$saleId], $conn);
+        $debtResult = executeQuery('SELECT * FROM customer_debts WHERE sale_id = ? AND organization_id = ? FOR UPDATE', [$saleId, current_organization_id()], $conn);
         $debt = $debtResult['data'][0] ?? null;
         if ($debt) {
             if ((float)$debt['paid_amount'] > 0) {
                 throw new RuntimeException('This credit sale already has debt repayments, so it cannot be cancelled.');
             }
-            $customerResult = executeQuery('SELECT * FROM customers WHERE id = ? FOR UPDATE', [(int)$debt['customer_id']], $conn);
+            $customerResult = executeQuery('SELECT * FROM customers WHERE id = ? AND organization_id = ? FOR UPDATE', [(int)$debt['customer_id'], current_organization_id()], $conn);
             $customer = $customerResult['data'][0] ?? null;
             $newDebt  = $customer ? max(0, round((float)$customer['current_debt'] - (float)$debt['original_amount'], 2)) : 0;
             if ($customer) {
                 update_customer_debt((int)$customer['id'], $newDebt, $conn);
             }
-            executeQuery("UPDATE customer_debts SET status = 'cancelled', balance = 0 WHERE id = ?", [$debt['id']], $conn);
+            executeQuery("UPDATE customer_debts SET status = 'cancelled', balance = 0 WHERE id = ? AND organization_id = ?", [$debt['id'], current_organization_id()], $conn);
         }
 
         // Cash refund (needs an open cash session)
@@ -275,7 +275,7 @@ function cancel_sale(int $saleId, string $reason, int $userId, $conn): void
         // A cancelled table bill reopens its table session so the
         // tab can be corrected and settled again.
         if ($sale['table_session_id']) {
-            $tsessionResult = executeQuery('SELECT * FROM table_sessions WHERE id = ? FOR UPDATE', [(int)$sale['table_session_id']], $conn);
+            $tsessionResult = executeQuery('SELECT * FROM table_sessions WHERE id = ? AND organization_id = ? FOR UPDATE', [(int)$sale['table_session_id'], current_organization_id()], $conn);
             $tsession = $tsessionResult['data'][0] ?? null;
             if ($tsession && $tsession['status'] === 'closed') {
                 reopen_table_session((int)$tsession['id'], $conn);

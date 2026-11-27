@@ -1,0 +1,2 @@
+# Internal folder: never served over HTTP (S0 safety, task A1).
+Require all denied

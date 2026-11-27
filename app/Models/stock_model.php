@@ -58,9 +58,9 @@ function search_stock_adjustments(array $f, int $page, int $perPage, $conn)
               FROM stock_adjustments a
               JOIN products p   ON p.id = a.product_id
               LEFT JOIN users u ON u.id = a.adjusted_by
-              LEFT JOIN stock_movements m ON m.reference_type = 'adjustment' AND m.reference_id = a.id
-             WHERE 1 = 1";
-    $params = [];
+              LEFT JOIN stock_movements m ON m.reference_type = 'adjustment' AND m.reference_id = a.id AND m.organization_id = a.organization_id
+             WHERE a.organization_id = ?";
+    $params = [current_organization_id()];
     if (in_array($f['type'] ?? '', stock_adjustment_types(), true)) {
         $query .= ' AND a.adjustment_type = ?';
         $params[] = $f['type'];
@@ -87,23 +87,23 @@ function find_unit_of_product(int $unitId, int $productId, $conn)
 
 function find_product_stock_row(int $productId, $conn)
 {
-    $query = 'SELECT id, name, base_unit, quantity_in_stock, avg_cost FROM products WHERE id = ? FOR UPDATE';
-    return executeQuery($query, [$productId], $conn);
+    $query = 'SELECT id, name, base_unit, quantity_in_stock, avg_cost FROM products WHERE id = ? AND organization_id = ? FOR UPDATE';
+    return executeQuery($query, [$productId, current_organization_id()], $conn);
 }
 
 function insert_stock_movement(int $productId, string $type, int $change, int $balanceAfter, float $unitCost, string $refType, ?int $refId, string $reason, int $userId, $conn)
 {
     $query = 'INSERT INTO stock_movements
-           (product_id, movement_type, quantity_change, balance_after, unit_cost, reference_type, reference_id, reason, created_by)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)';
-    return executeQuery($query, [$productId, $type, $change, $balanceAfter, $unitCost, $refType, $refId, $reason, $userId], $conn);
+           (organization_id, product_id, movement_type, quantity_change, balance_after, unit_cost, reference_type, reference_id, reason, created_by)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)';
+    return executeQuery($query, [current_organization_id(), $productId, $type, $change, $balanceAfter, $unitCost, $refType, $refId, $reason, $userId], $conn);
 }
 
 function insert_stock_adjustment(array $d, int $baseQty, string $reason, int $userId, $conn)
 {
-    $query = 'INSERT INTO stock_adjustments (product_id, adjustment_type, direction, base_quantity, reason, adjusted_by)
-             VALUES (?, ?, ?, ?, ?, ?)';
-    $result = executeQuery($query, [$d['product_id'], $d['type'], $d['direction'], $baseQty, $reason, $userId], $conn);
+    $query = 'INSERT INTO stock_adjustments (organization_id, product_id, adjustment_type, direction, base_quantity, reason, adjusted_by)
+             VALUES (?, ?, ?, ?, ?, ?, ?)';
+    $result = executeQuery($query, [current_organization_id(), $d['product_id'], $d['type'], $d['direction'], $baseQty, $reason, $userId], $conn);
     if ($result['success']) {
         $result['data'] = ['id' => mysqli_insert_id($conn)];
     }
@@ -113,7 +113,7 @@ function insert_stock_adjustment(array $d, int $baseQty, string $reason, int $us
 function insert_adjustment_movement(int $productId, string $type, int $change, int $newStock, float $cost, int $adjustmentId, string $reason, int $userId, $conn)
 {
     $query = "INSERT INTO stock_movements
-               (product_id, movement_type, quantity_change, balance_after, unit_cost, reference_type, reference_id, reason, created_by)
-             VALUES (?, ?, ?, ?, ?, 'adjustment', ?, ?, ?)";
-    return executeQuery($query, [$productId, $type, $change, $newStock, $cost, $adjustmentId, $reason, $userId], $conn);
+               (organization_id, product_id, movement_type, quantity_change, balance_after, unit_cost, reference_type, reference_id, reason, created_by)
+             VALUES (?, ?, ?, ?, ?, ?, 'adjustment', ?, ?, ?)";
+    return executeQuery($query, [current_organization_id(), $productId, $type, $change, $newStock, $cost, $adjustmentId, $reason, $userId], $conn);
 }

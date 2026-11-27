@@ -1,0 +1,75 @@
+# Umucyo Bar – Screen Inventory
+
+**Status: Baseline inventory (2026-11-27).** It lists every view in `app/Views`.
+Nothing has been redesigned yet. Update the row whenever a screen changes.
+
+Legend – **Priority**: P0 critical daily workflow, P1 frequent, P2 occasional,
+P3 admin/rare. **Design**: `legacy` (current design.css look), `in progress`,
+`approved`. **Gates**: quality gates from the `saas-product-design` skill; `–` means
+not checked.
+
+Roles come from `partials/sidebar.php` (the owner always has access).
+
+## Shell and shared partials
+
+| View | Purpose | Priority | Design | Gates | Notes |
+|---|---|---|---|---|---|
+| `layouts/main.php` | App shell (sidebar + main + offline bar) | P0 | legacy | – | Roboto from Google Fonts; no top bar/user menu; no skip link |
+| `layouts/auth.php` | Login shell | P1 | legacy | – | Separate visual language (`login.css`, DM Sans/Manrope, video) |
+| `partials/sidebar.php` | Role-filtered navigation | P0 | legacy | – | No groups, not collapsible; duplicate icons; no mobile drawer verified |
+| `partials/pagehead.php` | Page title, date, cash session chip | P0 | legacy | – | Becomes the top bar/page header |
+| `partials/offline_status.php` | Online/offline/sync bar + Needs attention | P0 | legacy | – | Behaviour must be preserved exactly |
+| `partials/pagination.php` | Pagination | P1 | legacy | – | |
+| `partials/icons.php` | SVG icon sprite | P1 | legacy | – | |
+| `partials/product_unit_row.php`, `partials/purchase_item_row.php` | Repeating form rows | P1 | legacy | – | |
+
+## Screens
+
+| View | Module / roles | Priority | Design | Gates | Notes |
+|---|---|---|---|---|---|
+| `auth/login.php` | Sign in / all | P1 | legacy | – | 2.8 MB background video |
+| `dashboard/index.php` | Dashboard / all roles | P0 | legacy | – | Stat cards, 7-day bar chart, recent sales, low stock |
+| `pos/index.php` | POS / manager, cashier | **P0 – highest** | legacy | – | `pos.js`, offline selling |
+| `tables/index.php` | Floor & tables / manager, cashier | P0 | legacy | – | `draft_round.js` |
+| `tables/session.php` | Table tab / manager, cashier | P0 | legacy | – | Rounds, tab payment (offline capable) |
+| `sales/index.php` | Sales history / manager, cashier | P1 | legacy | – | |
+| `sales/receipt.php` | Receipt / manager, cashier | P0 | legacy | – | Print layout |
+| `cash/index.php` | Cash sessions / manager, cashier | P0 | legacy | – | |
+| `cash/session.php` | Cash session detail / manager, cashier | P0 | legacy | – | Close + reconciliation |
+| `customers/index.php` | Customers & debts / manager, cashier | P1 | legacy | – | |
+| `customers/form.php` | Customer form | P2 | legacy | – | |
+| `customers/statement.php` | Customer statement / debt payments | P1 | legacy | – | Print/export |
+| `products/index.php` | Products / manager, stock_manager | P1 | legacy | – | `products.js` |
+| `products/form.php` | Product + units form | P1 | legacy | – | Unit conversion rows |
+| `categories/index.php` | Categories | P2 | legacy | – | |
+| `suppliers/index.php` | Suppliers | P2 | legacy | – | |
+| `suppliers/form.php` | Supplier form | P2 | legacy | – | |
+| `suppliers/history.php` | Supplier purchase history | P2 | legacy | – | |
+| `purchases/index.php` | Purchases / manager, stock_manager | P1 | legacy | – | |
+| `purchases/create.php` | New purchase | P1 | legacy | – | `purchases.js` |
+| `purchases/show.php` | Purchase detail, confirm/cancel/pay | P1 | legacy | – | Destructive actions |
+| `stock/index.php` | Stock control | P1 | legacy | – | |
+| `stock/adjust.php` | Stock adjustment | P1 | legacy | – | `adjust.js` |
+| `stock/adjustments.php` | Adjustment history | P2 | legacy | – | |
+| `expenses/index.php` | Expenses / manager | P1 | legacy | – | |
+| `expenses/create.php` | New expense | P1 | legacy | – | Offline capable |
+| `reports/index.php` | Reports list / manager, stock_manager | P1 | legacy | – | `reports.css` |
+| `reports/show.php` | Report detail + export | P1 | legacy | – | Excel export; print styles |
+| `settings/index.php` | Settings / manager | P2 | legacy | – | Organization details source |
+| `users/index.php` | Users / owner | P3 | legacy | – | |
+| `users/form.php` | User form / owner | P3 | legacy | – | |
+| `users/audit.php` | Audit log / owner | P3 | legacy | – | |
+| `backup/index.php` | Backup & restore / owner | P3 | legacy | – | High-risk confirmation needed |
+
+## Redesign order (design system approved 2026-11-27)
+
+1. Tokens + base components + app shell (`layouts/main.php`, sidebar, page header,
+   offline bar restyle).
+2. POS and table tab (P0), then receipt.
+3. Dashboard and cash session.
+4. Lists/forms: products, purchases, stock, customers, expenses.
+5. Reports + print.
+6. Admin screens, then login (aligned with the new identity).
+
+Each step is one change and is reviewed against the quality gates in a real browser
+at 320–1920 px.

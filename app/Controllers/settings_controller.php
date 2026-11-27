@@ -115,6 +115,12 @@ function settings_table_update($conn): void
         flash('danger', 'Check the table code, area and capacity.');
         redirect('settings');
     }
+    // The target area must belong to the active organization (S1 tenant check).
+    $areaFound = find_area($area, $conn);
+    if (!$areaFound['success'] || empty($areaFound['data'])) {
+        flash('danger', 'Choose a service area for the table.');
+        redirect('settings');
+    }
     $result = update_table_row($id, $code, $area, $cap, mb_substr(post_text('floor_position'), 0, 40), !empty($_POST['active']), $conn);
     if ($result['success']) {
         audit_log($conn, (int)current_user_id(), 'table_update', 'bar_table', $id, 'Table ' . $code . ' updated.');

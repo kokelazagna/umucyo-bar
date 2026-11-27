@@ -93,11 +93,12 @@ function create_organization(string $name, string $slug, string $status = 'activ
 {
     $query = "INSERT INTO organizations (name, slug, status) VALUES (?, ?, ?)";
     $result = executeQuery($query, [$name, $slug, $status], $GLOBALS['conn'] ?? null);
-    if (!$result['success'] || empty($result['data'])) {
+    // executeQuery() returns no insert id for INSERTs (data is null): read it from the connection.
+    if (!$result['success']) {
         return 0;
     }
 
-    return (int)$result['data']['id'];
+    return (int)mysqli_insert_id($GLOBALS['conn']);
 }
 
 /**
@@ -114,11 +115,12 @@ function create_location(int $organizationId, string $name, string $code, bool $
 {
     $query = "INSERT INTO locations (organization_id, name, code, active) VALUES (?, ?, ?, ?)";
     $result = executeQuery($query, [$organizationId, $name, $code, $active ? 1 : 0], $GLOBALS['conn'] ?? null);
-    if (!$result['success'] || empty($result['data'])) {
+    // executeQuery() returns no insert id for INSERTs (data is null): read it from the connection.
+    if (!$result['success']) {
         return 0;
     }
 
-    return (int)$result['data']['id'];
+    return (int)mysqli_insert_id($GLOBALS['conn']);
 }
 
 /**

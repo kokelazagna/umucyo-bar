@@ -10,7 +10,7 @@ require_once __DIR__ . '/audit_service.php';
 // The open cash session, or none. Only ONE session can be open at a time (one till).
 function get_open_cash_session($conn)
 {
-    $result = executeQuery("SELECT * FROM cash_sessions WHERE status = 'open' ORDER BY id DESC LIMIT 1", null, $conn);
+    $result = executeQuery("SELECT * FROM cash_sessions WHERE status = 'open' AND organization_id = ? ORDER BY id DESC LIMIT 1", [current_organization_id()], $conn);
     return $result['data'][0] ?? null;
 }
 
@@ -21,8 +21,8 @@ function find_cash_session(int $id, $conn)
            FROM cash_sessions s
            LEFT JOIN users ou ON ou.id = s.opened_by
            LEFT JOIN users cu ON cu.id = s.closed_by
-          WHERE s.id = ?',
-        [$id],
+          WHERE s.id = ? AND s.organization_id = ?',
+        [$id, current_organization_id()],
         $conn
     );
     return $result['data'][0] ?? null;
@@ -31,14 +31,15 @@ function find_cash_session(int $id, $conn)
 // The cash sessions, newest first (paged).
 function get_cash_history(int $page, int $perPage, $conn): array
 {
-    $count = executeQuery('SELECT COUNT(*) AS total FROM cash_sessions', null, $conn);
+    $count = executeQuery('SELECT COUNT(*) AS total FROM cash_sessions WHERE organization_id = ?', [current_organization_id()], $conn);
     $total = (int)($count['data'][0]['total'] ?? 0);
     $offset = ($page - 1) * $perPage;
     $rows = executeQuery(
         'SELECT s.*, ou.full_name AS opened_name
            FROM cash_sessions s LEFT JOIN users ou ON ou.id = s.opened_by
+          WHERE s.organization_id = ?
           ORDER BY s.id DESC LIMIT ' . (int)$perPage . ' OFFSET ' . (int)$offset,
-        null,
+        [current_organization_id()],
         $conn
     );
     return ['success' => $rows['success'], 'error' => $rows['error'], 'data' => $rows['data'], 'total' => $total];
@@ -53,8 +54,8 @@ function open_cash_session(float $opening, int $userId, $conn): int
         throw new RuntimeException('A cash session is already open. Close it first.');
     }
     $result = executeQuery(
-        "INSERT INTO cash_sessions (opened_by, opening_balance, status) VALUES (?, ?, 'open')",
-        [$userId, round($opening, 2)],
+        "INSERT INTO cash_sessions (organization_id, opened_by, opening_balance, status) VALUES (?, ?, ?, 'open')",
+        [current_organization_id(), $userId, round($opening, 2)],
         $conn
     );
     if (!$result['success']) {
@@ -72,9 +73,9 @@ function record_cash_transaction(int $sessionId, string $type, string $direction
 {
     executeQuery(
         'INSERT INTO cash_transactions
-           (cash_session_id, txn_type, direction, amount, reference_type, reference_id, description, recorded_by)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
-        [$sessionId, $type, $direction, round($amount, 2), $refType, $refId, $desc, $userId],
+           (organization_id, cash_session_id, txn_type, direction, amount, reference_type, reference_id, description, recorded_by)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+        [current_organization_id(), $sessionId, $type, $direction, round($amount, 2), $refType, $refId, $desc, $userId],
         $conn
     );
 }
@@ -87,8 +88,8 @@ function get_cash_summary(int $sessionId, $conn): array
                 'supplier_payment' => 0.0, 'expense' => 0.0, 'owner_withdrawal' => 0.0, 'refund' => 0.0];
 
     $rows = executeQuery(
-        'SELECT txn_type, SUM(amount) AS total FROM cash_transactions WHERE cash_session_id = ? GROUP BY txn_type',
-        [$sessionId],
+        'SELECT txn_type, SUM(amount) AS total FROM cash_transactions WHERE cash_session_id = ? AND organization_id = ? GROUP BY txn_type',
+        [$sessionId, current_organization_id()],
         $conn
     );
     foreach ($rows['data'] as $row) {
@@ -109,14 +110,14 @@ function get_cash_summary(int $sessionId, $conn): array
 // The movements of one session (paged).
 function get_cash_transactions(int $sessionId, int $page, int $perPage, $conn): array
 {
-    $count = executeQuery('SELECT COUNT(*) AS total FROM cash_transactions WHERE cash_session_id = ?', [$sessionId], $conn);
+    $count = executeQuery('SELECT COUNT(*) AS total FROM cash_transactions WHERE cash_session_id = ? AND organization_id = ?', [$sessionId, current_organization_id()], $conn);
     $total = (int)($count['data'][0]['total'] ?? 0);
     $offset = ($page - 1) * $perPage;
     $rows = executeQuery(
         'SELECT t.*, u.full_name FROM cash_transactions t
            LEFT JOIN users u ON u.id = t.recorded_by
-          WHERE t.cash_session_id = ? ORDER BY t.id DESC LIMIT ' . (int)$perPage . ' OFFSET ' . (int)$offset,
-        [$sessionId],
+          WHERE t.cash_session_id = ? AND t.organization_id = ? ORDER BY t.id DESC LIMIT ' . (int)$perPage . ' OFFSET ' . (int)$offset,
+        [$sessionId, current_organization_id()],
         $conn
     );
     return ['success' => $rows['success'], 'error' => $rows['error'], 'data' => $rows['data'], 'total' => $total];
@@ -130,7 +131,7 @@ function close_cash_session(int $sessionId, float $counted, ?string $notes, int 
     }
     db_begin($conn);
     try {
-        $session = executeQuery('SELECT * FROM cash_sessions WHERE id = ? FOR UPDATE', [$sessionId], $conn);
+        $session = executeQuery('SELECT * FROM cash_sessions WHERE id = ? AND organization_id = ? FOR UPDATE', [$sessionId, current_organization_id()], $conn);
         if (!$session['success'] || empty($session['data']) || $session['data'][0]['status'] !== 'open') {
             throw new RuntimeException('This cash session is not open.');
         }
@@ -144,8 +145,8 @@ function close_cash_session(int $sessionId, float $counted, ?string $notes, int 
             "UPDATE cash_sessions
                 SET closed_by = ?, closed_at = NOW(), expected_closing = ?, counted_closing = ?,
                     variance = ?, status = 'closed', notes = ?
-              WHERE id = ?",
-            [$userId, $sum['expected'], round($counted, 2), $variance, $notes, $sessionId],
+              WHERE id = ? AND organization_id = ?",
+            [$userId, $sum['expected'], round($counted, 2), $variance, $notes, $sessionId, current_organization_id()],
             $conn
         );
         db_commit($conn);

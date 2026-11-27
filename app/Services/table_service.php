@@ -443,7 +443,7 @@ function settle_table_session(
         }
         $customer = null;
         if ($customerId > 0) {
-            $customerResult = executeQuery('SELECT * FROM customers WHERE id = ? FOR UPDATE', [$customerId], $conn);
+            $customerResult = executeQuery('SELECT * FROM customers WHERE id = ? AND organization_id = ? FOR UPDATE', [$customerId, current_organization_id()], $conn);
             if (!$customerResult['success'] || empty($customerResult['data']) || $customerResult['data'][0]['status'] !== 'active') {
                 throw new RuntimeException('The selected customer is not active.');
             }
@@ -664,8 +664,8 @@ function merge_table_sessions(int $sourceSessionId, int $targetSessionId, string
             $paid = sum_payments((int)$targetSale['data'][0]['id'], $conn);
             update_sale_totals((int)$targetSale['data'][0]['id'], $subtotal, $subtotal - (float)$targetSale['data'][0]['discount'], $conn);
             executeQuery(
-                'UPDATE sales SET amount_paid = ? WHERE id = ?',
-                [round($paid, 2), (int)$targetSale['data'][0]['id']],
+                'UPDATE sales SET amount_paid = ? WHERE id = ? AND organization_id = ?',
+                [round($paid, 2), (int)$targetSale['data'][0]['id'], current_organization_id()],
                 $conn
             );
             mark_sale_merged((int)$sourceSale['data'][0]['id'], $userId,

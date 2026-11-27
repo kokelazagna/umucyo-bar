@@ -24,7 +24,7 @@ function lock_purchase(int $id, $conn): array
 // Reads a product and locks the row (so two users cannot change its stock at once).
 function lock_product_row(int $id, $conn): array
 {
-    $result = executeQuery('SELECT id, name, quantity_in_stock, avg_cost FROM products WHERE id = ? FOR UPDATE', [$id], $conn);
+    $result = executeQuery('SELECT id, name, quantity_in_stock, avg_cost FROM products WHERE id = ? AND organization_id = ? FOR UPDATE', [$id, current_organization_id()], $conn);
     if (!$result['success'] || empty($result['data'])) {
         throw new RuntimeException('A product in this purchase no longer exists.');
     }

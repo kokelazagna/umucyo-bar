@@ -43,15 +43,15 @@ function touch_last_login($conn, int $id)
 
 function get_all_users($conn)
 {
-    $query = 'SELECT u.*, r.name AS role_name FROM users u JOIN roles r ON r.id = u.role_id ORDER BY u.full_name';
-    return executeQuery($query, null, $conn);
+    $query = 'SELECT u.*, r.name AS role_name FROM users u JOIN roles r ON r.id = u.role_id WHERE u.organization_id = ? ORDER BY u.full_name';
+    return executeQuery($query, [current_organization_id()], $conn);
 }
 
 // The users list for the list view (paged). The dropdowns use get_all_users().
 function get_users_page(int $page, int $perPage, $conn)
 {
-    $query = 'SELECT u.*, r.name AS role_name FROM users u JOIN roles r ON r.id = u.role_id ORDER BY u.created_at DESC, u.id DESC';
-    return paged_query($query, null, $page, $perPage, $conn);
+    $query = 'SELECT u.*, r.name AS role_name FROM users u JOIN roles r ON r.id = u.role_id WHERE u.organization_id = ? ORDER BY u.created_at DESC, u.id DESC';
+    return paged_query($query, [current_organization_id()], $page, $perPage, $conn);
 }
 
 function find_user(int $id, $conn)
@@ -85,15 +85,15 @@ function email_exists(string $email, int $excludeId, $conn): bool
 function count_active_owners(int $excludeId, $conn): int
 {
     $query = "SELECT COUNT(*) AS total FROM users u JOIN roles r ON r.id = u.role_id
-          WHERE r.name = 'owner' AND u.status = 'active' AND u.id <> ?";
-    $result = executeQuery($query, [$excludeId], $conn);
+          WHERE r.name = 'owner' AND u.status = 'active' AND u.id <> ? AND u.organization_id = ?";
+    $result = executeQuery($query, [$excludeId, current_organization_id()], $conn);
     return (int)($result['data'][0]['total'] ?? 0);
 }
 
 function create_user(array $d, string $hash, $conn)
 {
-    $query = 'INSERT INTO users (role_id, full_name, username, email, phone, password_hash, status) VALUES (?, ?, ?, ?, ?, ?, ?)';
-    $result = executeQuery($query, [$d['role_id'], $d['full_name'], $d['username'], $d['email'], $d['phone'], $hash, $d['status']], $conn);
+    $query = 'INSERT INTO users (organization_id, role_id, full_name, username, email, phone, password_hash, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?)';
+    $result = executeQuery($query, [current_organization_id(), $d['role_id'], $d['full_name'], $d['username'], $d['email'], $d['phone'], $hash, $d['status']], $conn);
     if ($result['success']) {
         $result['data'] = ['id' => mysqli_insert_id($conn)];
     }
@@ -109,13 +109,14 @@ function update_user(int $id, array $d, ?string $hash, $conn)
         $query .= ', password_hash = ?';
         $params[] = $hash;
     }
-    $query .= ' WHERE id = ?';
+    $query .= ' WHERE id = ? AND organization_id = ?';
     $params[] = $id;
+    $params[] = current_organization_id();
     return executeQuery($query, $params, $conn);
 }
 
 function set_user_status(int $id, string $status, $conn)
 {
-    $query = 'UPDATE users SET status = ? WHERE id = ?';
-    return executeQuery($query, [$status, $id], $conn);
+    $query = 'UPDATE users SET status = ? WHERE id = ? AND organization_id = ?';
+    return executeQuery($query, [$status, $id, current_organization_id()], $conn);
 }

@@ -17,7 +17,7 @@ function get_suppliers_with_totals($conn)
           WHERE s.organization_id = ?
           GROUP BY s.id
           ORDER BY s.created_at DESC, s.id DESC";
-    return executeQuery($query, null, $conn);
+    return executeQuery($query, [supplier_tenant_id()], $conn);
 }
 
 // The suppliers list for the list view (paged). Manual count: the query has a
@@ -44,27 +44,29 @@ function get_suppliers_page(int $page, int $perPage, $conn)
 function get_supplier_list($conn)
 {
     $query = 'SELECT id, name, status FROM suppliers WHERE organization_id = ? ORDER BY name';
-    return executeQuery($query, null, $conn);
+    return executeQuery($query, [supplier_tenant_id()], $conn);
 }
 
 // Only active suppliers (for the purchase form).
 function get_active_suppliers($conn)
 {
     $query = "SELECT id, name FROM suppliers WHERE status = 'active' AND organization_id = ? ORDER BY name";
-    return executeQuery($query, null, $conn);
+    return executeQuery($query, [supplier_tenant_id()], $conn);
 }
 
 function find_supplier(int $id, $conn)
 {
     $query = 'SELECT * FROM suppliers WHERE id = ? AND organization_id = ?';
-    return executeQuery($query, [$id], $conn);
+    return executeQuery($query, [$id, supplier_tenant_id()], $conn);
 }
 
 // SUP-0001, SUP-0002, ...
+// The sequence is global on purpose: supplier_code is still UNIQUE across all
+// organizations until migration 003 (stage S2) makes it per organization.
 function next_supplier_code($conn): string
 {
     $query = "SELECT COALESCE(MAX(CAST(SUBSTRING(supplier_code, 5) AS UNSIGNED)), 0) + 1 AS next_no
-           FROM suppliers WHERE supplier_code LIKE 'SUP-%' AND organization_id = ?";
+           FROM suppliers WHERE supplier_code LIKE 'SUP-%'";
     $result = executeQuery($query, null, $conn);
     $n = (int)($result['data'][0]['next_no'] ?? 1);
     return 'SUP-' . str_pad((string)$n, 4, '0', STR_PAD_LEFT);
@@ -74,7 +76,7 @@ function create_supplier(array $d, $conn)
 {
     $query = 'INSERT INTO suppliers (organization_id, supplier_code, name, business_name, phone, email, address, status)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?)';
-    $result = executeQuery($query, [next_supplier_code($conn), $d['name'], $d['business_name'], $d['phone'], $d['email'], $d['address'], $d['status']], $conn);
+    $result = executeQuery($query, [supplier_tenant_id(), next_supplier_code($conn), $d['name'], $d['business_name'], $d['phone'], $d['email'], $d['address'], $d['status']], $conn);
     if ($result['success']) {
         $result['data'] = ['id' => mysqli_insert_id($conn)];
     }
@@ -84,13 +86,13 @@ function create_supplier(array $d, $conn)
 function update_supplier(int $id, array $d, $conn)
 {
     $query = 'UPDATE suppliers SET name = ?, business_name = ?, phone = ?, email = ?, address = ?, status = ? WHERE id = ? AND organization_id = ?';
-    return executeQuery($query, [$d['name'], $d['business_name'], $d['phone'], $d['email'], $d['address'], $d['status'], $id], $conn);
+    return executeQuery($query, [$d['name'], $d['business_name'], $d['phone'], $d['email'], $d['address'], $d['status'], $id, supplier_tenant_id()], $conn);
 }
 
 function set_supplier_status(int $id, string $status, $conn)
 {
     $query = 'UPDATE suppliers SET status = ? WHERE id = ? AND organization_id = ?';
-    return executeQuery($query, [$status, $id], $conn);
+    return executeQuery($query, [$status, $id, supplier_tenant_id()], $conn);
 }
 
 // Totals over the supplier's non-cancelled purchases.
@@ -101,7 +103,7 @@ function get_supplier_summary(int $id, $conn)
                 COALESCE(SUM(amount_paid),0) AS total_paid,
                 COALESCE(SUM(balance),0)     AS outstanding
            FROM purchases WHERE supplier_id = ? AND status <> 'cancelled' AND organization_id = ?";
-    return executeQuery($query, [$id], $conn);
+    return executeQuery($query, [$id, supplier_tenant_id()], $conn);
 }
 
 // Finds a supplier by its exact name (case-insensitive); used by the
@@ -109,5 +111,5 @@ function get_supplier_summary(int $id, $conn)
 function find_supplier_by_name(string $name, $conn)
 {
     $query = 'SELECT id, name, status FROM suppliers WHERE LOWER(name) = ? AND organization_id = ? LIMIT 1';
-    return executeQuery($query, [mb_strtolower($name)], $conn);
+    return executeQuery($query, [mb_strtolower($name), supplier_tenant_id()], $conn);
 }

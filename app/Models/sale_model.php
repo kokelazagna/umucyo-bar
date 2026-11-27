@@ -12,8 +12,8 @@ function search_sales(array $f, int $page, int $perPage, $conn)
               FROM sales s
               LEFT JOIN customers c ON c.id = s.customer_id
               LEFT JOIN users u     ON u.id = s.sold_by
-             WHERE 1 = 1';
-    $params = [];
+             WHERE s.organization_id = ?';
+    $params = [current_organization_id()];
     if (($f['q'] ?? '') !== '') {
         $query .= ' AND s.receipt_no LIKE ?';
         $params[] = '%' . $f['q'] . '%';
@@ -83,10 +83,10 @@ function next_receipt_number($conn): string
 function insert_sale(array $values, $conn)
 {
     $query = "INSERT INTO sales
-                   (receipt_no, customer_id, cash_session_id, subtotal, discount, total_amount,
+                   (organization_id, receipt_no, customer_id, cash_session_id, subtotal, discount, total_amount,
                     amount_paid, credit_amount, status, sold_by, discount_by)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
-    $result = executeQuery($query, $values, $conn);
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+    $result = executeQuery($query, array_merge([current_organization_id()], $values), $conn);
     if ($result['success']) {
         $result['data'] = ['id' => mysqli_insert_id($conn)];
     }
@@ -96,10 +96,10 @@ function insert_sale(array $values, $conn)
 function insert_open_tab_sale(string $receipt, int $sessionId, int $userId, $conn)
 {
     $query = "INSERT INTO sales
-                       (receipt_no, table_session_id, subtotal, discount, total_amount, amount_paid,
+                       (organization_id, receipt_no, table_session_id, subtotal, discount, total_amount, amount_paid,
                         credit_amount, status, sold_by)
-                     VALUES (?, ?, 0, 0, 0, 0, 0, 'open', ?)";
-    $result = executeQuery($query, [$receipt, $sessionId, $userId], $conn);
+                     VALUES (?, ?, ?, 0, 0, 0, 0, 0, 'open', ?)";
+    $result = executeQuery($query, [current_organization_id(), $receipt, $sessionId, $userId], $conn);
     if ($result['success']) {
         $result['data'] = ['id' => mysqli_insert_id($conn)];
     }
@@ -108,8 +108,8 @@ function insert_open_tab_sale(string $receipt, int $sessionId, int $userId, $con
 
 function update_product_stock(int $productId, int $newStock, $conn)
 {
-    $query = 'UPDATE products SET quantity_in_stock = ? WHERE id = ?';
-    return executeQuery($query, [$newStock, $productId], $conn);
+    $query = 'UPDATE products SET quantity_in_stock = ? WHERE id = ? AND organization_id = ?';
+    return executeQuery($query, [$newStock, $productId, current_organization_id()], $conn);
 }
 
 function insert_sale_item(int $saleId, array $l, $conn)
@@ -143,21 +143,21 @@ function insert_payment(int $saleId, string $method, float $amount, ?string $ref
 
 function insert_customer_debt(int $customerId, int $saleId, float $credit, $conn)
 {
-    $query = "INSERT INTO customer_debts (customer_id, sale_id, original_amount, paid_amount, balance, status)
-                     VALUES (?, ?, ?, 0, ?, 'open')";
-    return executeQuery($query, [$customerId, $saleId, $credit, $credit], $conn);
+    $query = "INSERT INTO customer_debts (organization_id, customer_id, sale_id, original_amount, paid_amount, balance, status)
+                     VALUES (?, ?, ?, ?, 0, ?, 'open')";
+    return executeQuery($query, [current_organization_id(), $customerId, $saleId, $credit, $credit], $conn);
 }
 
 function update_customer_debt(int $customerId, float $newDebt, $conn)
 {
-    $query = 'UPDATE customers SET current_debt = ? WHERE id = ?';
-    return executeQuery($query, [round($newDebt, 2), $customerId], $conn);
+    $query = 'UPDATE customers SET current_debt = ? WHERE id = ? AND organization_id = ?';
+    return executeQuery($query, [round($newDebt, 2), $customerId, current_organization_id()], $conn);
 }
 
 function cancel_sale_row(int $saleId, string $reason, int $userId, $conn)
 {
-    $query = "UPDATE sales SET status = 'cancelled', cancelled_by = ?, cancelled_at = NOW(), cancel_reason = ? WHERE id = ?";
-    return executeQuery($query, [$userId, $reason, $saleId], $conn);
+    $query = "UPDATE sales SET status = 'cancelled', cancelled_by = ?, cancelled_at = NOW(), cancel_reason = ? WHERE id = ? AND organization_id = ?";
+    return executeQuery($query, [$userId, $reason, $saleId, current_organization_id()], $conn);
 }
 
 function sum_cash_paid(int $saleId, $conn): float

@@ -1,6 +1,7 @@
 <?php
 
 declare(strict_types=1);
+if (PHP_SAPI !== 'cli') { http_response_code(404); exit; } // S0 safety: command-line only
 
 $root = dirname(__DIR__);
 $files = iterator_to_array(new RecursiveIteratorIterator(new RecursiveDirectoryIterator(

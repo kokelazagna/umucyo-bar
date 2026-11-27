@@ -88,6 +88,11 @@ function login_user($conn, string $username, string $password): bool
     if ($user['status'] !== 'active' || !password_verify($password, $user['password_hash'])) {
         return false;
     }
+    // H4: the user's organization must be active at login too (it is re-checked on
+    // every request by require_active_organization()).
+    if (organization_status((int)$user['organization_id']) !== 'active') {
+        return false;
+    }
 
     session_regenerate_id(true);               // prevents session fixation
     $_SESSION['user'] = [
@@ -96,7 +101,7 @@ function login_user($conn, string $username, string $password): bool
         'username'  => $user['username'],
         'role'      => $user['role_name'],
         'organization_id' => (int)$user['organization_id'],
-        'organization_name' => $user['organization_name'],
+        'organization_name' => $user['organization_name'] ?? '',
     ];
     touch_last_login($conn, (int)$user['id']);
     return true;

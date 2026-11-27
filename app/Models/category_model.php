@@ -61,15 +61,16 @@ function update_category(int $id, string $name, ?string $description, $conn)
 
 function set_category_status(int $id, string $status, $conn)
 {
-    $query = 'UPDATE categories SET status = ? WHERE id = ?';
-    return executeQuery($query, [$status, $id], $conn);
+    $query = 'UPDATE categories SET status = ? WHERE id = ? AND organization_id = ?';
+    return executeQuery($query, [$status, $id, category_tenant_id()], $conn);
 }
 
 // Number of products in each category, biggest first (shown on the dashboard).
 function get_category_product_counts(int $limit, $conn)
 {
     $query = 'SELECT c.name AS name, COUNT(p.id) AS total
-           FROM categories c LEFT JOIN products p ON p.category_id = c.id
+           FROM categories c LEFT JOIN products p ON p.category_id = c.id AND p.organization_id = c.organization_id
+          WHERE c.organization_id = ?
           GROUP BY c.id, c.name ORDER BY total DESC, c.name LIMIT ' . (int)$limit;
-    return executeQuery($query, null, $conn);
+    return executeQuery($query, [category_tenant_id()], $conn);
 }

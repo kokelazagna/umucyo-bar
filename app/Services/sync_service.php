@@ -123,14 +123,14 @@ function sync_process_one(array $item, int $userId, string $role, $conn): array
     // action was already received and must NOT run again.
     $madeAtSql = preg_match('/^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}/', $madeAt) ? str_replace('T', ' ', substr($madeAt, 0, 19)) : null;
     $inserted = executeQuery(
-        'INSERT INTO sync_log (client_id, user_id, action_type, payload, status, client_created_at)
-         VALUES (?, ?, ?, ?, \'processing\', ?)',
-        [$clientId, $userId, $type, json_encode($item, JSON_UNESCAPED_UNICODE), $madeAtSql],
+        'INSERT INTO sync_log (organization_id, client_id, user_id, action_type, payload, status, client_created_at)
+         VALUES (?, ?, ?, ?, ?, \'processing\', ?)',
+        [current_organization_id(), $clientId, $userId, $type, json_encode($item, JSON_UNESCAPED_UNICODE), $madeAtSql],
         $conn
     );
     if (!$inserted['success']) {
         // Already recorded: return what happened the first time (never run it again).
-        $prev = executeQuery('SELECT status, message FROM sync_log WHERE client_id = ?', [$clientId], $conn);
+        $prev = executeQuery('SELECT status, message FROM sync_log WHERE client_id = ? AND organization_id = ?', [$clientId, current_organization_id()], $conn);
         $row  = $prev['data'][0] ?? null;
         if ($row && in_array($row['status'], ['accepted', 'rejected'], true)) {
             return ['status' => 'duplicate', 'client_id' => $clientId,
@@ -147,8 +147,8 @@ function sync_process_one(array $item, int $userId, string $role, $conn): array
         $refType = $result['ref_type'] ?? null;
         $refId   = isset($result['ref_id']) ? (int)$result['ref_id'] : null;
         executeQuery(
-            'UPDATE sync_log SET status = \'accepted\', message = ?, result_ref_type = ?, result_ref_id = ? WHERE client_id = ?',
-            [mb_substr($message, 0, 500), $refType, $refId, $clientId],
+            'UPDATE sync_log SET status = \'accepted\', message = ?, result_ref_type = ?, result_ref_id = ? WHERE client_id = ? AND organization_id = ?',
+            [mb_substr($message, 0, 500), $refType, $refId, $clientId, current_organization_id()],
             $conn
         );
         audit_log($conn, $userId, 'sync_' . $type, $refType, $refId,
@@ -157,8 +157,8 @@ function sync_process_one(array $item, int $userId, string $role, $conn): array
     } catch (Throwable $e) {
         $message = $e->getMessage() ?: 'The server rejected this action.';
         executeQuery(
-            'UPDATE sync_log SET status = \'rejected\', message = ? WHERE client_id = ?',
-            [mb_substr($message, 0, 500), $clientId],
+            'UPDATE sync_log SET status = \'rejected\', message = ? WHERE client_id = ? AND organization_id = ?',
+            [mb_substr($message, 0, 500), $clientId, current_organization_id()],
             $conn
         );
         return ['status' => 'rejected', 'client_id' => $clientId, 'message' => $message];
@@ -292,7 +292,7 @@ function sync_run_action(string $type, array $p, int $userId, string $role, $con
                 throw new RuntimeException('Invalid payment method in the offline expense.');
             }
             $categoryId = (int)($p['category_id'] ?? 0);
-            $cat = executeQuery('SELECT id FROM expense_categories WHERE id = ?', [$categoryId], $conn);
+            $cat = executeQuery('SELECT id FROM expense_categories WHERE id = ? AND organization_id = ?', [$categoryId, current_organization_id()], $conn);
             if (!$cat['success'] || !count($cat['data'])) {
                 throw new RuntimeException('The expense category no longer exists on the server.');
             }

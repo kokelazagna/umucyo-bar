@@ -10,6 +10,12 @@ RewriteBase /umucyo-bar
 # Disable directory listing
 Options -Indexes
 
+# S0: never serve VCS data, dotfiles or project metadata.
+RewriteRule (^|/)\.(git|github|freebuff|claude|env) - [F,L]
+<FilesMatch "^(\..+|composer\.(json|lock)|.+\.md|dev_router\.php)$">
+    Require all denied
+</FilesMatch>
+
 # The service worker must be served from the PROJECT ROOT (not /public) so its
 # scope covers the whole app. The file itself lives in public/sw.js.
 RewriteRule ^sw\.js$ public/sw.js [L]

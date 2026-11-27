@@ -1,0 +1,296 @@
+# CLAUDE.md – Umucyo Bar BSSBMS (permanent project rulebook)
+
+These rules apply to every task in this repository. Step-by-step procedures live in
+the specialist skills (`.claude/skills/`, table in §19). Use the matching skill instead
+of improvising, and don't copy its procedure here.
+
+## 1. Project identity and objectives
+
+**Umucyo Bar – BSSBMS** (Bar Stock, Sales and Business Management System) runs a
+hospitality business: POS and sales, table tabs and served rounds, products, categories
+and unit conversions, stock and stock movements, purchases, cash sessions and
+reconciliation, customers and debts, expenses, reports and exports, audit logs, backup
+and restore, offline POS with sync, and organization-level multi-tenancy. The
+deployment context is Rwanda: `APP_TIMEZONE=Africa/Kigali`, `APP_CURRENCY=RWF`.
+
+**Objective:** a secure, reliable, financially accurate, multi-tenant, offline-capable,
+premium SaaS platform. Preserve what already works and modernize it carefully. Don't
+merely convert PHP into Laravel.
+
+Repository: `https://github.com/kokelazagna/umucyo-bar.git`. Local root:
+`C:\xampp\htdocs\umucyo-bar`.
+
+## 2. Existing architecture (current source of truth)
+
+- Plain PHP, **functions only** (no classes, framework, ORM or build step).
+  `composer.json` requires PHP ≥ 8.2; local XAMPP runs **PHP 8.2.12** and **MariaDB 10.4.32**.
+- Front controller `route.php` (`?url=module/action`); `.htaccess` rewrites;
+  `dev_router.php` for `php -S localhost:8000 -t . dev_router.php`.
+- Layers: `app/Controllers` (`handle{Module}Request($action,$data,$conn)`), `app/Models`
+  (SQL only through `executeQuery()`, returning `['success','error','data','msg']`),
+  `app/Services` (business rules, one transaction per workflow), `app/validators`
+  (lowercase on disk), `app/Helpers` (`php_helper`, `app_helper`, `tenant_context`,
+  `logger`, `xlsx_helper`), `app/Middleware/auth.php`, `app/Views` (+ `layouts/`, `partials/`).
+- Config: `app/config/app.php` (loads `.env`), `app/config/connection.php` (one mysqli `$conn`).
+- Front end: `public/assets/{css,js,img,video}`; PWA `public/sw.js`,
+  `public/manifest.webmanifest`, `public/assets/js/offline.js` (IndexedDB `bssbms_offline`).
+- Database `bar_management_db`: **31 InnoDB tables, 62 foreign keys, 22 tables carrying
+  `organization_id`** (read-only check of the local DB on 2026-11-27; the README's
+  "21 tables / 38 FKs" is outdated). SQL sources: `database/schema.sql`, `seed.sql`,
+  `upgrade-v2.1.sql`, `upgrade-v2.2-offline.sql`, `database/migrations/20261115_001_*`
+  and `_002_*` (both recorded in `schema_migrations`, applied by `scripts/migrate.php`).
+- Paths are case-sensitive on Linux; `scripts/verify-case-sensitive-paths.php` must pass.
+
+**Laravel is not installed.** Never assume Laravel code, routes, models or migrations exist.
+
+## 3. Approved target architecture
+
+- **Laravel 13** (subject to verified compatibility), **PHP 8.3+**, Eloquent, Blade,
+  HTML/CSS/vanilla JavaScript, the existing MySQL/MariaDB database, the existing PWA,
+  service worker and IndexedDB, and Laravel migrations that **adopt** the existing schema.
+- **Approved versions (2026-11-27, `DECISIONS.md` P-001/P-002):** Laravel 13.x, PHP 8.4,
+  MariaDB 10.11 LTS. **Installed side by side 2026-11-27 in `C:\xamp84`** (single "p"):
+  PHP 8.4.28 `C:\xamp84\php\php.exe`, Apache on 8080/8443, MariaDB 10.11.19 on
+  127.0.0.1:3307. Use `C:\composer\composer84.cmd` for Laravel work. The legacy app keeps
+  running on `C:\xampp` (PHP 8.2.12, MariaDB 10.4.32, ports 80/443/3306) until cutover.
+- The approved plan and order are in `DECISIONS.md` and `docs/migration/LARAVEL_MIGRATION_PLAN.md`:
+  first stabilize the legacy app (S0–S2), then E, then L0–L10.
+- Hosting: the cheapest practical architecture, one Linux server first (§15).
+
+## 4. Gradual migration rules
+
+1. The legacy app stays authoritative and remains the **fallback** for every feature until
+   that feature's Laravel version is approved, built, proven equal (parity tests) and
+   accepted by the owner.
+2. Migrate **one feature/module at a time**, in an approved order. No big-bang rewrite.
+3. Both apps share the same database during the transition. The database stays
+   compatible with the legacy app at every step.
+4. Each step is small, reversible (routing can switch back) and documented in
+   `docs/migration/`.
+5. Don't mix a functional port, a visual redesign and a schema change in one change.
+6. Follow the `laravel-migration` skill.
+
+## 5. Git protection rules
+
+- **Branching:** before editing files, migrations or configuration for a feature or
+  migration step, create or switch to a dedicated branch (never work directly on
+  `master`). The current working branch for this modernization is
+  `phase-3-saas-modernization` (created from `master` at `5bdf5ce`). Use
+  `phase-N-<topic>` or `feature/<topic>` for further branches.
+- **Protected files:** `.htaccess`, `dev_router.php`, `app/Helpers/tenant_context.php`,
+  `app/Middleware/auth.php`, `app/Models/stock_model.php`, `app/Models/user_model.php`.
+  They carried local security/tenant/router fixes and are now committed in `5bdf5ce`.
+  Never revert, overwrite or replace them with older versions. Change them only for an
+  approved task, and review the diff. Approved changes so far: `.htaccess` received the
+  S0-A2 deny block on 2026-11-27 (`DECISIONS.md` D-017).
+- Never run `git reset --hard`, `git clean`, `git checkout -- <path>`/`git restore` on
+  others' work, automatic `git stash`, force-push, rebase/amend of shared history, or
+  branch deletion. Never discard uncommitted changes.
+- **Commit, push, merge, tag or open PRs only when the owner explicitly asks.**
+- Never commit `.env`, credentials, real database dumps (`database/backup/*`), logs or
+  exports.
+
+## 6. Database and data-preservation rules
+
+- Existing records, primary keys, IDs, foreign keys (`ON DELETE RESTRICT`, except
+  `audit_logs.user_id SET NULL`), tenant indexes, financial history and audit records
+  must be preserved.
+- **Never:** `migrate:fresh`, `migrate:refresh`, `migrate:reset`, `db:wipe`, `DROP`/`TRUNCATE`
+  of business tables, deleting historical records, replacing the existing database, or
+  running seeders against real data.
+- Schema changes are additive, in new immutable migration files. Applied migrations are
+  never edited (checksums are enforced in `schema_migrations`). Laravel migrations use a
+  **baseline** that adopts the existing tables; they never recreate them.
+- Any schema change, data fix, migration run or restore requires explicit owner approval
+  **and** a verified backup. Production migrations require separate approval.
+- Follow the `database-safety` skill.
+
+## 7. Multi-tenancy security
+
+- The organization context comes **only** from the authenticated server session
+  (`current_organization_id()`, re-read by `sync_login()`; Laravel: the authenticated
+  user). It never comes from request input, URLs, hidden fields or offline payloads.
+- The user must be an active member of an active organization. Suspended organizations
+  and users get 403.
+- Every query on a tenant-owned table is scoped by `organization_id`: reads, writes,
+  joins, row locks, reports, exports, backups, jobs, scheduled tasks and offline sync.
+  Inserts take `organization_id` from the context.
+- Uniqueness is per organization. Relationships never cross organizations.
+- Every tenant-related change needs a cross-tenant test (`tests/cross_tenant_test.php`).
+- Follow the `multi-tenancy-security` skill.
+
+## 8. Authentication and authorization
+
+- Passwords use `password_hash`/`password_verify`. Sessions are regenerated on login and
+  re-checked on every request (deactivated users are logged out). CSRF protects every
+  state-changing request. The session lifetime is `APP_SESSION_LIFETIME`.
+- Roles: `owner` (full access), `manager`, `cashier`, `stock_manager`. Every action is
+  checked server side (`require_role`/`has_role`; Laravel: Policies/Gates). Hiding a
+  button is never authorization.
+- Default seed passwords (`Admin@123`) are for local development only.
+- Never weaken authentication, CSRF, session or role checks without owner approval.
+
+## 9. Financial and stock business invariants
+
+- Stock is held in the **base unit**. `product_units.conversion_factor` converts packs
+  and crates. Stock never goes below zero.
+- Every stock change writes `stock_movements` with the resulting balance.
+- `sale_items.unit_cost` freezes the **weighted-average cost** at sale time. History is
+  never recalculated.
+- Payments may be split. Discounts are never negative. Credit flows
+  `sales.credit_amount` → `customer_debts` → `debt_payments`, within customer limits.
+- Cash operations require an open `cash_sessions` row. Every movement is a
+  `cash_transactions` row, and closing reconciles counted against expected.
+- Purchases: draft → confirmed (stock in) → cancellation reverses. Records are cancelled,
+  never deleted. Sensitive operations are written to `audit_logs`.
+- One workflow = one DB transaction with `FOR UPDATE` locks. Duplicate submissions must
+  never create duplicate financial records.
+- Never silently change a business rule or calculation. Follow the `business-logic` skill.
+
+## 10. Offline / PWA compatibility
+
+- Keep the service worker served from the app root, with the caches versioned (`VERSION`).
+  Keep IndexedDB queued items working across upgrades.
+- Offline-capable workflows: POS sales (cash/Mobile Money, walk-in), table rounds and tab
+  payments, and expenses. Every queued action has a unique `client_id`;
+  `sync_log.client_id` stays UNIQUE, so retries never duplicate anything.
+- **The server stays authoritative.** It re-validates session, CSRF, role, organization,
+  stock, prices and cash session with the same business functions as online.
+- Expired sessions recover through re-login without losing the queue. Logout clears the
+  offline data. No passwords are stored offline.
+- `sync/data` and `sync/push` keep compatible contracts during the Laravel migration.
+  Follow the `offline-pwa` skill.
+
+## 11. Premium SaaS product requirements (mandatory)
+
+Umucyo Bar must look and behave like a premium commercial B2B SaaS product for
+hospitality businesses (bars, restaurants, hotels, lounges, multi-outlet groups). It must
+never look like a school project, a generic admin template, a set of unrelated pages,
+an unfinished internal tool or an auto-generated AI dashboard.
+
+- The source of truth is `docs/design/` (`DESIGN_SYSTEM`, `BRAND_GUIDELINES`,
+  `COMPONENT_LIBRARY`, `UX_STANDARDS`, `ACCESSIBILITY_STANDARDS`, `SCREEN_INVENTORY`).
+  The design direction was **approved by the owner on 2026-11-27**: keep violet,
+  self-hosted Inter, 14 px base, grouped collapsible sidebar plus top bar, a full dark
+  theme with light as the default, and retire the template-derived look. Changing a
+  brand decision needs new approval.
+- Use tokens and shared (Blade) components only; no one-off styling.
+- Priority interfaces: POS (highest), dashboard, inventory, reports, administration.
+- Only real, verified metrics. Never invent financial figures, billing or subscription
+  features.
+- **Future SaaS readiness:** design and build so that organization profiles and branding,
+  approved multiple branches (`locations` exists), staff and permissions, guided
+  onboarding, usage/subscription readiness, notifications, global search, help, reliable
+  audit history and secure backups/exports can be added. Don't implement subscription
+  billing, payment processing or other new commercial features without product approval.
+- Follow the `saas-product-design` skill. A screen is accepted only after it passes its
+  quality gates and a visual review in a real browser.
+
+## 12. Responsive design and accessibility
+
+- Every screen works at **320, 375, 390, 768, 1024, 1280, 1440 and 1920 px** with no
+  unintended horizontal overflow (only data tables may scroll in their own container).
+  POS must excel on tablets and touch screens.
+- Target **WCAG 2.2 AA** where practical: keyboard access, visible focus, semantic HTML,
+  labels, accessible errors, sufficient contrast, ≥ 44 px touch targets, and no
+  colour-only meaning.
+- Respect `prefers-reduced-motion` and `prefers-color-scheme`.
+
+## 13. Performance requirements
+
+- Lightweight CSS/JS. No heavy frontend frameworks or unnecessary dependencies. No
+  layout shift, excessive animation or 3D.
+- Server-rendered Blade/PHP pages. Self-hosted assets that offline mode needs.
+  Lazy-loaded nonessential media.
+- POS interactions stay instant on cached data. Queries are indexed and paginated.
+  No N+1 queries in Eloquent.
+
+## 14. Testing and acceptance requirements
+
+Existing checks (run from the project root; CLI tests use the database in `.env`, so
+only local/test databases):
+
+```powershell
+C:\xampp\php\php.exe scripts\lint.php
+C:\xampp\php\php.exe scripts\verify-case-sensitive-paths.php
+C:\xampp\php\php.exe tests\render.php
+C:\xampp\php\php.exe tests\console_login_test.php
+C:\xampp\php\php.exe tests\cross_tenant_test.php
+C:\xampp\php\php.exe tests\other_feature_test.php
+C:\xampp\php\php.exe tests\acceptance.php
+```
+
+- The login test file is `console_login_test.php` (lowercase on disk).
+- `tests/browser/offline.spec.js` is a Node script (`node offline.spec.js` after
+  `npm install playwright mysql2`), not a `@playwright/test` file. Its `BASE` URL still
+  points to `/bssbms3modn`.
+- CI (`.github/workflows/quality.yml`) runs only path checks and lint.
+
+Acceptance for any change: the relevant existing tests still pass. New behaviour has
+tests (Laravel feature/integration, security, cross-tenant, financial parity, browser,
+responsive and accessibility as applicable). **Report real results only.** Mark each
+test passed, failed or not run, with the reason. Follow the `testing-qa` skill.
+
+## 15. Deployment and cost requirements
+
+- Start with the cheapest reliable setup: **one Linux server** with Nginx, PHP-FPM,
+  MySQL/MariaDB, HTTPS (Let's Encrypt), cron (Laravel scheduler, backups) and
+  **encrypted off-server backups** with a tested restore.
+- Deployments have a rollback plan and a post-deploy verification. **Production
+  deployment and production migrations require explicit owner approval and are run by
+  the owner**; never deploy from this environment.
+- Never expose credentials or secrets: not in the repo, in chat or in logs.
+- Follow the `deployment` skill.
+
+## 16. Documentation standards
+
+- `docs/architecture/` covers the system architecture and decisions (ADRs).
+  `docs/migration/` covers the Laravel migration plan, feature status and parity
+  evidence. `docs/design/` is the design system. `docs/operations/` covers deployment,
+  backup/restore, runbooks and monitoring. Plus the existing `README.md`, `docs/*.md`,
+  `database/ERD.md` and `database/migrations/README.md`.
+- Update the affected documentation in the same change as behaviour, schema, routes,
+  commands, structure or design. Inspect before creating docs and never overwrite
+  existing documentation blindly.
+- Separate verified facts from assumptions and unknowns. Date every audit and decision.
+- Keep this file short: permanent rules here, procedures in skills.
+
+## 17. Owner approval requirements
+
+Explicit owner approval is required before:
+- installing Laravel, Composer/npm packages or upgrading PHP/MariaDB;
+- any schema change, migration run, data fix, import, backup restore or seeding;
+- changing business rules, financial calculations, tenant access, authentication or
+  roles;
+- brand and major visual decisions, or switching a feature from legacy to Laravel;
+- commit, push, merge, PR, tag, deployment or production changes;
+- new commercial features (billing, subscriptions, payments).
+
+**Working method for substantial tasks:** inspect → understand → document → plan →
+explain risks → obtain approval → implement one small change → test → review the Git
+diff → update docs → report the results.
+
+## 18. Mandatory read-only first audit
+
+Before any implementation, run a **read-only system audit** (`system-audit` skill)
+covering: Git state and the protected files, architecture, routes and features,
+database schema and migrations, authentication and roles, multi-tenancy, financial logic,
+offline/PWA, existing tests, the current visual interface and design opportunities, a
+Laravel migration plan, hosting and cost, and risks and rollback. It produces an
+evidence-based report in `docs/architecture/` (verified / assumed / unknown) and then
+**stops for owner approval**. No Laravel installation, source changes, database changes,
+migrations, redesign, commits, pushes or deployments during the audit.
+
+## 19. Skills
+
+| Skill | Use for |
+|---|---|
+| `/system-audit` | read-only audits of code, Git, DB, security, tenancy, tests, UI, hosting |
+| `/laravel-migration` | planning and executing an approved, feature-by-feature move to Laravel 13 |
+| `/database-safety` | schema changes, migrations, Laravel baseline, backups, restores, data fixes |
+| `/multi-tenancy-security` | tenant context, membership, scoping, policies, cross-tenant tests |
+| `/business-logic` | stock, units, costs, POS, purchases, cash, payments, debts, expenses, audit |
+| `/offline-pwa` | service worker, IndexedDB, offline queue, sync, idempotency |
+| `/testing-qa` | test planning, execution and honest reporting |
+| `/deployment` | preparing (not executing) affordable production deployment |
+| `/saas-product-design` | any UI/UX, layout, CSS, view, component or design review work |

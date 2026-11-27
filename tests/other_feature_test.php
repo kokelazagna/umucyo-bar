@@ -1,4 +1,5 @@
 <?php
+if (PHP_SAPI !== 'cli') { http_response_code(404); exit; } // S0 safety: command-line only
 define("DEBUG", true);
 // Tests the "Other / New..." option in all four forms (plain POST, no AJAX changes).
 $ck = '/tmp/ck_other.txt'; @unlink($ck);
@@ -13,7 +14,14 @@ function field($page, $name) {
     if (preg_match('/<input[^>]*name="' . $name . '"[^>]*value="([^"]*)"/', $page, $m)) return $m[1];
     return null;
 }
-function db($q) { $c = mysqli_connect('localhost','root','','bar_management_db'); $r = mysqli_query($c, $q); if ($r === true) return [['ok' => 1]]; if ($r instanceof mysqli_result) return mysqli_fetch_all($r, MYSQLI_ASSOC); return [['ok' => 0]]; }
+// The test reads and writes the database directly: only ever a *_test database,
+// and the same one the server under test uses (DB_DATABASE). Never the real one.
+$testDb = (string)(getenv('DB_DATABASE') ?: '');
+if (!preg_match('/_test$/', $testDb)) {
+    fwrite(STDERR, "REFUSED: set DB_DATABASE to a database ending in _test (and start the test server with it).\n");
+    exit(2);
+}
+function db($q) { $c = mysqli_connect('localhost', 'root', '', (string)getenv('DB_DATABASE')); $r = mysqli_query($c, $q); if ($r === true) return [['ok' => 1]]; if ($r instanceof mysqli_result) return mysqli_fetch_all($r, MYSQLI_ASSOC); return [['ok' => 0]]; }
 
 // login as owner (fetch the login page first to get the CSRF token)
 [, $page] = req('http://127.0.0.1:8132/auth/login', $ck);

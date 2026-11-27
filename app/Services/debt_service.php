@@ -28,15 +28,15 @@ function pay_customer_debt(int $customerId, float $amount, string $method, ?stri
 
     db_begin($conn);
     try {
-        $customerResult = executeQuery('SELECT * FROM customers WHERE id = ? FOR UPDATE', [$customerId], $conn);
+        $customerResult = executeQuery('SELECT * FROM customers WHERE id = ? AND organization_id = ? FOR UPDATE', [$customerId, current_organization_id()], $conn);
         if (!$customerResult['success'] || empty($customerResult['data'])) {
             throw new RuntimeException('Customer not found.');
         }
         $customer = $customerResult['data'][0];
 
         $debts = executeQuery(
-            "SELECT * FROM customer_debts WHERE customer_id = ? AND status IN ('open', 'partial') ORDER BY id FOR UPDATE",
-            [$customerId],
+            "SELECT * FROM customer_debts WHERE customer_id = ? AND organization_id = ? AND status IN ('open', 'partial') ORDER BY id FOR UPDATE",
+            [$customerId, current_organization_id()],
             $conn
         );
 
@@ -67,18 +67,18 @@ function pay_customer_debt(int $customerId, float $amount, string $method, ?stri
                 $newBal = 0.0;
             }
             executeQuery(
-                'UPDATE customer_debts SET paid_amount = ?, balance = ?, status = ? WHERE id = ?',
-                [$newPaid, $newBal, $status, $d['id']],
+                'UPDATE customer_debts SET paid_amount = ?, balance = ?, status = ? WHERE id = ? AND organization_id = ?',
+                [$newPaid, $newBal, $status, $d['id'], current_organization_id()],
                 $conn
             );
             $left = round($left - $pay, 2);
         }
 
         $payment = executeQuery(
-            'INSERT INTO debt_payments (customer_id, customer_debt_id, cash_session_id, amount, method, reference, received_by, notes)
-             VALUES (?, NULL, ?, ?, ?, ?, ?, ?)',
+            'INSERT INTO debt_payments (organization_id, customer_id, customer_debt_id, cash_session_id, amount, method, reference, received_by, notes)
+             VALUES (?, ?, NULL, ?, ?, ?, ?, ?, ?)',
             [
-                $customerId, $session ? $session['id'] : null, $amount, $method,
+                current_organization_id(), $customerId, $session ? $session['id'] : null, $amount, $method,
                 ($reference !== null && $reference !== '') ? $reference : null, $userId,
                 ($notes !== null && $notes !== '') ? $notes : null,
             ],

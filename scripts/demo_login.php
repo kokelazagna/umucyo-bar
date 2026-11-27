@@ -1,4 +1,5 @@
 <?php
+if (PHP_SAPI !== 'cli') { http_response_code(404); exit; } // S0 safety: command-line only
 
 /**
  * Demo login: shows that the admin/Admin@123 credentials work today.

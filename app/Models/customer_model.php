@@ -47,11 +47,13 @@ function find_customer(int $id, $conn)
 }
 
 // CUS-0001, CUS-0002, ...
+// The sequence is global on purpose: customer_code is still UNIQUE across all
+// organizations until migration 003 (stage S2) makes it per organization (N5).
 function next_customer_code($conn): string
 {
     $query = "SELECT COALESCE(MAX(CAST(SUBSTRING(customer_code, 5) AS UNSIGNED)), 0) + 1 AS next_no
-           FROM customers WHERE customer_code LIKE 'CUS-%' AND organization_id = ?";
-    $result = executeQuery($query, [customer_tenant_id()], $conn);
+           FROM customers WHERE customer_code LIKE 'CUS-%'";
+    $result = executeQuery($query, null, $conn);
     $n = (int)($result['data'][0]['next_no'] ?? 1);
     return 'CUS-' . str_pad((string)$n, 4, '0', STR_PAD_LEFT);
 }
@@ -84,8 +86,8 @@ function get_customer_debts(int $id, int $page, int $perPage, $conn)
 {
     $query = 'SELECT d.*, s.receipt_no, s.sale_date
            FROM customer_debts d JOIN sales s ON s.id = d.sale_id
-          WHERE d.customer_id = ? ORDER BY d.id';
-    return paged_query($query, [$id], $page, $perPage, $conn);
+          WHERE d.customer_id = ? AND d.organization_id = ? ORDER BY d.id';
+    return paged_query($query, [$id, customer_tenant_id()], $page, $perPage, $conn);
 }
 
 // Repayments made by one customer (paginated - statement table 2).
@@ -93,16 +95,16 @@ function get_customer_payments(int $id, int $page, int $perPage, $conn)
 {
     $query = 'SELECT p.*, u.full_name AS received_name
            FROM debt_payments p LEFT JOIN users u ON u.id = p.received_by
-          WHERE p.customer_id = ? ORDER BY p.id';
-    return paged_query($query, [$id], $page, $perPage, $conn);
+          WHERE p.customer_id = ? AND p.organization_id = ? ORDER BY p.id';
+    return paged_query($query, [$id, customer_tenant_id()], $page, $perPage, $conn);
 }
 
 // The latest sales of one customer (paginated - statement table 3).
 function get_customer_sales(int $id, int $page, int $perPage, $conn)
 {
     $query = 'SELECT id, receipt_no, sale_date, total_amount, amount_paid, credit_amount, status
-           FROM sales WHERE customer_id = ? ORDER BY id DESC';
-    return paged_query($query, [$id], $page, $perPage, $conn);
+           FROM sales WHERE customer_id = ? AND organization_id = ? ORDER BY id DESC';
+    return paged_query($query, [$id, customer_tenant_id()], $page, $perPage, $conn);
 }
 
 // Finds a customer by exact name (case-insensitive); used by the

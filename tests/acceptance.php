@@ -1,4 +1,5 @@
 <?php
+if (PHP_SAPI !== 'cli') { http_response_code(404); exit; } // S0 safety: command-line only
 // ---------------------------------------------------------------------------
 // Acceptance test for the v2.1 floor operations.
 // Run from the project folder:   php tests/acceptance.php
@@ -83,6 +84,13 @@ $saleIds = [];
 $createdCash = false;
 $cashSessionId = 0;
 $userId = 1;
+// Act like a logged-in request (S1 tenancy): every query is limited to the
+// session's organization, so the test runs as user 1 in user 1's organization.
+$_SESSION['user'] = [
+    'id' => $userId, 'full_name' => 'Acceptance test', 'username' => 'acceptance', 'role' => 'owner',
+    'organization_id' => (int)(db_all('SELECT organization_id FROM users WHERE id = ?', [$userId])[0]['organization_id'] ?? 0),
+    'organization_name' => '',
+];
 
 $productId = 0;
 $baseUnitId = 0;
