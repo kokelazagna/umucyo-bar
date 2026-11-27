@@ -1,127 +1,230 @@
 # Umucyo Bar - BSSBMS (Bar Stock, Sales and Business Management System)
 
-Plain PHP, written with **functions only** (no classes, no framework), arranged in the
-same MVC structure as the ILMS project: a single `route.php` front controller,
-`app/controllers`, `app/models`, `app/services`, `app/validators`, `app/helpers`,
-`app/middleware` and `app/views`.
+Plain PHP, written with **functions only** (no classes, no framework, no ORM, no build
+step), arranged in the same MVC style as the ILMS project: a single `route.php` front
+controller, `app/controllers`, `app/models`, `app/services`, `app/validators`,
+`app/helpers`, `app/middleware` and `app/views`.
+
+## Run it (any PHP 8.2+ stack)
+
+1. Copy `app/config/connection.php` style: create a `.env` from `.env.example` and set
+   `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`.
+2. In MySQL create the database (utf8mb4):
+   ```sql
+   CREATE DATABASE bar_management_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+   ```
+3. Import `database/schema.sql`, then `database/seed.sql`.
+4. Start the PHP built-in server from the project folder:
+   ```bash
+   php -S localhost:8000 -t . dev_router.php
+   ```
+   or put the folder under your Apache/Nginx document root.
+5. Open `http://localhost:8000/`.
+
+Default database: `bar_management_db`, user `root`, empty password.
 
 ## Run it (WAMP)
 
 1. Copy the `bssbms3mod` folder to `C:\wamp64\www\`.
 2. In phpMyAdmin run `database/schema.sql`, then `database/seed.sql`.
-3. Check `app/config/connection.php` (default WAMP: user `root`, empty password,
-   database `bar_management_db`).
-4. Open `http://localhost/bssbms3mod/` (the root `.htaccess` sends every address to
+3. Open `http://localhost/bssbms3mod/` (the root `.htaccess` sends every address to
    `route.php`, like ILMS does).
 
-Sample accounts (password for all: `Admin@123`, change it!):
-`admin` (owner), `manager`, `cashier`, `stock`.
+## Log in
+
+Default accounts (password for all three is `Admin@123`, change it!):
+
+| Username | Role | What they can do |
+|---|---|---|
+| `admin` | owner | full access |
+| `manager` | manager | products, purchases, sales, reports, expenses, cash, customers, settings |
+| `cashier` | cashier | POS sales, payments, cash session, customers |
+| `stock` | stock_manager | products, categories, purchases, stock, stock reports |
+
 You can sign in with the username **or** the email.
-
-## Folder map (same layout as ILMS)
-
-```
-route.php               every request enters here (front controller): ?url=module/action
-.htaccess               rewrites every pretty address to route.php
-app/config/connection.php   the one MySQL connection ($conn, mysqli)
-app/controllers/        one file per module, e.g. product_controller.php with
-                        handleProductRequest($action, $data, $conn)
-app/models/             database queries only: search_products(), find_customer() ...
-app/services/           business rules that change stock or money, in a transaction:
-                        create_sale(), confirm_purchase(), close_cash_session() ...
-app/validators/         form validation rules only
-app/helpers/            php_helper.php (executeQuery, transactions) and
-                        app_helper.php (url, e, render, input readers), xlsx_helper.php
-app/middleware/auth.php session, flash messages, CSRF, login state and roles
-app/views/              the HTML of each page (layouts/ and partials/ are shared parts)
-public/assets/          css, js, video
-database/               schema.sql, seed.sql, erd.png / erd.svg (diagram), ERD.md
-docs/                   DEMO_SCRIPT.md (the 17 steps) and TESTING_CHECKLIST.md
-storage/backups/        safety copies made before a restore (created automatically)
-```
-
-`app/helpers/xlsx_helper.php` builds Excel files, `app/models/report_model.php` holds the
-report queries with `app/services/report_service.php` assembling them, and
-`app/services/backup_service.php` makes and restores database backups.
 
 ## How a request travels
 
 ```
-browser -> route.php  (the .htaccess rewrote /product/store to route.php?url=product/store)
-   1. reads the module and the action from the address
-   2. checks login, account status and the CSRF token (middleware/auth.php)
-   3. loads app/controllers/{module}_controller.php and calls
-      handle{Module}Request($action, $data, $conn)
-          controller: checks the roles, reads the form, validates it
-          -> validator: the form rules (app/validators)
-          -> service: the business rules, in ONE transaction (app/services)
-          -> model: the database queries (app/models, only database data)
-          -> render('products/index', [...])  shows the view inside layouts/main.php
+browser -> route.php
+  1. reads the module and the action from the address (?url=module/action)
+  2. checks login, account status and the CSRF token (app/Middleware/auth.php)
+  3. re-reads the account on every request; a deactivated user is logged out
+  4. tenant guard: a logged-in user always operates inside exactly one active
+     organization (app/Helpers/tenant_context.php)
+  5. loads app/Controllers/{module}_controller.php and calls
+     handle{Module}Request($action, $data, $conn)
+        controller: role checks, reads the form, validates it
+        -> validator: the form rules (app/validators)
+        -> service: the business rules, in ONE transaction (app/services)
+        -> model: the database queries (app/models, only database data)
+        -> render('view', [...])  shows the view inside layouts/main.php
 ```
 
-## Separation of the layers (same as ILMS)
+## Folder map
+
+```
+route.php               front controller: ?url=module/action
+.htaccess               rewrites every pretty URL to route.php
+dev_router.php          PHP built-in server router (serves static files + route.php)
+composer.json           PHP >= 8.2 only; scripts: lint, check-paths, migrate
+.env.example            copy to .env for database credentials
+database/
+  schema.sql            CREATE DATABASE + all 21 tables
+  seed.sql              roles, users, categories, suppliers, products, customers, floor
+  upgrade-v2.1.sql      premium POS tables (areas, tables, table_sessions, orders...)
+  upgrade-v2.2-offline.sql  offline: sync_log table
+  ERD.md / erd.png / erd.svg
+  migrations/
+    20261115_001_multitenancy_foundation.sql
+    20261115_002_multitenancy_aggregates.sql
+    README.md
+  backup/.gitkeep
+app/
+  config/
+    app.php             env loading, APP_* constants, error handling
+    connection.php      the ONE MySQL connection ($conn)
+  Controllers/          one file per module: handle{Module}Request($action,$data,$conn)
+  Models/               database queries only; returns ['success','error','data','msg']
+  Services/             business rules + transactions (one transaction per workflow)
+  Validators/           form rules only (no SQL, no HTML)
+  Helpers/
+    php_helper.php      executeQuery, paged_query, db_begin/commit/rollback
+    app_helper.php      url, e, render, redirect, pagination
+    tenant_context.php  multi-tenant guards (Phase 2)
+    logger.php          app_log() -> storage/logs/
+    xlsx_helper.php     builds .xlsx in memory (no library needed)
+  Middleware/auth.php   session, flash, CSRF, login, roles
+  Views/                HTML pages; layouts/ and partials/ are shared
+public/assets/          css, js, video, icons, manifest
+storage/                logs, exports, backups
+tests/                  CLI tests + Playwright browser suite
+scripts/                lint, verify-case-sensitive-paths, migrate, demo_login
+docs/
+  DEMO_SCRIPT.md        the 17-step demonstration
+  OFFLINE_MODE.md       how offline selling and sync work
+  TESTING_CHECKLIST.md  the acceptance tick list
+```
+
+## Separation of the layers
 
 | Layer | Folder | Contains | Never contains |
 |-------|--------|----------|----------------|
-| Controller | app/controllers | reads the form, role checks, flash messages, which view to show | SQL, business rules, HTML |
-| Validator | app/validators | the form rules (returns a list of errors) | SQL, HTML |
-| Service | app/services | business rules, transactions, stock and money changes | HTML, echoing |
-| Model | app/models | database queries only (through executeQuery) | rules, HTML |
-| View | app/views | HTML only (front end) | SQL |
+| Controller | `app/Controllers` | reads the form, role checks, flash messages, which view to show | SQL, business rules, HTML |
+| Validator | `app/Validators` | the form rules (returns a list of errors) | SQL, HTML |
+| Service | `app/Services` | business rules, transactions, stock and money changes | HTML, echoing |
+| Model | `app/Models` | database queries only (through executeQuery) | rules, HTML |
+| View | `app/Views` | HTML only (front end) | SQL |
 
-The one AJAX endpoint of the application (the POS checkout, answered with JSON by
-`pos/checkout`) works exactly as before.
-
-## Naming rules (so you can guess a function name)
+## Naming rules
 
 | Kind | Style | Examples |
-|------|-------|---------|
-| Controller file | `{module}_controller.php` with `handle{Module}Request` | `product_controller.php`, `handleProductRequest` |
-| Model file | `{module}_model.php` | `product_model.php`, `sale_model.php` |
-| Service file | `{module}_service.php` | `sale_service.php`, `table_service.php` |
-| Validator file | `{module}_validator.php` | `product_validator.php` |
-| Model (query) | `verb_noun` | `search_products`, `find_customer`, `create_user`, `set_product_status` |
+|------|-------|----------|
+| Controller | `{module}_controller.php` with `handle{Module}Request` | `product_controller.php`, `handleProductRequest` |
+| Model | `{module}_model.php` | `product_model.php`, `sale_model.php` |
+| Service | `{module}_service.php` | `sale_service.php`, `table_service.php` |
+| Validator | `{module}_validator.php` | `product_validator.php` |
+| Query | `verb_noun` | `search_products`, `find_customer`, `create_user` |
 | Service (rules) | `verb_noun` | `create_sale`, `cancel_purchase`, `deposit_cash` |
 | Helpers | short and clear | `url`, `e`, `flash`, `render`, `has_role`, `csrf_field`, `executeQuery` |
 
-Every model and service function receives the connection `$conn` and every database
-query returns the same shape:
-`['success' => bool, 'error' => bool, 'data' => mixed, 'msg' => string]`.
+Every model and service function receives `$conn`, and every database query returns the
+same shape: `['success' => bool, 'error' => bool, 'data' => mixed, 'msg' => string]`.
 
 ## Offline mode (v2.2)
 
-The bar keeps working when the internet or server connection drops, and everything
-syncs safely when the connection returns. In short:
+The bar keeps working when the internet drops, and everything syncs safely when it returns:
 
-- The app is installable and offline-capable: `public/sw.js` (service worker,
-  served at the project root by a `.htaccess` rewrite so its scope covers the whole
-  app) plus `public/manifest.webmanifest`. The app shell and visited pages are
-  cached; the data the screens need (products, units and prices, categories,
-  customers with limits and debts, the open cash session, expense categories) is
-  cached in IndexedDB and refreshed from `sync/data` on every page load.
-- A status bar at the bottom of every page shows Online / Offline / Syncing /
-  "N waiting to sync", and a **Needs attention** panel lists every action the
-  server rejected, with the reason and a Retry / Discard button. Nothing is lost
-  silently.
-- While offline you can still: sell at the POS (cash and Mobile Money only, walk-in
-  customer only), add draft drinks to a table tab, confirm a served round, take a
-  tab payment (cash / Mobile Money) and record expenses (cash / Mobile Money).
-  Everything else is clearly marked **online only** (users, cash session close and
-  movements, sale cancellation, purchases, stock adjustments, credit sales, debt
-  payments, bank payments) and is disabled while offline.
-- Every queued action gets a unique idempotency key. When the connection returns,
-  the queue is sent in order to `sync/push`, where the SERVER stays the authority:
-  it re-checks stock, prices, the cash session, roles and CSRF using the same
-  business functions as online, then answers accepted or rejected with a reason.
-  A retry can never create a duplicate sale or payment (UNIQUE `sync_log.client_id`).
-- If a session or token expires during sync, the app asks you to sign in again and
-  then continues syncing automatically. If stock is no longer enough at sync time,
-  that action is rejected with a clear message - stock can never go below zero.
-- No passwords are ever stored offline. Logging out clears the cached data and the
-  queue (with a warning when unsynced items exist). Every synced action is audited.
+- The app is installable and offline-capable: `public/sw.js` (served at the project root
+  by `.htaccess` so its scope covers the whole app) plus `public/manifest.webmanifest`.
+  The app shell and visited pages are cached; the data the screens need (products with
+  units and prices, categories, customers with limits and debts, the open cash session,
+  expense categories) is cached in IndexedDB and refreshed from `sync/data` on every page
+  load.
+- A status bar at the bottom of every page shows **Online / Offline / Syncing / N
+  waiting to sync**, and a **Needs attention** panel lists every action the server
+  rejected, with the reason and a Retry / Discard button. Nothing is lost silently.
+- While offline you can sell at the POS (cash and Mobile Money only, walk-in customer
+  only), add draft drinks to a table tab, confirm a served round, take a tab payment (cash
+  / Mobile Money) and record expenses (cash / Mobile Money). Everything else is clearly
+  marked **online only** and is disabled.
+- Every queued action carries a unique idempotency key. When the connection returns, the
+  queue is sent in order to `sync/push`, where the server stays the authority: it
+  re-checks stock, prices, the cash session, roles and CSRF using the same business
+  functions as online, then answers accepted or rejected with a reason. A retry can never
+  duplicate a sale or payment (UNIQUE `sync_log.client_id`).
+- If a session or token expires during sync, the app asks you to sign in again and then
+  continues automatically. If stock is no longer enough at sync time, that action is
+  rejected with a clear message - stock can never go below zero.
+- No passwords are ever stored offline. Logging out clears the cached data and the queue
+  (with a warning when unsynced items exist). Every synced action is audited.
 
-Details and diagrams: `docs/OFFLINE_MODE.md`. To apply on an existing database run
-`database/upgrade-v2.2-offline.sql` once (adds the `sync_log` table).
+Details and diagrams: `docs/OFFLINE_MODE.md`.
+To apply on an existing database run `database/upgrade-v2.2-offline.sql` once (adds the
+`sync_log` table).
 
-Automated offline tests (Playwright): see `tests/offline.spec.js` and
+Automated offline tests (Playwright): `tests/browser/offline.spec.js`; manual checklist:
 `docs/TESTING_CHECKLIST.md`.
+
+## Database: 21 tables, 38 foreign keys
+
+See `database/ERD.md` (also `erd.png` and `erd.svg` for printing).
+
+The most important relationships:
+
+| Relationship | One side (parent) | Many side (foreign key) |
+|---|---|---|
+| One category has many products | `categories` | `products.category_id` |
+| One supplier has many purchases | `suppliers` | `purchases.supplier_id` |
+| One purchase has many purchase items | `purchases` | `purchase_items.purchase_id` |
+| One product appears in many purchase items | `products` | `purchase_items.product_id` |
+| One customer has many sales | `customers` | `sales.customer_id` |
+| One sale has many sale items | `sales` | `sale_items.sale_id` |
+| One product appears in many sale items | `products` | `sale_items.product_id` |
+| One sale can have multiple payments (split payments) | `sales` | `payments.sale_id` |
+| One customer can have multiple debt payments | `customers` | `debt_payments.customer_id` |
+| One product has many stock movements | `products` | `stock_movements.product_id` |
+| One user records many transactions | `users` | `sales.sold_by` |
+
+Design decisions worth knowing:
+
+- Stock is stored in the **base unit** (`bottle` or `can`). `product_units.conversion_factor`
+  converts crates and packs (1 crate = 20 bottles), so selling 7 bottles from 1 crate leaves 13.
+- `sale_items.unit_cost` copies the weighted average cost **at the moment of the sale**, so
+  profit stays correct when prices change later.
+- `stock_movements` records every change of stock (purchase, sale, cancellation, adjustment)
+  with the balance after it.
+- `cash_transactions` records every cash movement of a `cash_sessions` row, which is how the
+  daily cash reconciliation is calculated.
+- Credit is tracked separately from cash: `sales.credit_amount` -> `customer_debts` ->
+  `debt_payments`.
+- Every table that records an action stores the responsible user (`created_by`, `sold_by`,
+  `recorded_by`, ...) and `audit_logs` keeps the history of sensitive operations.
+- All tables use `ON DELETE RESTRICT` (financial records can never be deleted by accident);
+  `audit_logs.user_id` is `SET NULL`.
+
+Multi-tenant foundation (Phase 2): every business table is owned by an organization via
+`organization_id` (NOT NULL + FK + tenant-scoped unique index). The tenant context file
+`app/Helpers/tenant_context.php` derives the active organization from the authenticated
+user, enforces that it is active, that the user belongs to it, and that no other
+organization's rows can be touched by the request.
+
+## Development
+
+```bash
+composer lint        # php -l on every PHP file
+composer check-paths
+composer migrate     # apply pending database migrations
+```
+
+CLI tests:
+```bash
+php tests/render.php            # render every screen through the real front controller
+php tests/Console_login_test.php
+php tests/cross_tenant_test.php
+php tests/other_feature_test.php
+php tests/acceptance.php        # floor / sale cycle through service functions
+```
+
+The full checklist and manual acceptance script: `docs/TESTING_CHECKLIST.md`
+and `docs/DEMO_SCRIPT.md`.
