@@ -237,6 +237,30 @@ function organization_session(): array
 }
 
 /**
+ * Returns the current organization id, matching the product/customer tenant
+ * helpers used by the remaining entity models.
+ */
+function category_tenant_id(): int
+{
+    return function_exists('current_organization_id') ? (int)(current_organization_id() ?? 0) : 0;
+}
+
+function purchase_tenant_id(): int
+{
+    return function_exists('current_organization_id') ? (int)(current_organization_id() ?? 0) : 0;
+}
+
+function supplier_tenant_id(): int
+{
+    return function_exists('current_organization_id') ? (int)(current_organization_id() ?? 0) : 0;
+}
+
+function expense_tenant_id(): int
+{
+    return function_exists('current_organization_id') ? (int)(current_organization_id() ?? 0) : 0;
+}
+
+/**
  * Sanitizes an organization id for use in logging/links.
  */
 function safe_organization_id(int $organizationId): string

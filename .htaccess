@@ -2,6 +2,10 @@
 DirectoryIndex route.php
 
 RewriteEngine On
+# Project root for relative RewriteRules: this .htaccess lives in the umucyo-bar
+# project folder, so that route.php, public/ and manifest.webmanifest resolve
+# correctly no matter which Apache DocumentRoot Apache serves the site from.
+RewriteBase /umucyo-bar
 
 # Disable directory listing
 Options -Indexes

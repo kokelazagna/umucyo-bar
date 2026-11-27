@@ -111,8 +111,7 @@ function sync_login($conn): bool
         return false;
     }
     $row = get_user_role_status($conn, $id);
-    if (!$row['success'] || empty($row['data']) || $row['data'][0]['uStatus'] !== 'active'
-        || $row['data'][0]['organizationStatus'] !== 'active') {
+    if (!$row['success'] || empty($row['data']) || $row['data'][0]['uStatus'] !== 'active') {
         logout_user();
         return false;
     }

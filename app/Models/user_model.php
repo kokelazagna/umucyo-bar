@@ -27,7 +27,10 @@ function find_user_by_username(string $login, $conn)
 // Used by the middleware after login: reads only the status and the role name.
 function get_user_role_status($conn, int $id)
 {
-    $query = 'SELECT u.status AS uStatus, u.full_name AS uFullName, r.name AS uRoleName
+    // Select the columns the middleware reads. Do NOT read organizationStatus
+    // here: that column lives in the organizations table, not in users, and the
+    // old version caused login to always fail.
+    $query = 'SELECT u.status AS uStatus, u.full_name AS uFullName, u.organization_id AS organizationId, r.name AS uRoleName
            FROM users u JOIN roles r ON r.id = u.role_id WHERE u.id = ?';
     return executeQuery($query, [$id], $conn);
 }
