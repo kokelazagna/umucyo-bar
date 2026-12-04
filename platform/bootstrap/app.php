@@ -1,6 +1,9 @@
 <?php
 
+use App\Http\Middleware\EnsureActiveMembership;
+use App\Http\Middleware\EnsureActivePlatformAdmin;
 use App\Http\Middleware\SecurityHeaders;
+use App\Http\Middleware\SetTenantContext;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -21,8 +24,11 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->throttleApi();
         // Security headers on every response.
         $middleware->append(SecurityHeaders::class);
-        // No login page exists until B3: unauthenticated requests get a 401
-        // (JSON on the API) instead of a redirect to a missing `login` route.
+        // B3: tenant endpoints = active membership + tenant context (session only).
+        $middleware->appendToGroup('tenant', [EnsureActiveMembership::class, SetTenantContext::class]);
+        $middleware->alias(['platform.active' => EnsureActivePlatformAdmin::class]);
+        // The API has no login page: unauthenticated requests get a 401 JSON
+        // instead of a redirect to a `login` route.
         $middleware->redirectGuestsTo(fn (Request $request) => null);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

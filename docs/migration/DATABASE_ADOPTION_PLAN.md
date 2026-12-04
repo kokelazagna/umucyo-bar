@@ -161,3 +161,18 @@ server setting, and that choice is itself part of the review.
 **Implemented 2026-12-04 (B1.1):** `platform/config/database.php` sets `strict => false`
 with `modes` = the server's `NO_ZERO_IN_DATE,NO_ZERO_DATE,NO_ENGINE_SUBSTITUTION`, and
 `timezone => +02:00`. A test asserts that the session `sql_mode` equals the server's.
+
+## 7. Laravel-owned tables after the baseline (B3, 2026-12-04, P-018)
+
+Applied **only to the copies** (`umucyo_laravel_test`, then `umucyo_dev` after the verified
+backup `C:\umucyo-backups‚6-12-04_b3_pre_umucyo_dev.sql`). The real `bar_management_db`
+does **not** have them; it receives them only at the approved cutover (fresh backup, separate
+approval). `down()` refuses; rollback = leave the tables unused (the legacy app ignores them).
+
+| Migration | Table | Columns / keys | Data |
+|---|---|---|---|
+| `2026_12_04_000001_create_organization_user_table` | `organization_user` | `id`, `organization_id`, `user_id`, `role_id`, `status enum(active,suspended)`, `invited_by`, `joined_at`, timestamps; `UNIQUE(organization_id,user_id)`, index `(user_id,status)`; 4 FKs RESTRICT | Backfilled: one active membership per user from `users.organization_id`/`role_id` (umucyo_dev: 4/4, 0 mismatches [V]). Kept in step by `umucyo:reconcile-memberships` during coexistence |
+| `2026_12_04_000002_create_platform_admins_table` | `platform_admins` | `id`, `full_name`, `username` UNIQUE, `email` UNIQUE, `password_hash`, `status enum(active,disabled)`, `last_login_at`, `created_by` (self-FK RESTRICT), `disabled_at`, timestamps | Empty; first admin only via `umucyo:platform-admin:create` (P-017) |
+
+After B3 the copies have 31 legacy tables + `migrations` + these 2 (81 FKs = 76 legacy + 5).
+`users`, `roles` and every business table are unchanged [V column MD5].

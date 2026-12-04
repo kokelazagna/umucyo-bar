@@ -34,6 +34,7 @@ their IDs for traceability. New proposals start at P-014.
 | D-016 | 2026-11-27 | **Local development only:** the new MariaDB 10.11 (`C:\xamp84`, port 3307) keeps user `root` with an **empty password**, which is acceptable because it listens on `127.0.0.1` only. Laravel's local `.env` uses `root` with an empty password. **Never in production or staging**, which use a dedicated least-privilege user with a strong password (`docs/operations/DEPLOYMENT_PLAN.md` §6) | Owner, chat 2026-11-27 |
 | D-015 | 2026-11-27 | The S0 Safety plan (`docs/migration/S0_SAFETY_PLAN.md`) has been reviewed and **approved** by the owner; implementation is not yet started. A2 still needs explicit approval because it changes the protected `.htaccess` | Owner, environment-prep message |
 | D-014 | 2026-11-27 | **Strict SQL mode may be enabled only after a compatibility review and explicit owner approval** (supersedes P-010's "enable after migration 003") | Owner, S0 review |
+| D-025 | 2026-12-04 | **B3 decisions approved** ("Approve all B3 decisions as recommended, start B3"): P-014…P-018 below as written in `docs/reports/B3_OWNER_DECISIONS_2026-12-04.md`, including the open point *rehash on login: off until the cutover*. B3 implementation started the same day on the copies only. Commit/push not included | Owner, chat |
 
 ## Phase 2 blueprint decisions (approved 2026-11-27 under D-009)
 
@@ -52,3 +53,13 @@ their IDs for traceability. New proposals start at P-014.
 | P-011 | Front-end tooling | Vite + vanilla JS + token-based CSS; **no Tailwind/SPA**; Playwright (+ axe-core) as dev dependencies | `docs/architecture/TARGET_ARCHITECTURE.md` |
 | P-012 | Product scope | Gap-analysis priorities (Essential / Next / Future) | `docs/design/SAAS_PRODUCT_DIRECTION.md` §5 |
 | P-013 | Migration order | S0 → S1 → S2 → E → L0 … L10 (offline sync last), about 62–99 developer-days | `LARAVEL_MIGRATION_PLAN.md` §2 |
+
+## B3 decisions (approved 2026-12-04 under D-025)
+
+| ID | Decision | Approved content | Details |
+|---|---|---|---|
+| P-014 | SQL mode | Until the D-014 strict-mode review is approved, the Laravel connection uses exactly the server `sql_mode` (`strict => false`, explicit modes `NO_ZERO_IN_DATE,NO_ZERO_DATE,NO_ENGINE_SUBSTITUTION`); strictness is enforced in application validation; both apps switch to strict together after the review (planned after B9) | `B3_OWNER_DECISIONS_2026-12-04.md` §3 |
+| P-015 | Test DB conventions | Laravel tests only on `umucyo_laravel_test` (schema dump; `phpunit.xml` forced; `TestCase` refuses non-`_test`); `DatabaseTransactions` + own fixtures, no `RefreshDatabase`; destructive commands prohibited, no seeders in tests; legacy suites only on isolated `*_test` copies with `DB_DATABASE` set; no test touches `bar_management_db` or the 10.4 fallback; test DBs created only from verified dumps, dropping them needs approval | §4 |
+| P-016 | Drivers | `file` sessions, `file` cache, `sync` queue through B8; `database` queue (`jobs`, `job_batches`, `failed_jobs`, one approved additive migration) with the first async work (B9/B11); `database` sessions/cache only if session management or several servers are needed (decided at deployment preparation). Refines `TARGET_ARCHITECTURE.md` | §5 |
+| P-017 | SUPER_ADMIN model | Dedicated `platform_admins` identity with its own credentials and guard `platform`, unrelated to organizations and to `roles`; endpoints under `/api/v1/platform/*` (`auth:platform`, stricter throttling); platform actions run without a tenant context and are audited as platform events; first admin only via an operator artisan command (no seeder, no web sign-up); full DB backup/restore stays an operator CLI/cron operation (P-007). A flag on `users` and a SUPER_ADMIN row in `roles` are rejected | §1, §6 |
+| P-018 | B3 migrations | Additive Laravel migrations on the copies only: M1 `organization_user` (+ idempotent backfill from `users.organization_id`/`role_id`, reconciliation command during coexistence) and M2 `platform_admins` (empty); `umucyo_laravel_test` first, `umucyo_dev` after a verified backup; `down()` refuses, rollback = leave unused; `users`, `roles` and business tables unchanged; the real DB only at the approved cutover with a fresh verified backup and separate approval | §2, §6 |

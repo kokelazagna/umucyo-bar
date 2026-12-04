@@ -319,6 +319,29 @@ CREATE TABLE `orders` (
 /*!40101 SET character_set_client = @saved_cs_client */;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `organization_user` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `organization_id` int(10) unsigned NOT NULL,
+  `user_id` int(10) unsigned NOT NULL,
+  `role_id` int(10) unsigned NOT NULL,
+  `status` enum('active','suspended') NOT NULL DEFAULT 'active',
+  `invited_by` int(10) unsigned DEFAULT NULL,
+  `joined_at` datetime DEFAULT NULL,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_org_user` (`organization_id`,`user_id`),
+  KEY `idx_org_user_user_status` (`user_id`,`status`),
+  KEY `fk_org_user_role` (`role_id`),
+  KEY `fk_org_user_invited_by` (`invited_by`),
+  CONSTRAINT `fk_org_user_invited_by` FOREIGN KEY (`invited_by`) REFERENCES `users` (`id`),
+  CONSTRAINT `fk_org_user_organization` FOREIGN KEY (`organization_id`) REFERENCES `organizations` (`id`),
+  CONSTRAINT `fk_org_user_role` FOREIGN KEY (`role_id`) REFERENCES `roles` (`id`),
+  CONSTRAINT `fk_org_user_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
 CREATE TABLE `organizations` (
   `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
   `name` varchar(150) NOT NULL,
@@ -346,6 +369,28 @@ CREATE TABLE `payments` (
   KEY `idx_payments_date` (`paid_at`),
   CONSTRAINT `fk_payments_sale` FOREIGN KEY (`sale_id`) REFERENCES `sales` (`id`),
   CONSTRAINT `fk_payments_user` FOREIGN KEY (`received_by`) REFERENCES `users` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `platform_admins` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `full_name` varchar(120) NOT NULL,
+  `username` varchar(50) NOT NULL,
+  `email` varchar(120) NOT NULL,
+  `password_hash` varchar(255) NOT NULL,
+  `status` enum('active','disabled') NOT NULL DEFAULT 'active',
+  `last_login_at` datetime DEFAULT NULL,
+  `created_by` int(10) unsigned DEFAULT NULL,
+  `disabled_at` datetime DEFAULT NULL,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_platform_admins_username` (`username`),
+  UNIQUE KEY `uq_platform_admins_email` (`email`),
+  KEY `fk_platform_admins_created_by` (`created_by`),
+  KEY `idx_platform_admins_status` (`status`),
+  CONSTRAINT `fk_platform_admins_created_by` FOREIGN KEY (`created_by`) REFERENCES `platform_admins` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
@@ -723,3 +768,5 @@ CREATE TABLE `users` (
 
 /*M!999999\- enable the sandbox mode */ 
 INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (1,'0001_01_01_000000_adopt_existing_schema',1);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (2,'2026_12_04_000001_create_organization_user_table',2);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (3,'2026_12_04_000002_create_platform_admins_table',2);

@@ -1,6 +1,6 @@
 # Tenancy Architecture
 
-**Status: Proposal (2026-11-27).** Labels: [V] verified · [R] recommendation · [A] assumption.
+**Status: Proposal (2026-11-27); B3 implemented on the copies 2026-12-04** (membership, tenant middleware, role matrix, dedicated SUPER_ADMIN guard; see `docs/reports/B3_IDENTITY_TENANCY_REPORT.md`, P-017 supersedes `is_platform_admin`). Labels: [V] verified · [R] recommendation · [A] assumption.
 
 ## 1. Model
 

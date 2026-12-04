@@ -1,0 +1,49 @@
+<?php
+
+namespace App\Support\Auth;
+
+/**
+ * The role matrix, copied from the legacy `require_role`/`has_role` calls
+ * (app/Controllers/*_controller.php, report_service.php). Roles are held per
+ * membership (P-006). `owner` is always allowed (legacy has_role()).
+ *
+ * Changing an entry changes who may do what: owner approval required
+ * (CLAUDE.md §8, §17).
+ */
+final class Abilities
+{
+    public const OWNER = 'owner';
+
+    /** @var array<string, list<string>> ability => roles besides the owner */
+    public const MAP = [
+        'dashboard.view' => ['manager', 'cashier', 'stock_manager'], // dashboard_controller.php:12
+        'pos.sell' => ['manager', 'cashier'],                        // pos_controller.php:14
+        'sales.view' => ['manager', 'cashier'],                      // sale_controller.php:11
+        'sales.cancel' => ['manager'],                               // sale_controller.php:18
+        'tables.serve' => ['manager', 'cashier'],                    // table_controller.php:42 (open, rounds, serve, settle, close)
+        'tables.manage' => ['manager'],                              // table_controller.php:61-69 (void, transfer, merge)
+        'cash.operate' => ['manager', 'cashier'],                    // cash_controller.php:10 (open, close)
+        'cash.deposit_withdraw' => ['manager'],                      // cash_controller.php:21,24
+        'customers.manage' => ['manager', 'cashier'],                // customer_controller.php:11 (list, store, update, statement)
+        'customers.toggle' => ['manager'],                           // customer_controller.php:24
+        'debts.pay' => ['manager', 'cashier'],                       // debt_controller.php:10
+        'expenses.manage' => ['manager'],                            // expense_controller.php:11
+        'catalog.manage' => ['manager', 'stock_manager'],            // category/product/supplier controllers
+        'purchases.manage' => ['manager', 'stock_manager'],          // purchase_controller.php:16
+        'stock.manage' => ['manager', 'stock_manager'],              // stock_controller.php:12
+        'reports.sales_money' => ['manager'],                        // report_service.php:26 ($manager)
+        'reports.stock' => ['manager', 'stock_manager'],             // report_service.php:27 ($stock)
+        'settings.manage' => ['manager'],                            // settings_controller.php:13
+        'users.manage' => [],                                        // user_controller.php:12 (owner only)
+        'organization.export' => [],                                 // backup_controller.php:10 (owner only; full DB is SUPER_ADMIN, D-010)
+    ];
+
+    public static function allows(?string $role, string $ability): bool
+    {
+        if ($role === null || ! array_key_exists($ability, self::MAP)) {
+            return false; // unknown abilities are denied
+        }
+
+        return $role === self::OWNER || in_array($role, self::MAP[$ability], true);
+    }
+}

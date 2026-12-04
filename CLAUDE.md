@@ -45,12 +45,14 @@ Repository: `https://github.com/kokelazagna/umucyo-bar.git`. Local root:
   or check scripts in `database/migrations/`; they live in `database/migrations_pending/`.
 - Paths are case-sensitive on Linux; `scripts/verify-case-sensitive-paths.php` must pass.
 
-**Laravel 13 foundation (B1, committed `1766408`) + B2 models (2026-12-04, committed, not pushed):**
-`platform/` holds the skeleton, Sanctum, `/api/v1/health`, the schema baseline, DB safety
-guards, and 30 Eloquent models with tenant scoping and ledger guards. It runs **only** on the
-copies `umucyo_dev` / `umucyo_laravel_test` (3307), is web-denied (`platform/.htaccess`), and
-has **no login, Policies or business routes yet** (B3+). Never assume more exists.
-See `docs/reports/B2_B12_EXECUTION_MAP.md` and `docs/reports/B2_MODELS_REPORT.md`.
+**Laravel 13 foundation (B1 `1766408`) + B2 models (`05d29fc`, not pushed) + B3 identity &
+tenancy (2026-12-04, committed, not pushed):** `platform/` holds the skeleton, Sanctum, the schema baseline,
+DB safety guards, 32 Eloquent models with tenant scoping and ledger guards, session login
+(`/api/v1/auth/*`), membership (`organization_user`), tenant middleware, the role matrix and the
+dedicated SUPER_ADMIN guard (`platform_admins`, P-017). It runs **only** on the copies
+`umucyo_dev` / `umucyo_laravel_test` (3307; the B3 tables exist only there), is web-denied
+(`platform/.htaccess`), and has **no business endpoints yet** (B4+). Never assume more exists.
+See `docs/reports/B2_B12_EXECUTION_MAP.md` and `docs/reports/B3_IDENTITY_TENANCY_REPORT.md`.
 
 ## 3. Approved target architecture
 

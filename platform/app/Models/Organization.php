@@ -31,6 +31,11 @@ class Organization extends BaseModel
         ];
     }
 
+    public function memberships(): HasMany
+    {
+        return $this->hasMany(Membership::class, 'organization_id');
+    }
+
     public function users(): HasMany
     {
         return $this->hasMany(User::class, 'organization_id');

@@ -29,16 +29,21 @@ class FoundationTest extends TestCase
         $this->assertSame('Africa/Kigali', date_default_timezone_get());
     }
 
+    /** Laravel-owned tables added by approved migrations after the baseline (P-018). */
+    private const LARAVEL_TABLES = ['migrations', 'organization_user', 'platform_admins'];
+
     public function test_baseline_adopts_the_full_legacy_schema(): void
     {
         $db = DB::getDatabaseName();
+        $own = "'".implode("','", self::LARAVEL_TABLES)."'";
         $tables = (int) DB::scalar(
-            "SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = ? AND TABLE_TYPE = 'BASE TABLE' AND TABLE_NAME <> 'migrations'",
+            "SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = ? AND TABLE_TYPE = 'BASE TABLE' AND TABLE_NAME NOT IN ({$own})",
             [$db]
         );
-        $fks = (int) DB::scalar('SELECT COUNT(*) FROM information_schema.REFERENTIAL_CONSTRAINTS WHERE CONSTRAINT_SCHEMA = ?', [$db]);
+        $fks = (int) DB::scalar("SELECT COUNT(*) FROM information_schema.REFERENTIAL_CONSTRAINTS WHERE CONSTRAINT_SCHEMA = ? AND TABLE_NAME NOT IN ({$own})", [$db]);
+        $b3Fks = (int) DB::scalar("SELECT COUNT(*) FROM information_schema.REFERENTIAL_CONSTRAINTS WHERE CONSTRAINT_SCHEMA = ? AND TABLE_NAME IN ({$own})", [$db]);
         $orgFks = (int) DB::scalar(
-            "SELECT COUNT(*) FROM information_schema.KEY_COLUMN_USAGE WHERE TABLE_SCHEMA = ? AND COLUMN_NAME = 'organization_id' AND REFERENCED_TABLE_NAME = 'organizations'",
+            "SELECT COUNT(*) FROM information_schema.KEY_COLUMN_USAGE WHERE TABLE_SCHEMA = ? AND COLUMN_NAME = 'organization_id' AND REFERENCED_TABLE_NAME = 'organizations' AND TABLE_NAME NOT IN ({$own})",
             [$db]
         );
         $nullable = DB::select(
@@ -48,11 +53,12 @@ class FoundationTest extends TestCase
 
         $this->assertSame(31, $tables);
         $this->assertSame(76, $fks);
+        $this->assertSame(5, $b3Fks, 'organization_user (4) + platform_admins (1).');
         $this->assertSame(22, $orgFks);
         $this->assertSame(['audit_logs'], array_map(fn ($r) => $r->t, $nullable));
         $this->assertSame(
-            [AdoptBaseline::BASELINE],
-            DB::table('migrations')->pluck('migration')->all()
+            [AdoptBaseline::BASELINE, '2026_12_04_000001_create_organization_user_table', '2026_12_04_000002_create_platform_admins_table'],
+            DB::table('migrations')->orderBy('id')->pluck('migration')->all()
         );
     }
 
@@ -82,7 +88,7 @@ class FoundationTest extends TestCase
         foreach (['migrate:fresh', 'migrate:refresh', 'migrate:reset', 'db:wipe'] as $command) {
             $this->artisan($command, ['--force' => true])->assertFailed();
         }
-        $this->assertSame(32, (int) DB::scalar(
+        $this->assertSame(31 + count(self::LARAVEL_TABLES), (int) DB::scalar(
             'SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = ?',
             [DB::getDatabaseName()]
         ));
@@ -93,7 +99,7 @@ class FoundationTest extends TestCase
         $dump = (string) file_get_contents(database_path('schema/mariadb-schema.sql'));
 
         $this->assertDoesNotMatchRegularExpression('/^DROP /mi', $dump);
-        $this->assertSame(32, substr_count($dump, 'CREATE TABLE'));
+        $this->assertSame(31 + count(self::LARAVEL_TABLES), substr_count($dump, 'CREATE TABLE'));
         $this->assertStringContainsString(AdoptBaseline::BASELINE, $dump);
     }
 

@@ -48,7 +48,7 @@ These rules come from CLAUDE.md, D-019, D-020 and the 2026-12-04 checkpoint.
 | C-1 | `LARAVEL_MIGRATION_PLAN.md` and `FEATURE_PARITY_MATRIX.md` use stages **L0–L10** (P-013: full-stack, module by module) | **D-019 replaces P-013's order**: B0–B12 backend, then F0–F8. L-stage labels are kept only as cross-references below |
 | C-2 | L0 contains the design-system shell and the Laravel → legacy login handoff (P-005) | Shell → F-phases (D-019). The login handoff is a cutover concern (routing, P-004/P-005), **not** a B-phase; B3 builds Sanctum session login on the API only |
 | C-3 | §9 B2 says relationships "matching the **62** FKs" | The live schema has **76 FKs** since migration 003 (D-023, verified B1). B2 must match all 76 |
-| C-4 | Catalog and project structure say **14 reports**; the B9 row says "14 report endpoints" | `tests/legacy_reference_test.php` fingerprints **15** report outputs. **[derived] Open item for B9:** reconcile the list (it may be one report with two outputs). The fingerprint governs parity |
+| C-4 | Catalog and project structure say **14 reports**; the B9 row says "14 report endpoints" | `tests/legacy_reference_test.php` fingerprints **15** report outputs. **Resolved 2026-12-04 (B3 check):** the registry `report_service.php:29-43` has **15** reports (the catalog/structure docs are outdated). B9 ports 15 |
 | C-5 | `TARGET_ARCHITECTURE.md` specifies `database` session/cache/queue drivers; B1 uses `file`/`sync` | Proposal **P-016** (not yet recorded): `file`/`sync` until B3, then `database` drivers via additive migrations. **Owner decision needed before B3** |
 | C-6 | `TESTING_STRATEGY.md` once said `umucyo_test` + `RefreshDatabase` | Corrected in B1.1: `umucyo_laravel_test`, `DatabaseTransactions`, no `RefreshDatabase` (destructive commands are prohibited). Proposal **P-015** is to record this |
 | C-7 | `TENANCY_ARCHITECTURE.md` mentions `is_platform_admin`; D-010 says `SUPER_ADMIN` | D-010 governs ("replaces the earlier `is_platform_admin` wording"). The data model (flag vs. role table) is **not yet decided**: COMPLETE_MIGRATION_STATUS §13 item 7 |
@@ -110,7 +110,7 @@ Legend: **DB** = database changes. "§9" = the binding test column of COMPLETE_M
   - **Blocker:** none. Started 2026-12-04 under the checkpoint instruction "Execution in
     focused batches B2–B6".
 
-### B3 – Identity & tenancy (L-ref: L0)
+### B3 – Identity & tenancy (L-ref: L0) – decisions approved (D-025), implemented on the copies 2026-12-04 (`B3_IDENTITY_TENANCY_REPORT.md`)
 
 - **Scope (§9):** auth (legacy hashes valid), `organization_user` membership (P-006),
   `TenantContext` middleware, Policies, SUPER_ADMIN (D-010), throttling.
@@ -247,7 +247,7 @@ Legend: **DB** = database changes. "§9" = the binding test column of COMPLETE_M
 - **DB:** none expected.
 - **Tests (§9):** each report equals the legacy output on the same data
   (`legacy_report_fingerprint.json`); tenant-scoped.
-- **Blocker:** C-4 (14 vs 15).
+- **Note:** 15 reports (C-4 resolved).
 
 ### B10 – Offline sync API (L-ref: L8)
 

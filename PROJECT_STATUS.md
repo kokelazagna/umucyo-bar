@@ -2,8 +2,8 @@
 
 **Updated:** 2026-12-04 · **Branch:** `phase-4-b1-laravel-foundation` @ `1766408`
 (B1 + B1.1 committed and pushed 2026-12-04 with owner approval; `master` untouched at `5bdf5ce`)
-**Phase:** **B2 models built, tested and committed (not pushed)**; stopped at the B2/B3 boundary for
-owner decisions. Map: `docs/reports/B2_B12_EXECUTION_MAP.md`; report:
+**Phase:** **B3 identity & tenancy built, tested on the copies and committed (not pushed)**, on top of B2
+(`05d29fc`, committed, not pushed). B3 decisions approved (D-025, P-014…P-018). Map: `docs/reports/B2_B12_EXECUTION_MAP.md`; report:
 `docs/reports/B2_MODELS_REPORT.md`. **Next:** owner decisions for B3 (SUPER_ADMIN model,
 B3 migrations + backup, P-014…P-016) and B2 commit approval.
 
@@ -31,8 +31,8 @@ B3 migrations + backup, P-014…P-016) and B2 commit approval.
 | B0 Prerequisites | ✅ done, committed `8ada056` | `B0_PREREQUISITES_REPORT.md` |
 | B1 + B1.1 Foundation | ✅ done, committed and pushed `1766408` | 27 passed / 1 skipped; `B1_1_HARDENING_REPORT.md` |
 | B2 Models | ✅ done, committed (not pushed) | 55 passed / 1 skipped (1 105 assertions); 76/76 FKs, 26/26 enums; schemas unchanged; legacy 92/92; `B2_MODELS_REPORT.md` |
-| B3 Identity & tenancy | ⛔ blocked: owner decisions (SUPER_ADMIN model, B3 migrations + backup, P-014…P-016) | – |
-| B4 Master data API | not started (needs B3) | – |
+| B3 Identity & tenancy | ✅ done on the copies, committed (not pushed) (migrations M1/M2 on `umucyo_laravel_test` + `umucyo_dev` only; real DB at cutover) | 92 passed / 1 skipped; CSRF, cross-tenant, role matrix, platform separation; legacy 92/92; `B3_IDENTITY_TENANCY_REPORT.md` |
+| B4 Master data API | not started (B3 commit, then start approval) | – |
 | B5 Inventory & purchasing | not started | – |
 | B6 Money | not started | – |
 | B7 Sales | not started | – |
@@ -98,3 +98,6 @@ B3 migrations + backup, P-014…P-016) and B2 commit approval.
 | 2026-12-04 | B1 + B1.1 committed (`1766408`) and pushed on approval |
 | 2026-12-04 | Checkpoint: B2–B12 execution map; B2 models built and tested; stopped at the B3 boundary |
 | 2026-12-04 | B2 committed on owner approval ("Commit B2 (no push)"); not pushed |
+| 2026-12-04 | B3 decision preparation (`docs/reports/B3_OWNER_DECISIONS_2026-12-04.md`) |
+| 2026-12-04 | B3 decisions approved (D-025); verified backup of `umucyo_dev`; M1/M2 on the copies; B3 built and tested |
+| 2026-12-04 | B3 committed on owner approval ("Commit B3 (no push)"); not pushed |

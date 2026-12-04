@@ -8,6 +8,7 @@ use App\Support\Database\GuardedBuilder;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 
 /**
@@ -60,6 +61,11 @@ class User extends Authenticatable
     public function getRememberTokenName()
     {
         return '';
+    }
+
+    public function memberships(): HasMany
+    {
+        return $this->hasMany(Membership::class, 'user_id');
     }
 
     public function organization(): BelongsTo

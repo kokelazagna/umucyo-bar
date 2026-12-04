@@ -3,6 +3,9 @@
 namespace App\Providers;
 
 use App\Console\Commands\AdoptBaseline;
+use App\Models\User;
+use App\Support\Auth\Abilities;
+use App\Support\Tenancy\CurrentMembership;
 use App\Support\Tenancy\TenantContext;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Console\Events\CommandFinished;
@@ -12,8 +15,10 @@ use Illuminate\Database\Events\ConnectionEstablished;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
+use Laravel\Sanctum\Sanctum;
 use RuntimeException;
 
 class AppServiceProvider extends ServiceProvider
@@ -41,13 +46,14 @@ class AppServiceProvider extends ServiceProvider
     private const GUARDED_COMMANDS = [
         'migrate', 'migrate:install', 'migrate:rollback', 'migrate:refresh',
         'migrate:reset', 'migrate:fresh', 'db:seed', 'db:wipe', 'schema:dump',
-        'umucyo:adopt-baseline',
+        'umucyo:adopt-baseline', 'umucyo:reconcile-memberships', 'umucyo:platform-admin:create',
     ];
 
     public function register(): void
     {
         // One organization context per request/job; starts empty (fails closed).
         $this->app->scoped(TenantContext::class);
+        $this->app->scoped(CurrentMembership::class);
     }
 
     public function boot(): void
@@ -113,6 +119,22 @@ class AppServiceProvider extends ServiceProvider
         });
 
         // /api/v1 rate limit (SECURITY_ARCHITECTURE §2): per user, else per IP.
+        // D-020: cookie sessions only. Bearer tokens are not issued (no
+        // personal_access_tokens table), so they are never read either.
+        Sanctum::getAccessTokenFromRequestUsing(fn () => null);
+
+        // B3 role matrix: the role comes from the CURRENT membership (per
+        // organization, re-read every request), never from the users row.
+        foreach (array_keys(Abilities::MAP) as $ability) {
+            Gate::define($ability, function (User $user) use ($ability): bool {
+                $membership = CurrentMembership::current()->get();
+
+                return $membership !== null
+                    && (int) $membership->user_id === (int) $user->getKey()
+                    && Abilities::allows(CurrentMembership::current()->role(), $ability);
+            });
+        }
+
         RateLimiter::for('api', fn (Request $request) => Limit::perMinute(60)
             ->by($request->user()?->getAuthIdentifier() ?: $request->ip()));
     }

@@ -1,8 +1,8 @@
 # Umucyo Bar – Laravel platform (`platform/`)
 
 The Laravel 13 backend that will gradually replace the legacy PHP app at the repository
-root (backend first, D-019; architecture D-020). **Status: B1 foundation + B2 models.** It has
-no login, Policies or business routes yet. The legacy app stays the working system and the fallback.
+root (backend first, D-019; architecture D-020). **Status: B1 foundation + B2 models + B3
+identity & tenancy.** It has no business endpoints yet (B4+). The legacy app stays the working system and the fallback.
 
 ## Rules that are enforced in code
 
@@ -49,8 +49,7 @@ approval (CLAUDE.md §6).
 
 ## Not yet done (later stages)
 
-- Laravel-owned tables (sessions, cache, jobs, `organization_user`): B3 onwards.
+- Laravel-owned tables: `organization_user`, `platform_admins` (B3, copies only); `jobs` tables with the first async work (P-016).
 - Models: **done in B2** (30 models, `app/Support/Tenancy`, ledger guards; see `docs/reports/B2_MODELS_REPORT.md`).
-- Authentication against the legacy `users` table: B3. `App\Models\User` already maps the
-  legacy columns (`password_hash`, `full_name`, `status`) since B2.
+- Authentication: **done in B3** (`/api/v1/auth/*`, Sanctum session cookie, legacy hashes, no rehash; platform guard `/api/v1/platform/*`). Operator commands: `umucyo:reconcile-memberships`, `umucyo:platform-admin:create`.
 - Routing between the legacy app and Laravel (P-004).
