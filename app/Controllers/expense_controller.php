@@ -74,6 +74,9 @@ function expense_store($conn): void
         'payment_method' => post_text('payment_method'),
         'expense_date'   => post_text('expense_date'),
     ];
+    if ((int)$d['category_id'] > 0 && !expense_category_in_organization((int)$d['category_id'], $conn)) {
+        $d['category_id'] = 0;   // another organization's category: "Choose an expense category." (P-025)
+    }
     $errors = validate_expense($d);
 
     if (!$errors) {

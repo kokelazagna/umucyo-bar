@@ -205,6 +205,7 @@ try {
         [$orgB, "XTP$sfx", $supB, $today, 7000, 0, 7000, 'draft', $userB]
     );
     $ecatB = fixture('INSERT INTO expense_categories (organization_id, name) VALUES (?, ?)', [$orgB, "XT ExpCat $sfx"]);
+    $ecatA = fixture('INSERT INTO expense_categories (organization_id, name) VALUES (?, ?)', [$orgA, "XT ExpCat A $sfx"]);
     $expB  = fixture(
         'INSERT INTO expenses (organization_id, expense_code, expense_category_id, description, amount, payment_method, expense_date, recorded_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
         [$orgB, "XTE$sfx", $ecatB, 'XT expense', 2500, 'cash', $today, $userB]
@@ -232,6 +233,8 @@ try {
     check('find_purchase() hides org-B purchase', fn () => empty(find_purchase($purB, $conn)['data']));
     check('search_purchases() excludes org-B purchase', fn () => !in_array($purB, ids_in(search_purchases(['q' => '', 'status' => '', 'supplier' => 0, 'from' => '', 'to' => ''], 1, 1000, $conn)), true));
     check('search_expenses() excludes org-B expense', fn () => !in_array($expB, ids_in(search_expenses(['category' => 0, 'from' => '', 'to' => ''], 1, 1000, $conn)), true));
+    check('expense_category_in_organization() refuses an org-B category (P-025)', fn () => !expense_category_in_organization($ecatB, $conn));
+    check('expense_category_in_organization() accepts an own category', fn () => expense_category_in_organization($ecatA, $conn));
     check('search_stock_movements() excludes org-B movement', fn () => !in_array($movB, ids_in(search_stock_movements(['product' => 0, 'type' => '', 'from' => '', 'to' => ''], 1, 1000, $conn)), true));
     check('search_audit_logs() excludes org-B audit row', fn () => !in_array($auditB, ids_in(search_audit_logs(['user' => 0, 'action' => '', 'from' => '', 'to' => ''], 1, 1000, $conn)), true), 'C4');
     check('get_all_users() excludes org-B user', fn () => !in_array($userB, ids_in(get_all_users($conn)), true));

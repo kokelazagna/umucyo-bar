@@ -5,6 +5,7 @@
 
 require_once __DIR__ . '/../Models/stock_model.php';
 require_once __DIR__ . '/../Models/product_model.php';
+require_once __DIR__ . '/../Models/sale_model.php';   // update_product_stock(), used by stock_service (P-019)
 require_once __DIR__ . '/../Services/stock_service.php';
 require_once __DIR__ . '/../validators/stock_validator.php';
 

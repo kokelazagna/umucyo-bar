@@ -11,6 +11,14 @@ function get_expense_categories($conn)
     return executeQuery($query, [expense_tenant_id()], $conn);
 }
 
+// True when the category belongs to the current organization (any status).
+// The online expense form must never link another organization's category (P-025).
+function expense_category_in_organization(int $id, $conn): bool
+{
+    $result = executeQuery('SELECT id FROM expense_categories WHERE id = ? AND organization_id = ?', [$id, expense_tenant_id()], $conn);
+    return $result['success'] && !empty($result['data']);
+}
+
 function find_expense_category(int $id, $conn)
 {
     $query = "SELECT * FROM expense_categories WHERE id = ? AND status = 'active' AND organization_id = ?";

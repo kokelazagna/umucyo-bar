@@ -137,8 +137,9 @@ foreach ($scenario['steps'] as $i => $step) {
     file_put_contents($jobFile, json_encode([
         'user' => ['id' => $users[$step['as']], 'role' => $step['as'], 'organization_id' => $org],
         'module' => $module, 'action' => $action, 'post' => $post,
-        // Legacy defects found in B5 (report §5): the controllers forget these includes.
-        'preload' => $entity === 'stock' ? ['app/Models/sale_model.php'] : ($entity === 'purchase' ? ['app/validators/supplier_validator.php'] : []),
+        // The two missing includes found in B5 (report §5) are fixed in the legacy
+        // controllers since P-019, so no preload is needed any more.
+        'preload' => [],
     ]));
     $cmd = escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg(BASE_PATH . '/tests/parity/legacy_action_runner.php') . ' ' . escapeshellarg($jobFile);
     $output = (string)shell_exec($cmd);

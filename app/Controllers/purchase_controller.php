@@ -11,6 +11,7 @@ require_once __DIR__ . '/../Services/purchase_service.php';
 require_once __DIR__ . '/../Services/supplier_service.php';
 require_once __DIR__ . '/../Services/audit_service.php';
 require_once __DIR__ . '/../validators/purchase_validator.php';
+require_once __DIR__ . '/../validators/supplier_validator.php';   // validate_cancel_reason() (P-019)
 
 function handlePurchaseRequest($action, $data, $conn) {
     require_role(['manager', 'stock_manager']);
