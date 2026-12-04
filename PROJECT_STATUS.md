@@ -1,10 +1,12 @@
 # Project Status – Umucyo Bar BSSBMS
 
-**Updated:** 2026-11-28 · **Branch:** `phase-3-s1-tenant-correctness` @ `8e816e3`
-(pushed early, D-022; B0 work on top is **uncommitted**)
-**Phase:** **B0 prerequisites complete** (backend-first plan, D-019). Pre-commit review:
-`docs/reports/B0_FINAL_PRECOMMIT_REVIEW.md`. **Next:** owner review → commit/push (approval)
-→ B1 Laravel 13 install (approval).
+**Updated:** 2026-12-04 · **Branch:** `phase-3-s1-tenant-correctness` @ `8ada056`
+(B0 committed and pushed 2026-12-04 with owner approval; `master` untouched at `5bdf5ce`)
+**Phase:** **B0 closed; B1 foundation built** (approved 2026-12-04, uncommitted, on branch
+`phase-4-b1-laravel-foundation`). Reports: `docs/reports/PROJECT_CHECKPOINT_2026-12-04.md`,
+`docs/reports/B1_LARAVEL_FOUNDATION_REPORT.md`, `B1_FINAL_REVIEW_2026-12-04.md`,
+`B1_1_HARDENING_REPORT.md`. **Next:** commit B1 + B1.1 (approval) → decisions P-014…P-016 →
+B2 models (approval).
 
 ## Where we are
 
@@ -20,8 +22,8 @@
 | B0 | Done: migration 003 rehearsed and **applied**; MariaDB 10.11 rehearsed and **moved**; new `tests/legacy_reference_test.php` (92 checks) + report fingerprint; test fixes. Report: `docs/reports/B0_PREREQUISITES_REPORT.md` |
 | Environment | XAMPP 8.4.28 in `C:\xamp84` (PHP 8.4.28, Apache 8080/8443, MariaDB 10.11.19 on 3307), `C:\composer\composer84.cmd`, Git long paths. Local DB root with empty password (D-016, dev only) |
 | Design system | Approved 2026-11-27 (`docs/design/`), not implemented (frontend comes after the backend, D-019) |
-| Laravel | **Not installed.** `platform/` does not exist |
-| Commits | `8e816e3` (S0+S1, pushed). B0 changes uncommitted, awaiting approval |
+| Laravel | **B1 foundation built 2026-12-04** (branch `phase-4-b1-laravel-foundation`, uncommitted): Laravel 13.45.0 + Sanctum 4.5 in `platform/` (web-denied), `/api/v1/health`, baseline adopting the legacy schema, DB guards; runs only on `umucyo_dev` / `umucyo_laravel_test`. **B1.1 hardening** done the same day (actual-DB guard, server `sql_mode`, `+02:00`, JSON API errors, security headers, throttle, 30-min session, no Tailwind); **27 tests pass, 1 skipped**. Reports: `docs/reports/B1_LARAVEL_FOUNDATION_REPORT.md`, `B1_FINAL_REVIEW_2026-12-04.md`, `B1_1_HARDENING_REPORT.md` |
+| Commits | `8e816e3` (S0+S1, pushed early, D-022); `8ada056` (B0, 14 files, committed and pushed 2026-12-04 on approval). No merge, no PR |
 
 ## Test status (latest real runs, 2026-11-27, on isolated `*_test` databases)
 
@@ -42,10 +44,11 @@
 
 ## Open items
 
-1. Owner review of the pre-commit report → commit and push B0 (approval).
+1. ~~Commit and push B0~~ – done (`8ada056`, 2026-12-04).
 2. Guards for the three unguarded tests (proposal).
 3. Off-machine encrypted copy of `C:\umucyo-backups` (only on this laptop).
-4. B1: Laravel 13 + Sanctum install in `platform/` (approval).
+4. ~~B1: Laravel 13 + Sanctum install in `platform/`~~ – built 2026-12-04, awaiting review
+   and commit approval. Next: B2 models (approval).
 5. Earlier open items: C5 (SUPER_ADMIN design), migration 004 (drop global unique keys
    after per-organization generators), test-data deletion (D-011), N9 `dev_router.php`,
    S3 test clean-up, dropping isolated `*_test` databases (approval).
@@ -72,3 +75,6 @@
 | 2026-11-27 | B0: migration 003 rehearsed, then **applied to the real DB** (D-023); reference test 92/92 |
 | 2026-11-27 | Real DB **moved to MariaDB 10.11** (D-024); 10.4 copy kept as fallback |
 | 2026-11-28 | B0 reconciliation and pre-commit review |
+| 2026-12-04 | B0 committed (`8ada056`) and pushed on owner approval; checkpoint report |
+| 2026-12-04 | B1 approved and built: Laravel 13 foundation in `platform/` on DB copies only (uncommitted) |
+| 2026-12-04 | B1 final review; B1.1 hardening (owner: "B1.1 before commit"); adoption plan §2 regenerated from the live schema |

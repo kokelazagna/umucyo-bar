@@ -1,0 +1,4 @@
+# B1 safety: the Laravel app in platform/ must never be served through the legacy
+# site. Its own web root (platform/public) is exposed only by an approved routing
+# step later (P-004). This denies everything here: .env, vendor/, storage/, code.
+Require all denied

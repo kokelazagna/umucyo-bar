@@ -1,0 +1,33 @@
+<?php
+
+use App\Http\Middleware\SecurityHeaders;
+use Illuminate\Foundation\Application;
+use Illuminate\Foundation\Configuration\Exceptions;
+use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Request;
+
+return Application::configure(basePath: dirname(__DIR__))
+    ->withRouting(
+        web: __DIR__.'/../routes/web.php',
+        api: __DIR__.'/../routes/api.php',
+        apiPrefix: 'api/v1', // D-020: versioned JSON API
+        commands: __DIR__.'/../routes/console.php',
+        health: '/up',
+    )
+    ->withMiddleware(function (Middleware $middleware): void {
+        // D-020: Sanctum with secure session cookies for the first-party frontend.
+        $middleware->statefulApi();
+        // 60 requests/minute per user or IP on /api/v1 (limiter in AppServiceProvider).
+        $middleware->throttleApi();
+        // Security headers on every response.
+        $middleware->append(SecurityHeaders::class);
+        // No login page exists until B3: unauthenticated requests get a 401
+        // (JSON on the API) instead of a redirect to a missing `login` route.
+        $middleware->redirectGuestsTo(fn (Request $request) => null);
+    })
+    ->withExceptions(function (Exceptions $exceptions): void {
+        // The API always answers JSON, whatever the client's Accept header.
+        $exceptions->shouldRenderJsonWhen(
+            fn (Request $request, Throwable $e): bool => $request->is('api/*') || $request->expectsJson()
+        );
+    })->create();

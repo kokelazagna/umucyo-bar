@@ -45,7 +45,11 @@ Repository: `https://github.com/kokelazagna/umucyo-bar.git`. Local root:
   or check scripts in `database/migrations/`; they live in `database/migrations_pending/`.
 - Paths are case-sensitive on Linux; `scripts/verify-case-sensitive-paths.php` must pass.
 
-**Laravel is not installed.** Never assume Laravel code, routes, models or migrations exist.
+**Laravel 13 foundation only (B1, 2026-12-04):** `platform/` holds the skeleton, Sanctum,
+`/api/v1/health`, the schema baseline and DB safety guards. It runs **only** on the copies
+`umucyo_dev` / `umucyo_laravel_test` (3307), is web-denied (`platform/.htaccess`), and has
+**no business modules, models or routes yet**. Never assume more exists.
+See `docs/reports/B1_LARAVEL_FOUNDATION_REPORT.md`.
 
 ## 3. Approved target architecture
 

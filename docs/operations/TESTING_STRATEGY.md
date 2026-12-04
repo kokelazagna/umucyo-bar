@@ -16,7 +16,9 @@
 | DB | Purpose |
 |---|---|
 | `bar_management_db` | Real local data. **Tests never touch it** |
-| `umucyo_test` | Laravel tests (`.env.testing`), created from the baseline schema. `RefreshDatabase` allowed **only** here, enforced by a guard that checks the DB name |
+| `umucyo_laravel_test` | **Laravel tests (as built in B1, 2026-12-04; replaces the planned `umucyo_test`).** Empty DB loaded from `platform/database/schema/mariadb-schema.sql` by `migrate`. `phpunit.xml` forces it (`force="true"`), and `tests/TestCase.php` refuses any connection whose `SELECT DATABASE()` is not `*_test`. **`RefreshDatabase` is not used**: `migrate:fresh` is prohibited everywhere. Tests create their own fixtures inside `DatabaseTransactions` (pending owner decision P-015, `docs/reports/B1_FINAL_REVIEW_2026-12-04.md` §11) |
+| `umucyo_dev` | Laravel local development copy (restored from a verified dump, baseline adopted). Never used by automated tests |
+| `umucyo_live1011_test` | Isolated copy used by the **legacy** CLI suites (`CLAUDE.md` §14) |
 | `umucyo_parity_legacy` / `umucyo_parity_laravel` | Two identical restores used by the parity harness |
 
 ## 3. Test layers [R]

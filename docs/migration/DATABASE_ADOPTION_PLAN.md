@@ -1,8 +1,9 @@
 # Database Adoption Plan
 
-**Status: Proposal (2026-11-27).** Schema facts come from read-only `information_schema`
-queries on the local `bar_management_db` (MariaDB 10.4.32) [V]. **No change has been
-made.** Every change below requires a verified backup and owner approval
+**Status:** proposal of 2026-11-27, **updated 2026-12-04**. Migration 003 was applied to the
+real database (D-023), the database moved to MariaDB 10.11.19 (D-024), and the Laravel
+baseline was implemented on copies only (B1/B1.1, §5). §2 was regenerated from the live
+schema [V]. Every further change requires a verified backup and owner approval
 (`database-safety`).
 
 ## 1. Principles
@@ -14,44 +15,79 @@ made.** Every change below requires a verified backup and owner approval
 - Never run `migrate:fresh`, `db:wipe`, `DROP TABLE`, `TRUNCATE`, destructive seeders or
   unapproved mass updates.
 
-## 2. Table → model mapping [V schema, R models]
+## 2. Table → model mapping [V live schema 2026-12-04, R models]
 
-| Table | Rows≈ | Org column | FKs (column → table) | Unique keys | Model / relationships |
+> **Regenerated 2026-12-04 (B1.1)** from `information_schema` of the live
+> `bar_management_db` on MariaDB 10.11.19, read-only, **after migration 003**. The
+> 2026-11-27 version (pre-003: nullable `organization_id`, 62 FKs, global-only uniques)
+> is superseded. The model names and relationships to build in B2 follow
+> `docs/reports/B1_FINAL_REVIEW_2026-12-04.md` §10.
+
+Totals [V]:
+- **31 InnoDB tables**, utf8mb4_unicode_ci, and **76 FKs**. All FKs are `RESTRICT`
+  except `audit_logs.user_id` (`SET NULL`).
+- **22 tables** carry `organization_id` with a FK to `organizations`. All are NOT NULL
+  except `audit_logs`.
+- **11 organization-scoped unique keys**, plus **18 global unique keys** that stay until
+  migration 004.
+- No triggers, views, routines or generated columns.
+- **Primary keys:** INT UNSIGNED `id`, except BIGINT for `audit_logs` and `sync_log`.
+  `schema_migrations` uses `migration` varchar as its key.
+- **Money:** `decimal(15,2)`. Columns marked **4dp** are `decimal(15,4)` costs.
+- **Quantities:** always integer base units.
+- **Other column types:** 26 enum columns, 4 `tinyint(1)` flags, and
+  `sync_log.payload` longtext (JSON text).
+
+The "Organization" column below shows `organization_id`. The "Other FKs" column lists
+every non-organization FK (54 + 22 organization FKs = 76).
+
+| Table | Organization | Other FKs (column→table) | Unique keys | Timestamps | Decimal columns |
 |---|---|---|---|---|---|
-| organizations | 2 | – | – | slug | `Organization` hasMany everything |
-| locations | 2 | NOT NULL+FK | organization | (organization_id, code) | `Location` |
-| roles | 4 | – | – | name | `Role` |
-| users | 4 | NOT NULL+FK | organization, role | username, email | `User` belongsTo Organization (default), Role; belongsToMany Organization via `organization_user` (P-006) |
-| categories | 6 | nullable, no FK | – | name **(global)** | `Category` hasMany Product |
-| products | 7 | nullable, no FK | category | product_code, barcode **(global)** | `Product` belongsTo Category; hasMany ProductUnit, StockMovement |
-| product_units | 13 | via product | product | (product_id, unit_name) | `ProductUnit` |
-| product_price_history | 0 | via product | product, unit, changed_by | – | `ProductPriceHistory` |
-| suppliers | 3 | nullable, no FK | – | supplier_code **(global)** | `Supplier` hasMany Purchase |
-| purchases | 0 | nullable, no FK | supplier, created/confirmed/cancelled_by | reference_no **(global)** | `Purchase` hasMany PurchaseItem |
-| purchase_items | 0 | via purchase | purchase, product, unit | – | `PurchaseItem` |
-| stock_adjustments | 0 | nullable, no FK | product, adjusted_by | – | `StockAdjustment` |
-| stock_movements | 0 | nullable, no FK | product, created_by | – | `StockMovement` (append-only) |
-| customers | 3 | nullable, no FK | – | customer_code **(global)** | `Customer` hasMany Sale, CustomerDebt |
-| customer_debts | 0 | NOT NULL+FK | customer, sale | – | `CustomerDebt` hasMany DebtPayment |
-| debt_payments | 0 | NOT NULL+FK | debt, customer, cash_session, received_by | – | `DebtPayment` |
-| cash_sessions | 0 | nullable, no FK | opened_by, closed_by | – | `CashSession` hasMany CashTransaction |
-| cash_transactions | 0 | nullable, no FK | cash_session, recorded_by | – | `CashTransaction` (append-only) |
-| sales | 0 | nullable, no FK | customer, cash_session, table_session, sold/discount/cancelled_by | receipt_no **(global)** | `Sale` hasMany SaleItem, Payment |
-| sale_items | 0 | via sale | sale, product, unit, order_item | – | `SaleItem` |
-| payments | 0 | via sale | sale, received_by | – | `Payment` |
-| expense_categories | 8 | nullable, no FK | – | name **(global)** | `ExpenseCategory` |
-| expenses | 0 | nullable, no FK | category, cash_session, recorded_by | expense_code **(global)** | `Expense` |
-| bar_areas | 154 | nullable, no FK | – | name **(global)** | `BarArea` hasMany BarTable |
-| bar_tables | 162 | via area | area | code **(global)** | `BarTable` hasMany TableSession |
-| table_sessions | 152 | NOT NULL+FK | table, waiter, opened/closed_by | – | `TableSession` hasMany Order; hasOne open Sale |
-| orders | 152 | NOT NULL+FK | table_session, created_by | – | `Order` hasMany OrderItem |
-| order_items | 152 | NOT NULL+FK | order, product, unit, served_by | – | `OrderItem` |
-| sync_log | 0 | NOT NULL+FK | organization | client_id | `SyncLog` |
-| audit_logs | 294 | nullable, no FK | user (SET NULL) | – | `AuditLog` (append-only) |
-| schema_migrations | 2 | – | – | PK migration | legacy runner table (kept) |
+| `audit_logs` | nullable + FK | user_id→users (SET NULL) | – | created_at | – |
+| `bar_areas` | NOT NULL + FK | – | (name); (organization_id,name) | created_at | – |
+| `bar_tables` | – | area_id→bar_areas | (area_id,code); (code) | created_at | – |
+| `cash_sessions` | NOT NULL + FK | closed_by→users, opened_by→users | – | **none** | opening_balance, expected_closing, counted_closing, variance |
+| `cash_transactions` | NOT NULL + FK | cash_session_id→cash_sessions, recorded_by→users | – | created_at | amount |
+| `categories` | NOT NULL + FK | – | (name); (organization_id,name) | created_at, updated_at | – |
+| `customers` | NOT NULL + FK | – | (customer_code); (organization_id,customer_code) | created_at, updated_at | credit_limit, current_debt |
+| `customer_debts` | NOT NULL + FK | customer_id→customers, sale_id→sales | – | created_at, updated_at | original_amount, paid_amount, balance |
+| `debt_payments` | NOT NULL + FK | cash_session_id→cash_sessions, customer_debt_id→customer_debts, customer_id→customers, received_by→users | – | **none** | amount |
+| `expenses` | NOT NULL + FK | cash_session_id→cash_sessions, expense_category_id→expense_categories, recorded_by→users | (expense_code); (organization_id,expense_code) | created_at | amount |
+| `expense_categories` | NOT NULL + FK | – | (name); (organization_id,name) | created_at | – |
+| `locations` | NOT NULL + FK | – | (organization_id,code) | created_at | – |
+| `orders` | NOT NULL + FK | created_by→users, table_session_id→table_sessions | – | created_at | – |
+| `order_items` | NOT NULL + FK | order_id→orders, product_id→products, served_by→users, unit_id→product_units | – | **none** | unit_price_snapshot, unit_cost_snapshot (4dp) |
+| `organizations` | – | – | (slug) | created_at | – |
+| `payments` | – | received_by→users, sale_id→sales | – | **none** | amount |
+| `products` | NOT NULL + FK | category_id→categories | (barcode); (organization_id,barcode); (organization_id,product_code); (product_code) | created_at, updated_at | purchase_price, avg_cost (4dp), selling_price |
+| `product_price_history` | – | changed_by→users, product_id→products, unit_id→product_units | – | **none** | selling_price, previous_price |
+| `product_units` | – | product_id→products | (product_id,unit_name) | created_at | selling_price |
+| `purchases` | NOT NULL + FK | cancelled_by→users, confirmed_by→users, created_by→users, supplier_id→suppliers | (organization_id,reference_no); (reference_no) | created_at, updated_at | total_cost, amount_paid, balance |
+| `purchase_items` | – | product_id→products, purchase_id→purchases, unit_id→product_units | – | **none** | unit_cost, cost_per_base_unit (4dp), total_cost |
+| `roles` | – | – | (name) | created_at | – |
+| `sales` | NOT NULL + FK | cancelled_by→users, cash_session_id→cash_sessions, customer_id→customers, discount_by→users, sold_by→users, table_session_id→table_sessions | (organization_id,receipt_no); (receipt_no) | created_at | subtotal, discount, total_amount, amount_paid, credit_amount |
+| `sale_items` | – | order_item_id→order_items, product_id→products, sale_id→sales, unit_id→product_units | – | **none** | unit_price, unit_cost (4dp), subtotal, cost_total |
+| `schema_migrations` | – | – | – | **none** | – |
+| `stock_adjustments` | NOT NULL + FK | adjusted_by→users, product_id→products | – | created_at | – |
+| `stock_movements` | NOT NULL + FK | created_by→users, product_id→products | – | created_at | unit_cost (4dp) |
+| `suppliers` | NOT NULL + FK | – | (organization_id,supplier_code); (supplier_code) | created_at, updated_at | – |
+| `sync_log` | NOT NULL + FK | – | (client_id) | **none** | – |
+| `table_sessions` | NOT NULL + FK | assigned_waiter_id→users, closed_by→users, opened_by→users, table_id→bar_tables | – | **none** | – |
+| `users` | NOT NULL + FK | role_id→roles | (email); (username) | created_at, updated_at | – |
 
-All 31 tables are InnoDB, utf8mb4_unicode_ci. There are 62 FK constraints (61 RESTRICT,
-1 SET NULL). Row counts are `TABLE_ROWS` estimates.
+**Rules for B2 models (from this inventory):**
+- **Timestamps per model:** `$timestamps = false` where the table has neither column,
+  and `UPDATED_AT = null` where it has only `created_at`. Otherwise Eloquent writes
+  columns that do not exist.
+- **Decimal casts as strings:** `decimal:2` / `decimal:4`, never float. Quantities as
+  `int`.
+- **Legacy names:**
+  - `users.password_hash` (expose it via `getAuthPassword()`, not a `password` column);
+  - `users.full_name`;
+  - `users.status` enum;
+  - receipt and reference codes keep their legacy names.
+- **No migration in B2:** models must not need a schema change. Any proposed column or
+  index is a separate, approved additive migration.
 
 ## 3. Audit issues → resolution
 
@@ -66,7 +102,7 @@ All 31 tables are InnoDB, utf8mb4_unicode_ci. There are 62 FK constraints (61 RE
 | 7 | Test residue (154 areas, 162 tables, 152 sessions/orders) and organization 2 `te2` | Classify in `DATA_MIGRATION_AND_CLEANUP.md`; delete only approved ids after a backup | S3/approval |
 | 8 | Real financial records | Currently **0** sales/purchases/cash/stock/debt/expense rows [V]. Still: never rewrite history; any correction is a new compensating record | always |
 
-## 4. Migration 003 design (legacy runner, not executed)
+## 4. Migration 003 design (legacy runner; applied to the real DB 2026-11-27, D-023)
 
 `database/migrations/20261128_003_tenant_constraints.sql` (date assigned when approved):
 
@@ -88,16 +124,30 @@ All 31 tables are InnoDB, utf8mb4_unicode_ci. There are 62 FK constraints (61 RE
 6. Recovery notes at the top (DDL auto-commits): how to detect partial application and
    resume.
 
-## 5. Laravel baseline
+## 5. Laravel baseline (implemented in B1, 2026-12-04)
 
-1. Restore the post-003 dump into `umucyo_baseline`. Run `php artisan schema:dump` →
-   `platform/database/schema/mysql-schema.sql`.
-2. On existing databases: insert the baseline marker into Laravel's `migrations` table
-   so nothing re-runs. Fresh installs load the dump.
-3. New tables (e.g. `organization_user`, `sessions`, `cache`, `jobs`, `failed_jobs`) are
-   additive Laravel migrations. `down()` never drops data-bearing business tables.
-4. `schema_migrations` stays (legacy history). From L0 on, Laravel migrations are the
-   only runner.
+1. A verified dump of the post-003 real DB was restored into **`umucyo_dev`**.
+   `php artisan umucyo:adopt-baseline` creates Laravel's `migrations` table there and
+   records `0001_01_01_000000_adopt_existing_schema` as run. That migration is a no-op
+   (its `up()` refuses if the legacy tables are missing, and its `down()` always
+   refuses).
+2. `php artisan schema:dump` → `platform/database/schema/mariadb-schema.sql`, holding 31 + 1
+   tables, 76 FKs and the baseline row. `DROP` statements are stripped automatically after
+   every dump.
+3. **`umucyo_laravel_test`** (empty) gets the tables when `migrate` loads the dump. It is
+   byte-identical to `umucyo_dev`.
+4. **Guards:**
+   - `migrate` is refused on a populated DB without the baseline row;
+   - destructive commands are prohibited;
+   - the live DB is refused by its actual connected name.
+
+   The real `bar_management_db` is **not** adopted. Adopting it at cutover needs its own
+   approval.
+5. New tables (`organization_user`, `sessions`, `cache`, `jobs`, `failed_jobs`) are
+   additive Laravel migrations, approved one by one. `down()` never drops data-bearing
+   business tables.
+6. `schema_migrations` stays (legacy history). From cutover on, Laravel migrations are
+   the only runner.
 
 ## 6. SQL mode (D-014)
 
@@ -107,3 +157,7 @@ mode on a test DB) and **explicit owner approval**. Today invalid values are sil
 converted [V]. Laravel's MySQL connection enables strict mode by default
 (`'strict' => true`); until approval, the Laravel connection config must match the
 server setting, and that choice is itself part of the review.
+
+**Implemented 2026-12-04 (B1.1):** `platform/config/database.php` sets `strict => false`
+with `modes` = the server's `NO_ZERO_IN_DATE,NO_ZERO_DATE,NO_ENGINE_SUBSTITUTION`, and
+`timezone => +02:00`. A test asserts that the session `sql_mode` equals the server's.

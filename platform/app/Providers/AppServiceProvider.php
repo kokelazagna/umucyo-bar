@@ -1,0 +1,187 @@
+<?php
+
+namespace App\Providers;
+
+use App\Console\Commands\AdoptBaseline;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Console\Events\CommandFinished;
+use Illuminate\Console\Events\CommandStarting;
+use Illuminate\Database\Events\ConnectionEstablished;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\ServiceProvider;
+use RuntimeException;
+
+class AppServiceProvider extends ServiceProvider
+{
+    /**
+     * The legacy production database. During B1 Laravel must never use it
+     * (CLAUDE.md §6, B1 approval 2026-12-04): Laravel works on umucyo_dev and
+     * *_test copies only. Lifting this needs a separate owner approval.
+     */
+    public const LIVE_DATABASE = 'bar_management_db';
+
+    /**
+     * Databases no connection may reach. Checked against the ACTUAL database
+     * (SELECT DATABASE()) of every new connection, so DB_URL, runtime config
+     * changes and reconnects cannot get around it. Tests may add harmless names
+     * to prove the mechanism without touching the live database.
+     *
+     * @var list<string>
+     */
+    public static array $forbiddenDatabases = [self::LIVE_DATABASE];
+
+    /**
+     * Commands that write schema or data and may only run on a copy.
+     */
+    private const GUARDED_COMMANDS = [
+        'migrate', 'migrate:install', 'migrate:rollback', 'migrate:refresh',
+        'migrate:reset', 'migrate:fresh', 'db:seed', 'db:wipe', 'schema:dump',
+        'umucyo:adopt-baseline',
+    ];
+
+    public function register(): void
+    {
+        //
+    }
+
+    public function boot(): void
+    {
+        // migrate:fresh, migrate:refresh, migrate:reset and db:wipe are refused
+        // everywhere, not only in production (CLAUDE.md §6).
+        DB::prohibitDestructiveCommands(true);
+
+        // First line: the configured name (fails fast, before any connection).
+        self::refuseForbidden((string) config('database.connections.'.config('database.default').'.database'));
+
+        // Second line: the database a connection REALLY reached.
+        Event::listen(ConnectionEstablished::class, function (ConnectionEstablished $event): void {
+            $connection = $event->connection;
+            if (! in_array($connection->getDriverName(), ['mysql', 'mariadb'], true)) {
+                return;
+            }
+            $actual = (string) $connection->scalar('SELECT DATABASE()');
+            if (self::isForbidden($actual)) {
+                // The manager has already cached this connection; drop it so no
+                // later query can reuse it, then refuse.
+                DB::purge($connection->getName());
+                self::refuseForbidden($actual);
+            }
+        });
+
+        Event::listen(CommandStarting::class, function (CommandStarting $event): void {
+            if (! in_array($event->command, self::GUARDED_COMMANDS, true)) {
+                return;
+            }
+            $connection = $event->input->getParameterOption('--database') ?: config('database.default');
+            $configured = (string) config("database.connections.{$connection}.database");
+            if (! self::isCopyDatabase($configured)) {
+                throw new RuntimeException(
+                    "Refused: '{$event->command}' may only run on umucyo_dev or a *_test database, not '{$configured}'."
+                );
+            }
+            $actual = self::actualDatabase($connection);
+            if (! self::isCopyDatabase($actual)) {
+                throw new RuntimeException(
+                    "Refused: '{$event->command}' would reach '{$actual}', which is not umucyo_dev or a *_test database."
+                );
+            }
+            // Laravel loads database/schema/*.sql into a database where no
+            // migration has run. On a database that already holds the business
+            // tables that would be an adoption mistake, so refuse it.
+            if ($event->command === 'migrate' && ! self::isEmptyOrAdopted($connection, $actual)) {
+                throw new RuntimeException(
+                    "Refused: '{$actual}' holds existing tables but the baseline is not recorded. Run umucyo:adopt-baseline first."
+                );
+            }
+        });
+
+        // A schema dump must never be able to drop tables when it is loaded.
+        Event::listen(CommandFinished::class, function (CommandFinished $event): void {
+            if ($event->command === 'schema:dump' && $event->exitCode === 0) {
+                self::stripDropStatements(database_path('schema'));
+            }
+        });
+
+        // /api/v1 rate limit (SECURITY_ARCHITECTURE §2): per user, else per IP.
+        RateLimiter::for('api', fn (Request $request) => Limit::perMinute(60)
+            ->by($request->user()?->getAuthIdentifier() ?: $request->ip()));
+    }
+
+    /**
+     * True for the databases Laravel may write to during B1.
+     */
+    public static function isCopyDatabase(string $database): bool
+    {
+        return $database === 'umucyo_dev' || str_ends_with($database, '_test');
+    }
+
+    public static function isForbidden(string $database): bool
+    {
+        foreach (self::$forbiddenDatabases as $forbidden) {
+            if (strcasecmp($database, $forbidden) === 0) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * The database the connection actually reaches (not the configured name).
+     */
+    public static function actualDatabase(string $connection): string
+    {
+        return (string) DB::connection($connection)->scalar('SELECT DATABASE()');
+    }
+
+    private static function refuseForbidden(string $database): void
+    {
+        if (self::isForbidden($database)) {
+            throw new RuntimeException(
+                "Refused: Laravel is not approved to use the database '{$database}' (B1)."
+            );
+        }
+    }
+
+    /**
+     * True when the database is empty (a fresh *_test DB, where Laravel loads
+     * the schema dump) or already adopted (the baseline row is recorded).
+     * Laravel loads the dump whenever no migration has run, even when the
+     * `migrations` table exists, so the baseline row is what counts.
+     */
+    private static function isEmptyOrAdopted(string $connection, string $database): bool
+    {
+        $db = DB::connection($connection);
+        $tables = (int) $db->scalar(
+            'SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = ?',
+            [$database]
+        );
+        if ($tables === 0) {
+            return true;
+        }
+
+        return (bool) $db->scalar(
+            'SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = ? AND TABLE_NAME = ?',
+            [$database, 'migrations']
+        ) && $db->table('migrations')->where('migration', AdoptBaseline::BASELINE)->exists();
+    }
+
+    /**
+     * Remove every DROP TABLE/VIEW statement from the schema dump files, so that
+     * loading one into a database with existing tables fails on CREATE TABLE
+     * instead of silently replacing the tables.
+     */
+    public static function stripDropStatements(string $directory): void
+    {
+        foreach (glob($directory.'/*-schema.sql') ?: [] as $file) {
+            $sql = (string) file_get_contents($file);
+            $clean = preg_replace('/^DROP (TABLE|VIEW) IF EXISTS [^;]+;\R/mi', '', $sql);
+            if ($clean !== null && $clean !== $sql) {
+                file_put_contents($file, $clean);
+            }
+        }
+    }
+}

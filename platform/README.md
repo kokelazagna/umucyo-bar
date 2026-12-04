@@ -1,0 +1,55 @@
+# Umucyo Bar – Laravel platform (`platform/`)
+
+The Laravel 13 backend that will gradually replace the legacy PHP app at the repository
+root (backend first, D-019; architecture D-020). **Status: B1 foundation only.** It has no
+business modules yet. The legacy app stays the working system and the fallback.
+
+## Rules that are enforced in code
+
+| Guard | Where |
+|---|---|
+| Never use the live `bar_management_db` (B1) | `AppServiceProvider`: on boot (configured name) **and** on every new connection (`ConnectionEstablished` → `SELECT DATABASE()`), so `DB_URL`, runtime config changes and reconnects cannot bypass it |
+| `migrate*`, `db:seed`, `schema:dump`, `umucyo:adopt-baseline` only on `umucyo_dev` or `*_test` | `CommandStarting` listener, checked against the configured **and** the actual database |
+| `migrate:fresh/refresh/reset`, `db:wipe` always refused | `DB::prohibitDestructiveCommands(true)` |
+| `migrate` refused on a DB with tables but no recorded baseline | `CommandStarting` listener |
+| Schema dumps never contain `DROP TABLE` | `CommandFinished` listener strips them |
+| Tests only on a `*_test` DB | `tests/TestCase.php` + `phpunit.xml` (`force="true"`). `TestCase` also re-enables the command events, which Laravel switches off under PHPUnit, so the command guard protects `$this->artisan()` too |
+| Same `sql_mode` as the server and the legacy app (D-014), DB time zone `+02:00` | `config/database.php` (`strict => false`, explicit `modes`, `timezone`) |
+| API answers JSON only; 401 (not a redirect) for guests; security headers; 60 requests/min | `bootstrap/app.php`, `App\Http\Middleware\SecurityHeaders` |
+| Not reachable through the legacy site | `platform/.htaccess` → 403 |
+
+## Local setup (PHP 8.4, MariaDB 10.11 on 3307)
+
+```powershell
+cd C:\xampp\htdocs\umucyo-bar\platform
+C:\composer\composer84.cmd install
+copy .env.example .env; C:\xamp84\php\php.exe artisan key:generate
+```
+
+The databases are copies, never the real DB:
+
+- `umucyo_dev`: restored from a verified dump, adopted with
+  `php artisan umucyo:adopt-baseline` (it records the baseline; it changes no table).
+- `umucyo_laravel_test`: empty; `php artisan migrate --force` with
+  `DB_DATABASE=umucyo_laravel_test` loads `database/schema/mariadb-schema.sql`.
+
+`schema:dump` and the schema load need `C:\xamp84\mysql\bin` on `PATH`.
+
+```powershell
+$env:PATH = "C:\xamp84\mysql\bin;$env:PATH"; C:\xamp84\php\php.exe artisan test
+```
+
+## Baseline
+
+`database/migrations/0001_01_01_000000_adopt_existing_schema.php` adopts the 31 legacy tables
+(76 FKs, legacy migrations 001–003) as they are. Its `up()` only checks that the tables
+exist, and its `down()` always refuses. Every later migration is additive and needs owner
+approval (CLAUDE.md §6).
+
+## Not yet done (later stages)
+
+- Laravel-owned tables (sessions, cache, jobs, `organization_user`): B3 onwards.
+- Models: B2.
+- Authentication against the legacy `users` table: B3. The stock `App\Models\User` and
+  `UserFactory` are placeholders and do not match the legacy table.
+- Routing between the legacy app and Laravel (P-004).
