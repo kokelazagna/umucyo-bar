@@ -46,14 +46,14 @@ Repository: `https://github.com/kokelazagna/umucyo-bar.git`. Local root:
 - Paths are case-sensitive on Linux; `scripts/verify-case-sensitive-paths.php` must pass.
 
 **Laravel 13 foundation (B1 `1766408`) + B2 models (`05d29fc`, not pushed) + B3 identity &
-tenancy (2026-12-04, committed, not pushed):** `platform/` holds the skeleton, Sanctum, the schema baseline,
+tenancy (`e88d14e`, not pushed):** `platform/` holds the skeleton, Sanctum, the schema baseline,
 DB safety guards, 32 Eloquent models with tenant scoping and ledger guards, session login
 (`/api/v1/auth/*`), membership (`organization_user`), tenant middleware, the role matrix and the
 dedicated SUPER_ADMIN guard (`platform_admins`, P-017). It runs **only** on the copies
 `umucyo_dev` / `umucyo_laravel_test` (3307; the B3 tables exist only there), is web-denied
-(`platform/.htaccess`). **B4 (2026-12-04, uncommitted)** adds the master data API:
+(`platform/.htaccess`). **B4 (committed `eaee0ca`, not pushed)** adds the master data API:
 categories, products and units, unit conversion and price history, suppliers, customers.
-**B5 (2026-12-04, uncommitted)** adds stock adjustments/movements and purchases
+**B5 (committed `f41394c`, not pushed)** adds stock adjustments/movements and purchases
 (save, confirm, cancel; `Money`, `CostingService`, `StockLedger`). Supplier payments are B6.
 No other business endpoints exist yet (B6+). Never assume more exists.
 See `docs/reports/B2_B12_EXECUTION_MAP.md`, `B4_MASTER_DATA_REPORT.md`, `B5_INVENTORY_PURCHASING_REPORT.md`.

@@ -3,6 +3,7 @@
 **Date:** 2026-12-04
 **Branch:** `phase-4-b1-laravel-foundation`, on top of `e88d14e` (B3, local, not pushed)
 **Status:** built and tested on the copies only. **Not committed** (commit needs owner approval).
+**Update (2026-12-04):** committed on owner approval as `eaee0ca` (not pushed).
 **Approval:** owner, "go to b4" (2026-12-04). The handoff said B4 needs no new owner decision.
 
 Labels: **[V]** verified by command or test run. **[C]** read in code, not run.

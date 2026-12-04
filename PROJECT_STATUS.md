@@ -2,7 +2,7 @@
 
 **Updated:** 2026-12-04 · **Branch:** `phase-4-b1-laravel-foundation` @ `e88d14e`
 (B1 + B1.1 pushed; B2 `05d29fc` and B3 `e88d14e` committed, not pushed; `master` untouched at `5bdf5ce`)
-**Phase:** **B5 inventory & purchasing built and tested on the copies (uncommitted, like B4)**.
+**Phase:** **B5 inventory & purchasing built, tested and accepted; B4 + B5 committed (`eaee0ca`, `f41394c`), not pushed**.
 Parity with the real legacy controllers: 48/48 steps, 7/7 tables, supplier history; WAC equal to
 the legacy PHP 8.2 results on 6,000 vectors. Supplier payments (W8) moved to B6. No DB change.
 Reports: `docs/reports/B4_MASTER_DATA_REPORT.md`, `docs/reports/B5_INVENTORY_PURCHASING_REPORT.md`.
@@ -33,8 +33,8 @@ Reports: `docs/reports/B4_MASTER_DATA_REPORT.md`, `docs/reports/B5_INVENTORY_PUR
 | B1 + B1.1 Foundation | ✅ done, committed and pushed `1766408` | 27 passed / 1 skipped; `B1_1_HARDENING_REPORT.md` |
 | B2 Models | ✅ done, committed (not pushed) | 55 passed / 1 skipped (1 105 assertions); 76/76 FKs, 26/26 enums; schemas unchanged; legacy 92/92; `B2_MODELS_REPORT.md` |
 | B3 Identity & tenancy | ✅ done on the copies, committed (not pushed) (migrations M1/M2 on `umucyo_laravel_test` + `umucyo_dev` only; real DB at cutover) | 92 passed / 1 skipped; CSRF, cross-tenant, role matrix, platform separation; legacy 92/92; `B3_IDENTITY_TENANCY_REPORT.md` |
-| B4 Master data API | ✅ done on the copies, **uncommitted** (owner: "go to b4"); no DB change | 109 passed / 1 skipped; parity vs real legacy controllers 46/46 steps + 7/7 tables (PHP 8.2 = 8.4); cross-tenant + roles; legacy 92/92, 31/31, 15/15, 36/37 (C5); `B4_MASTER_DATA_REPORT.md` |
-| B5 Inventory & purchasing | ✅ done on the copies, **accepted by the owner 2026-12-04**, **uncommitted**; no DB change; W8 payments moved to B6 | 125 passed / 1 skipped; parity 48/48 steps + 7/7 tables + supplier history (PHP 8.2 = 8.4); 6,000 cost vectors; cross-tenant + roles; legacy 92/92, 31/31, 15/15, 36/37 (C5); `B5_INVENTORY_PURCHASING_REPORT.md` |
+| B4 Master data API | ✅ done on the copies, committed `eaee0ca` (not pushed) (owner: "go to b4"); no DB change | 109 passed / 1 skipped; parity vs real legacy controllers 46/46 steps + 7/7 tables (PHP 8.2 = 8.4); cross-tenant + roles; legacy 92/92, 31/31, 15/15, 36/37 (C5); `B4_MASTER_DATA_REPORT.md` |
+| B5 Inventory & purchasing | ✅ done on the copies, **accepted by the owner 2026-12-04**, committed `f41394c` (not pushed); no DB change; W8 payments moved to B6 | 125 passed / 1 skipped; parity 48/48 steps + 7/7 tables + supplier history (PHP 8.2 = 8.4); 6,000 cost vectors; cross-tenant + roles; legacy 92/92, 31/31, 15/15, 36/37 (C5); `B5_INVENTORY_PURCHASING_REPORT.md` |
 | B6 Money | not started | – |
 | B7 Sales | not started | – |
 | B8 Tables | not started | – |
@@ -66,7 +66,7 @@ Reports: `docs/reports/B4_MASTER_DATA_REPORT.md`, `docs/reports/B5_INVENTORY_PUR
 2. Guards for the three unguarded tests (proposal).
 3. Off-machine encrypted copy of `C:\umucyo-backups` (only on this laptop).
 4. ~~B1: Laravel 13 + Sanctum install in `platform/`~~ – committed and pushed (`1766408`).
-   B2 + B3 committed (not pushed). B4 built (uncommitted): commit approval, then B5 start.
+   B2–B5 committed (not pushed): `05d29fc`, `e88d14e`, `eaee0ca`, `f41394c`.
 6. **B5 findings (owner decisions):** two legacy crashes since v2.2: stock adjustment (`stock_controller.php` misses `sale_model.php`) and purchase cancel (`purchase_controller.php` misses `supplier_validator.php`); one-line fixes proposed. PHP 8.4 serves legacy with different float rounding on edge values (keep PHP 8.2 as the legacy writer). Non-cash supplier payments: B6 (confirm).
 7. **Before B6:** legacy customer statement defect (`customer_controller.php:96-131` loops
    over the paged result array). Intended behaviour needs an owner decision (B4 report §5).
@@ -107,4 +107,5 @@ Reports: `docs/reports/B4_MASTER_DATA_REPORT.md`, `docs/reports/B5_INVENTORY_PUR
 | 2026-12-04 | B3 committed on owner approval ("Commit B3 (no push)"); not pushed |
 | 2026-12-04 | B4 started ("go to b4"): master data API, legacy-controller parity harness; built and tested, uncommitted |
 | 2026-12-04 | B5 built and tested (uncommitted): stock adjustments, purchases save/confirm/cancel, WAC; payments deferred to B6; two legacy crashes found |
-| 2026-12-04 | B5 accepted by the owner ("Accept B5"); not committed |
+| 2026-12-04 | B5 accepted by the owner ("Accept B5") |
+| 2026-12-04 | B4 and B5 committed as two commits on owner approval ("Two commits, no push"): `eaee0ca`, `f41394c`; not pushed |

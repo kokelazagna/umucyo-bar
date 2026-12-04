@@ -2,7 +2,7 @@
 
 The Laravel 13 backend that will gradually replace the legacy PHP app at the repository
 root (backend first, D-019; architecture D-020). **Status: B1 foundation + B2 models + B3
-identity & tenancy + B4 master data API + B5 inventory & purchasing (both uncommitted).** The legacy app stays the working system and the fallback.
+identity & tenancy + B4 master data API + B5 inventory & purchasing (committed, not pushed).** The legacy app stays the working system and the fallback.
 
 ## Rules that are enforced in code
 

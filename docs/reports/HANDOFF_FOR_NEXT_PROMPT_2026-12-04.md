@@ -25,7 +25,7 @@ runs only on database copies (`umucyo_dev`, `umucyo_laravel_test`). The live dat
   - `1766408` B1 + B1.1 (pushed);
   - `05d29fc` B2 (local, not pushed);
   - `e88d14e` B3 (local, not pushed).
-- **B4 and B5 are built but uncommitted** (working tree; they share a few files, see B5 report §21).
+- B4 `eaee0ca` and B5 `f41394c`: committed locally on owner approval, **not pushed**.
 - `master` is untouched at `5bdf5ce`. No merge, no PR.
 
 ## 3. Phase checklist
@@ -36,8 +36,8 @@ runs only on database copies (`umucyo_dev`, `umucyo_laravel_test`). The live dat
 | B1 + B1.1 Laravel foundation | Done, committed and pushed |
 | B2 Eloquent models | Done, committed locally |
 | B3 Identity & tenancy (memberships, session login, role matrix, SUPER_ADMIN guard) | Done, committed locally |
-| **B4 Master data API** | **Done on the copies, NOT committed.** Report: `docs/reports/B4_MASTER_DATA_REPORT.md` |
-| **B5 Inventory & purchasing** | **Done on the copies, accepted by the owner, NOT committed.** Report: `docs/reports/B5_INVENTORY_PURCHASING_REPORT.md` |
+| **B4 Master data API** | **Done, committed `eaee0ca` (not pushed).** Report: `docs/reports/B4_MASTER_DATA_REPORT.md` |
+| **B5 Inventory & purchasing** | **Done, accepted by the owner, committed `f41394c` (not pushed).** Report: `docs/reports/B5_INVENTORY_PURCHASING_REPORT.md` |
 | **B6 Money** | **Next** (B5 accepted). Starts with `CashLedger` + supplier payments (W8) |
 | B7–B12 | Not started |
 | F0–F8 frontend | Not allowed before B12 owner acceptance |
@@ -105,7 +105,7 @@ The statement was not ported. The intended behaviour must be confirmed before B6
 
 ### Pending owner items
 
-1. ~~Accept B5~~ (accepted 2026-12-04). **Commit B4 and B5** (two commits or one; no push unless asked).
+1. ~~Accept B5~~ (accepted). ~~Commit B4 and B5~~ (done: `eaee0ca`, `f41394c`).
 2. Push B2 + B3 (+ B4 + B5): needs approval.
 3. **Decide the legacy crash fixes:** one `require_once` line each in `stock_controller.php` and
    `purchase_controller.php`. They are not protected files, but this is a legacy change.
@@ -134,7 +134,7 @@ Source: the `docs/reports/B2_B12_EXECUTION_MAP.md` B6 card;
 
 The next prompt should:
 
-1. say whether to commit B4/B5 (B5 is accepted) and whether to push;
+1. say whether to push B2–B5;
 2. decide the two legacy crash fixes and the customer statement behaviour;
 3. approve the B6 start (CashLedger first, then supplier payments);
 4. ask Claude Code to read the legacy cash, expense and debt code first, then propose the B6

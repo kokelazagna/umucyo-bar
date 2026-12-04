@@ -5,6 +5,9 @@
 **Branch:** `phase-4-b1-laravel-foundation`, HEAD `e88d14e` (B3). B4 and B5 are both
 **uncommitted**. `master` is untouched at `5bdf5ce`.
 
+> **Update (2026-12-04):** accepted by the owner, then committed on owner approval as B4
+> `eaee0ca` and B5 `f41394c` (two commits, not pushed). §21 describes the state before the commits.
+
 **Labels:** [V] = verified by a command or test this session; [D] = decision or design;
 [A] = assumption.
 
