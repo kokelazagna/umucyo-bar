@@ -54,7 +54,7 @@ dedicated SUPER_ADMIN guard (`platform_admins`, P-017). It runs **only** on the 
 (`platform/.htaccess`). **B4 (committed `eaee0ca`, not pushed)** adds the master data API:
 categories, products and units, unit conversion and price history, suppliers, customers.
 **B5 (committed `f41394c`, not pushed)** adds stock adjustments/movements and purchases
-(save, confirm, cancel; `Money`, `CostingService`, `StockLedger`). **B6 (built 2026-12-04, not committed)**
+(save, confirm, cancel; `Money`, `CostingService`, `StockLedger`). **B6 (committed `cb5918b`, legacy fixes `a097e81`, not pushed)**
 adds the money API: cash sessions via `CashLedger` (the only `cash_transactions` writer), deposits,
 withdrawals, expenses, debt payments + statement, supplier payments. No other business endpoints
 exist yet (B7+). Never assume more exists. See `docs/reports/B2_B12_EXECUTION_MAP.md`,

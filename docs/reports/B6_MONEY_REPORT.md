@@ -1,7 +1,8 @@
 # B6 – Money: report
 
 **Date:** 2026-12-04. **Status:** built, tested and **accepted by the owner (2026-12-04,
-"Accept B6", including M9)**. **Not committed, not pushed.** No B7, no frontend.
+"Accept B6", including M9)** and **committed** ("Two commits, no push"): legacy fixes
+`a097e81`, B6 `cb5918b`. **Not pushed.** No B7, no frontend.
 
 Approval: D-026 ("Approve as recommended"), recorded as P-019…P-026 in `DECISIONS.md`.
 Design: `docs/reports/B6_MONEY_DESIGN_PROPOSAL.md`. Statement rule:
@@ -226,11 +227,8 @@ Run on `umucyo_live1011_test` (3307), PHP 8.2.12, after the legacy fixes:
 
 ## 12. Git status [V]
 
-- **Branch:** `phase-4-b1-laravel-foundation`, HEAD `96b55ac`, 5 commits ahead of origin,
-  nothing pushed.
-- **Uncommitted:** this B6 work, the three legacy fixes, `DECISIONS.md`, and the two
-  proposal documents.
+- **Branch:** `phase-4-b1-laravel-foundation`. Commits on owner approval: `a097e81` (legacy
+  fixes) and `cb5918b` (B6); nothing pushed.
 - **Protected files:** unchanged.
 
-**Owner decisions needed:** accept B6 (including M9), commit (one B6 commit, or a separate
-legacy-fix commit first), and push (O-12, still open).
+**Owner decision still needed:** push (O-12).

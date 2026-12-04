@@ -25,7 +25,7 @@ runs only on database copies (`umucyo_dev`, `umucyo_laravel_test`). The live dat
   - `1766408` B1 + B1.1 (pushed);
   - `05d29fc` B2 (local, not pushed);
   - `e88d14e` B3 (local, not pushed).
-- B4 `eaee0ca` and B5 `f41394c`: committed locally on owner approval, **not pushed**.
+- B4 `eaee0ca`, B5 `f41394c`, legacy fixes `a097e81` and B6 `cb5918b`: committed locally on owner approval, **not pushed**.
 - `master` is untouched at `5bdf5ce`. No merge, no PR.
 
 ## 3. Phase checklist
@@ -38,7 +38,7 @@ runs only on database copies (`umucyo_dev`, `umucyo_laravel_test`). The live dat
 | B3 Identity & tenancy (memberships, session login, role matrix, SUPER_ADMIN guard) | Done, committed locally |
 | **B4 Master data API** | **Done, committed `eaee0ca` (not pushed).** Report: `docs/reports/B4_MASTER_DATA_REPORT.md` |
 | **B5 Inventory & purchasing** | **Done, accepted by the owner, committed `f41394c` (not pushed).** Report: `docs/reports/B5_INVENTORY_PURCHASING_REPORT.md` |
-| **B6 Money** | **Built and tested 2026-12-04, not committed** (D-026). Report: `docs/reports/B6_MONEY_REPORT.md` |
+| **B6 Money** | **Built, tested, accepted and committed 2026-12-04** (`cb5918b`; legacy fixes `a097e81`; not pushed). Report: `docs/reports/B6_MONEY_REPORT.md` |
 | B7–B12 | Not started |
 | F0–F8 frontend | Not allowed before B12 owner acceptance |
 
@@ -105,7 +105,7 @@ The statement was not ported. The intended behaviour must be confirmed before B6
 
 ### Pending owner items
 
-**Update (later on 2026-12-04):** items 3–5 were decided ("Approve as recommended", D-026, P-019…P-026) and B6 was built. B6 accepted by the owner ("Accept B6", incl. M9). Still open: commit B6 (and the legacy fixes), push B2–B6 (O-12).
+**Update (later on 2026-12-04):** items 3–5 were decided ("Approve as recommended", D-026, P-019…P-026) and B6 was built. B6 accepted by the owner ("Accept B6", incl. M9). Committed: `a097e81`, `cb5918b`. Still open: push B2–B6 (O-12).
 
 
 1. ~~Accept B5~~ (accepted). ~~Commit B4 and B5~~ (done: `eaee0ca`, `f41394c`).
