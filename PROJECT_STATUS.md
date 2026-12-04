@@ -1,12 +1,11 @@
 # Project Status – Umucyo Bar BSSBMS
 
-**Updated:** 2026-12-04 · **Branch:** `phase-3-s1-tenant-correctness` @ `8ada056`
-(B0 committed and pushed 2026-12-04 with owner approval; `master` untouched at `5bdf5ce`)
-**Phase:** **B0 closed; B1 foundation built** (approved 2026-12-04, uncommitted, on branch
-`phase-4-b1-laravel-foundation`). Reports: `docs/reports/PROJECT_CHECKPOINT_2026-12-04.md`,
-`docs/reports/B1_LARAVEL_FOUNDATION_REPORT.md`, `B1_FINAL_REVIEW_2026-12-04.md`,
-`B1_1_HARDENING_REPORT.md`. **Next:** commit B1 + B1.1 (approval) → decisions P-014…P-016 →
-B2 models (approval).
+**Updated:** 2026-12-04 · **Branch:** `phase-4-b1-laravel-foundation` @ `1766408`
+(B1 + B1.1 committed and pushed 2026-12-04 with owner approval; `master` untouched at `5bdf5ce`)
+**Phase:** **B2 models built, tested and committed (not pushed)**; stopped at the B2/B3 boundary for
+owner decisions. Map: `docs/reports/B2_B12_EXECUTION_MAP.md`; report:
+`docs/reports/B2_MODELS_REPORT.md`. **Next:** owner decisions for B3 (SUPER_ADMIN model,
+B3 migrations + backup, P-014…P-016) and B2 commit approval.
 
 ## Where we are
 
@@ -22,8 +21,26 @@ B2 models (approval).
 | B0 | Done: migration 003 rehearsed and **applied**; MariaDB 10.11 rehearsed and **moved**; new `tests/legacy_reference_test.php` (92 checks) + report fingerprint; test fixes. Report: `docs/reports/B0_PREREQUISITES_REPORT.md` |
 | Environment | XAMPP 8.4.28 in `C:\xamp84` (PHP 8.4.28, Apache 8080/8443, MariaDB 10.11.19 on 3307), `C:\composer\composer84.cmd`, Git long paths. Local DB root with empty password (D-016, dev only) |
 | Design system | Approved 2026-11-27 (`docs/design/`), not implemented (frontend comes after the backend, D-019) |
-| Laravel | **B1 foundation built 2026-12-04** (branch `phase-4-b1-laravel-foundation`, uncommitted): Laravel 13.45.0 + Sanctum 4.5 in `platform/` (web-denied), `/api/v1/health`, baseline adopting the legacy schema, DB guards; runs only on `umucyo_dev` / `umucyo_laravel_test`. **B1.1 hardening** done the same day (actual-DB guard, server `sql_mode`, `+02:00`, JSON API errors, security headers, throttle, 30-min session, no Tailwind); **27 tests pass, 1 skipped**. Reports: `docs/reports/B1_LARAVEL_FOUNDATION_REPORT.md`, `B1_FINAL_REVIEW_2026-12-04.md`, `B1_1_HARDENING_REPORT.md` |
-| Commits | `8e816e3` (S0+S1, pushed early, D-022); `8ada056` (B0, 14 files, committed and pushed 2026-12-04 on approval). No merge, no PR |
+| Laravel | **B1 foundation built 2026-12-04** (committed `1766408`, pushed): Laravel 13.45.0 + Sanctum 4.5 in `platform/` (web-denied), `/api/v1/health`, baseline adopting the legacy schema, DB guards; runs only on `umucyo_dev` / `umucyo_laravel_test`. **B1.1 hardening** done the same day (actual-DB guard, server `sql_mode`, `+02:00`, JSON API errors, security headers, throttle, 30-min session, no Tailwind); **27 tests pass, 1 skipped**. Reports: `docs/reports/B1_LARAVEL_FOUNDATION_REPORT.md`, `B1_FINAL_REVIEW_2026-12-04.md`, `B1_1_HARDENING_REPORT.md` |
+| Commits | `8e816e3` (S0+S1, pushed early, D-022); `8ada056` (B0, 14 files); `1766408` (B1 + B1.1, 69 files), each committed and pushed 2026-12-04 on approval. No merge, no PR |
+
+## B-phase checklist (verified results only; map: `docs/reports/B2_B12_EXECUTION_MAP.md`)
+
+| Phase | Status | Evidence |
+|---|---|---|
+| B0 Prerequisites | ✅ done, committed `8ada056` | `B0_PREREQUISITES_REPORT.md` |
+| B1 + B1.1 Foundation | ✅ done, committed and pushed `1766408` | 27 passed / 1 skipped; `B1_1_HARDENING_REPORT.md` |
+| B2 Models | ✅ done, committed (not pushed) | 55 passed / 1 skipped (1 105 assertions); 76/76 FKs, 26/26 enums; schemas unchanged; legacy 92/92; `B2_MODELS_REPORT.md` |
+| B3 Identity & tenancy | ⛔ blocked: owner decisions (SUPER_ADMIN model, B3 migrations + backup, P-014…P-016) | – |
+| B4 Master data API | not started (needs B3) | – |
+| B5 Inventory & purchasing | not started | – |
+| B6 Money | not started | – |
+| B7 Sales | not started | – |
+| B8 Tables | not started | – |
+| B9 Reports & dashboard | not started | – |
+| B10 Offline sync API | not started | – |
+| B11 Admin & platform | not started | – |
+| B12 Backend acceptance | not started (owner approval) | – |
 
 ## Test status (latest real runs, 2026-11-27, on isolated `*_test` databases)
 
@@ -47,8 +64,8 @@ B2 models (approval).
 1. ~~Commit and push B0~~ – done (`8ada056`, 2026-12-04).
 2. Guards for the three unguarded tests (proposal).
 3. Off-machine encrypted copy of `C:\umucyo-backups` (only on this laptop).
-4. ~~B1: Laravel 13 + Sanctum install in `platform/`~~ – built 2026-12-04, awaiting review
-   and commit approval. Next: B2 models (approval).
+4. ~~B1: Laravel 13 + Sanctum install in `platform/`~~ – committed and pushed (`1766408`).
+   B2 models committed (not pushed). B3 needs owner decisions (see checklist).
 5. Earlier open items: C5 (SUPER_ADMIN design), migration 004 (drop global unique keys
    after per-organization generators), test-data deletion (D-011), N9 `dev_router.php`,
    S3 test clean-up, dropping isolated `*_test` databases (approval).
@@ -78,3 +95,6 @@ B2 models (approval).
 | 2026-12-04 | B0 committed (`8ada056`) and pushed on owner approval; checkpoint report |
 | 2026-12-04 | B1 approved and built: Laravel 13 foundation in `platform/` on DB copies only (uncommitted) |
 | 2026-12-04 | B1 final review; B1.1 hardening (owner: "B1.1 before commit"); adoption plan §2 regenerated from the live schema |
+| 2026-12-04 | B1 + B1.1 committed (`1766408`) and pushed on approval |
+| 2026-12-04 | Checkpoint: B2–B12 execution map; B2 models built and tested; stopped at the B3 boundary |
+| 2026-12-04 | B2 committed on owner approval ("Commit B2 (no push)"); not pushed |

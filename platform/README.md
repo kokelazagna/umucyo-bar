@@ -1,8 +1,8 @@
 # Umucyo Bar – Laravel platform (`platform/`)
 
 The Laravel 13 backend that will gradually replace the legacy PHP app at the repository
-root (backend first, D-019; architecture D-020). **Status: B1 foundation only.** It has no
-business modules yet. The legacy app stays the working system and the fallback.
+root (backend first, D-019; architecture D-020). **Status: B1 foundation + B2 models.** It has
+no login, Policies or business routes yet. The legacy app stays the working system and the fallback.
 
 ## Rules that are enforced in code
 
@@ -16,6 +16,7 @@ business modules yet. The legacy app stays the working system and the fallback.
 | Tests only on a `*_test` DB | `tests/TestCase.php` + `phpunit.xml` (`force="true"`). `TestCase` also re-enables the command events, which Laravel switches off under PHPUnit, so the command guard protects `$this->artisan()` too |
 | Same `sql_mode` as the server and the legacy app (D-014), DB time zone `+02:00` | `config/database.php` (`strict => false`, explicit `modes`, `timezone`) |
 | API answers JSON only; 401 (not a redirect) for guests; security headers; 60 requests/min | `bootstrap/app.php`, `App\Http\Middleware\SecurityHeaders` |
+| Tenant models: reads scoped to `TenantContext` and fail closed; `organization_id` only from the context; ledgers append-only; financial records never deleted; no bulk insert/truncate | `app/Support/Tenancy`, `app/Models/Concerns`, `app/Support/Database/GuardedBuilder.php` |
 | Not reachable through the legacy site | `platform/.htaccess` → 403 |
 
 ## Local setup (PHP 8.4, MariaDB 10.11 on 3307)
@@ -49,7 +50,7 @@ approval (CLAUDE.md §6).
 ## Not yet done (later stages)
 
 - Laravel-owned tables (sessions, cache, jobs, `organization_user`): B3 onwards.
-- Models: B2.
-- Authentication against the legacy `users` table: B3. The stock `App\Models\User` and
-  `UserFactory` are placeholders and do not match the legacy table.
+- Models: **done in B2** (30 models, `app/Support/Tenancy`, ledger guards; see `docs/reports/B2_MODELS_REPORT.md`).
+- Authentication against the legacy `users` table: B3. `App\Models\User` already maps the
+  legacy columns (`password_hash`, `full_name`, `status`) since B2.
 - Routing between the legacy app and Laravel (P-004).

@@ -3,9 +3,11 @@
 namespace App\Providers;
 
 use App\Console\Commands\AdoptBaseline;
+use App\Support\Tenancy\TenantContext;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Console\Events\CommandFinished;
 use Illuminate\Console\Events\CommandStarting;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Events\ConnectionEstablished;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -44,7 +46,8 @@ class AppServiceProvider extends ServiceProvider
 
     public function register(): void
     {
-        //
+        // One organization context per request/job; starts empty (fails closed).
+        $this->app->scoped(TenantContext::class);
     }
 
     public function boot(): void
@@ -52,6 +55,10 @@ class AppServiceProvider extends ServiceProvider
         // migrate:fresh, migrate:refresh, migrate:reset and db:wipe are refused
         // everywhere, not only in production (CLAUDE.md §6).
         DB::prohibitDestructiveCommands(true);
+
+        // N+1 queries and misspelled attributes fail loudly outside production (CLAUDE.md §13).
+        Model::preventLazyLoading(! $this->app->isProduction());
+        Model::preventAccessingMissingAttributes(! $this->app->isProduction());
 
         // First line: the configured name (fails fast, before any connection).
         self::refuseForbidden((string) config('database.connections.'.config('database.default').'.database'));
