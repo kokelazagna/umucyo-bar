@@ -1,0 +1,1451 @@
+{
+    "about": "Legacy reference for B7 sales parity (tests/legacy_sales_reference.php). Compared by platform/tests/Feature/Sales/SalesParityTest.php.",
+    "generated": "2026-12-04T17:54:11+02:00",
+    "php": "8.2.12",
+    "scenario_sha1": "2a9fbcbb5fe6fff816a676a8d3813434deca6acc",
+    "steps": [
+        [
+            0,
+            "manager",
+            "category.store",
+            "accepted",
+            []
+        ],
+        [
+            1,
+            "manager",
+            "product.store",
+            "accepted",
+            []
+        ],
+        [
+            2,
+            "manager",
+            "product.store",
+            "accepted",
+            []
+        ],
+        [
+            3,
+            "manager",
+            "supplier.store",
+            "accepted",
+            []
+        ],
+        [
+            4,
+            "manager",
+            "purchase.store",
+            "accepted",
+            []
+        ],
+        [
+            5,
+            "manager",
+            "purchase.confirm",
+            "accepted",
+            []
+        ],
+        [
+            6,
+            "manager",
+            "customer.store",
+            "accepted",
+            []
+        ],
+        [
+            7,
+            "manager",
+            "customer.store",
+            "accepted",
+            []
+        ],
+        [
+            8,
+            "manager",
+            "customer.store",
+            "accepted",
+            []
+        ],
+        [
+            9,
+            "cashier",
+            "sale.checkout",
+            "rejected",
+            [
+                "No cash session is open. Open one in Cash Management first."
+            ]
+        ],
+        [
+            10,
+            "cashier",
+            "cash.open",
+            "accepted",
+            []
+        ],
+        [
+            11,
+            "stock_manager",
+            "sale.checkout",
+            "forbidden",
+            []
+        ],
+        [
+            12,
+            "cashier",
+            "sale.checkout",
+            "rejected",
+            [
+                "The cart is empty."
+            ]
+        ],
+        [
+            13,
+            "cashier",
+            "sale.checkout",
+            "rejected",
+            [
+                "Discount cannot be negative."
+            ]
+        ],
+        [
+            14,
+            "cashier",
+            "sale.checkout",
+            "rejected",
+            [
+                "Only a manager or the owner can give a discount."
+            ]
+        ],
+        [
+            15,
+            "cashier",
+            "sale.checkout",
+            "rejected",
+            [
+                "Invalid payment method."
+            ]
+        ],
+        [
+            16,
+            "cashier",
+            "sale.checkout",
+            "rejected",
+            [
+                "Line 1: quantity must be a whole number from 1 to 100000."
+            ]
+        ],
+        [
+            17,
+            "cashier",
+            "sale.checkout",
+            "rejected",
+            [
+                "Line 1: invalid unit for this product."
+            ]
+        ],
+        [
+            18,
+            "cashier",
+            "sale.checkout",
+            "rejected",
+            [
+                "Line 1: this product is not available for sale."
+            ]
+        ],
+        [
+            19,
+            "cashier",
+            "sale.checkout",
+            "rejected",
+            [
+                "Not enough stock for \"Beer {run}\": 48 bottle(s) available, 49 requested."
+            ]
+        ],
+        [
+            20,
+            "cashier",
+            "sale.checkout",
+            "rejected",
+            [
+                "\"Beer {run}\" has no selling price for pack."
+            ]
+        ],
+        [
+            21,
+            "cashier",
+            "sale.checkout",
+            "rejected",
+            [
+                "Not enough stock for \"Beer {run}\": 0 bottle(s) available, 1 requested."
+            ]
+        ],
+        [
+            22,
+            "manager",
+            "sale.checkout",
+            "rejected",
+            [
+                "Discount cannot be more than the subtotal."
+            ]
+        ],
+        [
+            23,
+            "manager",
+            "sale.checkout",
+            "rejected",
+            [
+                "The sale total must be greater than 0."
+            ]
+        ],
+        [
+            24,
+            "cashier",
+            "sale.checkout",
+            "rejected",
+            [
+                "Payments (1,500 RWF) are more than the total (1,000 RWF)."
+            ]
+        ],
+        [
+            25,
+            "cashier",
+            "sale.checkout",
+            "rejected",
+            [
+                "The selected customer is not active."
+            ]
+        ],
+        [
+            26,
+            "cashier",
+            "sale.checkout",
+            "rejected",
+            [
+                "Select a customer to sell on credit, or record payments that cover the total."
+            ]
+        ],
+        [
+            27,
+            "cashier",
+            "sale.checkout",
+            "rejected",
+            [
+                "Bob {run} is not authorized for credit (credit limit is 0)."
+            ]
+        ],
+        [
+            28,
+            "cashier",
+            "sale.checkout",
+            "rejected",
+            [
+                "Credit limit exceeded for Alice {run}: limit 10,000 RWF, current debt 0 RWF, this sale adds 12,000 RWF. Ask a manager to authorize it."
+            ]
+        ],
+        [
+            29,
+            "manager",
+            "sale.checkout",
+            "rejected",
+            [
+                "Credit limit exceeded for Alice {run}: limit 10,000 RWF, current debt 0 RWF, this sale adds 12,000 RWF. Tick \"Authorize over limit\" to allow it."
+            ]
+        ],
+        [
+            30,
+            "cashier",
+            "sale.checkout",
+            "rejected",
+            [
+                "Only a manager or the owner can authorize a sale over the credit limit."
+            ]
+        ],
+        [
+            31,
+            "cashier",
+            "sale.checkout",
+            "accepted",
+            []
+        ],
+        [
+            32,
+            "cashier",
+            "sale.checkout",
+            "conflict",
+            []
+        ],
+        [
+            33,
+            "cashier",
+            "sale.checkout",
+            "conflict",
+            []
+        ],
+        [
+            34,
+            "cashier",
+            "sale.checkout",
+            "accepted",
+            []
+        ],
+        [
+            35,
+            "cashier",
+            "sale.checkout",
+            "accepted",
+            []
+        ],
+        [
+            36,
+            "manager",
+            "sale.checkout",
+            "accepted",
+            []
+        ],
+        [
+            37,
+            "cashier",
+            "sale.checkout",
+            "accepted",
+            []
+        ],
+        [
+            38,
+            "manager",
+            "sale.checkout",
+            "accepted",
+            []
+        ],
+        [
+            39,
+            "cashier",
+            "sale.checkout",
+            "accepted",
+            []
+        ],
+        [
+            40,
+            "cashier",
+            "sale.checkout",
+            "accepted",
+            []
+        ],
+        [
+            41,
+            "cashier",
+            "sale.checkout",
+            "accepted",
+            []
+        ],
+        [
+            42,
+            "cashier",
+            "sale.cancel",
+            "forbidden",
+            []
+        ],
+        [
+            43,
+            "manager",
+            "sale.cancel",
+            "rejected",
+            [
+                "Enter a reason for cancelling (3 to 255 characters)."
+            ]
+        ],
+        [
+            44,
+            "manager",
+            "sale.cancel",
+            "accepted",
+            []
+        ],
+        [
+            45,
+            "manager",
+            "sale.cancel",
+            "rejected",
+            [
+                "This sale is already cancelled."
+            ]
+        ],
+        [
+            46,
+            "manager",
+            "sale.cancel",
+            "accepted",
+            []
+        ],
+        [
+            47,
+            "cashier",
+            "debt.pay",
+            "accepted",
+            []
+        ],
+        [
+            48,
+            "manager",
+            "sale.cancel",
+            "rejected",
+            [
+                "This credit sale already has debt repayments, so it cannot be cancelled."
+            ]
+        ],
+        [
+            49,
+            "manager",
+            "table.bill",
+            "accepted",
+            []
+        ],
+        [
+            50,
+            "manager",
+            "sale.cancel",
+            "accepted",
+            []
+        ],
+        [
+            51,
+            "manager",
+            "sale.cancel",
+            "accepted",
+            []
+        ],
+        [
+            52,
+            "manager",
+            "cash.close",
+            "accepted",
+            []
+        ],
+        [
+            53,
+            "manager",
+            "sale.cancel",
+            "rejected",
+            [
+                "Open a cash session first: this sale was paid with cash, which must be refunded from the till."
+            ]
+        ],
+        [
+            54,
+            "manager",
+            "sale.cancel",
+            "accepted",
+            []
+        ],
+        [
+            55,
+            "cashier",
+            "sale.checkout",
+            "rejected",
+            [
+                "No cash session is open. Open one in Cash Management first."
+            ]
+        ]
+    ],
+    "snapshot": {
+        "sales": [
+            [
+                "sale #1",
+                null,
+                "session #1",
+                "0",
+                "2000.00",
+                "0.00",
+                "2000.00",
+                "2000.00",
+                "0.00",
+                "cancelled",
+                "cashier",
+                null,
+                "manager",
+                "1",
+                "Customer returned"
+            ],
+            [
+                "sale #2",
+                null,
+                "session #1",
+                "0",
+                "1000.00",
+                "0.00",
+                "1000.00",
+                "1000.00",
+                "0.00",
+                "completed",
+                "cashier",
+                null,
+                null,
+                "0",
+                null
+            ],
+            [
+                "sale #3",
+                null,
+                "session #1",
+                "0",
+                "24000.00",
+                "0.00",
+                "24000.00",
+                "24000.00",
+                "0.00",
+                "cancelled",
+                "cashier",
+                null,
+                "manager",
+                "1",
+                "Split refund"
+            ],
+            [
+                "sale #4",
+                null,
+                "session #1",
+                "0",
+                "3000.00",
+                "500.00",
+                "2500.00",
+                "2500.00",
+                "0.00",
+                "completed",
+                "manager",
+                "manager",
+                null,
+                "0",
+                null
+            ],
+            [
+                "sale #5",
+                "Alice {run}",
+                "session #1",
+                "0",
+                "3000.00",
+                "0.00",
+                "3000.00",
+                "1000.00",
+                "2000.00",
+                "cancelled",
+                "cashier",
+                null,
+                "manager",
+                "1",
+                "Wrong customer"
+            ],
+            [
+                "sale #6",
+                "Alice {run}",
+                "session #1",
+                "0",
+                "9000.00",
+                "0.00",
+                "9000.00",
+                "0.00",
+                "9000.00",
+                "completed",
+                "manager",
+                null,
+                null,
+                "0",
+                null
+            ],
+            [
+                "sale #7",
+                "Dan {run}",
+                "session #1",
+                "0",
+                "1000.00",
+                "0.00",
+                "1000.00",
+                "1000.00",
+                "0.00",
+                "completed",
+                "cashier",
+                null,
+                null,
+                "0",
+                null
+            ],
+            [
+                "sale #8",
+                "Dan {run}",
+                "session #1",
+                "0",
+                "1000.00",
+                "0.00",
+                "1000.00",
+                "1000.00",
+                "0.00",
+                "cancelled",
+                "cashier",
+                null,
+                "manager",
+                "1",
+                "Mobile only"
+            ],
+            [
+                "sale #9",
+                null,
+                "session #1",
+                "0",
+                "1000.00",
+                "0.00",
+                "1000.00",
+                "1000.00",
+                "0.00",
+                "completed",
+                "cashier",
+                null,
+                null,
+                "0",
+                null
+            ],
+            [
+                "sale #10",
+                null,
+                "session #1",
+                "1",
+                "1000.00",
+                "0.00",
+                "1000.00",
+                "1000.00",
+                "0.00",
+                "cancelled",
+                "manager",
+                null,
+                "manager",
+                "1",
+                "Bill error"
+            ]
+        ],
+        "sale_items": [
+            [
+                "sale #1",
+                "Beer {run}",
+                "bottle",
+                "2",
+                "2",
+                "1000.00",
+                "833.3333",
+                "2000.00",
+                "1666.67",
+                "active"
+            ],
+            [
+                "sale #2",
+                "Beer {run}",
+                "bottle",
+                "1",
+                "1",
+                "1000.00",
+                "833.3333",
+                "1000.00",
+                "833.33",
+                "active"
+            ],
+            [
+                "sale #3",
+                "Beer {run}",
+                "crate",
+                "1",
+                "24",
+                "22000.00",
+                "833.3333",
+                "22000.00",
+                "20000.00",
+                "active"
+            ],
+            [
+                "sale #3",
+                "Beer {run}",
+                "bottle",
+                "2",
+                "2",
+                "1000.00",
+                "833.3333",
+                "2000.00",
+                "1666.67",
+                "active"
+            ],
+            [
+                "sale #4",
+                "Beer {run}",
+                "bottle",
+                "3",
+                "3",
+                "1000.00",
+                "833.3333",
+                "3000.00",
+                "2500.00",
+                "active"
+            ],
+            [
+                "sale #5",
+                "Beer {run}",
+                "bottle",
+                "3",
+                "3",
+                "1000.00",
+                "833.3333",
+                "3000.00",
+                "2500.00",
+                "active"
+            ],
+            [
+                "sale #6",
+                "Beer {run}",
+                "bottle",
+                "9",
+                "9",
+                "1000.00",
+                "833.3333",
+                "9000.00",
+                "7500.00",
+                "active"
+            ],
+            [
+                "sale #7",
+                "Beer {run}",
+                "bottle",
+                "1",
+                "1",
+                "1000.00",
+                "833.3333",
+                "1000.00",
+                "833.33",
+                "active"
+            ],
+            [
+                "sale #8",
+                "Beer {run}",
+                "bottle",
+                "1",
+                "1",
+                "1000.00",
+                "833.3333",
+                "1000.00",
+                "833.33",
+                "active"
+            ],
+            [
+                "sale #9",
+                "Beer {run}",
+                "bottle",
+                "1",
+                "1",
+                "1000.00",
+                "833.3333",
+                "1000.00",
+                "833.33",
+                "active"
+            ],
+            [
+                "sale #10",
+                "Beer {run}",
+                "bottle",
+                "1",
+                "1",
+                "1000.00",
+                "833.3333",
+                "1000.00",
+                "833.33",
+                "active"
+            ]
+        ],
+        "payments": [
+            [
+                "sale #1",
+                "cash",
+                "2000.00",
+                null,
+                "cashier"
+            ],
+            [
+                "sale #2",
+                "cash",
+                "1000.00",
+                null,
+                "cashier"
+            ],
+            [
+                "sale #3",
+                "cash",
+                "10000.00",
+                null,
+                "cashier"
+            ],
+            [
+                "sale #3",
+                "mobile_money",
+                "9000.00",
+                "MM-1",
+                "cashier"
+            ],
+            [
+                "sale #3",
+                "bank",
+                "5000.00",
+                "B-7",
+                "cashier"
+            ],
+            [
+                "sale #4",
+                "cash",
+                "2500.00",
+                null,
+                "manager"
+            ],
+            [
+                "sale #5",
+                "cash",
+                "1000.00",
+                null,
+                "cashier"
+            ],
+            [
+                "sale #7",
+                "cash",
+                "1000.00",
+                null,
+                "cashier"
+            ],
+            [
+                "sale #8",
+                "mobile_money",
+                "1000.00",
+                null,
+                "cashier"
+            ],
+            [
+                "sale #9",
+                "mobile_money",
+                "1000.00",
+                null,
+                "cashier"
+            ],
+            [
+                "sale #10",
+                "mobile_money",
+                "1000.00",
+                null,
+                "manager"
+            ]
+        ],
+        "stock_movements": [
+            [
+                "Beer {run}",
+                "purchase",
+                "48",
+                "48",
+                "833.3333",
+                "purchase",
+                "ref",
+                "Purchase purchase #1 received",
+                "manager"
+            ],
+            [
+                "Beer {run}",
+                "sale",
+                "-2",
+                "46",
+                "833.3333",
+                "sale",
+                "sale #1",
+                "Sale sale #1",
+                "cashier"
+            ],
+            [
+                "Beer {run}",
+                "sale",
+                "-1",
+                "45",
+                "833.3333",
+                "sale",
+                "sale #2",
+                "Sale sale #2",
+                "cashier"
+            ],
+            [
+                "Beer {run}",
+                "sale",
+                "-24",
+                "21",
+                "833.3333",
+                "sale",
+                "sale #3",
+                "Sale sale #3",
+                "cashier"
+            ],
+            [
+                "Beer {run}",
+                "sale",
+                "-2",
+                "19",
+                "833.3333",
+                "sale",
+                "sale #3",
+                "Sale sale #3",
+                "cashier"
+            ],
+            [
+                "Beer {run}",
+                "sale",
+                "-3",
+                "16",
+                "833.3333",
+                "sale",
+                "sale #4",
+                "Sale sale #4",
+                "manager"
+            ],
+            [
+                "Beer {run}",
+                "sale",
+                "-3",
+                "13",
+                "833.3333",
+                "sale",
+                "sale #5",
+                "Sale sale #5",
+                "cashier"
+            ],
+            [
+                "Beer {run}",
+                "sale",
+                "-9",
+                "4",
+                "833.3333",
+                "sale",
+                "sale #6",
+                "Sale sale #6",
+                "manager"
+            ],
+            [
+                "Beer {run}",
+                "sale",
+                "-1",
+                "3",
+                "833.3333",
+                "sale",
+                "sale #7",
+                "Sale sale #7",
+                "cashier"
+            ],
+            [
+                "Beer {run}",
+                "sale",
+                "-1",
+                "2",
+                "833.3333",
+                "sale",
+                "sale #8",
+                "Sale sale #8",
+                "cashier"
+            ],
+            [
+                "Beer {run}",
+                "sale",
+                "-1",
+                "1",
+                "833.3333",
+                "sale",
+                "sale #9",
+                "Sale sale #9",
+                "cashier"
+            ],
+            [
+                "Beer {run}",
+                "sale_cancel",
+                "2",
+                "3",
+                "833.3333",
+                "sale",
+                "sale #1",
+                "Sale sale #1 cancelled: Customer returned",
+                "manager"
+            ],
+            [
+                "Beer {run}",
+                "sale_cancel",
+                "3",
+                "6",
+                "833.3333",
+                "sale",
+                "sale #5",
+                "Sale sale #5 cancelled: Wrong customer",
+                "manager"
+            ],
+            [
+                "Beer {run}",
+                "sale",
+                "-1",
+                "5",
+                "833.3333",
+                "sale",
+                "sale #10",
+                "Table bill sale #10",
+                "manager"
+            ],
+            [
+                "Beer {run}",
+                "sale_cancel",
+                "1",
+                "6",
+                "833.3333",
+                "sale",
+                "sale #10",
+                "Sale sale #10 cancelled: Bill error",
+                "manager"
+            ],
+            [
+                "Beer {run}",
+                "sale_cancel",
+                "24",
+                "30",
+                "833.3333",
+                "sale",
+                "sale #3",
+                "Sale sale #3 cancelled: Split refund",
+                "manager"
+            ],
+            [
+                "Beer {run}",
+                "sale_cancel",
+                "2",
+                "32",
+                "833.3333",
+                "sale",
+                "sale #3",
+                "Sale sale #3 cancelled: Split refund",
+                "manager"
+            ],
+            [
+                "Beer {run}",
+                "sale_cancel",
+                "1",
+                "33",
+                "833.3333",
+                "sale",
+                "sale #8",
+                "Sale sale #8 cancelled: Mobile only",
+                "manager"
+            ]
+        ],
+        "products": [
+            [
+                "Beer {run}",
+                "33",
+                "833.3333",
+                "833.33",
+                "active"
+            ],
+            [
+                "Soda {run}",
+                "0",
+                "0.0000",
+                "300.00",
+                "inactive"
+            ]
+        ],
+        "cash_sessions": [
+            [
+                "session #1",
+                "1000.00",
+                "6500.00",
+                "0.00",
+                "-6500.00",
+                "closed",
+                "Parity end",
+                "cashier",
+                "manager"
+            ]
+        ],
+        "cash_transactions": [
+            [
+                "session #1",
+                "sale",
+                "in",
+                "2000.00",
+                "sale",
+                "sale #1",
+                "Sale sale #1",
+                "cashier"
+            ],
+            [
+                "session #1",
+                "sale",
+                "in",
+                "1000.00",
+                "sale",
+                "sale #2",
+                "Sale sale #2",
+                "cashier"
+            ],
+            [
+                "session #1",
+                "sale",
+                "in",
+                "10000.00",
+                "sale",
+                "sale #3",
+                "Sale sale #3",
+                "cashier"
+            ],
+            [
+                "session #1",
+                "sale",
+                "in",
+                "2500.00",
+                "sale",
+                "sale #4",
+                "Sale sale #4",
+                "manager"
+            ],
+            [
+                "session #1",
+                "sale",
+                "in",
+                "1000.00",
+                "sale",
+                "sale #5",
+                "Sale sale #5",
+                "cashier"
+            ],
+            [
+                "session #1",
+                "sale",
+                "in",
+                "1000.00",
+                "sale",
+                "sale #7",
+                "Sale sale #7",
+                "cashier"
+            ],
+            [
+                "session #1",
+                "refund",
+                "out",
+                "2000.00",
+                "sale",
+                "sale #1",
+                "Refund for cancelled sale sale #1",
+                "manager"
+            ],
+            [
+                "session #1",
+                "refund",
+                "out",
+                "1000.00",
+                "sale",
+                "sale #5",
+                "Refund for cancelled sale sale #5",
+                "manager"
+            ],
+            [
+                "session #1",
+                "debt_payment",
+                "in",
+                "1000.00",
+                "customer",
+                "Alice {run}",
+                "Debt payment from Alice {run}",
+                "cashier"
+            ],
+            [
+                "session #1",
+                "refund",
+                "out",
+                "10000.00",
+                "sale",
+                "sale #3",
+                "Refund for cancelled sale sale #3",
+                "manager"
+            ]
+        ],
+        "customers": [
+            [
+                "CUS-####",
+                "Alice {run}",
+                "10000.00",
+                "8000.00",
+                "active"
+            ],
+            [
+                "CUS-####",
+                "Bob {run}",
+                "0.00",
+                "0.00",
+                "active"
+            ],
+            [
+                "CUS-####",
+                "Carol {run}",
+                "5000.00",
+                "0.00",
+                "inactive"
+            ],
+            [
+                "CUS-####",
+                "Dan {run}",
+                "0.00",
+                "0.00",
+                "active"
+            ]
+        ],
+        "customer_debts": [
+            [
+                "Alice {run}",
+                "sale #5",
+                "2000.00",
+                "0.00",
+                "0.00",
+                "cancelled"
+            ],
+            [
+                "Alice {run}",
+                "sale #6",
+                "9000.00",
+                "1000.00",
+                "8000.00",
+                "partial"
+            ]
+        ],
+        "debt_payments": [
+            [
+                "Alice {run}",
+                "session #1",
+                "1000.00",
+                "cash",
+                "cashier"
+            ]
+        ],
+        "table_sessions": [
+            [
+                "open",
+                "0",
+                null,
+                "Reopened after bill cancellation"
+            ]
+        ],
+        "bar_tables": [
+            [
+                "T{run}",
+                "occupied"
+            ]
+        ],
+        "audit_logs": [
+            [
+                "manager",
+                "category_create",
+                "category",
+                "Drinks {run}",
+                "Drinks {run}"
+            ],
+            [
+                "manager",
+                "product_create",
+                "product",
+                "Beer {run}",
+                "Beer {run}"
+            ],
+            [
+                "manager",
+                "product_create",
+                "product",
+                "Soda {run}",
+                "Soda {run}"
+            ],
+            [
+                "manager",
+                "supplier_create",
+                "supplier",
+                "id?",
+                "Brew {run}"
+            ],
+            [
+                "manager",
+                "purchase_create",
+                "purchase",
+                "purchase #1",
+                "purchase #1 total 40000.00"
+            ],
+            [
+                "manager",
+                "purchase_confirm",
+                "purchase",
+                "purchase #1",
+                null
+            ],
+            [
+                "manager",
+                "customer_create",
+                "customer",
+                "Alice {run}",
+                "Alice {run}"
+            ],
+            [
+                "manager",
+                "customer_create",
+                "customer",
+                "Bob {run}",
+                "Bob {run}"
+            ],
+            [
+                "manager",
+                "customer_create",
+                "customer",
+                "Carol {run}",
+                "Carol {run}"
+            ],
+            [
+                "cashier",
+                "cash_session_open",
+                "cash_session",
+                "session #1",
+                "Opening balance 1,000 RWF"
+            ],
+            [
+                "cashier",
+                "sale_create",
+                "sale",
+                "sale #1",
+                "sale #1 total 2,000 RWF"
+            ],
+            [
+                "cashier",
+                "sale_create",
+                "sale",
+                "sale #2",
+                "sale #2 total 1,000 RWF"
+            ],
+            [
+                "cashier",
+                "sale_create",
+                "sale",
+                "sale #3",
+                "sale #3 total 24,000 RWF"
+            ],
+            [
+                "manager",
+                "discount",
+                "sale",
+                "sale #4",
+                "sale #4: 500 RWF off 3,000"
+            ],
+            [
+                "manager",
+                "sale_create",
+                "sale",
+                "sale #4",
+                "sale #4 total 2,500 RWF"
+            ],
+            [
+                "cashier",
+                "sale_create",
+                "sale",
+                "sale #5",
+                "sale #5 total 3,000 RWF"
+            ],
+            [
+                "manager",
+                "credit_limit_override",
+                "sale",
+                "sale #6",
+                "sale #6 for Alice {run}"
+            ],
+            [
+                "manager",
+                "sale_create",
+                "sale",
+                "sale #6",
+                "sale #6 total 9,000 RWF"
+            ],
+            [
+                "cashier",
+                "customer_create",
+                "customer",
+                "Dan {run}",
+                "Dan {run} (added from the bill form)"
+            ],
+            [
+                "cashier",
+                "sale_create",
+                "sale",
+                "sale #7",
+                "sale #7 total 1,000 RWF"
+            ],
+            [
+                "cashier",
+                "sale_create",
+                "sale",
+                "sale #8",
+                "sale #8 total 1,000 RWF"
+            ],
+            [
+                "cashier",
+                "sale_create",
+                "sale",
+                "sale #9",
+                "sale #9 total 1,000 RWF"
+            ],
+            [
+                "manager",
+                "sale_cancel",
+                "sale",
+                "sale #1",
+                "sale #1: Customer returned"
+            ],
+            [
+                "manager",
+                "sale_cancel",
+                "sale",
+                "sale #5",
+                "sale #5: Wrong customer"
+            ],
+            [
+                "cashier",
+                "debt_payment",
+                "customer",
+                "Alice {run}",
+                "Alice {run}: 1,000 RWF by cash"
+            ],
+            [
+                "manager",
+                "table_session_reopen",
+                "table_session",
+                "table session #1",
+                "Reopened after cancelling bill sale #10"
+            ],
+            [
+                "manager",
+                "sale_cancel",
+                "sale",
+                "sale #10",
+                "sale #10: Bill error"
+            ],
+            [
+                "manager",
+                "sale_cancel",
+                "sale",
+                "sale #3",
+                "sale #3: Split refund"
+            ],
+            [
+                "manager",
+                "cash_session_close",
+                "cash_session",
+                "session #1",
+                "Expected 6,500, counted 0, variance -6,500"
+            ],
+            [
+                "manager",
+                "sale_cancel",
+                "sale",
+                "sale #8",
+                "sale #8: Mobile only"
+            ]
+        ]
+    }
+}

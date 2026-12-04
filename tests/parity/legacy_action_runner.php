@@ -43,6 +43,15 @@ $_SESSION['user'] = [
     'id' => (int)$job['user']['id'], 'full_name' => 'Parity ' . $job['user']['role'], 'username' => 'parity',
     'role' => $job['user']['role'], 'organization_id' => (int)$job['user']['organization_id'], 'organization_name' => '',
 ];
+// Optional session values a page would have set before the POST (B7: the POS
+// one-time token `pos_token`, set by pos/index). Only whitelisted keys.
+foreach ((array)($job['session'] ?? []) as $key => $value) {
+    if (!in_array($key, ['pos_token'], true)) {
+        fwrite(STDERR, "REFUSED session key: $key\n");
+        exit(2);
+    }
+    $_SESSION[$key] = (string)$value;
+}
 $_SERVER['REQUEST_METHOD'] = 'POST';
 $_POST = $job['post'] ?? [];
 $_GET = [];
@@ -55,10 +64,14 @@ register_shutdown_function(function (): void {
         && preg_match_all('/<li>(.*?)<\/li>/s', $m[1], $items)) {
         $errors = array_map(fn ($s) => html_entity_decode(trim($s), ENT_QUOTES | ENT_HTML5, 'UTF-8'), $items[1]);
     }
+    // JSON endpoints (json_response, e.g. pos/checkout) answer with a JSON body.
+    $json = json_decode(trim($html), true);
     echo "\n" . json_encode([
         'code' => http_response_code(),
         'flash' => $_SESSION['_flash'] ?? [],
         'errors' => $errors,
+        'json' => is_array($json) ? $json : null,
+        'session_pos_token' => $_SESSION['pos_token'] ?? null,
     ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . "\n";
 });
 

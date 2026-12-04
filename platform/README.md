@@ -65,4 +65,9 @@ approval (CLAUDE.md §6).
 - Money: **built in B6** (`/api/v1/cash/*`, `/expenses`, `/customers/{id}/payments|debts|statement`, `/purchases/{id}/pay`;
   `App\Services\CashLedger` is the only `cash_transactions` writer). Parity: `tests/Feature/Money/MoneyParityTest.php`
   against `../tests/reference/legacy_money_fingerprint.json` (regenerate with `tests/legacy_money_reference.php` on **PHP 8.2**).
+- Sales: **built in B7** (`POST|GET /api/v1/sales`, `GET /api/v1/sales/{id}`, `POST /api/v1/sales/{id}/cancel`; checkout needs a
+  `client_id`, duplicates answer 409, P-027). Parity: `tests/Feature/Sales/SalesParityTest.php` against
+  `../tests/reference/legacy_sales_fingerprint.json` (regenerate with `tests/legacy_sales_reference.php` on **PHP 8.2**).
+  Concurrency (real processes, commits a test organization): `$env:RUN_CONCURRENCY='1'; php artisan test --filter=SalesConcurrencyTest`.
+  Run Laravel tests in a shell **without** exported `DB_*` variables (they override phpunit.xml).
 - Routing between the legacy app and Laravel (P-004).

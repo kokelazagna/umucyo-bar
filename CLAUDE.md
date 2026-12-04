@@ -56,9 +56,11 @@ categories, products and units, unit conversion and price history, suppliers, cu
 **B5 (committed `f41394c`, not pushed)** adds stock adjustments/movements and purchases
 (save, confirm, cancel; `Money`, `CostingService`, `StockLedger`). **B6 (committed `cb5918b`, legacy fixes `a097e81`, not pushed)**
 adds the money API: cash sessions via `CashLedger` (the only `cash_transactions` writer), deposits,
-withdrawals, expenses, debt payments + statement, supplier payments. No other business endpoints
-exist yet (B7+). Never assume more exists. See `docs/reports/B2_B12_EXECUTION_MAP.md`,
-`B4_MASTER_DATA_REPORT.md`, `B5_INVENTORY_PURCHASING_REPORT.md`, `B6_MONEY_REPORT.md`.
+withdrawals, expenses, debt payments + statement, supplier payments. **B7 (built 2026-12-04, not
+committed)** adds sales: idempotent POS checkout (`client_id` in `sync_log`, P-027), history, receipt,
+cancel. No other business endpoints exist yet (B8+). Never assume more exists. See
+`docs/reports/B2_B12_EXECUTION_MAP.md`, `B4_MASTER_DATA_REPORT.md`, `B5_INVENTORY_PURCHASING_REPORT.md`,
+`B6_MONEY_REPORT.md`, `B7_SALES_REPORT.md`.
 
 ## 3. Approved target architecture
 

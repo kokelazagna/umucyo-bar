@@ -1,5 +1,7 @@
 # Umucyo Bar – status handoff (for writing the next prompt)
 
+> **Superseded** by `HANDOFF_FOR_B7_PROMPT_2026-12-04.md` (after B6 was committed).
+
 **Date:** 2026-12-04, after B5. Paste this whole file into ChatGPT and ask it to write the
 next prompt for Claude Code.
 

@@ -12,6 +12,7 @@ use App\Http\Controllers\Expenses\ExpenseController;
 use App\Http\Controllers\Inventory\StockController;
 use App\Http\Controllers\Platform\PlatformSessionController;
 use App\Http\Controllers\Purchasing\PurchaseController;
+use App\Http\Controllers\Sales\SaleController;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 
@@ -131,6 +132,18 @@ Route::middleware(['auth:sanctum', 'tenant'])->group(function () {
         Route::get('/customers/{customer}/payments', [CustomerDebtController::class, 'payments'])->whereNumber('customer')->name('customers.payments');
         Route::get('/customers/{customer}/statement', [CustomerDebtController::class, 'statement'])->whereNumber('customer')->name('customers.statement');
     });
+
+    /*
+    | B7 sales: POS checkout (idempotent, P-027), history, receipt, cancel.
+    | Legacy pos_controller.php and sale_controller.php. Role before validation.
+    */
+    Route::post('/sales', [SaleController::class, 'store'])->middleware('can:pos.sell')->name('sales.store');
+    Route::middleware('can:sales.view')->group(function () {
+        Route::get('/sales', [SaleController::class, 'index'])->name('sales.index');
+        Route::get('/sales/{sale}', [SaleController::class, 'show'])->whereNumber('sale')->name('sales.show');
+    });
+    Route::post('/sales/{sale}/cancel', [SaleController::class, 'cancel'])
+        ->middleware('can:sales.cancel')->whereNumber('sale')->name('sales.cancel');
 });
 
 Route::prefix('platform')->name('platform.')->group(function () {

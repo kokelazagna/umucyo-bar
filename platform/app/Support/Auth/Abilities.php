@@ -20,6 +20,8 @@ final class Abilities
         'pos.sell' => ['manager', 'cashier'],                        // pos_controller.php:14
         'sales.view' => ['manager', 'cashier'],                      // sale_controller.php:11
         'sales.cancel' => ['manager'],                               // sale_controller.php:18
+        'sales.discount' => ['manager'],                             // sale_service.php:28,39,153 (discount, credit-limit override)
+        'sales.view_cost' => ['manager'],                            // P-030: unit_cost/cost_total in the sale detail (legacy never shows cost on a receipt)
         'tables.serve' => ['manager', 'cashier'],                    // table_controller.php:42 (open, rounds, serve, settle, close)
         'tables.manage' => ['manager'],                              // table_controller.php:61-69 (void, transfer, merge)
         'cash.operate' => ['manager', 'cashier'],                    // cash_controller.php:10 (open, close)

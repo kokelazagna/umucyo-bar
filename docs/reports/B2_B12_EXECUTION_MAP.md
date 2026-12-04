@@ -214,6 +214,9 @@ Legend: **DB** = database changes. "§9" = the binding test column of COMPLETE_M
 
 ### B7 – Sales (L-ref: L5)
 
+> **Status 2026-12-04:** built and tested (D-028, P-027…P-031), not committed; see
+> `B7_SALES_REPORT.md`. Idempotency without a new table (`sync_log.client_id`).
+
 - **Scope (§9):** POS checkout (idempotency), receipts, cancellation, split payments, credit.
 - **Workflows:**
   - W9: discount ≥ 0; per-line lock; "Not enough stock"; frozen `unit_cost = avg_cost`.
