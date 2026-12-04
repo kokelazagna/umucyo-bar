@@ -41,6 +41,12 @@ class CustomerPolicy
         return $this->can($user, 'customers.toggle') && $this->inCurrentOrganization($customer);
     }
 
+    /** Legacy debt_controller.php:10 require_role(['manager', 'cashier']) (`debts.pay`). */
+    public function pay(User $user, Customer $customer): bool
+    {
+        return $this->can($user, 'debts.pay') && $this->inCurrentOrganization($customer);
+    }
+
     /** Credit limit and status fields. Other roles keep the stored values, like legacy. */
     public function setCredit(User $user): bool
     {

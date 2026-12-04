@@ -5,9 +5,11 @@ namespace App\Http\Controllers\Purchasing;
 use App\Actions\Purchasing\CancelPurchase;
 use App\Actions\Purchasing\ConfirmPurchase;
 use App\Actions\Purchasing\CreatePurchase;
+use App\Actions\Purchasing\PayPurchase;
 use App\Http\Controllers\Catalog\PerPage;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Purchasing\CancelPurchaseRequest;
+use App\Http\Requests\Purchasing\PurchasePaymentRequest;
 use App\Http\Requests\Purchasing\PurchaseRequest;
 use App\Http\Resources\RowResource;
 use App\Models\Purchase;
@@ -22,7 +24,8 @@ use Illuminate\Support\Facades\Gate;
  * Purchases from suppliers: save (PENDING) → confirm when the goods arrive
  * (stock in) → cancel (reverses stock). Legacy purchase_controller.php,
  * purchase_model.php, purchase_service.php. Route middleware: auth:sanctum +
- * tenant + can:purchases.manage. Supplier payments: B6 (CashLedger).
+ * tenant + can:purchases.manage. Supplier payments (B6): pay, and "amount
+ * paid now" on create, through RecordSupplierPayment and the CashLedger.
  */
 class PurchaseController extends Controller
 {
@@ -83,6 +86,15 @@ class PurchaseController extends Controller
     {
         Gate::authorize('cancel', Purchase::query()->findOrFail($purchase));
         $cancel($purchase, $request->reason(), $request->user()->id);
+
+        return new RowResource($this->detail($purchase));
+    }
+
+    /** Legacy purchase_pay → pay_purchase (W8). */
+    public function pay(PurchasePaymentRequest $request, int $purchase, PayPurchase $pay): RowResource
+    {
+        Gate::authorize('pay', Purchase::query()->findOrFail($purchase));
+        $pay($purchase, $request->text('amount'), $request->text('payment_method'), $request->user()->id);
 
         return new RowResource($this->detail($purchase));
     }

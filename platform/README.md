@@ -61,5 +61,8 @@ approval (CLAUDE.md §6).
   exact decimal costing, the only stock writer). Parity: `tests/Feature/Purchasing/InventoryPurchasingParityTest.php`
   against `../tests/reference/legacy_inventory_purchasing_fingerprint.json` (regenerate with
   `tests/legacy_inventory_purchasing_reference.php` on **PHP 8.2**); cost vectors: `tests/legacy_costing_vectors.php` (PHP 8.2).
-  Supplier payments: B6 (CashLedger).
+  Supplier payments: B6.
+- Money: **built in B6** (`/api/v1/cash/*`, `/expenses`, `/customers/{id}/payments|debts|statement`, `/purchases/{id}/pay`;
+  `App\Services\CashLedger` is the only `cash_transactions` writer). Parity: `tests/Feature/Money/MoneyParityTest.php`
+  against `../tests/reference/legacy_money_fingerprint.json` (regenerate with `tests/legacy_money_reference.php` on **PHP 8.2**).
 - Routing between the legacy app and Laravel (P-004).

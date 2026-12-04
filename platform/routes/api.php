@@ -1,11 +1,14 @@
 <?php
 
 use App\Http\Controllers\Auth\SessionController;
+use App\Http\Controllers\Cash\CashSessionController;
 use App\Http\Controllers\Catalog\CategoryController;
 use App\Http\Controllers\Catalog\ProductController;
 use App\Http\Controllers\Catalog\ProductUnitController;
 use App\Http\Controllers\Catalog\SupplierController;
 use App\Http\Controllers\Customers\CustomerController;
+use App\Http\Controllers\Customers\CustomerDebtController;
+use App\Http\Controllers\Expenses\ExpenseController;
 use App\Http\Controllers\Inventory\StockController;
 use App\Http\Controllers\Platform\PlatformSessionController;
 use App\Http\Controllers\Purchasing\PurchaseController;
@@ -83,8 +86,8 @@ Route::middleware(['auth:sanctum', 'tenant'])->group(function () {
         ->middleware('can:customers.toggle')->whereNumber('customer')->name('customers.toggle');
 
     /*
-    | B5 inventory & purchasing. Supplier payments (legacy purchase/pay and the
-    | "amount paid now" field) arrive with the B6 CashLedger (B5 report §1).
+    | B5 inventory & purchasing. Supplier payments (purchase pay and the
+    | "amount paid now" field) run on the B6 CashLedger.
     */
     Route::middleware('can:stock.manage')->group(function () {
         Route::get('/stock/movements', [StockController::class, 'movements'])->name('stock.movements');
@@ -97,6 +100,36 @@ Route::middleware(['auth:sanctum', 'tenant'])->group(function () {
         Route::get('/purchases/{purchase}', [PurchaseController::class, 'show'])->whereNumber('purchase')->name('purchases.show');
         Route::post('/purchases/{purchase}/confirm', [PurchaseController::class, 'confirm'])->whereNumber('purchase')->name('purchases.confirm');
         Route::post('/purchases/{purchase}/cancel', [PurchaseController::class, 'cancel'])->whereNumber('purchase')->name('purchases.cancel');
+        Route::post('/purchases/{purchase}/pay', [PurchaseController::class, 'pay'])->whereNumber('purchase')->name('purchases.pay');
+    });
+
+    /*
+    | B6 money: the till (CashLedger), expenses and customer debts.
+    | Legacy cash_controller.php, expense_controller.php, debt_controller.php
+    | and customer_controller.php (statement). Role before validation.
+    */
+    Route::middleware('can:cash.operate')->group(function () {
+        Route::get('/cash/sessions', [CashSessionController::class, 'index'])->name('cash.index');
+        Route::get('/cash/sessions/current', [CashSessionController::class, 'current'])->name('cash.current');
+        Route::post('/cash/sessions', [CashSessionController::class, 'open'])->name('cash.open');
+        Route::get('/cash/sessions/{session}', [CashSessionController::class, 'show'])->whereNumber('session')->name('cash.show');
+        Route::post('/cash/sessions/{session}/close', [CashSessionController::class, 'close'])->whereNumber('session')->name('cash.close');
+    });
+    Route::middleware('can:cash.deposit_withdraw')->group(function () {
+        Route::post('/cash/sessions/{session}/deposits', [CashSessionController::class, 'deposit'])->whereNumber('session')->name('cash.deposit');
+        Route::post('/cash/sessions/{session}/withdrawals', [CashSessionController::class, 'withdraw'])->whereNumber('session')->name('cash.withdraw');
+    });
+    Route::middleware('can:expenses.manage')->group(function () {
+        Route::get('/expenses', [ExpenseController::class, 'index'])->name('expenses.index');
+        Route::post('/expenses', [ExpenseController::class, 'store'])->name('expenses.store');
+        Route::get('/expense-categories', [ExpenseController::class, 'categories'])->name('expenses.categories');
+    });
+    Route::post('/customers/{customer}/payments', [CustomerDebtController::class, 'pay'])
+        ->middleware('can:debts.pay')->whereNumber('customer')->name('customers.pay');
+    Route::middleware('can:customers.manage')->group(function () {
+        Route::get('/customers/{customer}/debts', [CustomerDebtController::class, 'debts'])->whereNumber('customer')->name('customers.debts');
+        Route::get('/customers/{customer}/payments', [CustomerDebtController::class, 'payments'])->whereNumber('customer')->name('customers.payments');
+        Route::get('/customers/{customer}/statement', [CustomerDebtController::class, 'statement'])->whereNumber('customer')->name('customers.statement');
     });
 });
 

@@ -6,7 +6,8 @@
 Parity with the real legacy controllers: 48/48 steps, 7/7 tables, supplier history; WAC equal to
 the legacy PHP 8.2 results on 6,000 vectors. Supplier payments (W8) moved to B6. No DB change.
 Reports: `docs/reports/B4_MASTER_DATA_REPORT.md`, `docs/reports/B5_INVENTORY_PURCHASING_REPORT.md`.
-**B5 accepted by the owner (2026-12-04, "Accept B5").** **Next:** approval to commit B4 and B5; decisions listed in the B5 report §18–19; then the B6 start.
+**B5 accepted by the owner (2026-12-04, "Accept B5").**
+**B6 money built and tested (2026-12-04, not committed)** after D-026 (P-019…P-026): 15 endpoints on `CashLedger`, parity 60/60 steps + 9/9 tables (legacy PHP 8.2 = 8.4), Laravel 139 passed / 1 skip, three small approved legacy fixes. Report: `docs/reports/B6_MONEY_REPORT.md`. **B6 accepted by the owner (2026-12-04, "Accept B6", incl. M9).** **Next:** commit and push decisions.
 
 ## Where we are
 
@@ -35,7 +36,7 @@ Reports: `docs/reports/B4_MASTER_DATA_REPORT.md`, `docs/reports/B5_INVENTORY_PUR
 | B3 Identity & tenancy | ✅ done on the copies, committed (not pushed) (migrations M1/M2 on `umucyo_laravel_test` + `umucyo_dev` only; real DB at cutover) | 92 passed / 1 skipped; CSRF, cross-tenant, role matrix, platform separation; legacy 92/92; `B3_IDENTITY_TENANCY_REPORT.md` |
 | B4 Master data API | ✅ done on the copies, committed `eaee0ca` (not pushed) (owner: "go to b4"); no DB change | 109 passed / 1 skipped; parity vs real legacy controllers 46/46 steps + 7/7 tables (PHP 8.2 = 8.4); cross-tenant + roles; legacy 92/92, 31/31, 15/15, 36/37 (C5); `B4_MASTER_DATA_REPORT.md` |
 | B5 Inventory & purchasing | ✅ done on the copies, **accepted by the owner 2026-12-04**, committed `f41394c` (not pushed); no DB change; W8 payments moved to B6 | 125 passed / 1 skipped; parity 48/48 steps + 7/7 tables + supplier history (PHP 8.2 = 8.4); 6,000 cost vectors; cross-tenant + roles; legacy 92/92, 31/31, 15/15, 36/37 (C5); `B5_INVENTORY_PURCHASING_REPORT.md` |
-| B6 Money | not started | – |
+| B6 Money | ✅ built on the copies 2026-12-04 (D-026), **accepted by the owner 2026-12-04**, **not committed**; no DB change; legacy fixes P-019/P-025 | 139 passed / 1 skipped; parity 60/60 steps + 9/9 tables (PHP 8.2 = 8.4); cross-tenant + roles; legacy 92/92, 31/31, 15/15, 38/39 (C5); `B6_MONEY_REPORT.md` |
 | B7 Sales | not started | – |
 | B8 Tables | not started | – |
 | B9 Reports & dashboard | not started | – |
@@ -67,8 +68,8 @@ Reports: `docs/reports/B4_MASTER_DATA_REPORT.md`, `docs/reports/B5_INVENTORY_PUR
 3. Off-machine encrypted copy of `C:\umucyo-backups` (only on this laptop).
 4. ~~B1: Laravel 13 + Sanctum install in `platform/`~~ – committed and pushed (`1766408`).
    B2–B5 committed (not pushed): `05d29fc`, `e88d14e`, `eaee0ca`, `f41394c`.
-6. **B5 findings (owner decisions):** two legacy crashes since v2.2: stock adjustment (`stock_controller.php` misses `sale_model.php`) and purchase cancel (`purchase_controller.php` misses `supplier_validator.php`); one-line fixes proposed. PHP 8.4 serves legacy with different float rounding on edge values (keep PHP 8.2 as the legacy writer). Non-cash supplier payments: B6 (confirm).
-7. **Before B6:** legacy customer statement defect (`customer_controller.php:96-131` loops
+6. ~~**B5 findings (owner decisions):**~~ decided 2026-12-04 (D-026, P-019…P-026; fixes applied in B6, uncommitted). two legacy crashes since v2.2: stock adjustment (`stock_controller.php` misses `sale_model.php`) and purchase cancel (`purchase_controller.php` misses `supplier_validator.php`); one-line fixes proposed. PHP 8.4 serves legacy with different float rounding on edge values (keep PHP 8.2 as the legacy writer). Non-cash supplier payments: B6 (confirm).
+7. ~~**Before B6:**~~ decided: statement Option A in Laravel (P-026); legacy page fix later. Legacy customer statement defect (`customer_controller.php:96-131` loops
    over the paged result array). Intended behaviour needs an owner decision (B4 report §5).
 5. Earlier open items: C5 (SUPER_ADMIN design), migration 004 (drop global unique keys
    after per-organization generators), test-data deletion (D-011), N9 `dev_router.php`,
@@ -109,3 +110,5 @@ Reports: `docs/reports/B4_MASTER_DATA_REPORT.md`, `docs/reports/B5_INVENTORY_PUR
 | 2026-12-04 | B5 built and tested (uncommitted): stock adjustments, purchases save/confirm/cancel, WAC; payments deferred to B6; two legacy crashes found |
 | 2026-12-04 | B5 accepted by the owner ("Accept B5") |
 | 2026-12-04 | B4 and B5 committed as two commits on owner approval ("Two commits, no push"): `eaee0ca`, `f41394c`; not pushed |
+| 2026-12-04 | B6 decisions approved ("Approve as recommended", D-026); legacy fixes P-019/P-025 applied; B6 money built and tested (not committed) |
+| 2026-12-04 | B6 accepted by the owner ("Accept B6"), including the M9 difference |

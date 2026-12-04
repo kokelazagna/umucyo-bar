@@ -4,7 +4,6 @@ namespace Tests\Feature\Purchasing;
 
 use App\Models\StockAdjustment;
 use App\Models\StockMovement;
-use App\Support\Purchasing\PurchaseInput;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\AssertionFailedError;
@@ -19,23 +18,20 @@ class InventoryPurchasingApiTest extends TestCase
 {
     use DatabaseTransactions, PurchasingFixtures;
 
-    public function test_a_purchase_paid_at_creation_is_refused_until_b6_and_nothing_is_written(): void
+    public function test_a_purchase_paid_at_creation_in_mobile_money_or_bank_moves_no_cash(): void
     {
+        // B6 lifted the B5 payment boundary: the payment runs through RecordSupplierPayment (tests/Feature/Money).
         [, $org] = $this->actingMember('manager');
         $supplier = $this->newSupplier();
         [$product, $units] = $this->stockProduct();
-        $before = [DB::table('purchases')->count(), DB::table('cash_transactions')->count(), DB::table('audit_logs')->count()];
-
-        foreach (['cash', 'mobile_money', 'bank'] as $method) {
+        $cash = DB::table('cash_transactions')->count();
+        foreach (['mobile_money', 'bank'] as $method) {
             $this->nextRequest()->spa()->postJson('/api/v1/purchases', $this->purchasePayload($supplier, [[$product, $units['bottle'], 2, '1000']],
                 ['amount_paid' => '500', 'payment_method' => $method]))
-                ->assertStatus(422)->assertJsonPath('errors.amount_paid.0', PurchaseInput::PAYMENT_DEFERRED);
+                ->assertCreated()->assertJsonPath('data.amount_paid', '500.00')->assertJsonPath('data.balance', '1500.00');
         }
-        $this->assertSame($before, [DB::table('purchases')->count(), DB::table('cash_transactions')->count(), DB::table('audit_logs')->count()]);
-        // No payment route exists in B5.
-        $id = $this->newPurchase($supplier, [[$product, $units['bottle'], 2, '1000']]);
-        $this->nextRequest()->spa()->postJson("/api/v1/purchases/{$id}/pay", ['amount' => '100', 'payment_method' => 'bank'])->assertNotFound();
-        $this->assertDatabaseHas('purchases', ['id' => $id, 'organization_id' => $org->id, 'amount_paid' => '0.00', 'balance' => '2000.00', 'status' => 'pending']);
+        $this->assertSame($cash, DB::table('cash_transactions')->count());
+        $this->assertSame(2, DB::table('purchases')->where('organization_id', $org->id)->where('amount_paid', '500.00')->count());
     }
 
     public function test_a_purchase_is_saved_pending_without_touching_stock_and_confirm_adds_stock_once(): void

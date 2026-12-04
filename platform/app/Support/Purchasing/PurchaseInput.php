@@ -22,9 +22,6 @@ final class PurchaseInput
 {
     public const PAYMENT_METHODS = ['cash', 'mobile_money', 'bank']; // legacy payment_methods()
 
-    /** B5 boundary (B5 report §1): supplier payments are built once, on the B6 CashLedger. */
-    public const PAYMENT_DEFERRED = 'Paying the supplier when saving a purchase is not available here yet: save the purchase with amount paid 0.';
-
     /** @var array<string, mixed> */
     public array $header = [];
 
@@ -165,7 +162,7 @@ final class PurchaseInput
         $this->header['total'] = Money::round($total, 2);
     }
 
-    /** legacy validate_purchase_amount_paid, then the B5 payment boundary */
+    /** legacy validate_purchase_amount_paid (the payment itself: RecordSupplierPayment, B6) */
     private function amountPaid(): void
     {
         $paid = $this->header['amount_paid'];
@@ -173,8 +170,6 @@ final class PurchaseInput
             $this->fail('amount_paid', 'Amount paid must be a number of 0 or more.');
         } elseif (Money::cmp($paid, $this->header['total']) > 0) {
             $this->fail('amount_paid', 'Amount paid cannot be more than the purchase total.');
-        } elseif (Money::cmp($paid, '0') > 0) {
-            $this->fail('amount_paid', self::PAYMENT_DEFERRED);
         }
     }
 

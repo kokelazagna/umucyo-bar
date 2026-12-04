@@ -36,4 +36,10 @@ class PurchasePolicy
     {
         return $this->view($user, $purchase);
     }
+
+    /** Legacy purchase_controller.php:30 `pay` (same roles; cash comes out of the till, P-024). */
+    public function pay(User $user, Purchase $purchase): bool
+    {
+        return $this->view($user, $purchase);
+    }
 }

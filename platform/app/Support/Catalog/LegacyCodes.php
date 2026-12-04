@@ -3,6 +3,7 @@
 namespace App\Support\Catalog;
 
 use App\Models\Customer;
+use App\Models\Expense;
 use App\Models\Product;
 use App\Models\Supplier;
 use App\Support\Tenancy\OrganizationScope;
@@ -40,6 +41,12 @@ final class LegacyCodes
     }
 
     /** @param  class-string<Model>  $model */
+    /** expense_model.php `next_expense_code` (EXP-0001…, global like the others; B6). */
+    public static function nextExpenseCode(): string
+    {
+        return self::next(Expense::class, 'expense_code', 'EXP-');
+    }
+
     private static function next(string $model, string $column, string $prefix): string
     {
         $next = (int) $model::query()

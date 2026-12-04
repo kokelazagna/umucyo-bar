@@ -209,7 +209,8 @@ Legend: **DB** = database changes. "§9" = the binding test column of COMPLETE_M
 - **DB:** none expected.
 - **Tests (§9):** parity for expected/variance and allocation order; duplicates; cross-tenant.
 - **Risk:** the W18 global-vs-organization difference is a deliberate fix. Document it in
-  the parity evidence.
+  the parity evidence. *(2026-12-04: legacy is already organization-scoped since S1, only without a lock; see the proposal §2.)*
+- **Built 2026-12-04 (D-026), not committed:** 15 endpoints, `CashLedger`, W8 supplier payments, statement Option A; parity 60/60 steps, 9/9 tables. Report: `docs/reports/B6_MONEY_REPORT.md`.
 
 ### B7 – Sales (L-ref: L5)
 
