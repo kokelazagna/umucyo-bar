@@ -33,7 +33,7 @@ require_once APP_PATH . '/config/connection.php';
 require_once APP_PATH . '/Helpers/logger.php';
 require_once APP_PATH . '/Helpers/php_helper.php';
 
-$results = [];
+$results = ['pass' => 0, 'fail' => 0, 'notes' => []];   // counters start at 0 (an undefined 'fail' key printed a warning)
 
 function check(string $name, bool $ok, string $detail = ''): void
 {

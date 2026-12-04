@@ -117,9 +117,21 @@ try {
     inspect('/settings blocked for cashier', page('/settings', 3), ['403']);
     inspect('/settings allowed for manager', page('/settings', 2), ['Service areas']);
 
-    $saleId = executeQuery('SELECT id FROM sales ORDER BY id DESC LIMIT 1', null, $conn);
+    // Receipts are tenant-scoped (S1): user 1 must see a receipt of its OWN organization...
+    $saleId = executeQuery('SELECT s.id FROM sales s JOIN users u ON u.organization_id = s.organization_id WHERE u.id = 1 ORDER BY s.id DESC LIMIT 1', null, $conn);
     if (!empty($saleId['data'])) {
         inspect('/sale/receipt', page('/sale/receipt?id=' . (int)$saleId['data'][0]['id']), ['Receipt']);
+    }
+    // ...and must NOT see another organization's receipt (redirect with 'Sale not found').
+    $foreign = executeQuery('SELECT s.id FROM sales s JOIN users u ON u.id = 1 WHERE s.organization_id <> u.organization_id ORDER BY s.id DESC LIMIT 1', null, $conn);
+    if (!empty($foreign['data'])) {
+        $html = page('/sale/receipt?id=' . (int)$foreign['data'][0]['id']);
+        if (stripos($html, 'Receipt') === false && !preg_match('/(Fatal error|Warning:|Notice:|Uncaught)/i', $html)) {
+            echo "OK    /sale/receipt of another organization is not shown\n";
+        } else {
+            $fail++;
+            echo "FAIL  /sale/receipt of another organization was shown or errored\n";
+        }
     }
 } catch (Throwable $e) {
     $fail++;

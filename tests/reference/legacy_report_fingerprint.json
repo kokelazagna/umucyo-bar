@@ -1,0 +1,161 @@
+{
+    "scenario": "tests\/legacy_reference_test.php",
+    "generated": "2026-11-27T22:48:54+02:00",
+    "database": "umucyo_live1011_test",
+    "reports": {
+        "daily_sales": {
+            "rows": 2,
+            "numbers": [
+                13000,
+                0,
+                13000,
+                4000,
+                9000,
+                2,
+                13000,
+                0,
+                4000,
+                0,
+                9000
+            ]
+        },
+        "weekly_sales": {
+            "rows": 1,
+            "numbers": [
+                2,
+                13000,
+                0,
+                13000,
+                9000,
+                13000,
+                2
+            ]
+        },
+        "monthly_sales": {
+            "rows": 1,
+            "numbers": [
+                2,
+                13000,
+                0,
+                13000,
+                9000,
+                13000,
+                2
+            ]
+        },
+        "product_sales": {
+            "rows": 1,
+            "numbers": [
+                13000,
+                9360,
+                3640,
+                28,
+                1,
+                13000,
+                3640
+            ]
+        },
+        "purchases": {
+            "rows": 3,
+            "numbers": [
+                51200,
+                5000,
+                46200,
+                3,
+                51200,
+                46200
+            ]
+        },
+        "stock_balance": {
+            "rows": 1,
+            "numbers": [
+                5138.25,
+                7000,
+                1,
+                5138.25,
+                7000,
+                1861.75
+            ]
+        },
+        "low_stock": {
+            "rows": 1,
+            "numbers": [
+                1
+            ]
+        },
+        "expired": {
+            "rows": 0,
+            "numbers": [
+                0,
+                0,
+                0
+            ]
+        },
+        "damaged": {
+            "rows": 1,
+            "numbers": [
+                50,
+                36701.76,
+                1,
+                36701.76
+            ]
+        },
+        "supplier_balance": {
+            "rows": 1,
+            "numbers": [
+                3,
+                51200,
+                5000,
+                46200,
+                1,
+                46200
+            ]
+        },
+        "customer_debt": {
+            "rows": 1,
+            "numbers": [
+                2000,
+                1,
+                2000
+            ]
+        },
+        "daily_expense": {
+            "rows": 2,
+            "numbers": [
+                2200,
+                2200,
+                2200
+            ]
+        },
+        "gross_profit": {
+            "rows": 1,
+            "numbers": [
+                2,
+                13000,
+                9360,
+                3640,
+                28,
+                13000,
+                9360,
+                3640,
+                28
+            ]
+        },
+        "net_profit": {
+            "rows": 6,
+            "numbers": [
+                3640,
+                2200,
+                1440,
+                11.1
+            ]
+        },
+        "cash_reconciliation": {
+            "rows": 1,
+            "numbers": [
+                1,
+                0
+            ]
+        }
+    }
+}

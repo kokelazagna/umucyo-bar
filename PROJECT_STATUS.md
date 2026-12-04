@@ -1,50 +1,74 @@
 # Project Status – Umucyo Bar BSSBMS
 
-**Updated:** 2026-11-27 · **Branch:** `phase-3-s0-safety` (from `phase-3-saas-modernization` @ `5bdf5ce`; uncommitted)
-**Phase:** Phase 2 blueprint approved; **S0 Safety plan awaiting owner approval** (nothing implemented).
+**Updated:** 2026-11-28 · **Branch:** `phase-3-s1-tenant-correctness` @ `8e816e3`
+(pushed early, D-022; B0 work on top is **uncommitted**)
+**Phase:** **B0 prerequisites complete** (backend-first plan, D-019). Pre-commit review:
+`docs/reports/B0_FINAL_PRECOMMIT_REVIEW.md`. **Next:** owner review → commit/push (approval)
+→ B1 Laravel 13 install (approval).
 
 ## Where we are
 
 | Item | Status |
 |---|---|
-| Legacy app | Running; functions-only PHP on XAMPP `C:\xampp`. **Actual, re-verified 2026-11-27:** PHP 8.2.12 (CLI and Apache), MariaDB 10.4.32, Apache 2.4.58, Composer 2.9.5. PHP 8.4 / MariaDB 10.11 are the approved **targets**, not yet installed. Multi-tenancy only half applied (audit C1–C6) |
-| Decisions | P-001…P-013 approved (D-009) with owner clarifications D-010…D-014 (SUPER_ADMIN-only full backup/restore, classify test data before deletion, XAMPP preferred, global usernames, strict SQL only after review + approval) |
-| S0 Safety | Plan approved (D-015). **A1 done** (private folders → 403; owner confirmed the app works). **D done**: verified backup `C:\umucyo-backups\2026-11-27_s0_bar_management_db.sql` (SHA-256 `c05e4d83…51b7`), restore drill into `umucyo_restore_drill` matched all 31 tables (rows and checksums), restore time 3.5 s. **C done**: `.gitattributes` (`*.sql eol=lf`), SQL files LF, migration checksums match, nothing staged. **B done**: CLI-only guard in 15 test/script files (+1 line each; web-like run → 404, CLI unaffected). **A2 done** (approved, D-017): protected `.htaccess` +6 lines; `.git/`, dotfiles, `*.md`, `composer.json` and `dev_router.php` → 403 on ports 80/8080, app unaffected. **Audit C6 is closed locally.** **E done**: the cross-tenant test runs on `umucyo_test` only (rollback, no residue). **S0 complete**, uncommitted. |
-| S1 Tenant correctness | **Done** 2026-11-27 (D-018) on branch `phase-3-s1-tenant-correctness`: all tenant inserts tagged; about 120 queries scoped; suppliers, purchases and expenses repaired (N7/N8); H4 login check; N5/N6 fixed. Cross-tenant **36/37** (only C5 backup, out of scope); acceptance 31/31; render 7/7; login 15/15; real DB unchanged. Details: `docs/migration/S1_TENANT_CORRECTNESS.md`. Uncommitted. Next: S2 (migration 003) and S3; decision needed on N9 (`dev_router.php`) The legacy app is also reachable on PHP 8.4 at `http://localhost:8080/umucyo-bar` (same real DB). Plan: `docs/migration/S0_SAFETY_PLAN.md` |
-| Environment (stage E) | **Installed and verified** 2026-11-27: XAMPP 8.4.28 in `C:\xamp84` (PHP 8.4.28, Apache 2.4.71 on 8080/8443, MariaDB 10.11.19 on 127.0.0.1:3307), `composer84.cmd`, Git long paths. Details: `ENVIRONMENT_REQUIREMENTS.md` §1.3. Started from the new Control Panel (confirmed by the owner). Local DB login: `root` with an empty password (D-016, dev only). The data move to 10.11 waits for the S0-D backup and S2. The legacy `C:\xampp` and global `PATH` are unchanged |
-| Claude Code configuration | `CLAUDE.md` + 9 skills: done (uncommitted) |
-| Design system | Approved 2026-11-27 (`docs/design/`), not implemented |
-| Read-only audit | Done: `docs/architecture/SYSTEM_AUDIT_2026-11-27.md` |
-| Laravel blueprint | Done: architecture, migration, design and operations docs (below) |
-| Laravel installed | **No** |
-| DB changes | **None** |
-| Commits | **None** for this work (owner has not asked) |
+| Legacy app | Functions-only PHP, the **only working system**. Served by PHP 8.2.12 (`C:\xampp`, port 80) and also by PHP 8.4.28 (`C:\xamp84`, port 8080) |
+| Live database | **`bar_management_db` on MariaDB 10.11.19, 127.0.0.1:3307** (D-024), selected by the project `.env` (only `DB_*`, git-ignored, web-denied). **Start MariaDB 10.11 from `C:\xamp84\xampp-control.exe` after every reboot** (not a Windows service) |
+| Fallback database | The copy on MariaDB 10.4.32 (3306): **untouched since the move**; identical to 10.11 at the switch. Rollback = delete `.env` |
+| Schema | 31 tables, **76 FKs**; migrations 001, 002, **003 applied** (D-023): `organization_id` NOT NULL + FK on all tenant tables except `audit_logs` (nullable by design; 3 `login_failed` rows); 11 organization-scoped unique keys (global ones stay until 004) |
+| Decisions | D-001…D-024 in `DECISIONS.md` (D-019 backend first; D-020 architecture; D-022 push incident; D-023 and D-024 completed) |
+| S0 Safety | Done (D-015/D-017): private folders and `.git`/dotfiles → 403; CLI guards; `.gitattributes`; verified backup + restore drill; cross-tenant test rebuilt |
+| S1 Tenant correctness | Done (D-018): every tenant insert tagged; about 120 queries scoped; suppliers/purchases/expenses repaired (N7/N8); H4 login check; N5/N6. Report: `docs/migration/S1_TENANT_CORRECTNESS.md`. Committed in `8e816e3` |
+| B0 | Done: migration 003 rehearsed and **applied**; MariaDB 10.11 rehearsed and **moved**; new `tests/legacy_reference_test.php` (92 checks) + report fingerprint; test fixes. Report: `docs/reports/B0_PREREQUISITES_REPORT.md` |
+| Environment | XAMPP 8.4.28 in `C:\xamp84` (PHP 8.4.28, Apache 8080/8443, MariaDB 10.11.19 on 3307), `C:\composer\composer84.cmd`, Git long paths. Local DB root with empty password (D-016, dev only) |
+| Design system | Approved 2026-11-27 (`docs/design/`), not implemented (frontend comes after the backend, D-019) |
+| Laravel | **Not installed.** `platform/` does not exist |
+| Commits | `8e816e3` (S0+S1, pushed). B0 changes uncommitted, awaiting approval |
 
-## Blueprint documents
+## Test status (latest real runs, 2026-11-27, on isolated `*_test` databases)
 
-- Architecture: `docs/architecture/` – TARGET_ARCHITECTURE, LARAVEL_PROJECT_STRUCTURE,
-  SECURITY_ARCHITECTURE, TENANCY_ARCHITECTURE, BUSINESS_LOGIC_CATALOG
-- Migration: `docs/migration/` – LARAVEL_MIGRATION_PLAN, DATABASE_ADOPTION_PLAN,
-  FEATURE_PARITY_MATRIX, DATA_MIGRATION_AND_CLEANUP, ROLLBACK_PLAN
-- Design: `docs/design/SAAS_PRODUCT_DIRECTION.md`
-- Operations: `docs/operations/` – TESTING_STRATEGY, DEPLOYMENT_PLAN, ENVIRONMENT_REQUIREMENTS
+| Suite | PHP 8.2 | PHP 8.4 | Notes |
+|---|---|---|---|
+| `legacy_reference_test.php` | 92/92 | 92/92 | Report fingerprint identical across 8.2/10.4, 8.2/10.4+003, 8.4/10.11+003 |
+| `cross_tenant_test.php` | 36/37 | 36/37 | 1 known failure: C5 whole-DB backup (out of scope until SUPER_ADMIN design) |
+| `acceptance.php` | 31/31 | 31/31 | – |
+| `console_login_test.php` | 15/15 | 15/15 | – |
+| `render.php` | all OK | all OK | Incl. the receipt-isolation check |
+| `other_feature_test.php` | stale | – | Steps 1–2 pass; steps 3–5 fail because of the test script (S3) |
+| Playwright offline suite | not run | – | Stale `BASE`, needs Node packages |
+| `scripts/lint.php` | 125 OK + 1 | – | Pre-existing parse error in debug script `tests/_test_head3.php` |
 
-## Blockers
+**Safety note:** `acceptance.php`, `render.php` and `console_login_test.php` have **no
+`*_test` guard**, and `.env` now points to the real DB. Always set `DB_DATABASE` to a
+`*_test` database (CLAUDE.md §14). Adding guards is proposed in the pre-commit review.
 
-1. Owner approval of the S0 plan (tasks A–F).
-2. PHP 8.2.12 is below Laravel 13's minimum (8.3).
-3. Legacy tenant defects (C1–C6) must be fixed before Laravel adoption (P-003).
+## Open items
 
-## Next step (after approval)
+1. Owner review of the pre-commit report → commit and push B0 (approval).
+2. Guards for the three unguarded tests (proposal).
+3. Off-machine encrypted copy of `C:\umucyo-backups` (only on this laptop).
+4. B1: Laravel 13 + Sanctum install in `platform/` (approval).
+5. Earlier open items: C5 (SUPER_ADMIN design), migration 004 (drop global unique keys
+   after per-organization generators), test-data deletion (D-011), N9 `dev_router.php`,
+   S3 test clean-up, dropping isolated `*_test` databases (approval).
 
-Stage **S0 – Safety**: deny web access to private folders, add CLI guards, add
-`.gitattributes` for `.sql`, run a verified backup and restore drill, repair
-`tests/cross_tenant_test.php`. Each on a branch, with tests and a diff review.
+## Key documents
+
+- Audit: `docs/architecture/SYSTEM_AUDIT_2026-11-27.md`
+- Status audit + backend-first roadmap: `docs/reports/COMPLETE_MIGRATION_STATUS_2026-11-27.md`
+- B0: `docs/reports/B0_PREREQUISITES_REPORT.md`, `docs/reports/B0_FINAL_PRECOMMIT_REVIEW.md`
+- Architecture: `docs/architecture/` (TARGET_ARCHITECTURE, LARAVEL_PROJECT_STRUCTURE,
+  SECURITY_ARCHITECTURE, TENANCY_ARCHITECTURE, BUSINESS_LOGIC_CATALOG)
+- Migration: `docs/migration/` (LARAVEL_MIGRATION_PLAN, DATABASE_ADOPTION_PLAN,
+  FEATURE_PARITY_MATRIX, DATA_MIGRATION_AND_CLEANUP, ROLLBACK_PLAN, S0/S1 reports)
+- Design: `docs/design/`; Operations: `docs/operations/`
 
 ## Change log
 
 | Date | Event |
 |---|---|
-| 2026-11-27 | Branch `phase-3-saas-modernization` created; configuration, design system (approved), audit and Phase 2 blueprint written |
-| 2026-11-27 | XAMPP 8.4.28 installed side by side in `C:\xamp84` and verified (stage E tooling) |
-| 2026-11-27 | S0-A1 done (branch `phase-3-s0-safety`). S0-D: backup `2026-11-27_s0_bar_management_db.sql`, drill DB `umucyo_restore_drill`, restore 3.5 s, 0 mismatches. Approved by the owner (S0 plan, D-015) |
+| 2026-11-27 | Configuration, design system (approved), audit and Phase 2 blueprint written |
+| 2026-11-27 | XAMPP 8.4.28 installed side by side in `C:\xamp84` and verified |
+| 2026-11-27 | S0 done (A1, A2, B, C, D, E); S1 done; committed as `8e816e3`; branch pushed early (D-022) |
+| 2026-11-27 | Status audit; backend-first decision (D-019) and architecture (D-020) |
+| 2026-11-27 | B0: migration 003 rehearsed, then **applied to the real DB** (D-023); reference test 92/92 |
+| 2026-11-27 | Real DB **moved to MariaDB 10.11** (D-024); 10.4 copy kept as fallback |
+| 2026-11-28 | B0 reconciliation and pre-commit review |

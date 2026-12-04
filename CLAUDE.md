@@ -23,7 +23,9 @@ Repository: `https://github.com/kokelazagna/umucyo-bar.git`. Local root:
 ## 2. Existing architecture (current source of truth)
 
 - Plain PHP, **functions only** (no classes, framework, ORM or build step).
-  `composer.json` requires PHP ≥ 8.2; local XAMPP runs **PHP 8.2.12** and **MariaDB 10.4.32**.
+  `composer.json` requires PHP ≥ 8.2. The legacy app is served by PHP 8.2.12 (`C:\xampp`,
+  port 80) and also works on PHP 8.4.28 (port 8080). Its database is MariaDB 10.11.19
+  (see §3, D-024).
 - Front controller `route.php` (`?url=module/action`); `.htaccess` rewrites;
   `dev_router.php` for `php -S localhost:8000 -t . dev_router.php`.
 - Layers: `app/Controllers` (`handle{Module}Request($action,$data,$conn)`), `app/Models`
@@ -34,11 +36,13 @@ Repository: `https://github.com/kokelazagna/umucyo-bar.git`. Local root:
 - Config: `app/config/app.php` (loads `.env`), `app/config/connection.php` (one mysqli `$conn`).
 - Front end: `public/assets/{css,js,img,video}`; PWA `public/sw.js`,
   `public/manifest.webmanifest`, `public/assets/js/offline.js` (IndexedDB `bssbms_offline`).
-- Database `bar_management_db`: **31 InnoDB tables, 62 foreign keys, 22 tables carrying
-  `organization_id`** (read-only check of the local DB on 2026-11-27; the README's
-  "21 tables / 38 FKs" is outdated). SQL sources: `database/schema.sql`, `seed.sql`,
-  `upgrade-v2.1.sql`, `upgrade-v2.2-offline.sql`, `database/migrations/20261115_001_*`
-  and `_002_*` (both recorded in `schema_migrations`, applied by `scripts/migrate.php`).
+- Database `bar_management_db`: **31 InnoDB tables, 76 foreign keys, 22 tables carrying
+  `organization_id`**, all NOT NULL + FK except `audit_logs` (nullable by design for
+  platform events). Migration 003 was applied 2026-11-27 (D-023); the README's
+  "21 tables / 38 FKs" is outdated. SQL sources: `database/schema.sql`, `seed.sql`,
+  `upgrade-v2.1.sql`, `upgrade-v2.2-offline.sql`, and `database/migrations/` 001–003
+  (recorded in `schema_migrations`, applied by `scripts/migrate.php`). Never put rollback
+  or check scripts in `database/migrations/`; they live in `database/migrations_pending/`.
 - Paths are case-sensitive on Linux; `scripts/verify-case-sensitive-paths.php` must pass.
 
 **Laravel is not installed.** Never assume Laravel code, routes, models or migrations exist.
@@ -51,10 +55,20 @@ Repository: `https://github.com/kokelazagna/umucyo-bar.git`. Local root:
 - **Approved versions (2026-11-27, `DECISIONS.md` P-001/P-002):** Laravel 13.x, PHP 8.4,
   MariaDB 10.11 LTS. **Installed side by side 2026-11-27 in `C:\xamp84`** (single "p"):
   PHP 8.4.28 `C:\xamp84\php\php.exe`, Apache on 8080/8443, MariaDB 10.11.19 on
-  127.0.0.1:3307. Use `C:\composer\composer84.cmd` for Laravel work. The legacy app keeps
-  running on `C:\xampp` (PHP 8.2.12, MariaDB 10.4.32, ports 80/443/3306) until cutover.
-- The approved plan and order are in `DECISIONS.md` and `docs/migration/LARAVEL_MIGRATION_PLAN.md`:
-  first stabilize the legacy app (S0–S2), then E, then L0–L10.
+  127.0.0.1:3307. Use `C:\composer\composer84.cmd` for Laravel work.
+- **Since 2026-11-27 (D-024) the live `bar_management_db` is on MariaDB 10.11 (3307).**
+  The project `.env` (git-ignored, web-denied) sets only `DB_*` → `127.0.0.1:3307`. Both
+  the legacy Apache (PHP 8.2, port 80) and the new one (PHP 8.4, port 8080) use it.
+  **MariaDB 10.11 is not a Windows service:** start it from `C:\xamp84\xampp-control.exe`
+  after every reboot, or the app answers "Service temporarily unavailable". The copy on
+  the old MariaDB 10.4 (3306) is a **frozen fallback**: never edit it; rollback =
+  delete `.env`.
+- The approved plan is **backend first, then frontend** (D-019): B0 prerequisites (done:
+  S0, S1, migration 003, MariaDB 10.11, legacy reference tests), then B1–B12 (Laravel
+  backend, each module parity-tested), owner acceptance of the backend, and only then the
+  frontend F0–F8. Roadmap: `docs/reports/COMPLETE_MIGRATION_STATUS_2026-11-27.md` §9–10;
+  architecture: D-020 (`/api/v1`, Sanctum session cookies, `organization_user`,
+  SUPER_ADMIN model).
 - Hosting: the cheapest practical architecture, one Linux server first (§15).
 
 ## 4. Gradual migration rules
@@ -207,18 +221,28 @@ an unfinished internal tool or an auto-generated AI dashboard.
 
 ## 14. Testing and acceptance requirements
 
-Existing checks (run from the project root; CLI tests use the database in `.env`, so
-only local/test databases):
+**WARNING (since D-024): the project `.env` points to the REAL database.** CLI tests read
+the database from the environment first and then `.env`, so **always** set a `*_test`
+database in the environment. `tests/acceptance.php`, `tests/render.php` and
+`tests/console_login_test.php` do **not** refuse the real DB yet; `acceptance.php` writes
+and deletes rows. `cross_tenant_test.php`, `legacy_reference_test.php` and
+`other_feature_test.php` refuse non-`*_test` databases.
 
 ```powershell
+$env:DB_HOST='127.0.0.1'; $env:DB_PORT='3307'; $env:DB_DATABASE='umucyo_live1011_test'
 C:\xampp\php\php.exe scripts\lint.php
 C:\xampp\php\php.exe scripts\verify-case-sensitive-paths.php
-C:\xampp\php\php.exe tests\render.php
-C:\xampp\php\php.exe tests\console_login_test.php
 C:\xampp\php\php.exe tests\cross_tenant_test.php
-C:\xampp\php\php.exe tests\other_feature_test.php
+C:\xampp\php\php.exe tests\legacy_reference_test.php
+C:\xampp\php\php.exe tests\console_login_test.php
 C:\xampp\php\php.exe tests\acceptance.php
+C:\xampp\php\php.exe tests\render.php
 ```
+
+Use a test database restored from a recent dump (e.g. `umucyo_live1011_test` on 3307).
+`tests/legacy_reference_test.php` (92 checks) plus `tests/reference/legacy_report_fingerprint.json`
+are the **parity reference** for the Laravel backend. `tests/other_feature_test.php` needs a
+`php -S` server started with the same `DB_*` environment, and is stale (S3).
 
 - The login test file is `console_login_test.php` (lowercase on disk).
 - `tests/browser/offline.spec.js` is a Node script (`node offline.spec.js` after
