@@ -77,3 +77,26 @@ Exports go through `xlsx_helper.php` (Excel built in memory). Period bounds come
 
 Tenant writes missing (C1–C3), unscoped reports/dashboard/tables/cash/debts (C4),
 whole-DB backup (C5), the organization not checked at login (H4).
+
+### Found in B5 (2026-12-04) [V]
+
+Found by running the real legacy controllers (`tests/legacy_inventory_purchasing_reference.php`).
+Details: `docs/reports/B5_INVENTORY_PURCHASING_REPORT.md` §18.
+
+- **W4 crashes in the legacy app.** `stock_controller.php` never loads `sale_model.php`, so
+  `apply_stock_adjustment` calls an undefined `update_product_stock()`. The result is a fatal
+  error (HTTP 500) after the transaction was rolled back. This has been the case since v2.2
+  (`f1d0961`). No manual adjustment can be saved; the live DB has 0 `stock_adjustments`.
+- **W7 crashes in the legacy app.** `purchase_controller.php` never loads
+  `supplier_validator.php`, so `validate_cancel_reason()` is undefined and a purchase cannot be
+  cancelled.
+- **W4: the posted direction is stored, not the applied one.** `stock_adjustments.direction`
+  keeps the form field (default `decrease`) even when the type fixes the direction, so a
+  "returned" row can say `decrease`.
+- **W6/W7: the purchase row is not locked.** `lock_purchase` reads it without `FOR UPDATE`, so
+  two simultaneous confirms could both pass the "pending" check.
+- **Rounding: float results depend on the PHP version.** PHP 8.4 removed `round()`
+  pre-rounding, so the float formulas give different 4-decimal averages and per-base costs on
+  edge values than on PHP 8.2. Laravel computes exactly (bcmath, half away from zero). That
+  equals the PHP 8.2 results on 6,000/6,000 recorded vectors. In a 200,000-case scan, 9
+  reversal averages are off by 0.0001: the legacy float subtraction error.

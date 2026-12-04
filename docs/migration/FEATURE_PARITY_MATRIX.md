@@ -1,6 +1,6 @@
 # Feature Parity Matrix
 
-**Status: Planning baseline (2026-11-27).** Every row starts at `legacy`. Status flow:
+**Status: Planning baseline (2026-11-27); B4 rows updated 2026-12-04 (evidence: `docs/reports/B4_MASTER_DATA_REPORT.md` §2); B5 rows updated 2026-12-04 (evidence: `docs/reports/B5_INVENTORY_PURCHASING_REPORT.md` §4, §20).** Every row starts at `legacy`. Status flow:
 `legacy` → `planned` → `in progress` → `parity verified` → `switched (fallback kept)` →
 `legacy removed`. **Writer** = the single authoritative writer today.
 Rules and line references: `docs/architecture/BUSINESS_LOGIC_CATALOG.md` (W#).
@@ -9,13 +9,13 @@ Rules and line references: `docs/architecture/BUSINESS_LOGIC_CATALOG.md` (W#).
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | Login / session | `auth_controller`, `auth.php:80,107` | Laravel auth + `EnsureActiveMembership` + handoff | users, roles, audit_logs | W1 | Throttle, org check at login, secure cookie | Auth feature, throttle, suspended org | Handoff bridge approved (P-005) | Route login back to legacy | L0 | legacy | legacy |
 | Organizations & membership | `tenant_context.php` | TenantContext, `organization_user`, switcher | organizations, locations, users | – | Membership-based context | Tenancy suite | P-006 approved | Disable switcher | L0 | legacy | legacy |
-| Categories | `category_controller/model` | `Categories\*`, `Category` | categories | – | Policy, scoped unique | CRUD + tenancy | Parity | Flip route | L1 | legacy | legacy |
-| Suppliers | `supplier_*` | `Suppliers\*` | suppliers, purchases | – | Policy | CRUD, history, tenancy | Parity | Flip route | L1 | legacy | legacy |
-| Products & units | `product_service.php:13,45` | `CreateProduct`, `UpdateProduct` | products, product_units | W2 | Policy, scoped code/barcode | Units, validation, tenancy | Parity | Flip route | L1 | legacy | legacy |
-| Unit conversion & price history | `settings_service.php:16` | `UpdateUnitConversion` | product_units, product_price_history | W3 | Manager gate | Price history parity | Parity | Flip route | L1 | legacy | legacy |
-| Purchases | `purchase_service.php:38,78,112,154` | `Purchasing\*` | purchases, purchase_items, products, stock_movements, cash_* | W5–W8 | Policy, locks scoped | Weighted avg, cancel guard, payment limits | Parity on fixtures | Flip route | L2 | legacy | legacy |
-| Stock adjustments & movements | `stock_service.php:14`, `stock_model` | `AdjustStock`, `StockLedger` | stock_adjustments, stock_movements, products | W4 | Policy | Never negative, balance | Parity | Flip route | L2 | legacy | legacy |
-| Customers & statements | `customer_*` | `Customers\*` | customers, sales, customer_debts | – | Policy | Statement totals | Parity | Flip route | L3 | legacy | legacy |
+| Categories | `category_controller/model` | `Categories\*`, `Category` | categories | – | Policy, scoped unique | CRUD + tenancy | Parity | Flip route | L1 | legacy | parity verified (B4, 2026-12-04; API on copies, not switched) |
+| Suppliers | `supplier_*` | `Suppliers\*` | suppliers, purchases | – | Policy | CRUD, history, tenancy | Parity | Flip route | L1 | legacy | parity verified for CRUD (B4) and history with real purchases (B5, 2026-12-04); API on copies, not switched |
+| Products & units | `product_service.php:13,45` | `CreateProduct`, `UpdateProduct` | products, product_units | W2 | Policy, scoped code/barcode | Units, validation, tenancy | Parity | Flip route | L1 | legacy | parity verified (B4, 2026-12-04; API on copies, not switched) |
+| Unit conversion & price history | `settings_service.php:16` | `UpdateUnitConversion` | product_units, product_price_history | W3 | Manager gate | Price history parity | Parity | Flip route | L1 | legacy | parity verified (B4, 2026-12-04; API on copies, not switched) |
+| Purchases | `purchase_service.php:38,78,112,154` | `Purchasing\*` | purchases, purchase_items, products, stock_movements, cash_* | W5–W8 | Policy, locks scoped | Weighted avg, cancel guard, payment limits | Parity on fixtures | Flip route | L2 | legacy | parity verified for save/confirm/cancel + WAC + cancel guard (B5, 2026-12-04; API on copies, not switched); **payments (W8) pending B6**; legacy cancel crashes (B5 report §18) |
+| Stock adjustments & movements | `stock_service.php:14`, `stock_model` | `AdjustStock`, `StockLedger` | stock_adjustments, stock_movements, products | W4 | Policy | Never negative, balance | Parity | Flip route | L2 | legacy | parity verified (B5, 2026-12-04; API on copies, not switched); legacy adjustment crashes (B5 report §18) |
+| Customers & statements | `customer_*` | `Customers\*` | customers, sales, customer_debts | – | Policy | Statement totals | Parity | Flip route | L3 | legacy | in progress (B4: customer CRUD parity verified; statement → B6, legacy defect) |
 | Debt payments | `debt_service.php:14` | `PayCustomerDebt` | customer_debts, debt_payments, cash_* | W21 | Locks scoped | Oldest-first allocation | Parity | Flip route | L3 | legacy | legacy |
 | Expenses | `expense_service.php:35` | `CreateExpense` | expenses, expense_categories, cash_* | W22 | Manager gate | Cash impact | Parity; offline still legacy | Flip route | L3 | legacy | legacy |
 | Cash sessions | `cash_service.php:47-189` | `Cash\*`, `CashLedger` | cash_sessions, cash_transactions | W18–W20 | Per-organization open session | Expected/variance/note rule | Parity | Flip route | L4 | legacy | legacy |

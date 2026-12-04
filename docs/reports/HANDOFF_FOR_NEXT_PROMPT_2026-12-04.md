@@ -1,6 +1,6 @@
 # Umucyo Bar – status handoff (for writing the next prompt)
 
-**Date:** 2026-12-04, after B3. Paste this whole file into ChatGPT and ask it to write the
+**Date:** 2026-12-04, after B5. Paste this whole file into ChatGPT and ask it to write the
 next prompt for Claude Code.
 
 ## 1. Project in one paragraph
@@ -23,8 +23,9 @@ runs only on database copies (`umucyo_dev`, `umucyo_laravel_test`). The live dat
 - Commits:
   - `8ada056` B0 (pushed);
   - `1766408` B1 + B1.1 (pushed);
-  - `05d29fc` B2 (local, **not pushed**).
-- **B3 is committed locally** (not pushed; B2 and B3 are both waiting for push approval).
+  - `05d29fc` B2 (local, not pushed);
+  - `e88d14e` B3 (local, not pushed).
+- **B4 and B5 are built but uncommitted** (working tree; they share a few files, see B5 report §21).
 - `master` is untouched at `5bdf5ce`. No merge, no PR.
 
 ## 3. Phase checklist
@@ -33,89 +34,111 @@ runs only on database copies (`umucyo_dev`, `umucyo_laravel_test`). The live dat
 |---|---|
 | B0 prerequisites | Done, committed |
 | B1 + B1.1 Laravel foundation | Done, committed and pushed |
-| B2 Eloquent models (30, tenant scoping, append-only ledgers, no deletes of financial records) | Done, committed locally, not pushed |
-| **B3 Identity & tenancy** | **Done on the copies, committed locally (not pushed).** Report: `docs/reports/B3_IDENTITY_TENANCY_REPORT.md` |
-| **B4 Master data API** | **Next.** Not started |
-| B5–B12 | Not started |
+| B2 Eloquent models | Done, committed locally |
+| B3 Identity & tenancy (memberships, session login, role matrix, SUPER_ADMIN guard) | Done, committed locally |
+| **B4 Master data API** | **Done on the copies, NOT committed.** Report: `docs/reports/B4_MASTER_DATA_REPORT.md` |
+| **B5 Inventory & purchasing** | **Done on the copies, accepted by the owner, NOT committed.** Report: `docs/reports/B5_INVENTORY_PURCHASING_REPORT.md` |
+| **B6 Money** | **Next** (B5 accepted). Starts with `CashLedger` + supplier payments (W8) |
+| B7–B12 | Not started |
 | F0–F8 frontend | Not allowed before B12 owner acceptance |
 
-### What B3 delivered (owner approved all decisions: D-025, P-014…P-018)
+### What B4 delivered
 
-- **Membership:** additive table `organization_user`, backfilled from the legacy
-  `users.organization_id`/`role_id` (4 users → 4 memberships on `umucyo_dev`). The command
-  `umucyo:reconcile-memberships` keeps it in step during coexistence.
-- **SUPER_ADMIN (P-017):** dedicated `platform_admins` table with its own guard `platform`
-  and routes `/api/v1/platform/*`. Created only by the operator command
-  `umucyo:platform-admin:create`. It is unrelated to organizations and roles.
-- **Tenant login (Sanctum session cookie):** `/api/v1/auth/login|logout|me|organization`.
-  - username or email; legacy bcrypt hashes; no rehash until cutover;
-  - generic errors; 5/min throttle; session regeneration; audit events as in legacy.
-- **Middleware `tenant`:** active user, active membership, active organization;
-  `TenantContext` taken only from the session.
-- **Role matrix:** 20 abilities copied from the legacy `require_role` calls (owner = all),
-  as Gates per current membership, plus an ownership trait for Policies.
-- **Migrations:** M1/M2 applied **only to the copies**, after a verified backup. The real
-  DB is unchanged and receives them only at the approved cutover.
-- **Tests:** 92 Laravel tests pass (1 known skip), including:
-  - real CSRF checks;
-  - cross-tenant;
-  - deactivated or suspended → 403;
-  - platform vs tenant separation;
-  - throttling.
+- **23 endpoints under `/api/v1`:** categories, products with selling units, unit conversion
+  and price history, suppliers (with history), customers.
+  - Session + `tenant` middleware on every endpoint.
+  - The role is checked before validation (legacy `require_role`).
+  - Policies check ownership; another organization's ids answer 404.
+  - Form Requests use the **legacy messages word for word**.
+  - Actions run in one transaction each, with `FOR UPDATE`.
+  - Legacy audit actions and wording.
+  - Codes PRD-/SUP-/CUS-#### come from the same **global** sequence as legacy (global
+    UNIQUE keys until migration 004).
+- **Parity harness (new, reusable for B5+):**
+  - `tests/parity/master_data_scenario.json` (46 steps, 4 roles);
+  - `tests/legacy_master_data_reference.php` runs the **real legacy controllers** (one child
+    process per action, `tests/parity/legacy_action_runner.php`) in a fresh organization on
+    `umucyo_live1011_test` and writes `tests/reference/legacy_master_data_fingerprint.json`;
+  - the Laravel `MasterDataParityTest` replays the scenario through the API.
 
-  Legacy suites are unchanged (reference 92/92, acceptance 31/31, login 15/15,
-  cross-tenant 36/37 with known C5).
+  **Result: 46/46 steps and 7/7 end-state tables identical.** PHP 8.2 and 8.4 give the same
+  legacy output.
+- **Tests:** Laravel 109 passed, 1 known skip. They include cross-tenant tests for every
+  endpoint, all 4 roles on all endpoints, rollback on failure, the append-only price
+  history, and stock/avg_cost never touched. Legacy suites are unchanged: reference 92/92,
+  acceptance 31/31, login 15/15, cross-tenant 36/37 (known C5), render clean.
+- **No database change.** The real DB is unchanged (1,138 rows, column MD5 `977df49d…`). The
+  10.4 fallback is untouched.
+- **Role matrix:** `customers.credit => ['manager']` was added. It copies the existing legacy
+  check (`customer_controller.php:161`, only a manager or owner sets the credit limit and
+  status). No permission changed.
+- **5 deliberate differences** from legacy, all safer and none touching money or stock (report §3):
+  1. an unknown status is stored as `active` instead of an empty enum value;
+  2. a category name taken in another organization gives a clean 422 instead of legacy's
+     false success;
+  3. a foreign unit id gives 422 instead of being silently skipped;
+  4. a missing unit gives 404;
+  5. row locks on product and customer updates.
+
+### Found during B4 (needs an owner decision before B6)
+
+The **legacy customer statement is broken**: `customer_controller.php:96-131` loops over the
+paged result array instead of its rows, so the ledger and the credit-sales table are wrong.
+The statement was not ported. The intended behaviour must be confirmed before B6
+(debts/payments).
+
+### What B5 delivered
+
+- **8 endpoints:** `/stock/movements`, `/stock/adjustments` (list, create), `/purchases` (list,
+  create, show, confirm, cancel). Services `Money` (bcmath), `CostingService`, `StockLedger`.
+- **Parity with the real legacy controllers:** 48/48 steps, 7/7 tables, supplier history
+  (PHP 8.2 = 8.4). The WAC equals the legacy PHP 8.2 results on 6,000 recorded vectors.
+- **Laravel 125 passed, 1 skip.** Legacy suites are unchanged. No DB change.
+- **Boundary:** no money movement in B5. `PayPurchase` and "amount paid now" (all methods) move to
+  the start of B6, on the real `CashLedger`.
+- **Found:**
+  1. legacy stock adjustments crash (`stock_controller.php` misses `sale_model.php`);
+  2. legacy purchase cancel crashes (`purchase_controller.php` misses `supplier_validator.php`);
+  3. PHP 8.4 rounds the legacy float costs differently from PHP 8.2 on edge values.
+
+  Seven safer deliberate differences are listed in the B5 report §3.
 
 ### Pending owner items
 
-- ~~Commit B3~~: done. Push of B2 + B3 still needs approval.
-- **Approve the B4 start.**
-- Optional clean-up (each needs approval): the restore-check database
-  `umucyo_b3_restorecheck_test` and two leftover Laravel `migrations` tables in isolated
-  test databases.
-- Optional: register MariaDB 10.11 as a Windows service. Today it must be started
-  manually after every reboot.
+1. ~~Accept B5~~ (accepted 2026-12-04). **Commit B4 and B5** (two commits or one; no push unless asked).
+2. Push B2 + B3 (+ B4 + B5): needs approval.
+3. **Decide the legacy crash fixes:** one `require_once` line each in `stock_controller.php` and
+   `purchase_controller.php`. They are not protected files, but this is a legacy change.
+4. Confirm that non-cash supplier payments also wait for B6. Keep PHP 8.2 as the only legacy
+   writer.
+5. Before B6: the customer statement behaviour.
+6. Optional clean-ups (each needs approval):
+   - `umucyo_b3_restorecheck_test`;
+   - two leftover Laravel `migrations` tables;
+   - nine "Parity Org" test organizations (39–43, 50–53) in `umucyo_live1011_test`, a
+     disposable test copy.
+7. Optional: register MariaDB 10.11 as a Windows service.
 
-## 4. The next feature: B4 – Master data API
+## 4. The next feature: B6 – Money
 
-Source: `docs/reports/B2_B12_EXECUTION_MAP.md` B4 card;
-`COMPLETE_MIGRATION_STATUS_2026-11-27.md` §9.
+Source: the `docs/reports/B2_B12_EXECUTION_MAP.md` B6 card;
+`docs/architecture/BUSINESS_LOGIC_CATALOG.md` W8, W18–W21.
 
-- **Scope:** categories, units and price history, products, suppliers and customers as
-  `/api/v1/...` endpoints, with Form Requests (mirroring `app/validators/*`), Policies
-  (Gate ability + `ChecksOrganization`) and tenant middleware.
-- **Workflows:**
-  - **W2:** create or update a product together with its selling units in one transaction;
-    unique code/barcode; prices ≥ 0.
-  - **W3:** unit conversion and price change, written to `product_price_history` with a
-    reason and audited.
-- **Abilities already defined:**
-  - `catalog.manage` (manager, stock_manager): categories, products, suppliers;
-  - `customers.manage` (manager, cashier);
-  - `customers.toggle` (manager).
-- **Database:** no change expected.
-  - Global unique keys still exist until migration 004: `products.product_code`/`barcode`
-    and others.
-  - Code generators must stay compatible with the legacy app.
-- **Required tests:**
-  - feature tests;
-  - tenancy / cross-tenant tests;
-  - role tests;
-  - **parity vs the legacy app:** the same input gives the same rows (use the legacy
-    services on an isolated `*_test` copy as the reference);
-  - the legacy suites unchanged.
-- **Acceptance:** parity rows Categories, Suppliers, Products & units, Unit conversion &
-  price history, and Customers in `docs/migration/FEATURE_PARITY_MATRIX.md`.
-- **Expected stopping point:** B4 report, docs updated, stop for review and commit
-  approval. B5 (inventory & purchasing, WAC) needs a separate start approval.
+- **Start:** `CashLedger` (one open session per organization, summary, transactions), then W8
+  `PayPurchase` and the purchase amount paid at creation (B5 report §5), then cash
+  sessions/reconciliation, expenses, debts & payments.
+- **Owner decision first:** the intended customer statement (B4 report §5).
+- **Harness:** reuse `tests/parity/legacy_action_runner.php` (with `preload` if a controller
+  misses an include) and the B5 scenario pattern. Generate references on **PHP 8.2**.
+- **Expected stopping point:** B6 report, docs updated, stop for review.
 
 The next prompt should:
-1. say whether to push B2 + B3;
-2. approve the B4 start;
-3. ask Claude Code first to read the legacy product/category/supplier/customer
-   controllers, services, models and validators;
-4. then propose the B4 endpoint list and parity-test plan;
-5. then implement and test.
+
+1. say whether to commit B4/B5 (B5 is accepted) and whether to push;
+2. decide the two legacy crash fixes and the customer statement behaviour;
+3. approve the B6 start (CashLedger first, then supplier payments);
+4. ask Claude Code to read the legacy cash, expense and debt code first, then propose the B6
+   endpoints and parity scenario, then implement and test.
 
 ## 5. Rules the next prompt must keep (project rulebook `CLAUDE.md`)
 

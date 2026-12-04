@@ -6,7 +6,9 @@ use App\Http\Controllers\Catalog\ProductController;
 use App\Http\Controllers\Catalog\ProductUnitController;
 use App\Http\Controllers\Catalog\SupplierController;
 use App\Http\Controllers\Customers\CustomerController;
+use App\Http\Controllers\Inventory\StockController;
 use App\Http\Controllers\Platform\PlatformSessionController;
+use App\Http\Controllers\Purchasing\PurchaseController;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 
@@ -79,6 +81,23 @@ Route::middleware(['auth:sanctum', 'tenant'])->group(function () {
     });
     Route::post('/customers/{customer}/toggle', [CustomerController::class, 'toggle'])
         ->middleware('can:customers.toggle')->whereNumber('customer')->name('customers.toggle');
+
+    /*
+    | B5 inventory & purchasing. Supplier payments (legacy purchase/pay and the
+    | "amount paid now" field) arrive with the B6 CashLedger (B5 report §1).
+    */
+    Route::middleware('can:stock.manage')->group(function () {
+        Route::get('/stock/movements', [StockController::class, 'movements'])->name('stock.movements');
+        Route::get('/stock/adjustments', [StockController::class, 'adjustments'])->name('stock.adjustments');
+        Route::post('/stock/adjustments', [StockController::class, 'adjust'])->name('stock.adjust');
+    });
+    Route::middleware('can:purchases.manage')->group(function () {
+        Route::get('/purchases', [PurchaseController::class, 'index'])->name('purchases.index');
+        Route::post('/purchases', [PurchaseController::class, 'store'])->name('purchases.store');
+        Route::get('/purchases/{purchase}', [PurchaseController::class, 'show'])->whereNumber('purchase')->name('purchases.show');
+        Route::post('/purchases/{purchase}/confirm', [PurchaseController::class, 'confirm'])->whereNumber('purchase')->name('purchases.confirm');
+        Route::post('/purchases/{purchase}/cancel', [PurchaseController::class, 'cancel'])->whereNumber('purchase')->name('purchases.cancel');
+    });
 });
 
 Route::prefix('platform')->name('platform.')->group(function () {

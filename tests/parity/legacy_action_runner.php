@@ -62,6 +62,20 @@ register_shutdown_function(function (): void {
     ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . "\n";
 });
 
+// Optional "preload": legacy files the controller forgets to include (B5 found two:
+// stock_controller → sale_model.php update_product_stock; purchase_controller →
+// supplier_validator.php validate_cancel_reason). Through route.php those actions
+// end in a fatal error; preloading measures the intended legacy behaviour. Only
+// files under app/Models or app/validators are accepted.
+foreach ((array)($job['preload'] ?? []) as $file) {
+    if (!preg_match('#^app/(Models|validators)/[a-z_]+\.php$#', (string)$file)) {
+        fwrite(STDERR, "REFUSED preload: $file
+");
+        exit(2);
+    }
+    require_once BASE_PATH . '/' . $file;
+}
+
 $module = (string)$job['module'];
 require_once APP_PATH . "/Controllers/{$module}_controller.php";
 $handler = 'handle' . ucfirst($module) . 'Request';

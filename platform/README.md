@@ -2,7 +2,7 @@
 
 The Laravel 13 backend that will gradually replace the legacy PHP app at the repository
 root (backend first, D-019; architecture D-020). **Status: B1 foundation + B2 models + B3
-identity & tenancy.** It has no business endpoints yet (B4+). The legacy app stays the working system and the fallback.
+identity & tenancy + B4 master data API + B5 inventory & purchasing (both uncommitted).** The legacy app stays the working system and the fallback.
 
 ## Rules that are enforced in code
 
@@ -52,4 +52,14 @@ approval (CLAUDE.md §6).
 - Laravel-owned tables: `organization_user`, `platform_admins` (B3, copies only); `jobs` tables with the first async work (P-016).
 - Models: **done in B2** (30 models, `app/Support/Tenancy`, ledger guards; see `docs/reports/B2_MODELS_REPORT.md`).
 - Authentication: **done in B3** (`/api/v1/auth/*`, Sanctum session cookie, legacy hashes, no rehash; platform guard `/api/v1/platform/*`). Operator commands: `umucyo:reconcile-memberships`, `umucyo:platform-admin:create`.
+- Master data API: **done in B4** (`/api/v1/categories`, `/products`, `/product-units/*`,
+  `/suppliers`, `/customers`; Policies, Form Requests with the legacy messages, Actions in
+  `app/Actions`). Parity with the legacy controllers: `tests/Feature/MasterData/MasterDataParityTest.php`
+  against `../tests/reference/legacy_master_data_fingerprint.json`. Regenerate the reference
+  with `tests/legacy_master_data_reference.php` (root, `*_test` DB) whenever the scenario changes.
+- Inventory & purchasing: **done in B5** (`/api/v1/stock/*`, `/purchases`; `App\Services\{Money,CostingService,StockLedger}`:
+  exact decimal costing, the only stock writer). Parity: `tests/Feature/Purchasing/InventoryPurchasingParityTest.php`
+  against `../tests/reference/legacy_inventory_purchasing_fingerprint.json` (regenerate with
+  `tests/legacy_inventory_purchasing_reference.php` on **PHP 8.2**); cost vectors: `tests/legacy_costing_vectors.php` (PHP 8.2).
+  Supplier payments: B6 (CashLedger).
 - Routing between the legacy app and Laravel (P-004).

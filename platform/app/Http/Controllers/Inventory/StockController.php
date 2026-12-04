@@ -1,0 +1,91 @@
+<?php
+
+namespace App\Http\Controllers\Inventory;
+
+use App\Actions\Inventory\AdjustStock;
+use App\Http\Controllers\Catalog\PerPage;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Inventory\StockAdjustmentRequest;
+use App\Http\Resources\RowResource;
+use App\Models\StockAdjustment;
+use App\Models\StockMovement;
+use App\Support\Tenancy\TenantContext;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\Gate;
+
+/**
+ * Stock movements and manual adjustments (legacy stock_controller.php,
+ * stock_model.php). Route middleware: auth:sanctum + tenant + can:stock.manage.
+ */
+class StockController extends Controller
+{
+    private const MOVEMENT_TYPES = ['purchase', 'sale', 'sale_cancel', 'purchase_cancel', 'damaged', 'expired', 'missing', 'returned', 'correction'];
+
+    private const ADJUSTMENT_TYPES = ['damaged', 'expired', 'missing', 'returned', 'correction'];
+
+    /** Legacy search_stock_movements: filters product, type, from, to; newest first. */
+    public function movements(Request $request): AnonymousResourceCollection
+    {
+        Gate::authorize('viewAny', StockMovement::class);
+        $query = StockMovement::query()
+            ->select('stock_movements.*', 'products.name as product_name', 'products.product_code', 'products.base_unit', 'users.full_name as user_name')
+            ->join('products', 'products.id', '=', 'stock_movements.product_id')
+            ->leftJoin('users', 'users.id', '=', 'stock_movements.created_by')
+            ->where('products.organization_id', TenantContext::current()->require())
+            ->orderByDesc('stock_movements.id');
+        if ((int) $request->query('product', '0') > 0) {
+            $query->where('stock_movements.product_id', (int) $request->query('product'));
+        }
+        if (in_array($request->query('type'), self::MOVEMENT_TYPES, true)) {
+            $query->where('stock_movements.movement_type', $request->query('type'));
+        }
+        $this->dateRange($query, $request, 'stock_movements.created_at');
+
+        return RowResource::collection($query->paginate(PerPage::from($request)));
+    }
+
+    /** Legacy search_stock_adjustments: with the movement's unit cost and the value (base quantity × unit cost, 2 decimals). */
+    public function adjustments(Request $request): AnonymousResourceCollection
+    {
+        Gate::authorize('viewAny', StockAdjustment::class);
+        $query = StockAdjustment::query()
+            ->select('stock_adjustments.*', 'products.name as product_name', 'products.product_code', 'products.base_unit',
+                'users.full_name as user_name', 'stock_movements.unit_cost')
+            ->selectRaw('ROUND(stock_adjustments.base_quantity * COALESCE(stock_movements.unit_cost, 0), 2) AS value')
+            ->join('products', 'products.id', '=', 'stock_adjustments.product_id')
+            ->leftJoin('users', 'users.id', '=', 'stock_adjustments.adjusted_by')
+            ->leftJoin('stock_movements', function ($join): void {
+                $join->on('stock_movements.reference_id', '=', 'stock_adjustments.id')
+                    ->where('stock_movements.reference_type', '=', 'adjustment')
+                    ->whereColumn('stock_movements.organization_id', 'stock_adjustments.organization_id');
+            })
+            ->orderByDesc('stock_adjustments.id');
+        if (in_array($request->query('type'), self::ADJUSTMENT_TYPES, true)) {
+            $query->where('stock_adjustments.adjustment_type', $request->query('type'));
+        }
+        $this->dateRange($query, $request, 'stock_adjustments.created_at');
+
+        return RowResource::collection($query->paginate(PerPage::from($request)));
+    }
+
+    public function adjust(StockAdjustmentRequest $request, AdjustStock $adjust): JsonResponse
+    {
+        Gate::authorize('create', StockAdjustment::class);
+        $adjustment = $adjust($request->adjustment(), $request->user()->id);
+
+        return (new RowResource($adjustment->refresh()))->response()->setStatusCode(201);
+    }
+
+    /** legacy looks_like_date filters: from 00:00:00, to 23:59:59 */
+    private function dateRange($query, Request $request, string $column): void
+    {
+        foreach (['from' => ['>=', ' 00:00:00'], 'to' => ['<=', ' 23:59:59']] as $key => [$op, $time]) {
+            $value = $request->query($key);
+            if (is_string($value) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $value)) {
+                $query->where($column, $op, $value.$time);
+            }
+        }
+    }
+}

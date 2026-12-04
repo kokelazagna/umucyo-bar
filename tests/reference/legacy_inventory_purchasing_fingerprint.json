@@ -1,0 +1,1065 @@
+{
+    "about": "Legacy reference for B5 inventory & purchasing parity (tests/legacy_inventory_purchasing_reference.php). Compared by platform/tests/Feature/Purchasing/InventoryPurchasingParityTest.php.",
+    "generated": "2026-12-04T16:01:24+02:00",
+    "php": "8.2.12",
+    "scenario_sha1": "036fa3fc08767efea2e134ebfcd7db21f385d194",
+    "steps": [
+        [
+            0,
+            "manager",
+            "category.store",
+            "accepted",
+            []
+        ],
+        [
+            1,
+            "manager",
+            "product.store",
+            "accepted",
+            []
+        ],
+        [
+            2,
+            "manager",
+            "product.store",
+            "accepted",
+            []
+        ],
+        [
+            3,
+            "manager",
+            "product.store",
+            "accepted",
+            []
+        ],
+        [
+            4,
+            "manager",
+            "product.store",
+            "accepted",
+            []
+        ],
+        [
+            5,
+            "manager",
+            "product.toggle",
+            "accepted",
+            []
+        ],
+        [
+            6,
+            "manager",
+            "supplier.store",
+            "accepted",
+            []
+        ],
+        [
+            7,
+            "manager",
+            "supplier.store",
+            "accepted",
+            []
+        ],
+        [
+            8,
+            "manager",
+            "supplier.toggle",
+            "accepted",
+            []
+        ],
+        [
+            9,
+            "stock_manager",
+            "purchase.store",
+            "accepted",
+            []
+        ],
+        [
+            10,
+            "manager",
+            "purchase.confirm",
+            "accepted",
+            []
+        ],
+        [
+            11,
+            "manager",
+            "purchase.confirm",
+            "rejected",
+            [
+                "Only pending purchases can be confirmed."
+            ]
+        ],
+        [
+            12,
+            "manager",
+            "purchase.store",
+            "accepted",
+            []
+        ],
+        [
+            13,
+            "stock_manager",
+            "purchase.confirm",
+            "accepted",
+            []
+        ],
+        [
+            14,
+            "stock_manager",
+            "stock.adjust",
+            "accepted",
+            []
+        ],
+        [
+            15,
+            "manager",
+            "stock.adjust",
+            "accepted",
+            []
+        ],
+        [
+            16,
+            "manager",
+            "stock.adjust",
+            "accepted",
+            []
+        ],
+        [
+            17,
+            "manager",
+            "stock.adjust",
+            "rejected",
+            [
+                "Choose whether the correction increases or decreases stock."
+            ]
+        ],
+        [
+            18,
+            "manager",
+            "stock.adjust",
+            "rejected",
+            [
+                "Cannot remove 10 bottle(s) of \"Gin {run}\": only 4 in stock. Stock can never go below zero."
+            ]
+        ],
+        [
+            19,
+            "manager",
+            "stock.adjust",
+            "rejected",
+            [
+                "Choose a valid unit for this product."
+            ]
+        ],
+        [
+            20,
+            "manager",
+            "stock.adjust",
+            "rejected",
+            [
+                "Choose a valid adjustment type."
+            ]
+        ],
+        [
+            21,
+            "manager",
+            "stock.adjust",
+            "rejected",
+            [
+                "A reason is required (3 to 255 characters)."
+            ]
+        ],
+        [
+            22,
+            "manager",
+            "stock.adjust",
+            "rejected",
+            [
+                "Choose a product.",
+                "Quantity must be a whole number of 1 or more."
+            ]
+        ],
+        [
+            23,
+            "manager",
+            "stock.adjust",
+            "rejected",
+            [
+                "Quantity must be a whole number of 1 or more."
+            ]
+        ],
+        [
+            24,
+            "cashier",
+            "stock.adjust",
+            "forbidden",
+            []
+        ],
+        [
+            25,
+            "stock_manager",
+            "stock.adjust",
+            "accepted",
+            []
+        ],
+        [
+            26,
+            "owner",
+            "stock.adjust",
+            "rejected",
+            [
+                "Cannot remove 1 can(s) of \"Fanta {run}\": only 0 in stock. Stock can never go below zero."
+            ]
+        ],
+        [
+            27,
+            "manager",
+            "purchase.store",
+            "rejected",
+            [
+                "Amount paid must be a number of 0 or more.",
+                "Choose a payment method.",
+                "Choose an active supplier.",
+                "Line 1: choose an active product.",
+                "Line 2: choose a valid unit for this product.",
+                "Line 2: quantity must be a whole number from 1 to 100000.",
+                "Line 2: unit cost must be a number of 0 or more.",
+                "Line 3: quantity must be a whole number from 1 to 100000.",
+                "Line 3: unit cost must be a number of 0 or more.",
+                "Notes are too long (maximum 255 characters).",
+                "Purchase date is not valid."
+            ]
+        ],
+        [
+            28,
+            "manager",
+            "purchase.store",
+            "rejected",
+            [
+                "Add at least one product to the purchase.",
+                "Purchase date cannot be in the future."
+            ]
+        ],
+        [
+            29,
+            "manager",
+            "purchase.store",
+            "rejected",
+            [
+                "Amount paid cannot be more than the purchase total."
+            ]
+        ],
+        [
+            30,
+            "manager",
+            "purchase.store",
+            "rejected",
+            [
+                "Type the supplier name (2 to 120 characters)."
+            ]
+        ],
+        [
+            31,
+            "manager",
+            "purchase.store",
+            "accepted",
+            []
+        ],
+        [
+            32,
+            "manager",
+            "purchase.store",
+            "rejected",
+            [
+                "Choose an active supplier."
+            ]
+        ],
+        [
+            33,
+            "cashier",
+            "purchase.store",
+            "forbidden",
+            []
+        ],
+        [
+            34,
+            "stock_manager",
+            "purchase.cancel",
+            "accepted",
+            []
+        ],
+        [
+            35,
+            "stock_manager",
+            "purchase.cancel",
+            "rejected",
+            [
+                "This purchase is already cancelled."
+            ]
+        ],
+        [
+            36,
+            "manager",
+            "purchase.confirm",
+            "rejected",
+            [
+                "Only pending purchases can be confirmed."
+            ]
+        ],
+        [
+            37,
+            "manager",
+            "purchase.cancel",
+            "rejected",
+            [
+                "Enter a reason for cancelling (3 to 255 characters)."
+            ]
+        ],
+        [
+            38,
+            "manager",
+            "purchase.store",
+            "accepted",
+            []
+        ],
+        [
+            39,
+            "manager",
+            "purchase.confirm",
+            "accepted",
+            []
+        ],
+        [
+            40,
+            "manager",
+            "stock.adjust",
+            "accepted",
+            []
+        ],
+        [
+            41,
+            "manager",
+            "purchase.cancel",
+            "rejected",
+            [
+                "Cannot cancel: only 1 of \"Gin {run}\" remain in stock but this purchase added 2. Some of it was already sold. Use a stock adjustment instead."
+            ]
+        ],
+        [
+            42,
+            "manager",
+            "purchase.store",
+            "accepted",
+            []
+        ],
+        [
+            43,
+            "owner",
+            "purchase.confirm",
+            "accepted",
+            []
+        ],
+        [
+            44,
+            "manager",
+            "purchase.cancel",
+            "accepted",
+            []
+        ],
+        [
+            45,
+            "owner",
+            "purchase.cancel",
+            "rejected",
+            [
+                "Enter a reason for cancelling (3 to 255 characters)."
+            ]
+        ],
+        [
+            46,
+            "cashier",
+            "purchase.confirm",
+            "forbidden",
+            []
+        ],
+        [
+            47,
+            "stock_manager",
+            "purchase.confirm",
+            "rejected",
+            [
+                "Only pending purchases can be confirmed."
+            ]
+        ]
+    ],
+    "snapshot": {
+        "products": [
+            [
+                "Primus {run}",
+                "36",
+                "1109.1333",
+                "1250.00",
+                "active"
+            ],
+            [
+                "Fanta {run}",
+                "0",
+                "750.0000",
+                "750.00",
+                "active"
+            ],
+            [
+                "Gin {run}",
+                "1",
+                "5333.3300",
+                "6000.00",
+                "active"
+            ],
+            [
+                "Old Wine {run}",
+                "0",
+                "0.0000",
+                "9000.00",
+                "inactive"
+            ]
+        ],
+        "suppliers": [
+            [
+                "SUP-####",
+                "Bralirwa {run}",
+                "Bralirwa Ltd",
+                "active"
+            ],
+            [
+                "SUP-####",
+                "Closed Ltd {run}",
+                null,
+                "inactive"
+            ],
+            [
+                "SUP-####",
+                "New Farm {run}",
+                null,
+                "active"
+            ]
+        ],
+        "purchases": [
+            [
+                "purchase #1",
+                "Bralirwa {run}",
+                "{today}",
+                "59000.00",
+                "0.00",
+                "59000.00",
+                "confirmed",
+                "First delivery",
+                "stock_manager",
+                "manager",
+                "1",
+                null,
+                "0",
+                null
+            ],
+            [
+                "purchase #2",
+                "Bralirwa {run}",
+                "{today}",
+                "22002.32",
+                "0.00",
+                "22002.32",
+                "confirmed",
+                null,
+                "manager",
+                "stock_manager",
+                "1",
+                null,
+                "0",
+                null
+            ],
+            [
+                "purchase #3",
+                "New Farm {run}",
+                "{today}",
+                "0.00",
+                "0.00",
+                "0.00",
+                "cancelled",
+                "Typed supplier",
+                "manager",
+                null,
+                "0",
+                "stock_manager",
+                "1",
+                "Wrong supplier"
+            ],
+            [
+                "purchase #4",
+                "Bralirwa {run}",
+                "{today}",
+                "12000.00",
+                "0.00",
+                "12000.00",
+                "confirmed",
+                null,
+                "manager",
+                "manager",
+                "1",
+                null,
+                "0",
+                null
+            ],
+            [
+                "purchase #5",
+                "Bralirwa {run}",
+                "{today}",
+                "48000.00",
+                "0.00",
+                "48000.00",
+                "cancelled",
+                null,
+                "manager",
+                "owner",
+                "1",
+                "manager",
+                "1",
+                "Delivered to the wrong bar"
+            ]
+        ],
+        "purchase_items": [
+            [
+                "purchase #1",
+                "Primus {run}",
+                "crate",
+                "2",
+                "48",
+                "27000.00",
+                "1125.0000",
+                "54000.00"
+            ],
+            [
+                "purchase #1",
+                "Fanta {run}",
+                "pack",
+                "1",
+                "12",
+                "5000.00",
+                "416.6667",
+                "5000.00"
+            ],
+            [
+                "purchase #2",
+                "Primus {run}",
+                "bottle",
+                "7",
+                "7",
+                "1000.33",
+                "1000.3330",
+                "7002.33"
+            ],
+            [
+                "purchase #2",
+                "Gin {run}",
+                "bottle",
+                "3",
+                "3",
+                "5000.00",
+                "4999.9950",
+                "14999.99"
+            ],
+            [
+                "purchase #3",
+                "Gin {run}",
+                "bottle",
+                "1",
+                "1",
+                "0.00",
+                "0.0000",
+                "0.00"
+            ],
+            [
+                "purchase #4",
+                "Gin {run}",
+                "bottle",
+                "2",
+                "2",
+                "6000.00",
+                "6000.0000",
+                "12000.00"
+            ],
+            [
+                "purchase #5",
+                "Primus {run}",
+                "crate",
+                "1",
+                "24",
+                "30000.00",
+                "1250.0000",
+                "30000.00"
+            ],
+            [
+                "purchase #5",
+                "Fanta {run}",
+                "pack",
+                "2",
+                "24",
+                "9000.00",
+                "750.0000",
+                "18000.00"
+            ]
+        ],
+        "stock_adjustments": [
+            [
+                "adjustment #1",
+                "Primus {run}",
+                "damaged",
+                "decrease",
+                "24",
+                "Crate dropped",
+                "stock_manager"
+            ],
+            [
+                "adjustment #2",
+                "Primus {run}",
+                "returned",
+                "increase",
+                "5",
+                "Customer returned unopened",
+                "manager"
+            ],
+            [
+                "adjustment #3",
+                "Gin {run}",
+                "correction",
+                "increase",
+                "1",
+                "Count fix",
+                "manager"
+            ],
+            [
+                "adjustment #4",
+                "Fanta {run}",
+                "expired",
+                "decrease",
+                "12",
+                "Out of date",
+                "stock_manager"
+            ],
+            [
+                "adjustment #5",
+                "Gin {run}",
+                "damaged",
+                "decrease",
+                "5",
+                "Shelf collapsed",
+                "manager"
+            ]
+        ],
+        "stock_movements": [
+            [
+                "Primus {run}",
+                "purchase",
+                "48",
+                "48",
+                "1125.0000",
+                "purchase",
+                "purchase #1",
+                "Purchase purchase #1 received",
+                "manager"
+            ],
+            [
+                "Fanta {run}",
+                "purchase",
+                "12",
+                "12",
+                "416.6667",
+                "purchase",
+                "purchase #1",
+                "Purchase purchase #1 received",
+                "manager"
+            ],
+            [
+                "Primus {run}",
+                "purchase",
+                "7",
+                "55",
+                "1000.3330",
+                "purchase",
+                "purchase #2",
+                "Purchase purchase #2 received",
+                "stock_manager"
+            ],
+            [
+                "Gin {run}",
+                "purchase",
+                "3",
+                "3",
+                "4999.9950",
+                "purchase",
+                "purchase #2",
+                "Purchase purchase #2 received",
+                "stock_manager"
+            ],
+            [
+                "Primus {run}",
+                "damaged",
+                "-24",
+                "31",
+                "1109.1333",
+                "adjustment",
+                "adjustment #1",
+                "Crate dropped",
+                "stock_manager"
+            ],
+            [
+                "Primus {run}",
+                "returned",
+                "5",
+                "36",
+                "1109.1333",
+                "adjustment",
+                "adjustment #2",
+                "Customer returned unopened",
+                "manager"
+            ],
+            [
+                "Gin {run}",
+                "correction",
+                "1",
+                "4",
+                "4999.9950",
+                "adjustment",
+                "adjustment #3",
+                "Count fix",
+                "manager"
+            ],
+            [
+                "Fanta {run}",
+                "expired",
+                "-12",
+                "0",
+                "416.6667",
+                "adjustment",
+                "adjustment #4",
+                "Out of date",
+                "stock_manager"
+            ],
+            [
+                "Gin {run}",
+                "purchase",
+                "2",
+                "6",
+                "6000.0000",
+                "purchase",
+                "purchase #4",
+                "Purchase purchase #4 received",
+                "manager"
+            ],
+            [
+                "Gin {run}",
+                "damaged",
+                "-5",
+                "1",
+                "5333.3300",
+                "adjustment",
+                "adjustment #5",
+                "Shelf collapsed",
+                "manager"
+            ],
+            [
+                "Primus {run}",
+                "purchase",
+                "24",
+                "60",
+                "1250.0000",
+                "purchase",
+                "purchase #5",
+                "Purchase purchase #5 received",
+                "owner"
+            ],
+            [
+                "Fanta {run}",
+                "purchase",
+                "24",
+                "24",
+                "750.0000",
+                "purchase",
+                "purchase #5",
+                "Purchase purchase #5 received",
+                "owner"
+            ],
+            [
+                "Fanta {run}",
+                "purchase_cancel",
+                "-24",
+                "0",
+                "750.0000",
+                "purchase",
+                "purchase #5",
+                "Purchase purchase #5 cancelled: Delivered to the wrong bar",
+                "manager"
+            ],
+            [
+                "Primus {run}",
+                "purchase_cancel",
+                "-24",
+                "36",
+                "1250.0000",
+                "purchase",
+                "purchase #5",
+                "Purchase purchase #5 cancelled: Delivered to the wrong bar",
+                "manager"
+            ]
+        ],
+        "audit_logs": [
+            [
+                "manager",
+                "category_create",
+                "category",
+                "Drinks {run}",
+                "Drinks {run}"
+            ],
+            [
+                "manager",
+                "product_create",
+                "product",
+                "Primus {run}",
+                "Primus {run}"
+            ],
+            [
+                "manager",
+                "product_create",
+                "product",
+                "Fanta {run}",
+                "Fanta {run}"
+            ],
+            [
+                "manager",
+                "product_create",
+                "product",
+                "Gin {run}",
+                "Gin {run}"
+            ],
+            [
+                "manager",
+                "product_create",
+                "product",
+                "Old Wine {run}",
+                "Old Wine {run}"
+            ],
+            [
+                "manager",
+                "product_inactive",
+                "product",
+                "Old Wine {run}",
+                "Old Wine {run}"
+            ],
+            [
+                "manager",
+                "supplier_create",
+                "supplier",
+                "Bralirwa {run}",
+                "Bralirwa {run}"
+            ],
+            [
+                "manager",
+                "supplier_create",
+                "supplier",
+                "Closed Ltd {run}",
+                "Closed Ltd {run}"
+            ],
+            [
+                "manager",
+                "supplier_inactive",
+                "supplier",
+                "Closed Ltd {run}",
+                "Closed Ltd {run}"
+            ],
+            [
+                "stock_manager",
+                "purchase_create",
+                "purchase",
+                "purchase #1",
+                "purchase #1 total 59000.00"
+            ],
+            [
+                "manager",
+                "purchase_confirm",
+                "purchase",
+                "purchase #1",
+                null
+            ],
+            [
+                "manager",
+                "purchase_create",
+                "purchase",
+                "purchase #2",
+                "purchase #2 total 22002.32"
+            ],
+            [
+                "stock_manager",
+                "purchase_confirm",
+                "purchase",
+                "purchase #2",
+                null
+            ],
+            [
+                "stock_manager",
+                "stock_adjustment",
+                "product",
+                "Primus {run}",
+                "Primus {run}: damaged -24 bottle(s): Crate dropped"
+            ],
+            [
+                "manager",
+                "stock_adjustment",
+                "product",
+                "Primus {run}",
+                "Primus {run}: returned +5 bottle(s): Customer returned unopened"
+            ],
+            [
+                "manager",
+                "stock_adjustment",
+                "product",
+                "Gin {run}",
+                "Gin {run}: correction +1 bottle(s): Count fix"
+            ],
+            [
+                "stock_manager",
+                "stock_adjustment",
+                "product",
+                "Fanta {run}",
+                "Fanta {run}: expired -12 can(s): Out of date"
+            ],
+            [
+                "manager",
+                "supplier_create",
+                "supplier",
+                "New Farm {run}",
+                "New Farm {run} (added from the purchase form)"
+            ],
+            [
+                "manager",
+                "purchase_create",
+                "purchase",
+                "purchase #3",
+                "purchase #3 total 0.00"
+            ],
+            [
+                "stock_manager",
+                "purchase_cancel",
+                "purchase",
+                "purchase #3",
+                "Wrong supplier"
+            ],
+            [
+                "manager",
+                "purchase_create",
+                "purchase",
+                "purchase #4",
+                "purchase #4 total 12000.00"
+            ],
+            [
+                "manager",
+                "purchase_confirm",
+                "purchase",
+                "purchase #4",
+                null
+            ],
+            [
+                "manager",
+                "stock_adjustment",
+                "product",
+                "Gin {run}",
+                "Gin {run}: damaged -5 bottle(s): Shelf collapsed"
+            ],
+            [
+                "manager",
+                "purchase_create",
+                "purchase",
+                "purchase #5",
+                "purchase #5 total 48000.00"
+            ],
+            [
+                "owner",
+                "purchase_confirm",
+                "purchase",
+                "purchase #5",
+                null
+            ],
+            [
+                "manager",
+                "purchase_cancel",
+                "purchase",
+                "purchase #5",
+                "Delivered to the wrong bar"
+            ]
+        ]
+    },
+    "supplier_history": {
+        "Bralirwa {run}": {
+            "summary": [
+                "3",
+                "93002.32",
+                "0.00",
+                "93002.32"
+            ],
+            "purchases": [
+                [
+                    "purchase #5",
+                    "48000.00",
+                    "0.00",
+                    "48000.00",
+                    "cancelled"
+                ],
+                [
+                    "purchase #4",
+                    "12000.00",
+                    "0.00",
+                    "12000.00",
+                    "confirmed"
+                ],
+                [
+                    "purchase #2",
+                    "22002.32",
+                    "0.00",
+                    "22002.32",
+                    "confirmed"
+                ],
+                [
+                    "purchase #1",
+                    "59000.00",
+                    "0.00",
+                    "59000.00",
+                    "confirmed"
+                ]
+            ]
+        },
+        "Closed Ltd {run}": {
+            "summary": [
+                "0",
+                "0.00",
+                "0.00",
+                "0.00"
+            ],
+            "purchases": []
+        },
+        "New Farm {run}": {
+            "summary": [
+                "0",
+                "0.00",
+                "0.00",
+                "0.00"
+            ],
+            "purchases": [
+                [
+                    "purchase #3",
+                    "0.00",
+                    "0.00",
+                    "0.00",
+                    "cancelled"
+                ]
+            ]
+        }
+    }
+}

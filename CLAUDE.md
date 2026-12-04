@@ -51,8 +51,12 @@ DB safety guards, 32 Eloquent models with tenant scoping and ledger guards, sess
 (`/api/v1/auth/*`), membership (`organization_user`), tenant middleware, the role matrix and the
 dedicated SUPER_ADMIN guard (`platform_admins`, P-017). It runs **only** on the copies
 `umucyo_dev` / `umucyo_laravel_test` (3307; the B3 tables exist only there), is web-denied
-(`platform/.htaccess`), and has **no business endpoints yet** (B4+). Never assume more exists.
-See `docs/reports/B2_B12_EXECUTION_MAP.md` and `docs/reports/B3_IDENTITY_TENANCY_REPORT.md`.
+(`platform/.htaccess`). **B4 (2026-12-04, uncommitted)** adds the master data API:
+categories, products and units, unit conversion and price history, suppliers, customers.
+**B5 (2026-12-04, uncommitted)** adds stock adjustments/movements and purchases
+(save, confirm, cancel; `Money`, `CostingService`, `StockLedger`). Supplier payments are B6.
+No other business endpoints exist yet (B6+). Never assume more exists.
+See `docs/reports/B2_B12_EXECUTION_MAP.md`, `B4_MASTER_DATA_REPORT.md`, `B5_INVENTORY_PURCHASING_REPORT.md`.
 
 ## 3. Approved target architecture
 

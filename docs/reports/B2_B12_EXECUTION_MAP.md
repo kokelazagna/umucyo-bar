@@ -143,7 +143,11 @@ Legend: **DB** = database changes. "§9" = the binding test column of COMPLETE_M
   - P-016 (drivers);
   - recording P-014/P-015.
 
-### B4 – Master data API (L-ref: L1)
+### B4 – Master data API (L-ref: L1) – implemented on the copies 2026-12-04, uncommitted (`B4_MASTER_DATA_REPORT.md`)
+
+- **Result:** 23 new endpoints; parity vs the real legacy controllers 46/46 steps + 7/7 tables.
+  No DB change. Not ported: the customer statement (→ B6, legacy defect, owner decision) and
+  the "Other / New…" inline creation (→ B5/B7).
 
 - **Scope (§9):** categories, units and price history, products, suppliers, customers
   (Form Requests, Policies, `/api/v1/...`).
@@ -185,10 +189,12 @@ Legend: **DB** = database changes. "§9" = the binding test column of COMPLETE_M
   lock order equal to the legacy code.
 - **Risk:** W8 cash payments need the B6 `CashLedger`. **[derived]** Build the
   `CashLedger` service first in B5, or do W8 at the start of B6.
+- **Done 2026-12-04, accepted by the owner (uncommitted):** 8 routes, save/confirm/cancel + adjustments, `Money`/`CostingService`/`StockLedger`; parity 48/48 steps, 7/7 tables, supplier history; 6,000 PHP 8.2 cost vectors equal. **W8 (`PayPurchase`, amount paid at creation) moved to the start of B6** (owner boundary). Report: `docs/reports/B5_INVENTORY_PURCHASING_REPORT.md`.
 
 ### B6 – Money (L-ref: L3 + L4)
 
 - **Scope (§9):** cash sessions/reconciliation, expenses, debts & payments.
+- **Starts with (from B5):** `CashLedger`, then W8 `PayPurchase` and the purchase "amount paid now" field (B5 report §5). Owner decision first: the customer statement (B4 report §5).
 - **Workflows:**
   - W18: one open session (**per organization**, a known legacy defect to fix, not copy).
   - W19: movement types.
