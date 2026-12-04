@@ -200,6 +200,9 @@ try {
         'INSERT INTO sales (organization_id, receipt_no, customer_id, cash_session_id, sale_date, subtotal, discount, total_amount, amount_paid, credit_amount, status, sold_by) VALUES (?, ?, ?, ?, NOW(), ?, ?, ?, ?, ?, ?, ?)',
         [$orgB, "XTR$sfx", $custB, $cashB, 12345, 0, 12345, 12345, 0, 'completed', $userB]
     );
+    $unitB = (int)scalar('SELECT id FROM product_units WHERE product_id = ?', [$prodB]);
+    fixture('INSERT INTO sale_items (sale_id, product_id, unit_id, quantity, base_quantity, unit_price, unit_cost, subtotal, cost_total) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)', [$saleB, $prodB, $unitB, 1, 1, 12345, 700, 12345, 700]);
+    fixture('INSERT INTO payments (sale_id, method, amount, received_by) VALUES (?, ?, ?, ?)', [$saleB, 'cash', 12345, $userB]);
     $purB  = fixture(
         'INSERT INTO purchases (organization_id, reference_no, supplier_id, purchase_date, total_cost, amount_paid, balance, status, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
         [$orgB, "XTP$sfx", $supB, $today, 7000, 0, 7000, 'draft', $userB]
@@ -230,6 +233,8 @@ try {
     check('find_supplier() hides org-B supplier', fn () => empty(find_supplier($supB, $conn)['data']));
     check('find_sale() hides org-B sale', fn () => empty(find_sale($saleB, $conn)['data']));
     check('search_sales() excludes org-B sale', fn () => !in_array($saleB, ids_in(search_sales(['q' => '', 'status' => '', 'from' => '', 'to' => ''], 1, 1000, $conn)), true));
+    check('get_sale_items() hides org-B sale lines (P-031)', fn () => (get_sale_items($saleB, $conn)['data'] ?? null) === []);
+    check('get_sale_payments() hides org-B payments (P-031)', fn () => (get_sale_payments($saleB, $conn)['data'] ?? null) === []);
     check('find_purchase() hides org-B purchase', fn () => empty(find_purchase($purB, $conn)['data']));
     check('search_purchases() excludes org-B purchase', fn () => !in_array($purB, ids_in(search_purchases(['q' => '', 'status' => '', 'supplier' => 0, 'from' => '', 'to' => ''], 1, 1000, $conn)), true));
     check('search_expenses() excludes org-B expense', fn () => !in_array($expB, ids_in(search_expenses(['category' => 0, 'from' => '', 'to' => ''], 1, 1000, $conn)), true));
@@ -301,6 +306,8 @@ try {
     check('insert_sale() stores the session organization',
         fn () => $orgOfNewRow(fn () => insert_sale(["XTR2$sfx", null, $cashB, 1000, 0, 1000, 1000, 0, 'completed', $userB, null], $conn), 'sales') === $orgB, 'C1');
     $newSaleId = $lastInsertId;
+    check('get_sale_items()/get_sale_payments() show an own sale (P-031, receipt lines and payments)',
+        fn () => count(get_sale_items($saleB, $conn)['data'] ?? []) === 1 && count(get_sale_payments($saleB, $conn)['data'] ?? []) === 1);
     check('a sale just created by org B is visible to org B (find_sale)',
         fn () => $newSaleId > 0 && !empty(find_sale($newSaleId, $conn)['data']), 'C3');
     check('insert_stock_movement() stores the session organization',

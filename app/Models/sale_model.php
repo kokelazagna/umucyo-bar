@@ -46,19 +46,24 @@ function find_sale(int $id, $conn)
     return executeQuery($query, [$id, current_organization_id()], $conn);
 }
 
+// sale_items and payments have no organization_id column: they are scoped
+// through their sale (P-031; the old filter on the missing column failed).
 function get_sale_items(int $saleId, $conn)
 {
     $query = 'SELECT i.*, p.name AS product_name, u.unit_name
            FROM sale_items i
+           JOIN sales s         ON s.id = i.sale_id
            JOIN products p      ON p.id = i.product_id
            JOIN product_units u ON u.id = i.unit_id
-          WHERE i.sale_id = ? AND i.organization_id = ? ORDER BY i.id';
+          WHERE i.sale_id = ? AND s.organization_id = ? ORDER BY i.id';
     return executeQuery($query, [$saleId, current_organization_id()], $conn);
 }
 
 function get_sale_payments(int $saleId, $conn)
 {
-    $query = 'SELECT * FROM payments WHERE sale_id = ? AND organization_id = ? ORDER BY id';
+    $query = 'SELECT p.* FROM payments p
+           JOIN sales s ON s.id = p.sale_id
+          WHERE p.sale_id = ? AND s.organization_id = ? ORDER BY p.id';
     return executeQuery($query, [$saleId, current_organization_id()], $conn);
 }
 
