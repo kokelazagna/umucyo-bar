@@ -13,7 +13,7 @@ if (PHP_SAPI !== 'cli') { http_response_code(404); exit; } // command-line only
 // A checkout "key" plays the POS form token: the runner's session holds it
 // until a checkout succeeds (pos_controller.php:149), like a POS page that is
 // not reloaded. table.bill writes the shared fixture (sales_table_bill).
-// sale.cancel preloads app/Models/table_model.php (finding F7, see below).
+// No preload: the F7 fix (sale_controller.php loads table_model.php) is in place.
 //
 // SAFETY: runs only against a database whose name ends in "_test". The
 // legacy controllers commit their own writes, so the fresh organization's
@@ -184,11 +184,7 @@ foreach ($scenario['steps'] as $i => $step) {
 
     file_put_contents($jobFile, json_encode([
         'user' => ['id' => $users[$step['as']], 'role' => $step['as'], 'organization_id' => $org],
-        // sale/cancel of a table bill calls reopen_table_session()/set_table_status(), but
-        // sale_controller.php never loads table_model.php (B7 finding F7: fatal error,
-        // rolled back). Preloading measures the intended legacy behaviour (as in B5).
         'module' => $module, 'action' => $action, 'post' => $post, 'session' => $session,
-        'preload' => $entity === 'sale' && $verb === 'cancel' ? ['app/Models/table_model.php'] : [],
     ]));
     $cmd = escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg(BASE_PATH . '/tests/parity/legacy_action_runner.php') . ' ' . escapeshellarg($jobFile);
     $output = (string)shell_exec($cmd);

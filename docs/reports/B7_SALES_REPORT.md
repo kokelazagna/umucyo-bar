@@ -29,8 +29,8 @@ review**. Nothing is committed or pushed.
   - cross-tenant 41 passed + the known C5 (3 new P-031 checks);
   - render clean.
 - **Legacy fix P-031 (F1):** receipts now show their lines and payments.
-- **New legacy finding F7:** cancelling a table bill crashes (§7). Not fixed; needs an
-  owner decision.
+- **Legacy finding F7:** cancelling a table bill crashed (§7). Fixed 2026-12-04 with the
+  owner's approval (one `require_once` in `sale_controller.php`).
 - **No schema change.** The real database is untouched.
 
 ## 2. Files
@@ -227,7 +227,7 @@ All 13 are identical to the last stored digit (frozen `unit_cost` 833.3333,
 | F4 | Legacy can cancel the same sale twice at the same time | Laravel locks the sale (S2), proven by the negative control; legacy unchanged |
 | F5 | Legacy keeps a typed customer when the sale fails | Laravel creates it inside the sale (S6) |
 | F6 | Unchecked legacy writes in `create_sale` | Laravel throws on any failure |
-| **F7 (new)** | **Cancelling a table bill from Sales crashes in legacy**: `cancel_sale` calls `reopen_table_session()` / `set_table_status()`, but `sale_controller.php` never loads `app/Models/table_model.php`. Log: "Call to undefined function reopen_table_session()"; the transaction rolls back, so the bill stays completed | **Open: owner decision.** The fix is one `require_once` line in `sale_controller.php` (not protected), like P-019. The reference measures the intended behaviour with the runner's `preload` (as in B5); Laravel implements it (P-030) |
+| **F7 (new)** | **Cancelling a table bill from Sales crashes in legacy**: `cancel_sale` calls `reopen_table_session()` / `set_table_status()`, but `sale_controller.php` never loads `app/Models/table_model.php`. Log: "Call to undefined function reopen_table_session()"; the transaction rolls back, so the bill stays completed | **Fixed 2026-12-04 (owner: "Yes, fix F7").** `sale_controller.php` (not protected) now loads `table_model.php`, like P-019. The reference harness no longer preloads it: re-run on PHP 8.2 without the preload, the fingerprint is identical (56/56 steps, 13/13 tables; only the timestamp differed). Legacy suites after the fix: cross-tenant 41 + known C5, login 15/15, acceptance 31/31, reference 92/92, render clean, paths pass; lint only the pre-existing `_test_head3.php`. Laravel implements the same reopen (P-030) |
 
 **Hazard found while testing:**
 - A shell with `DB_DATABASE` exported (for the legacy suites) overrides phpunit's
@@ -290,7 +290,7 @@ All 13 are identical to the last stored digit (frozen `unit_cost` 833.3333,
 ## 11. Owner decisions
 
 1. ~~Accept B7.~~ Accepted 2026-12-04 (D-029).
-2. F7: add the one-line include in `sale_controller.php` (separate small legacy commit)?
-3. Commit B7 and P-031 (two commits).
+2. ~~F7: add the one-line include in `sale_controller.php`.~~ Fixed 2026-12-04 (not committed yet).
+3. ~~Commit B7 and P-031 (two commits).~~ Done: `c892fe0` (P-031), `cbc0132` (B7).
 4. Push B2–B7 (O-12, still open).
 5. Optional: harden `TestCase` against an exported `DB_DATABASE`.

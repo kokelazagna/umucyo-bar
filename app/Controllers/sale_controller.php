@@ -4,6 +4,7 @@
 // ============================================================================
 
 require_once __DIR__ . '/../Models/sale_model.php';
+require_once __DIR__ . '/../Models/table_model.php'; // reopen_table_session() on a table-bill cancel (B7 F7)
 require_once __DIR__ . '/../Services/sale_service.php';
 require_once __DIR__ . '/../validators/supplier_validator.php';
 
