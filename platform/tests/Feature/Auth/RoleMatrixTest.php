@@ -17,7 +17,7 @@ class RoleMatrixTest extends TestCase
 
     /** Expected matrix, written out independently from Abilities::MAP (legacy require_role calls). */
     private const EXPECTED = [
-        'manager' => ['dashboard.view', 'pos.sell', 'sales.view', 'sales.cancel', 'tables.serve', 'tables.manage', 'cash.operate', 'cash.deposit_withdraw', 'customers.manage', 'customers.toggle', 'debts.pay', 'expenses.manage', 'catalog.manage', 'purchases.manage', 'stock.manage', 'reports.sales_money', 'reports.stock', 'settings.manage'],
+        'manager' => ['dashboard.view', 'pos.sell', 'sales.view', 'sales.cancel', 'tables.serve', 'tables.manage', 'cash.operate', 'cash.deposit_withdraw', 'customers.manage', 'customers.toggle', 'customers.credit', 'debts.pay', 'expenses.manage', 'catalog.manage', 'purchases.manage', 'stock.manage', 'reports.sales_money', 'reports.stock', 'settings.manage'],
         'cashier' => ['dashboard.view', 'pos.sell', 'sales.view', 'tables.serve', 'cash.operate', 'customers.manage', 'debts.pay'],
         'stock_manager' => ['dashboard.view', 'catalog.manage', 'purchases.manage', 'stock.manage', 'reports.stock'],
     ];

@@ -26,6 +26,7 @@ final class Abilities
         'cash.deposit_withdraw' => ['manager'],                      // cash_controller.php:21,24
         'customers.manage' => ['manager', 'cashier'],                // customer_controller.php:11 (list, store, update, statement)
         'customers.toggle' => ['manager'],                           // customer_controller.php:24
+        'customers.credit' => ['manager'],                           // customer_controller.php:161 ($isManager: credit limit + status fields), B4
         'debts.pay' => ['manager', 'cashier'],                       // debt_controller.php:10
         'expenses.manage' => ['manager'],                            // expense_controller.php:11
         'catalog.manage' => ['manager', 'stock_manager'],            // category/product/supplier controllers

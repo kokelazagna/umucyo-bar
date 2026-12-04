@@ -1,0 +1,688 @@
+{
+    "about": "Legacy reference for B4 master data parity (tests/legacy_master_data_reference.php). Compared by platform/tests/Feature/MasterData/MasterDataParityTest.php.",
+    "generated": "2026-12-04T15:26:37+02:00",
+    "php": "8.2.12",
+    "scenario_sha1": "6f7c09f1f624fad30273f36732423ca1665e935a",
+    "steps": [
+        [
+            0,
+            "manager",
+            "category.store",
+            "accepted",
+            []
+        ],
+        [
+            1,
+            "manager",
+            "category.store",
+            "accepted",
+            []
+        ],
+        [
+            2,
+            "manager",
+            "category.store",
+            "rejected",
+            [
+                "A category with this name already exists."
+            ]
+        ],
+        [
+            3,
+            "manager",
+            "category.store",
+            "rejected",
+            [
+                "Category name is required (maximum 80 characters)."
+            ]
+        ],
+        [
+            4,
+            "stock_manager",
+            "category.update",
+            "accepted",
+            []
+        ],
+        [
+            5,
+            "manager",
+            "category.update",
+            "rejected",
+            [
+                "Another category already uses this name."
+            ]
+        ],
+        [
+            6,
+            "manager",
+            "category.toggle",
+            "accepted",
+            []
+        ],
+        [
+            7,
+            "cashier",
+            "category.store",
+            "forbidden",
+            []
+        ],
+        [
+            8,
+            "owner",
+            "category.store",
+            "accepted",
+            []
+        ],
+        [
+            9,
+            "manager",
+            "product.store",
+            "accepted",
+            []
+        ],
+        [
+            10,
+            "stock_manager",
+            "product.store",
+            "accepted",
+            []
+        ],
+        [
+            11,
+            "manager",
+            "product.store",
+            "rejected",
+            [
+                "This barcode is already used by another product."
+            ]
+        ],
+        [
+            12,
+            "manager",
+            "product.store",
+            "rejected",
+            [
+                "Selling price must be a number greater than 0."
+            ]
+        ],
+        [
+            13,
+            "manager",
+            "product.store",
+            "rejected",
+            [
+                "Units per crate must be a whole number from 2 to 1000."
+            ]
+        ],
+        [
+            14,
+            "manager",
+            "product.store",
+            "rejected",
+            [
+                "The unit \"bottle\" is listed more than once (or equals the base unit)."
+            ]
+        ],
+        [
+            15,
+            "manager",
+            "product.store",
+            "rejected",
+            [
+                "Minimum stock must be a whole number of 0 or more."
+            ]
+        ],
+        [
+            16,
+            "manager",
+            "product.store",
+            "rejected",
+            [
+                "Expiry date is not valid."
+            ]
+        ],
+        [
+            17,
+            "manager",
+            "product.update",
+            "accepted",
+            []
+        ],
+        [
+            18,
+            "manager",
+            "unit.conversion",
+            "accepted",
+            []
+        ],
+        [
+            19,
+            "manager",
+            "unit.conversion",
+            "rejected",
+            [
+                "The base unit (bottle) always has a factor of 1."
+            ]
+        ],
+        [
+            20,
+            "manager",
+            "unit.conversion",
+            "rejected",
+            [
+                "A crate or pack must contain at least 2 bottles."
+            ]
+        ],
+        [
+            21,
+            "manager",
+            "unit.conversion",
+            "rejected",
+            [
+                "The price cannot be negative."
+            ]
+        ],
+        [
+            22,
+            "owner",
+            "unit.conversion",
+            "accepted",
+            []
+        ],
+        [
+            23,
+            "stock_manager",
+            "unit.conversion",
+            "forbidden",
+            []
+        ],
+        [
+            24,
+            "manager",
+            "product.update",
+            "rejected",
+            [
+                "A selling unit that is already used in purchases or sales cannot be removed."
+            ]
+        ],
+        [
+            25,
+            "stock_manager",
+            "product.update",
+            "accepted",
+            []
+        ],
+        [
+            26,
+            "manager",
+            "product.toggle",
+            "accepted",
+            []
+        ],
+        [
+            27,
+            "cashier",
+            "product.store",
+            "forbidden",
+            []
+        ],
+        [
+            28,
+            "stock_manager",
+            "supplier.store",
+            "accepted",
+            []
+        ],
+        [
+            29,
+            "manager",
+            "supplier.store",
+            "rejected",
+            [
+                "Email address is not valid."
+            ]
+        ],
+        [
+            30,
+            "manager",
+            "supplier.store",
+            "rejected",
+            [
+                "Phone number is not valid (digits, +, spaces, 7 to 20 characters)."
+            ]
+        ],
+        [
+            31,
+            "manager",
+            "supplier.store",
+            "rejected",
+            [
+                "Supplier name is required (maximum 120 characters)."
+            ]
+        ],
+        [
+            32,
+            "manager",
+            "supplier.update",
+            "accepted",
+            []
+        ],
+        [
+            33,
+            "manager",
+            "supplier.toggle",
+            "accepted",
+            []
+        ],
+        [
+            34,
+            "cashier",
+            "supplier.store",
+            "forbidden",
+            []
+        ],
+        [
+            35,
+            "cashier",
+            "customer.store",
+            "accepted",
+            []
+        ],
+        [
+            36,
+            "manager",
+            "customer.store",
+            "accepted",
+            []
+        ],
+        [
+            37,
+            "manager",
+            "customer.store",
+            "rejected",
+            [
+                "Phone number is not valid (digits, +, spaces, 7 to 20 characters)."
+            ]
+        ],
+        [
+            38,
+            "manager",
+            "customer.store",
+            "rejected",
+            [
+                "Credit limit must be a number of 0 or more."
+            ]
+        ],
+        [
+            39,
+            "manager",
+            "customer.store",
+            "accepted",
+            []
+        ],
+        [
+            40,
+            "cashier",
+            "customer.update",
+            "accepted",
+            []
+        ],
+        [
+            41,
+            "manager",
+            "customer.update",
+            "accepted",
+            []
+        ],
+        [
+            42,
+            "cashier",
+            "customer.toggle",
+            "forbidden",
+            []
+        ],
+        [
+            43,
+            "manager",
+            "customer.toggle",
+            "accepted",
+            []
+        ],
+        [
+            44,
+            "manager",
+            "customer.toggle",
+            "accepted",
+            []
+        ],
+        [
+            45,
+            "stock_manager",
+            "customer.store",
+            "forbidden",
+            []
+        ]
+    ],
+    "snapshot": {
+        "categories": [
+            [
+                "Beers {run}",
+                "Lager and stout",
+                "active"
+            ],
+            [
+                "Spirits & Liqueurs {run}",
+                "Imported",
+                "inactive"
+            ],
+            [
+                "Wines {run}",
+                "Red and white",
+                "active"
+            ]
+        ],
+        "products": [
+            [
+                "PRD-####",
+                "Beers {run}",
+                "Primus {run}",
+                "Bralirwa",
+                "{run}-0001",
+                "bottle",
+                "850.00",
+                "0.0000",
+                "1400.00",
+                "0",
+                "30",
+                null,
+                "inactive"
+            ],
+            [
+                "PRD-####",
+                "Spirits & Liqueurs {run}",
+                "Fanta Orange {run}",
+                "Coca-Cola",
+                "{run}-0002",
+                "can",
+                "450.50",
+                "0.0000",
+                "700.00",
+                "0",
+                "12",
+                "2027-07-31",
+                "inactive"
+            ]
+        ],
+        "product_units": [
+            [
+                "Primus {run}",
+                "bottle",
+                "1",
+                "1400.00",
+                "1"
+            ],
+            [
+                "Primus {run}",
+                "can",
+                "12",
+                "15600.00",
+                "0"
+            ],
+            [
+                "Primus {run}",
+                "crate",
+                "24",
+                "28000.00",
+                "0"
+            ],
+            [
+                "Fanta Orange {run}",
+                "can",
+                "1",
+                "700.00",
+                "1"
+            ],
+            [
+                "Fanta Orange {run}",
+                "pack",
+                "6",
+                "4000.00",
+                "0"
+            ]
+        ],
+        "price_history": [
+            [
+                "Primus {run}",
+                "crate",
+                "24",
+                "28000.00",
+                "20",
+                "25000.00",
+                "unit_changed",
+                "Supplier crate size",
+                "manager"
+            ],
+            [
+                "Primus {run}",
+                "bottle",
+                "1",
+                "1400.00",
+                "1",
+                "1300.00",
+                "unit_changed",
+                null,
+                "owner"
+            ]
+        ],
+        "suppliers": [
+            [
+                "SUP-####",
+                "Bralirwa Ltd {run}",
+                null,
+                null,
+                null,
+                null,
+                "inactive"
+            ]
+        ],
+        "customers": [
+            [
+                "CUS-####",
+                "Jean {run}",
+                "0788123456",
+                "Remera",
+                "0.00",
+                "0.00",
+                "inactive"
+            ],
+            [
+                "CUS-####",
+                "Alice M {run}",
+                "0788000111",
+                "Kicukiro",
+                "35000.00",
+                "0.00",
+                "active"
+            ],
+            [
+                "CUS-####",
+                "No Limit {run}",
+                null,
+                null,
+                "0.00",
+                "0.00",
+                "active"
+            ]
+        ],
+        "audit_logs": [
+            [
+                "manager",
+                "category_create",
+                "category",
+                "Beers {run}",
+                "Beers {run}"
+            ],
+            [
+                "manager",
+                "category_create",
+                "category",
+                "Spirits & Liqueurs {run}",
+                "Spirits {run}"
+            ],
+            [
+                "stock_manager",
+                "category_update",
+                "category",
+                "Spirits & Liqueurs {run}",
+                "Spirits & Liqueurs {run}"
+            ],
+            [
+                "manager",
+                "category_inactive",
+                "category",
+                "Spirits & Liqueurs {run}",
+                "Spirits & Liqueurs {run}"
+            ],
+            [
+                "owner",
+                "category_create",
+                "category",
+                "Wines {run}",
+                "Wines {run}"
+            ],
+            [
+                "manager",
+                "product_create",
+                "product",
+                "Primus {run}",
+                "Primus {run}"
+            ],
+            [
+                "stock_manager",
+                "product_create",
+                "product",
+                "Fanta Orange {run}",
+                "Fanta {run}"
+            ],
+            [
+                "manager",
+                "price_change",
+                "product",
+                "Primus {run}",
+                "Primus {run}: selling price 1200.00 -> 1300.00; purchase price 800.00 -> 850.00"
+            ],
+            [
+                "manager",
+                "product_update",
+                "product",
+                "Primus {run}",
+                "Primus {run}"
+            ],
+            [
+                "manager",
+                "unit_conversion_change",
+                "product",
+                "Primus {run}",
+                "Primus {run} / crate: 20 -> 24, price 25,000 -> 28,000 RWF (Supplier crate size)"
+            ],
+            [
+                "owner",
+                "unit_conversion_change",
+                "product",
+                "Primus {run}",
+                "Primus {run} / bottle: 1 -> 1, price 1,300 -> 1,400 RWF"
+            ],
+            [
+                "stock_manager",
+                "product_update",
+                "product",
+                "Fanta Orange {run}",
+                "Fanta Orange {run}"
+            ],
+            [
+                "manager",
+                "product_inactive",
+                "product",
+                "Primus {run}",
+                "Primus {run}"
+            ],
+            [
+                "stock_manager",
+                "supplier_create",
+                "supplier",
+                "Bralirwa Ltd {run}",
+                "Bralirwa {run}"
+            ],
+            [
+                "manager",
+                "supplier_update",
+                "supplier",
+                "Bralirwa Ltd {run}",
+                "Bralirwa Ltd {run}"
+            ],
+            [
+                "manager",
+                "supplier_inactive",
+                "supplier",
+                "Bralirwa Ltd {run}",
+                "Bralirwa Ltd {run}"
+            ],
+            [
+                "cashier",
+                "customer_create",
+                "customer",
+                "Jean {run}",
+                "Jean {run}"
+            ],
+            [
+                "manager",
+                "customer_create",
+                "customer",
+                "Alice M {run}",
+                "Alice {run}"
+            ],
+            [
+                "manager",
+                "customer_create",
+                "customer",
+                "No Limit {run}",
+                "No Limit {run}"
+            ],
+            [
+                "cashier",
+                "customer_update",
+                "customer",
+                "Alice M {run}",
+                "Alice M {run}"
+            ],
+            [
+                "manager",
+                "credit_limit_change",
+                "customer",
+                "Alice M {run}",
+                "Alice M {run}: 20000.00 -> 35000.00"
+            ],
+            [
+                "manager",
+                "customer_update",
+                "customer",
+                "Alice M {run}",
+                "Alice M {run}"
+            ],
+            [
+                "manager",
+                "customer_active",
+                "customer",
+                "Alice M {run}",
+                "Alice M {run}"
+            ],
+            [
+                "manager",
+                "customer_inactive",
+                "customer",
+                "Jean {run}",
+                "Jean {run}"
+            ]
+        ]
+    }
+}

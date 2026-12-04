@@ -1,6 +1,11 @@
 <?php
 
 use App\Http\Controllers\Auth\SessionController;
+use App\Http\Controllers\Catalog\CategoryController;
+use App\Http\Controllers\Catalog\ProductController;
+use App\Http\Controllers\Catalog\ProductUnitController;
+use App\Http\Controllers\Catalog\SupplierController;
+use App\Http\Controllers\Customers\CustomerController;
 use App\Http\Controllers\Platform\PlatformSessionController;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
@@ -31,6 +36,49 @@ Route::prefix('auth')->name('auth.')->group(function () {
         Route::post('/organization', [SessionController::class, 'switchOrganization'])->name('organization');
         Route::get('/me', [SessionController::class, 'me'])->middleware('tenant')->name('me');
     });
+});
+
+/*
+| B4 master data. The role check (`can:<ability>`, B3 Gates on the current
+| membership) runs before validation, like legacy require_role(); record
+| ownership is checked by the Policies in the controllers. Ids are looked up
+| through the tenant-scoped models, so another organization's id is a 404.
+*/
+Route::middleware(['auth:sanctum', 'tenant'])->group(function () {
+    Route::middleware('can:catalog.manage')->group(function () {
+        Route::get('/categories', [CategoryController::class, 'index'])->name('categories.index');
+        Route::post('/categories', [CategoryController::class, 'store'])->name('categories.store');
+        Route::get('/categories/{category}', [CategoryController::class, 'show'])->whereNumber('category')->name('categories.show');
+        Route::put('/categories/{category}', [CategoryController::class, 'update'])->whereNumber('category')->name('categories.update');
+        Route::post('/categories/{category}/toggle', [CategoryController::class, 'toggle'])->whereNumber('category')->name('categories.toggle');
+
+        Route::get('/products', [ProductController::class, 'index'])->name('products.index');
+        Route::post('/products', [ProductController::class, 'store'])->name('products.store');
+        Route::get('/products/{product}', [ProductController::class, 'show'])->whereNumber('product')->name('products.show');
+        Route::put('/products/{product}', [ProductController::class, 'update'])->whereNumber('product')->name('products.update');
+        Route::post('/products/{product}/toggle', [ProductController::class, 'toggle'])->whereNumber('product')->name('products.toggle');
+
+        Route::get('/suppliers', [SupplierController::class, 'index'])->name('suppliers.index');
+        Route::post('/suppliers', [SupplierController::class, 'store'])->name('suppliers.store');
+        Route::get('/suppliers/{supplier}', [SupplierController::class, 'show'])->whereNumber('supplier')->name('suppliers.show');
+        Route::get('/suppliers/{supplier}/history', [SupplierController::class, 'history'])->whereNumber('supplier')->name('suppliers.history');
+        Route::put('/suppliers/{supplier}', [SupplierController::class, 'update'])->whereNumber('supplier')->name('suppliers.update');
+        Route::post('/suppliers/{supplier}/toggle', [SupplierController::class, 'toggle'])->whereNumber('supplier')->name('suppliers.toggle');
+    });
+
+    Route::middleware('can:settings.manage')->group(function () {
+        Route::put('/product-units/{unit}/conversion', [ProductUnitController::class, 'conversion'])->whereNumber('unit')->name('product-units.conversion');
+        Route::get('/product-units/history', [ProductUnitController::class, 'history'])->name('product-units.history');
+    });
+
+    Route::middleware('can:customers.manage')->group(function () {
+        Route::get('/customers', [CustomerController::class, 'index'])->name('customers.index');
+        Route::post('/customers', [CustomerController::class, 'store'])->name('customers.store');
+        Route::get('/customers/{customer}', [CustomerController::class, 'show'])->whereNumber('customer')->name('customers.show');
+        Route::put('/customers/{customer}', [CustomerController::class, 'update'])->whereNumber('customer')->name('customers.update');
+    });
+    Route::post('/customers/{customer}/toggle', [CustomerController::class, 'toggle'])
+        ->middleware('can:customers.toggle')->whereNumber('customer')->name('customers.toggle');
 });
 
 Route::prefix('platform')->name('platform.')->group(function () {
