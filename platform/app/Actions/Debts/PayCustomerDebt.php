@@ -29,7 +29,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  */
 class PayCustomerDebt
 {
-    public const METHODS = ['cash', 'mobile_money', 'bank'];
+    public const METHODS = ['cash', 'mobile_money', 'bank', 'card']; // B13 G5: card counted like bank;
 
     public function __construct(private readonly CashLedger $ledger, private readonly AuditLogger $audit) {}
 

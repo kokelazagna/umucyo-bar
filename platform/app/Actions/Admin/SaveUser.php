@@ -6,6 +6,7 @@ use App\Models\Membership;
 use App\Models\User;
 use App\Services\AuditLogger;
 use App\Support\Admin\Members;
+use App\Support\Admin\PlanLimit;
 use App\Support\Admin\UserRules;
 use App\Support\Catalog\DatabaseErrors;
 use App\Support\Http\LegacyInput;
@@ -24,7 +25,9 @@ use Illuminate\Validation\ValidationException;
  * - account fields (name, username, e-mail, phone, password) only from the
  *   user's home organization (V4); a new user's home is the session organization;
  * - in the home organization role and status are written to the membership and
- *   to `users` in one transaction (§5.2).
+ *   to `users` in one transaction (§5.2);
+ * - B13 G6 (D-056): adding or re-activating a member respects the plan's
+ *   user limit (PlanLimit, subscription row locked).
  */
 class SaveUser
 {
@@ -102,6 +105,9 @@ class SaveUser
     {
         return DB::transaction(function () use ($account, $d, $hash, $roles, $actor) {
             $org = TenantContext::current()->require();
+            if ($d['status'] === 'active') {
+                PlanLimit::assertSeatAvailable();
+            }
             $user = new User([...$account, 'role_id' => $d['role_id'], 'status' => $d['status']]);
             $user->forceFill(['organization_id' => $org, 'password_hash' => $hash])->save();
 
@@ -125,6 +131,10 @@ class SaveUser
             $stillOwner = ($roles[$d['role_id']] ?? '') === 'owner';
             if ($wasOwner && (! $stillOwner || $d['status'] !== 'active') && Members::otherActiveOwners($owners, $current->user_id) < 1) {
                 throw ValidationException::withMessages(['role_id' => [self::LAST_OWNER]]);
+            }
+
+            if ($d['status'] === 'active' && Members::status($current) !== 'active') {
+                PlanLimit::assertSeatAvailable();
             }
 
             $user = $current->user;

@@ -4,9 +4,11 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Organization;
+use App\Models\OrganizationSubscription;
 use App\Services\AuditLogger;
 use App\Support\Admin\Members;
 use App\Support\Admin\OrganizationExport;
+use App\Support\Admin\PlanLimit;
 use App\Support\Http\LegacyInput;
 use App\Support\Tenancy\TenantContext;
 use Illuminate\Http\JsonResponse;
@@ -49,6 +51,17 @@ class OrganizationController extends Controller
         });
 
         return response()->json(['data' => $this->payload($organization->refresh())]);
+    }
+
+    /** B13 G6 (D-056): the organization's plan and usage, read only (owner). No platform notes. */
+    public function subscription(): JsonResponse
+    {
+        $org = TenantContext::current()->require();
+        $sub = OrganizationSubscription::query()->with('plan')->where('organization_id', $org)->first();
+        $data = OrganizationSubscription::summary($sub, PlanLimit::activeUsers($org));
+        unset($data['notes']);
+
+        return response()->json(['data' => $sub === null ? null : $data]);
     }
 
     public function export(Request $request): BinaryFileResponse

@@ -41,7 +41,7 @@ class ReportsApiTest extends TestCase
 
         $daily = $this->report('daily_sales')->assertOk()->assertJsonPath('meta.total_rows', 2);
         $this->assertSame(['Number of sales' => 2, 'Sales revenue' => '4800.00', 'Collected in cash' => '4800.00',
-            'Collected by Mobile Money' => '0.00', 'Collected by bank' => '0.00', 'Sold on credit (not cash received)' => '0.00'], $this->summaryOf($daily));
+            'Collected by Mobile Money' => '0.00', 'Collected by bank' => '0.00', 'Collected by card' => '0.00', 'Sold on credit (not cash received)' => '0.00'], $this->summaryOf($daily));
 
         $damaged = $this->report('damaged')->assertOk();
         $this->assertSame([1, '800.00', 'damaged'], [$damaged->json('rows.0.qty'), $damaged->json('rows.0.value'), $damaged->json('rows.0.type')]);

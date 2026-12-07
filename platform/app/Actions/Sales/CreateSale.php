@@ -44,7 +44,7 @@ use Illuminate\Validation\ValidationException;
  */
 class CreateSale
 {
-    public const METHODS = ['cash', 'mobile_money', 'bank'];
+    public const METHODS = ['cash', 'mobile_money', 'bank', 'card']; // B13 G5: card counted like bank;
 
     public const DUPLICATE = 'This sale form is out of date or was already submitted. Check Sales History, then reload the POS page.';
 

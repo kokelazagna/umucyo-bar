@@ -60,6 +60,7 @@ class ReportsDashboardParityTest extends TestCase
             $report = $response->json();
             $csv = $this->nextRequest()->spa()->get('/api/v1/reports/'.$slug.'/export?'.http_build_query(['format' => 'csv'] + $query),
                 ['Accept' => 'application/json'])->assertOk()->streamedContent();
+            [$report, $csv] = $this->withoutCardRow($report, $csv);
             $actual = [
                 'request' => [$slug, $from, $to],
                 'from' => reports_dashboard_norm_text($report['from'], $run, $today),
@@ -84,5 +85,31 @@ class ReportsDashboardParityTest extends TestCase
             'cash_session' => $d['cash_session'],
         ], $run, $today);
         $this->assertSame($fingerprint['dashboard'], $dashboard);
+    }
+
+    /**
+     * B13 G5 (D-056) deliberate difference: Laravel's daily-sales summary adds
+     * "Collected by card", which the legacy app does not have. The fixture has
+     * no card payment, so the row must be 0.00; it is then left out of the
+     * comparison with the legacy reference.
+     *
+     * @return array{0: array<string, mixed>, 1: string}
+     */
+    private function withoutCardRow(array $report, string $csv): array
+    {
+        foreach ($report['summary'] ?? [] as $i => $row) {
+            if (($row[0] ?? null) === 'Collected by card') {
+                $this->assertSame('0.00', $row[1]);
+                unset($report['summary'][$i]);
+            }
+        }
+        if (isset($report['summary'])) {
+            $report['summary'] = array_values($report['summary']);
+        }
+        $lines = preg_split('/\r\n|\n/', $csv);
+        $kept = array_filter($lines, fn (string $line) => ! str_contains($line, 'Collected by card'));
+        $eol = str_contains($csv, "\r\n") ? "\r\n" : "\n";
+
+        return [$report, implode($eol, $kept)];
     }
 }

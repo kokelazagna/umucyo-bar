@@ -287,6 +287,9 @@ class ProcessSyncItem
         if ($method === 'bank') {
             throw new SyncRejected('Bank expenses are online only. This expense was rejected.');
         }
+        if ($method === 'card') { // B13 G5: card is online only, like bank
+            throw new SyncRejected('Card expenses are online only. This expense was rejected.');
+        }
         if (! in_array($method, ['cash', 'mobile_money'], true)) {
             throw new SyncRejected('Invalid payment method in the offline expense.');
         }
@@ -338,6 +341,9 @@ class ProcessSyncItem
             $method = self::str($pay['method'] ?? '');
             if ($method === 'bank') {
                 throw new SyncRejected($bank);
+            }
+            if ($method === 'card') { // B13 G5: card is online only, like bank
+                throw new SyncRejected(str_replace('Bank payments', 'Card payments', $bank));
             }
             if (! in_array($method, ['cash', 'mobile_money'], true)) {
                 throw new SyncRejected($invalid);

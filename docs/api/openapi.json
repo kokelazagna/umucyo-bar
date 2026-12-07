@@ -2,8 +2,8 @@
     "openapi": "3.1.0",
     "info": {
         "title": "Umucyo Bar BSSBMS API",
-        "version": "1.0.0-b12",
-        "description": "The Laravel backend of Umucyo Bar BSSBMS (B1–B11). Every tenant endpoint works on the organization of the signed-in session, never on an organization id from the request. Money is sent and answered as a decimal string with two places (RWF). Abilities per role are in `platform/app/Support/Auth/Abilities.php`; the owner has every ability. `x-ability` names the ability each operation needs. Maintained by hand; `tests/Feature/Api/OpenApiCoverageTest.php` keeps it in step with the routes."
+        "version": "1.0.0-b13",
+        "description": "The Laravel backend of Umucyo Bar BSSBMS (B1–B11, B13). Every tenant endpoint works on the organization of the signed-in session, never on an organization id from the request. Money is sent and answered as a decimal string with two places (RWF). Abilities per role are in `platform/app/Support/Auth/Abilities.php`; the owner has every ability. `x-ability` names the ability each operation needs. Maintained by hand; `tests/Feature/Api/OpenApiCoverageTest.php` keeps it in step with the routes."
     },
     "servers": [
         {
@@ -351,6 +351,58 @@
                 }
             }
         },
+        "/auth/forgot-password": {
+            "post": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Ask for a password reset link",
+                "operationId": "auth.password.forgot",
+                "description": "Always the same answer (no account enumeration). An active user with this e-mail gets a link valid 60 minutes. Throttled 5/min per IP and e-mail.",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "email"
+                                ],
+                                "properties": {
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "x-ability": "none (no session)",
+                "security": [],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Data"
+                                }
+                            }
+                        }
+                    },
+                    "419": {
+                        "$ref": "#/components/responses/CsrfMismatch"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Invalid"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                }
+            }
+        },
         "/auth/login": {
             "post": {
                 "tags": [
@@ -535,6 +587,344 @@
                     },
                     "403": {
                         "$ref": "#/components/responses/Forbidden"
+                    },
+                    "419": {
+                        "$ref": "#/components/responses/CsrfMismatch"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Invalid"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                }
+            }
+        },
+        "/auth/password": {
+            "put": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Change my password",
+                "operationId": "auth.password.update",
+                "description": "Needs the current password (throttled). Ends the other sessions; this one continues.",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "current_password",
+                                    "password",
+                                    "password_confirmation"
+                                ],
+                                "properties": {
+                                    "current_password": {
+                                        "type": "string"
+                                    },
+                                    "password": {
+                                        "type": "string",
+                                        "description": "At least 8 characters with a letter and a digit"
+                                    },
+                                    "password_confirmation": {
+                                        "type": "string"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "x-ability": "every member (checked in the action)",
+                "security": [
+                    {
+                        "memberSession": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Data"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "419": {
+                        "$ref": "#/components/responses/CsrfMismatch"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Invalid"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                }
+            }
+        },
+        "/auth/preferences": {
+            "get": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "My preferences",
+                "operationId": "auth.preferences.show",
+                "description": "The theme (default `system`).",
+                "x-ability": "every member (checked in the action)",
+                "security": [
+                    {
+                        "memberSession": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Data"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                }
+            },
+            "put": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Change my preferences",
+                "operationId": "auth.preferences.update",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "theme"
+                                ],
+                                "properties": {
+                                    "theme": {
+                                        "type": "string",
+                                        "enum": [
+                                            "system",
+                                            "light",
+                                            "dark"
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "x-ability": "every member (checked in the action)",
+                "security": [
+                    {
+                        "memberSession": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Data"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "419": {
+                        "$ref": "#/components/responses/CsrfMismatch"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Invalid"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                }
+            }
+        },
+        "/auth/profile": {
+            "get": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "My profile",
+                "operationId": "auth.profile.show",
+                "x-ability": "every member (checked in the action)",
+                "security": [
+                    {
+                        "memberSession": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Data"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                }
+            },
+            "put": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Change my profile",
+                "operationId": "auth.profile.update",
+                "description": "Full name, e-mail (globally unique) and phone. The username and role are managed by the owner.",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "full_name"
+                                ],
+                                "properties": {
+                                    "full_name": {
+                                        "type": "string",
+                                        "description": "2 to 120 characters"
+                                    },
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email"
+                                    },
+                                    "phone": {
+                                        "type": "string"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "x-ability": "every member (checked in the action)",
+                "security": [
+                    {
+                        "memberSession": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Data"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "419": {
+                        "$ref": "#/components/responses/CsrfMismatch"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Invalid"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                }
+            }
+        },
+        "/auth/reset-password": {
+            "post": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Set a new password with a reset link",
+                "operationId": "auth.password.reset",
+                "description": "The token works once and expires after 60 minutes. Ends every session of the user. Audited `password_reset_self`.",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "email",
+                                    "token",
+                                    "password",
+                                    "password_confirmation"
+                                ],
+                                "properties": {
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email"
+                                    },
+                                    "token": {
+                                        "type": "string"
+                                    },
+                                    "password": {
+                                        "type": "string",
+                                        "description": "At least 8 characters with a letter and a digit"
+                                    },
+                                    "password_confirmation": {
+                                        "type": "string"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "x-ability": "none (no session)",
+                "security": [],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Data"
+                                }
+                            }
+                        }
                     },
                     "419": {
                         "$ref": "#/components/responses/CsrfMismatch"
@@ -1658,7 +2048,8 @@
                                         "enum": [
                                             "cash",
                                             "mobile_money",
-                                            "bank"
+                                            "bank",
+                                            "card"
                                         ]
                                     },
                                     "reference": {
@@ -1913,7 +2304,23 @@
                 ],
                 "summary": "Dashboard",
                 "operationId": "dashboard",
-                "description": "Blocks per role (stock, sales and money, recent sales).",
+                "description": "Blocks per role (stock, sales and money, recent sales). `period` adds `period` {key, from, to} and `figures` (the `today` formulas over the period); `today` is unchanged. Unknown period: 422.",
+                "parameters": [
+                    {
+                        "name": "period",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "description": "Default `today`",
+                            "enum": [
+                                "today",
+                                "yesterday",
+                                "this_week",
+                                "this_month"
+                            ]
+                        }
+                    }
+                ],
                 "x-ability": "dashboard.view",
                 "security": [
                     {
@@ -1936,6 +2343,9 @@
                     },
                     "403": {
                         "$ref": "#/components/responses/Forbidden"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Invalid"
                     },
                     "429": {
                         "$ref": "#/components/responses/TooManyRequests"
@@ -2107,7 +2517,8 @@
                                         "enum": [
                                             "cash",
                                             "mobile_money",
-                                            "bank"
+                                            "bank",
+                                            "card"
                                         ]
                                     },
                                     "expense_date": {
@@ -2310,6 +2721,265 @@
                     },
                     "403": {
                         "$ref": "#/components/responses/Forbidden"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                }
+            }
+        },
+        "/organization/subscription": {
+            "get": {
+                "tags": [
+                    "Administration"
+                ],
+                "summary": "The organization plan and usage",
+                "operationId": "organization.subscription",
+                "description": "Read only; `data` is null without a subscription. No prices, no billing.",
+                "x-ability": "organization.manage",
+                "security": [
+                    {
+                        "memberSession": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Data"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                }
+            }
+        },
+        "/platform/admins": {
+            "get": {
+                "tags": [
+                    "Platform"
+                ],
+                "summary": "List platform administrators",
+                "operationId": "platform.admins.index",
+                "x-ability": "platform administrator",
+                "security": [
+                    {
+                        "platformSession": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Data"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "Platform"
+                ],
+                "summary": "Add a platform administrator",
+                "operationId": "platform.admins.store",
+                "description": "Audited as a platform event.",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "full_name",
+                                    "username",
+                                    "email",
+                                    "password",
+                                    "password_confirmation"
+                                ],
+                                "properties": {
+                                    "full_name": {
+                                        "type": "string"
+                                    },
+                                    "username": {
+                                        "type": "string",
+                                        "pattern": "^[A-Za-z0-9_.-]+$",
+                                        "maxLength": 50
+                                    },
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email"
+                                    },
+                                    "password": {
+                                        "type": "string",
+                                        "description": "At least 12 characters"
+                                    },
+                                    "password_confirmation": {
+                                        "type": "string"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "x-ability": "platform administrator",
+                "security": [
+                    {
+                        "platformSession": []
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Data"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "419": {
+                        "$ref": "#/components/responses/CsrfMismatch"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Invalid"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                }
+            }
+        },
+        "/platform/admins/{admin}/disable": {
+            "post": {
+                "tags": [
+                    "Platform"
+                ],
+                "summary": "Disable a platform administrator",
+                "operationId": "platform.admins.disable",
+                "description": "Not yourself; never the last active administrator.",
+                "parameters": [
+                    {
+                        "name": "admin",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    }
+                ],
+                "x-ability": "platform administrator",
+                "security": [
+                    {
+                        "platformSession": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Data"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "419": {
+                        "$ref": "#/components/responses/CsrfMismatch"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                }
+            }
+        },
+        "/platform/admins/{admin}/enable": {
+            "post": {
+                "tags": [
+                    "Platform"
+                ],
+                "summary": "Enable a platform administrator",
+                "operationId": "platform.admins.enable",
+                "parameters": [
+                    {
+                        "name": "admin",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    }
+                ],
+                "x-ability": "platform administrator",
+                "security": [
+                    {
+                        "platformSession": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Data"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "419": {
+                        "$ref": "#/components/responses/CsrfMismatch"
                     },
                     "429": {
                         "$ref": "#/components/responses/TooManyRequests"
@@ -2758,6 +3428,155 @@
                 }
             }
         },
+        "/platform/organizations/{organization}/subscription": {
+            "get": {
+                "tags": [
+                    "Platform"
+                ],
+                "summary": "An organization subscription",
+                "operationId": "platform.organizations.subscription",
+                "description": "`data` is null without a subscription.",
+                "parameters": [
+                    {
+                        "name": "organization",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    }
+                ],
+                "x-ability": "platform administrator",
+                "security": [
+                    {
+                        "platformSession": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Data"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                }
+            },
+            "put": {
+                "tags": [
+                    "Platform"
+                ],
+                "summary": "Set an organization plan and status",
+                "operationId": "platform.organizations.subscription.update",
+                "description": "Informational status (access is blocked only by suspension). The plan user limit is enforced when members are added or re-activated.",
+                "parameters": [
+                    {
+                        "name": "organization",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "plan_id",
+                                    "status"
+                                ],
+                                "properties": {
+                                    "plan_id": {
+                                        "type": "integer",
+                                        "minimum": 1
+                                    },
+                                    "status": {
+                                        "type": "string",
+                                        "enum": [
+                                            "trial",
+                                            "active",
+                                            "past_due",
+                                            "cancelled"
+                                        ]
+                                    },
+                                    "trial_ends_at": {
+                                        "type": "string",
+                                        "description": "Date `YYYY-MM-DD`",
+                                        "format": "date"
+                                    },
+                                    "current_period_ends_at": {
+                                        "type": "string",
+                                        "description": "Date `YYYY-MM-DD`",
+                                        "format": "date"
+                                    },
+                                    "notes": {
+                                        "type": "string",
+                                        "description": "At most 255 characters"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "x-ability": "platform administrator",
+                "security": [
+                    {
+                        "platformSession": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Data"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "419": {
+                        "$ref": "#/components/responses/CsrfMismatch"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Invalid"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                }
+            }
+        },
         "/platform/organizations/{organization}/suspend": {
             "post": {
                 "tags": [
@@ -2805,6 +3624,284 @@
                     },
                     "419": {
                         "$ref": "#/components/responses/CsrfMismatch"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                }
+            }
+        },
+        "/platform/plans": {
+            "get": {
+                "tags": [
+                    "Platform"
+                ],
+                "summary": "List plans",
+                "operationId": "platform.plans.index",
+                "description": "With the number of organizations on each plan.",
+                "x-ability": "platform administrator",
+                "security": [
+                    {
+                        "platformSession": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Data"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "Platform"
+                ],
+                "summary": "Create a plan",
+                "operationId": "platform.plans.store",
+                "description": "Limits only: no prices, no billing.",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "code",
+                                    "name"
+                                ],
+                                "properties": {
+                                    "code": {
+                                        "type": "string",
+                                        "pattern": "^[a-z0-9_-]{2,40}$"
+                                    },
+                                    "name": {
+                                        "type": "string",
+                                        "description": "2 to 80 characters"
+                                    },
+                                    "max_users": {
+                                        "type": "integer",
+                                        "description": "Empty = no limit",
+                                        "minimum": 1
+                                    },
+                                    "max_locations": {
+                                        "type": "integer",
+                                        "description": "Stored for later; not enforced yet",
+                                        "minimum": 1
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "x-ability": "platform administrator",
+                "security": [
+                    {
+                        "platformSession": []
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Data"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "419": {
+                        "$ref": "#/components/responses/CsrfMismatch"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Invalid"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                }
+            }
+        },
+        "/platform/plans/{plan}": {
+            "put": {
+                "tags": [
+                    "Platform"
+                ],
+                "summary": "Update or retire a plan",
+                "operationId": "platform.plans.update",
+                "description": "The code never changes.",
+                "parameters": [
+                    {
+                        "name": "plan",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "name",
+                                    "status"
+                                ],
+                                "properties": {
+                                    "name": {
+                                        "type": "string"
+                                    },
+                                    "max_users": {
+                                        "type": "integer",
+                                        "minimum": 1
+                                    },
+                                    "max_locations": {
+                                        "type": "integer",
+                                        "minimum": 1
+                                    },
+                                    "status": {
+                                        "type": "string",
+                                        "enum": [
+                                            "active",
+                                            "retired"
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "x-ability": "platform administrator",
+                "security": [
+                    {
+                        "platformSession": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Data"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "419": {
+                        "$ref": "#/components/responses/CsrfMismatch"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Invalid"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                }
+            }
+        },
+        "/pos/products": {
+            "get": {
+                "tags": [
+                    "Sales"
+                ],
+                "summary": "POS catalogue",
+                "operationId": "pos.products",
+                "description": "Active products with at least one unit: selling prices, units and stock, never costs. Searches name, code and brand (and the exact barcode).",
+                "parameters": [
+                    {
+                        "name": "q",
+                        "in": "query",
+                        "description": "Search text",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "category",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "description": "Rows per page (capped by the endpoint)",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    }
+                ],
+                "x-ability": "pos.sell",
+                "security": [
+                    {
+                        "memberSession": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Data"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Invalid"
                     },
                     "429": {
                         "$ref": "#/components/responses/TooManyRequests"
@@ -3480,7 +4577,8 @@
                                         "enum": [
                                             "cash",
                                             "mobile_money",
-                                            "bank"
+                                            "bank",
+                                            "card"
                                         ]
                                     },
                                     "items": {
@@ -3771,7 +4869,8 @@
                                         "enum": [
                                             "cash",
                                             "mobile_money",
-                                            "bank"
+                                            "bank",
+                                            "card"
                                         ]
                                     }
                                 }
@@ -4137,7 +5236,8 @@
                                                     "enum": [
                                                         "cash",
                                                         "mobile_money",
-                                                        "bank"
+                                                        "bank",
+                                                        "card"
                                                     ]
                                                 },
                                                 "amount": {
@@ -5842,7 +6942,8 @@
                                                     "enum": [
                                                         "cash",
                                                         "mobile_money",
-                                                        "bank"
+                                                        "bank",
+                                                        "card"
                                                     ]
                                                 },
                                                 "amount": {

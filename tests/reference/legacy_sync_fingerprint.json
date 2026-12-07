@@ -1,6 +1,6 @@
 {
     "about": "B10 offline sync parity reference (P-051), legacy sync_process_batch / sync_snapshot after Y1-Y3; written by tests/legacy_sync_reference.php",
-    "fixture_sha1": "fb21d1fce4672ef0cebf1ccd66c53e60706b1ad9",
+    "fixture_sha1": "2c557e30b7cea3d73562bc2b4447c3296655a0e9",
     "php": "8.2.12",
     "snapshots_before": {
         "owner": {

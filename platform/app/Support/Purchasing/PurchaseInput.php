@@ -20,7 +20,7 @@ use App\Services\Money;
  */
 final class PurchaseInput
 {
-    public const PAYMENT_METHODS = ['cash', 'mobile_money', 'bank']; // legacy payment_methods()
+    public const PAYMENT_METHODS = ['cash', 'mobile_money', 'bank', 'card']; // legacy payment_methods() + B13 G5 card
 
     /** @var array<string, mixed> */
     public array $header = [];

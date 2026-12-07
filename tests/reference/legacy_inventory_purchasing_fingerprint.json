@@ -1,8 +1,8 @@
 {
     "about": "Legacy reference for B5 inventory & purchasing parity (tests/legacy_inventory_purchasing_reference.php). Compared by platform/tests/Feature/Purchasing/InventoryPurchasingParityTest.php.",
-    "generated": "2026-12-04T16:28:53+02:00",
+    "generated": "2026-12-07T21:00:43+02:00",
     "php": "8.2.12",
-    "scenario_sha1": "036fa3fc08767efea2e134ebfcd7db21f385d194",
+    "scenario_sha1": "3a146c8e7f8b4065a8a42c71c7a598cd91b2599c",
     "steps": [
         [
             0,

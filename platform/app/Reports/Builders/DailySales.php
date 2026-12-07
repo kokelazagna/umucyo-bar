@@ -57,7 +57,7 @@ final class DailySales extends KeysetReport
     public function finish(Tally $tally): array
     {
         [$a, $b] = $this->period->dayBounds();
-        $byMethod = ['cash' => '0.00', 'mobile_money' => '0.00', 'bank' => '0.00'];
+        $byMethod = ['cash' => '0.00', 'mobile_money' => '0.00', 'bank' => '0.00', 'card' => '0.00'];
         foreach (DB::table('payments as p')->join('sales as s', 's.id', '=', 'p.sale_id')
             ->where('s.status', 'completed')->whereBetween('s.sale_date', [$a, $b])->where('s.organization_id', $this->organizationId)
             ->groupBy('p.method')->selectRaw('p.method, SUM(p.amount) AS amount')->get() as $p) {
@@ -74,6 +74,7 @@ final class DailySales extends KeysetReport
             ['Collected in cash', $byMethod['cash'], 'money'],
             ['Collected by Mobile Money', $byMethod['mobile_money'], 'money'],
             ['Collected by bank', $byMethod['bank'], 'money'],
+            ['Collected by card', $byMethod['card'], 'money'], // B13 G5
             ['Sold on credit (not cash received)', $totals['credit'], 'money'],
         ], 'notes' => ['Cancelled sales are not included ('.$cancelled.' cancelled in this period).']];
     }

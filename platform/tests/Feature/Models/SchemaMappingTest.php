@@ -3,6 +3,7 @@
 namespace Tests\Feature\Models;
 
 use App\Models\Membership;
+use App\Models\OrganizationSubscription;
 use App\Models\User;
 use App\Support\Tenancy\BelongsToOrganization;
 use BackedEnum;
@@ -21,7 +22,7 @@ use Tests\TestCase;
 class SchemaMappingTest extends TestCase
 {
     /** Tables that deliberately have no model. */
-    private const NO_MODEL = ['schema_migrations', 'migrations'];
+    private const NO_MODEL = ['schema_migrations', 'migrations', 'password_reset_tokens']; // reset tokens: hashes read only by PasswordResetController (B13)
 
     /** @return array<string, class-string<Model>> table => model */
     private function models(): array
@@ -60,14 +61,14 @@ class SchemaMappingTest extends TestCase
         $mapped = array_keys($models);
         sort($mapped);
         $this->assertSame($tables, $mapped);
-        $this->assertCount(32, $models, '31 legacy tables minus schema_migrations, plus organization_user and platform_admins (B3).');
+        $this->assertCount(35, $models, '31 legacy tables minus schema_migrations, plus organization_user and platform_admins (B3), plus user_preferences, plans and organization_subscriptions (B13).');
     }
 
     public function test_every_foreign_key_has_a_matching_belongs_to_relationship(): void
     {
         $models = $this->models();
         $fks = DB::select('SELECT TABLE_NAME t, COLUMN_NAME c, REFERENCED_TABLE_NAME rt, REFERENCED_COLUMN_NAME rc FROM information_schema.KEY_COLUMN_USAGE WHERE TABLE_SCHEMA = DATABASE() AND REFERENCED_TABLE_NAME IS NOT NULL');
-        $this->assertCount(81, $fks, '76 legacy FKs + 4 on organization_user + 1 on platform_admins (B3).');
+        $this->assertCount(85, $fks, '76 legacy FKs + 4 on organization_user + 1 on platform_admins (B3) + 1 on user_preferences + 3 on organization_subscriptions (B13).');
 
         foreach ($fks as $fk) {
             $model = new $models[$fk->t];
@@ -108,7 +109,7 @@ class SchemaMappingTest extends TestCase
                 }
             }
         }
-        $this->assertSame(28, $enumColumns, '26 legacy enum columns + organization_user.status + platform_admins.status.');
+        $this->assertSame(31, $enumColumns, '26 legacy enum columns + organization_user.status + platform_admins.status + plans.status, organization_subscriptions.status, user_preferences.theme (B13).');
     }
 
     public function test_quantity_columns_are_integers(): void
@@ -146,6 +147,11 @@ class SchemaMappingTest extends TestCase
             $usesTrait = in_array(BelongsToOrganization::class, class_uses_recursive($class), true);
             if (in_array($class, [User::class, Membership::class], true)) {
                 $this->assertFalse($usesTrait, "{$class} is read before a tenant context exists (B3 login and membership selection).");
+
+                continue;
+            }
+            if ($class === OrganizationSubscription::class) {
+                $this->assertFalse($usesTrait, 'Written by SUPER_ADMIN without a tenant context; tenant reads filter on the session organization (B13).');
 
                 continue;
             }

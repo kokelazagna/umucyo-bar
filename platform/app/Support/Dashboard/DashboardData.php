@@ -38,21 +38,56 @@ final class DashboardData
     /** @return array<string, int|string> legacy get_today_figures (manager); cost of goods = active lines only (F1, P-040) */
     public function today(): array
     {
+        $today = (string) DB::scalar('SELECT CURDATE()');
+
+        return $this->figures($today, $today);
+    }
+
+    /**
+     * B13 G4 (D-056): the period keys of GET /dashboard?period=…, resolved on the
+     * database clock (the clock that stamps every sale). Default `today`.
+     */
+    public const PERIODS = ['today', 'yesterday', 'this_week', 'this_month'];
+
+    /** @return array{key: string, from: string, to: string} */
+    public static function period(string $key): array
+    {
+        $today = Carbon::parse((string) DB::scalar('SELECT CURDATE()'));
+        [$from, $to] = match ($key) {
+            'yesterday' => [$today->copy()->subDay(), $today->copy()->subDay()],
+            'this_week' => [$today->copy()->startOfWeek(Carbon::MONDAY), $today],
+            'this_month' => [$today->copy()->startOfMonth(), $today],
+            default => [$today, $today],
+        };
+
+        return ['key' => in_array($key, self::PERIODS, true) ? $key : 'today', 'from' => $from->format('Y-m-d'), 'to' => $to->format('Y-m-d')];
+    }
+
+    /**
+     * The figures of get_today_figures over the dates $from…$to (inclusive). The
+     * formulas are unchanged; only the date condition is a range. `debts` is the
+     * current customer balance (not a period figure).
+     *
+     * @return array<string, int|string>
+     */
+    public function figures(string $from, string $to): array
+    {
         $org = $this->organizationId;
-        $sales = Values::num(DB::table('sales')->where('status', 'completed')->whereRaw('DATE(sale_date) = CURDATE()')
+        $range = [$from, $to];
+        $sales = Values::num(DB::table('sales')->where('status', 'completed')->whereRaw('DATE(sale_date) BETWEEN ? AND ?', $range)
             ->where('organization_id', $org)->value(DB::raw('COALESCE(SUM(total_amount), 0)')));
-        $count = DB::table('sales')->where('status', 'completed')->whereRaw('DATE(sale_date) = CURDATE()')->where('organization_id', $org)->count();
+        $count = DB::table('sales')->where('status', 'completed')->whereRaw('DATE(sale_date) BETWEEN ? AND ?', $range)->where('organization_id', $org)->count();
         $cogs = Values::num(DB::table('sale_items as i')->join('sales as s', 's.id', '=', 'i.sale_id')
-            ->where('s.status', 'completed')->where('i.line_status', 'active')->whereRaw('DATE(s.sale_date) = CURDATE()')
+            ->where('s.status', 'completed')->where('i.line_status', 'active')->whereRaw('DATE(s.sale_date) BETWEEN ? AND ?', $range)
             ->where('s.organization_id', $org)->value(DB::raw('COALESCE(SUM(i.cost_total), 0)')));
-        $expenses = Values::num(DB::table('expenses')->whereRaw('expense_date = CURDATE()')->where('organization_id', $org)
+        $expenses = Values::num(DB::table('expenses')->whereRaw('expense_date BETWEEN ? AND ?', $range)->where('organization_id', $org)
             ->value(DB::raw('COALESCE(SUM(amount), 0)')));
-        $purchases = Values::num(DB::table('purchases')->where('status', '<>', 'cancelled')->whereRaw('purchase_date = CURDATE()')
+        $purchases = Values::num(DB::table('purchases')->where('status', '<>', 'cancelled')->whereRaw('purchase_date BETWEEN ? AND ?', $range)
             ->where('organization_id', $org)->value(DB::raw('COALESCE(SUM(total_cost), 0)')));
         $cashSales = Values::num(DB::table('payments as p')->join('sales as s', 's.id', '=', 'p.sale_id')
-            ->where('s.status', 'completed')->where('p.method', 'cash')->whereRaw('DATE(p.paid_at) = CURDATE()')
+            ->where('s.status', 'completed')->where('p.method', 'cash')->whereRaw('DATE(p.paid_at) BETWEEN ? AND ?', $range)
             ->where('s.organization_id', $org)->value(DB::raw('COALESCE(SUM(p.amount), 0)')));
-        $cashDebts = Values::num(DB::table('debt_payments')->where('method', 'cash')->whereRaw('DATE(paid_at) = CURDATE()')
+        $cashDebts = Values::num(DB::table('debt_payments')->where('method', 'cash')->whereRaw('DATE(paid_at) BETWEEN ? AND ?', $range)
             ->where('organization_id', $org)->value(DB::raw('COALESCE(SUM(amount), 0)')));
         $debts = Values::num(DB::table('customers')->where('organization_id', $org)->value(DB::raw('COALESCE(SUM(current_debt), 0)')));
         $gross = Money::sub($sales, $cogs);

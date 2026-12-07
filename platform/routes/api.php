@@ -3,6 +3,8 @@
 use App\Http\Controllers\Admin\AuditLogController;
 use App\Http\Controllers\Admin\OrganizationController;
 use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Auth\AccountController;
+use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\SessionController;
 use App\Http\Controllers\Cash\CashSessionController;
 use App\Http\Controllers\Catalog\CategoryController;
@@ -14,7 +16,10 @@ use App\Http\Controllers\Customers\CustomerDebtController;
 use App\Http\Controllers\Expenses\ExpenseController;
 use App\Http\Controllers\Inventory\StockController;
 use App\Http\Controllers\Platform\OrganizationAdminController;
+use App\Http\Controllers\Platform\PlanController;
+use App\Http\Controllers\Platform\PlatformAdminController;
 use App\Http\Controllers\Platform\PlatformSessionController;
+use App\Http\Controllers\Pos\PosCatalogController;
 use App\Http\Controllers\Purchasing\PurchaseController;
 use App\Http\Controllers\Reports\DashboardController;
 use App\Http\Controllers\Reports\ReportController;
@@ -50,6 +55,19 @@ Route::prefix('auth')->name('auth.')->group(function () {
         Route::post('/logout', [SessionController::class, 'logout'])->name('logout');
         Route::post('/organization', [SessionController::class, 'switchOrganization'])->name('organization');
         Route::get('/me', [SessionController::class, 'me'])->middleware('tenant')->name('me');
+        // B13 G2, G8 (D-056): the signed-in user's own profile, password and theme.
+        Route::middleware('tenant')->group(function () {
+            Route::get('/profile', [AccountController::class, 'profile'])->name('profile.show');
+            Route::put('/profile', [AccountController::class, 'updateProfile'])->name('profile.update');
+            Route::put('/password', [AccountController::class, 'password'])->name('password.update');
+            Route::get('/preferences', [AccountController::class, 'preferences'])->name('preferences.show');
+            Route::put('/preferences', [AccountController::class, 'updatePreferences'])->name('preferences.update');
+        });
+    });
+    // B13 G1 (D-056): password recovery by e-mail (guest, throttled).
+    Route::middleware('throttle:password-reset')->group(function () {
+        Route::post('/forgot-password', [PasswordResetController::class, 'forgot'])->name('password.forgot');
+        Route::post('/reset-password', [PasswordResetController::class, 'reset'])->name('password.reset');
     });
 });
 
@@ -200,6 +218,8 @@ Route::middleware(['auth:sanctum', 'tenant'])->group(function () {
         Route::post('/sync/push', [SyncController::class, 'push'])->name('sync.push');
     });
     Route::get('/dashboard', DashboardController::class)->middleware('can:dashboard.view')->name('dashboard');
+    // B13 G9 (D-056): the online POS catalogue (searchable, paginated, no costs).
+    Route::get('/pos/products', [PosCatalogController::class, 'index'])->middleware('can:pos.sell')->name('pos.products');
 
     // B11 administration (P-052, P-053): owner only, as legacy user/* and backup/*.
     Route::middleware('can:users.manage')->group(function () {
@@ -217,6 +237,7 @@ Route::middleware(['auth:sanctum', 'tenant'])->group(function () {
     Route::middleware('can:organization.manage')->group(function () {
         Route::get('/organization', [OrganizationController::class, 'show'])->name('organization.show');
         Route::put('/organization', [OrganizationController::class, 'update'])->name('organization.update');
+        Route::get('/organization/subscription', [OrganizationController::class, 'subscription'])->name('organization.subscription');
     });
     Route::get('/organization/export', [OrganizationController::class, 'export'])->middleware('can:organization.export')->name('organization.export');
 });
@@ -235,6 +256,17 @@ Route::prefix('platform')->name('platform.')->group(function () {
             Route::post('/organizations/{organization}/suspend', [OrganizationAdminController::class, 'suspend'])->whereNumber('organization')->name('organizations.suspend');
             Route::post('/organizations/{organization}/activate', [OrganizationAdminController::class, 'activate'])->whereNumber('organization')->name('organizations.activate');
             Route::get('/audit-logs', [OrganizationAdminController::class, 'audit'])->name('audit-logs.index');
+
+            // B13 G3, G6 (D-056): platform administrators; plan records and subscriptions (no billing).
+            Route::get('/admins', [PlatformAdminController::class, 'index'])->name('admins.index');
+            Route::post('/admins', [PlatformAdminController::class, 'store'])->name('admins.store');
+            Route::post('/admins/{admin}/disable', [PlatformAdminController::class, 'disable'])->whereNumber('admin')->name('admins.disable');
+            Route::post('/admins/{admin}/enable', [PlatformAdminController::class, 'enable'])->whereNumber('admin')->name('admins.enable');
+            Route::get('/plans', [PlanController::class, 'index'])->name('plans.index');
+            Route::post('/plans', [PlanController::class, 'store'])->name('plans.store');
+            Route::put('/plans/{plan}', [PlanController::class, 'update'])->whereNumber('plan')->name('plans.update');
+            Route::get('/organizations/{organization}/subscription', [PlanController::class, 'subscription'])->whereNumber('organization')->name('organizations.subscription');
+            Route::put('/organizations/{organization}/subscription', [PlanController::class, 'setSubscription'])->whereNumber('organization')->name('organizations.subscription.update');
         });
     });
 });

@@ -8,7 +8,8 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Validator;
 
 /**
- * The ONLY way to create a SUPER_ADMIN (P-017): run by the server operator.
+ * Creates the first SUPER_ADMIN (P-017): run by the server operator. Since
+ * B13 G3 (D-056) an active SUPER_ADMIN can also add others (platform/admins).
  * The password is prompted (hidden), never passed as an argument, logged or
  * stored anywhere but as a bcrypt hash. No seeder, no web sign-up.
  */

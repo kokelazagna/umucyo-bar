@@ -56,13 +56,13 @@ class OpenApiCoverageTest extends TestCase
 
         $this->assertSame([], array_values(array_diff($routes, $documented)), 'Routes missing from docs/api/openapi.json');
         $this->assertSame([], array_values(array_diff($documented, $routes)), 'Documented operations without a route');
-        $this->assertCount(100, $documented);
+        $this->assertCount(118, $documented);
     }
 
     public function test_the_documented_ability_and_security_match_each_route(): void
     {
         $doc = $this->document();
-        $public = ['GET /health', 'POST /auth/login', 'POST /platform/auth/login'];
+        $public = ['GET /health', 'POST /auth/login', 'POST /platform/auth/login', 'POST /auth/forgot-password', 'POST /auth/reset-password'];
         foreach ($this->routes() as $key => $abilities) {
             [$method, $path] = explode(' ', $key, 2);
             $op = $doc['paths'][$path][strtolower($method)];

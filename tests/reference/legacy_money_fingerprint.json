@@ -1,8 +1,8 @@
 {
     "about": "Legacy reference for B6 money parity (tests/legacy_money_reference.php). Compared by platform/tests/Feature/Money/MoneyParityTest.php.",
-    "generated": "2026-12-04T16:47:59+02:00",
+    "generated": "2026-12-07T21:00:30+02:00",
     "php": "8.2.12",
-    "scenario_sha1": "cba61aee64baa6e3bfed83b12e1dc9350ae54e80",
+    "scenario_sha1": "73a8fbded3c98d75142ce0936f20fb4d35bf5059",
     "steps": [
         [
             0,

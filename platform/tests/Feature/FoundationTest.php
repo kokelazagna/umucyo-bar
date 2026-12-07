@@ -30,7 +30,8 @@ class FoundationTest extends TestCase
     }
 
     /** Laravel-owned tables added by approved migrations after the baseline (P-018). */
-    private const LARAVEL_TABLES = ['migrations', 'organization_user', 'platform_admins'];
+    private const LARAVEL_TABLES = ['migrations', 'organization_user', 'platform_admins',
+        'password_reset_tokens', 'user_preferences', 'plans', 'organization_subscriptions']; // B13 (D-056)
 
     public function test_baseline_adopts_the_full_legacy_schema(): void
     {
@@ -53,11 +54,13 @@ class FoundationTest extends TestCase
 
         $this->assertSame(31, $tables);
         $this->assertSame(76, $fks);
-        $this->assertSame(5, $b3Fks, 'organization_user (4) + platform_admins (1).');
+        $this->assertSame(9, $b3Fks, 'organization_user (4) + platform_admins (1) + user_preferences (1) + organization_subscriptions (3).');
         $this->assertSame(22, $orgFks);
         $this->assertSame(['audit_logs'], array_map(fn ($r) => $r->t, $nullable));
         $this->assertSame(
-            [AdoptBaseline::BASELINE, '2026_12_04_000001_create_organization_user_table', '2026_12_04_000002_create_platform_admins_table'],
+            [AdoptBaseline::BASELINE, '2026_12_04_000001_create_organization_user_table', '2026_12_04_000002_create_platform_admins_table',
+                '2026_12_07_000001_add_card_payment_method', '2026_12_07_000002_create_password_reset_tokens_table',
+                '2026_12_07_000003_create_user_preferences_table', '2026_12_07_000004_create_plans_and_subscriptions_tables'],
             DB::table('migrations')->orderBy('id')->pluck('migration')->all()
         );
     }

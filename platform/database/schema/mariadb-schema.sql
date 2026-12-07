@@ -182,7 +182,7 @@ CREATE TABLE `debt_payments` (
   `customer_debt_id` int(10) unsigned DEFAULT NULL,
   `cash_session_id` int(10) unsigned DEFAULT NULL,
   `amount` decimal(15,2) NOT NULL,
-  `method` enum('cash','mobile_money','bank') NOT NULL,
+  `method` enum('cash','mobile_money','bank','card') NOT NULL,
   `reference` varchar(60) DEFAULT NULL,
   `received_by` int(10) unsigned NOT NULL,
   `paid_at` datetime NOT NULL DEFAULT current_timestamp(),
@@ -227,7 +227,7 @@ CREATE TABLE `expenses` (
   `cash_session_id` int(10) unsigned DEFAULT NULL,
   `description` varchar(255) NOT NULL,
   `amount` decimal(15,2) NOT NULL,
-  `payment_method` enum('cash','mobile_money','bank') NOT NULL DEFAULT 'cash',
+  `payment_method` enum('cash','mobile_money','bank','card') NOT NULL DEFAULT 'cash',
   `expense_date` date NOT NULL,
   `recorded_by` int(10) unsigned NOT NULL,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
@@ -319,6 +319,28 @@ CREATE TABLE `orders` (
 /*!40101 SET character_set_client = @saved_cs_client */;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `organization_subscriptions` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `organization_id` int(10) unsigned NOT NULL,
+  `plan_id` int(10) unsigned NOT NULL,
+  `status` enum('trial','active','past_due','cancelled') NOT NULL DEFAULT 'trial',
+  `trial_ends_at` date DEFAULT NULL,
+  `current_period_ends_at` date DEFAULT NULL,
+  `notes` varchar(255) DEFAULT NULL,
+  `updated_by` int(10) unsigned DEFAULT NULL,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_org_subscription` (`organization_id`),
+  KEY `fk_org_subscription_plan` (`plan_id`),
+  KEY `fk_org_subscription_admin` (`updated_by`),
+  CONSTRAINT `fk_org_subscription_admin` FOREIGN KEY (`updated_by`) REFERENCES `platform_admins` (`id`),
+  CONSTRAINT `fk_org_subscription_org` FOREIGN KEY (`organization_id`) REFERENCES `organizations` (`id`),
+  CONSTRAINT `fk_org_subscription_plan` FOREIGN KEY (`plan_id`) REFERENCES `plans` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
 CREATE TABLE `organization_user` (
   `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
   `organization_id` int(10) unsigned NOT NULL,
@@ -354,10 +376,19 @@ CREATE TABLE `organizations` (
 /*!40101 SET character_set_client = @saved_cs_client */;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `password_reset_tokens` (
+  `email` varchar(120) NOT NULL,
+  `token` varchar(255) NOT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`email`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
 CREATE TABLE `payments` (
   `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
   `sale_id` int(10) unsigned NOT NULL,
-  `method` enum('cash','mobile_money','bank') NOT NULL,
+  `method` enum('cash','mobile_money','bank','card') NOT NULL,
   `amount` decimal(15,2) NOT NULL,
   `reference` varchar(60) DEFAULT NULL,
   `received_by` int(10) unsigned NOT NULL,
@@ -369,6 +400,21 @@ CREATE TABLE `payments` (
   KEY `idx_payments_date` (`paid_at`),
   CONSTRAINT `fk_payments_sale` FOREIGN KEY (`sale_id`) REFERENCES `sales` (`id`),
   CONSTRAINT `fk_payments_user` FOREIGN KEY (`received_by`) REFERENCES `users` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `plans` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `code` varchar(40) NOT NULL,
+  `name` varchar(80) NOT NULL,
+  `max_users` int(10) unsigned DEFAULT NULL,
+  `max_locations` int(10) unsigned DEFAULT NULL,
+  `status` enum('active','retired') NOT NULL DEFAULT 'active',
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_plans_code` (`code`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
@@ -737,6 +783,16 @@ CREATE TABLE `table_sessions` (
 /*!40101 SET character_set_client = @saved_cs_client */;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `user_preferences` (
+  `user_id` int(10) unsigned NOT NULL,
+  `theme` enum('system','light','dark') NOT NULL DEFAULT 'system',
+  `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  PRIMARY KEY (`user_id`),
+  CONSTRAINT `fk_user_preferences_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
 CREATE TABLE `users` (
   `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
   `organization_id` int(10) unsigned NOT NULL,
@@ -770,3 +826,7 @@ CREATE TABLE `users` (
 INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (1,'0001_01_01_000000_adopt_existing_schema',1);
 INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (2,'2026_12_04_000001_create_organization_user_table',2);
 INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (3,'2026_12_04_000002_create_platform_admins_table',2);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (4,'2026_12_07_000001_add_card_payment_method',3);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (5,'2026_12_07_000002_create_password_reset_tokens_table',3);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (6,'2026_12_07_000003_create_user_preferences_table',3);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (7,'2026_12_07_000004_create_plans_and_subscriptions_tables',3);

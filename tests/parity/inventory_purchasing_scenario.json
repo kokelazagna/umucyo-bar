@@ -33,7 +33,7 @@
     {"as": "stock_manager", "op": "stock.adjust", "input": {"product": "Fanta {run}", "unit": "pack", "quantity": "1", "type": "expired", "direction": "decrease", "reason": "Out of date"}},
     {"as": "owner", "op": "stock.adjust", "input": {"product": "Fanta {run}", "unit": "can", "quantity": "1", "type": "missing", "direction": "decrease", "reason": "Lost can"}},
 
-    {"as": "manager", "op": "purchase.store", "input": {"supplier": "Closed Ltd {run}", "purchase_date": "2026-02-30", "notes": "{x256}", "amount_paid": "-1", "payment_method": "card",
+    {"as": "manager", "op": "purchase.store", "input": {"supplier": "Closed Ltd {run}", "purchase_date": "2026-02-30", "notes": "{x256}", "amount_paid": "-1", "payment_method": "cheque",
       "items": [{"product": "Old Wine {run}", "unit": "bottle", "quantity": "1", "unit_cost": "100"}, {"product": "Primus {run}", "unit": "pack", "unit_of": "Fanta {run}", "quantity": "0", "unit_cost": "-5"}, {"product": "", "unit": "", "quantity": "", "unit_cost": ""}, {"product": "Gin {run}", "unit": "bottle", "quantity": "abc", "unit_cost": "x"}]}},
     {"as": "manager", "op": "purchase.store", "input": {"supplier": "Bralirwa {run}", "purchase_date": "{tomorrow}", "notes": "", "amount_paid": "0", "payment_method": "cash", "items": []}},
     {"as": "manager", "op": "purchase.store", "input": {"supplier": "Bralirwa {run}", "purchase_date": "{today}", "notes": "", "amount_paid": "999999", "payment_method": "cash",

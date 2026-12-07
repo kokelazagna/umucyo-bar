@@ -118,7 +118,7 @@ class MoneyApiTest extends TestCase
     {
         $this->actingMember('manager');
         $this->nextRequest()->spa()->postJson('/api/v1/expenses', ['category_id' => '0', 'description' => 'ab', 'amount' => '-1',
-            'payment_method' => 'card', 'expense_date' => now()->addDay()->format('Y-m-d')])->assertStatus(422)
+            'payment_method' => 'cheque', 'expense_date' => now()->addDay()->format('Y-m-d')])->assertStatus(422)
             ->assertJsonPath('errors', [
                 'category_id' => ['Choose an expense category.'], 'description' => ['Description is required (3 to 255 characters).'],
                 'amount' => ['Amount must be a number greater than 0.'], 'payment_method' => ['Choose a payment method.'],
@@ -162,7 +162,7 @@ class MoneyApiTest extends TestCase
         $pay(['amount' => '6000.01', 'payment_method' => 'bank'])->assertStatus(422)
             ->assertJsonPath('errors.amount.0', 'The payment (6,000 RWF) is more than the customer owes (6,000 RWF).');
         $pay(['amount' => '0.001', 'payment_method' => 'bank'])->assertStatus(422)->assertJsonPath('errors.amount.0', 'Payment amount must be greater than 0.');
-        $pay(['amount' => '10', 'payment_method' => 'card'])->assertStatus(422)->assertJsonPath('errors.payment_method.0', 'Choose a payment method.');
+        $pay(['amount' => '10', 'payment_method' => 'cheque'])->assertStatus(422)->assertJsonPath('errors.payment_method.0', 'Choose a payment method.');
 
         $session = $this->openSession('0');
         $pay(['amount' => '2500', 'payment_method' => 'cash', 'reference' => str_repeat('r', 70), 'notes' => 'First'])

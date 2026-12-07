@@ -24,7 +24,7 @@
     {"as": "manager", "op": "cash.withdraw", "input": {"amount": "2000", "description": "Owner draw"}},
 
     {"as": "cashier", "op": "expense.store", "input": {"category": "0", "description": "Nope", "amount": "10", "payment_method": "cash", "expense_date": "{today}"}},
-    {"as": "manager", "op": "expense.store", "input": {"category": "0", "description": "ab", "amount": "-1", "payment_method": "card", "expense_date": "{tomorrow}"}},
+    {"as": "manager", "op": "expense.store", "input": {"category": "0", "description": "ab", "amount": "-1", "payment_method": "cheque", "expense_date": "{tomorrow}"}},
     {"as": "manager", "op": "expense.store", "input": {"category": "__other__", "category_other": "x", "description": "Bad category", "amount": "10", "payment_method": "cash", "expense_date": "{today}"}},
     {"as": "manager", "op": "expense.store", "input": {"category": "__other__", "category_other": "Rent {run}", "description": "Monthly rent", "amount": "3000", "payment_method": "cash", "expense_date": "{today}"}},
     {"as": "manager", "op": "expense.store", "input": {"category": "__other__", "category_other": "RENT {run}", "description": "Cleaning", "amount": "1500", "payment_method": "mobile_money", "expense_date": "{today}"}},
@@ -54,7 +54,7 @@
     {"as": "cashier", "op": "debt.pay", "input": {"customer": "Bob {run}", "amount": "100", "payment_method": "cash", "reference": "", "notes": ""}},
     {"as": "cashier", "op": "debt.pay", "input": {"customer": "Alice {run}", "amount": "0", "payment_method": "cash", "reference": "", "notes": ""}},
     {"as": "cashier", "op": "debt.pay", "input": {"customer": "Alice {run}", "amount": "30001", "payment_method": "bank", "reference": "", "notes": ""}},
-    {"as": "cashier", "op": "debt.pay", "input": {"customer": "Alice {run}", "amount": "10", "payment_method": "card", "reference": "", "notes": ""}},
+    {"as": "cashier", "op": "debt.pay", "input": {"customer": "Alice {run}", "amount": "10", "payment_method": "cheque", "reference": "", "notes": ""}},
     {"as": "stock_manager", "op": "debt.pay", "input": {"customer": "Alice {run}", "amount": "10", "payment_method": "cash", "reference": "", "notes": ""}},
     {"as": "cashier", "op": "debt.pay", "input": {"customer": "Alice {run}", "amount": "4000", "payment_method": "cash", "reference": "R1", "notes": "First"}},
     {"as": "cashier", "op": "debt.pay", "input": {"customer": "Alice {run}", "amount": "2500.5", "payment_method": "mobile_money", "reference": "MM-77", "notes": ""}},

@@ -20,7 +20,7 @@
     {"as": "cashier", "op": "sale.checkout", "input": {"key": "k3", "items": [], "payments": [{"method": "cash", "amount": "1000", "reference": ""}]}},
     {"as": "cashier", "op": "sale.checkout", "input": {"key": "k4", "discount": "-5", "items": [{"product": "Beer {run}", "unit": "bottle", "quantity": "1"}], "payments": []}},
     {"as": "cashier", "op": "sale.checkout", "input": {"key": "k5", "discount": "100", "items": [{"product": "Beer {run}", "unit": "bottle", "quantity": "1"}], "payments": []}},
-    {"as": "cashier", "op": "sale.checkout", "input": {"key": "k6", "items": [{"product": "Beer {run}", "unit": "bottle", "quantity": "1"}], "payments": [{"method": "card", "amount": "1000", "reference": ""}]}},
+    {"as": "cashier", "op": "sale.checkout", "input": {"key": "k6", "items": [{"product": "Beer {run}", "unit": "bottle", "quantity": "1"}], "payments": [{"method": "cheque", "amount": "1000", "reference": ""}]}},
     {"as": "cashier", "op": "sale.checkout", "input": {"key": "k7", "items": [{"product": "Beer {run}", "unit": "bottle", "quantity": "0"}], "payments": []}},
     {"as": "cashier", "op": "sale.checkout", "input": {"key": "k8", "items": [{"product": "Beer {run}", "unit": "bottle", "unit_of": "Soda {run}", "quantity": "1"}], "payments": []}},
     {"as": "cashier", "op": "sale.checkout", "input": {"key": "k9", "items": [{"product": "Soda {run}", "unit": "bottle", "quantity": "1"}], "payments": []}},

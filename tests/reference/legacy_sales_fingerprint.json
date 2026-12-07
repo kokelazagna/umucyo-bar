@@ -1,8 +1,8 @@
 {
     "about": "Legacy reference for B7 sales parity (tests/legacy_sales_reference.php). Compared by platform/tests/Feature/Sales/SalesParityTest.php.",
-    "generated": "2026-12-04T17:54:11+02:00",
+    "generated": "2026-12-07T21:00:57+02:00",
     "php": "8.2.12",
-    "scenario_sha1": "2a9fbcbb5fe6fff816a676a8d3813434deca6acc",
+    "scenario_sha1": "9821526253233e8fb18df398de27161179e8b60e",
     "steps": [
         [
             0,

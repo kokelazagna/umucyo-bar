@@ -143,6 +143,10 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('sync', fn (Request $request) => Limit::perMinute(300)
             ->by('sync:'.($request->user()?->getAuthIdentifier() ?: $request->ip())));
 
+        // B13 G1 (D-056): password recovery, 5 requests/minute per IP and e-mail.
+        RateLimiter::for('password-reset', fn (Request $request) => Limit::perMinute(5)
+            ->by('password-reset:'.$request->ip().'|'.strtolower((string) $request->input('email'))));
+
         // P-017: stricter limit for the SUPER_ADMIN operations (B11), per admin, else per IP.
         RateLimiter::for('platform', fn (Request $request) => Limit::perMinute(30)
             ->by('platform:'.(Auth::guard('platform')->id() ?: $request->ip())));

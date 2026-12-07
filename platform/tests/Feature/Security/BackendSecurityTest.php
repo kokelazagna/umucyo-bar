@@ -32,10 +32,16 @@ class BackendSecurityTest extends TestCase
         'GET api/v1/sync/data' => 'B10: snapshot blocks per role (P-048)',
         'POST api/v1/sync/push' => 'B10: role checked per item (Y1, P-049)',
         'GET api/v1/auth/me' => 'B3: own session',
+        'GET api/v1/auth/profile' => 'B13 G2: own account',
+        'PUT api/v1/auth/profile' => 'B13 G2: own account',
+        'PUT api/v1/auth/password' => 'B13 G2: own account (current password required)',
+        'GET api/v1/auth/preferences' => 'B13 G8: own account',
+        'PUT api/v1/auth/preferences' => 'B13 G8: own account',
     ];
 
-    /** Routes without a session (login, logout and health). */
-    private const PUBLIC = ['GET api/v1/health', 'POST api/v1/auth/login', 'POST api/v1/platform/auth/login'];
+    /** Routes without a session (login, password recovery and health). */
+    private const PUBLIC = ['GET api/v1/health', 'POST api/v1/auth/login', 'POST api/v1/platform/auth/login',
+        'POST api/v1/auth/forgot-password', 'POST api/v1/auth/reset-password'];
 
     /** @return array<string, RouteItem> "METHOD uri" => route, for every /api/v1 route */
     private function apiRoutes(): array
@@ -57,7 +63,7 @@ class BackendSecurityTest extends TestCase
     public function test_every_route_sits_behind_its_guard_and_an_ability(): void
     {
         $routes = $this->apiRoutes();
-        $this->assertCount(100, $routes, 'A route was added or removed: update this inventory and docs/api/openapi.json.');
+        $this->assertCount(118, $routes, 'A route was added or removed: update this inventory and docs/api/openapi.json.');
 
         $unexplained = [];
         foreach ($routes as $key => $route) {

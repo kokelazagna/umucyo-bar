@@ -39,7 +39,7 @@ class SettleTab
 {
     public const ACTION = 'table_settle_online';
 
-    public const METHODS = ['cash', 'mobile_money', 'bank'];
+    public const METHODS = ['cash', 'mobile_money', 'bank', 'card']; // B13 G5: card counted like bank;
 
     public const NO_CASH_SESSION = 'Open a cash session first: cash payments must be recorded in the till.';
 
