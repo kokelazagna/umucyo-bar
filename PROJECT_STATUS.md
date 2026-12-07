@@ -47,9 +47,10 @@
      `docs/reports/B11_ADMIN_PLATFORM_REPORT.md`; legacy fixes K1–K3 (C5 closed); committed `a068d3c`, `25892c7`, pushed (D-051).
      Key findings: C5 (whole-DB backup/restore by any owner; never used on the real DB), U1 invalid user
      status stored as '', U2 last-owner check not locked.
-  7. **B12 backend acceptance:** approved (D-048) and **built on the copies 2026-12-07 (D-049)**, `docs/reports/B12_BACKEND_ACCEPTANCE_REPORT.md`; **backend accepted (D-050)**; committed `d305dfb` and pushed (D-051). Next: frontend F0 proposal.
-- **Still ahead:** B10 offline sync API → B11 admin & platform →
-  B12 backend acceptance → frontend F0–F8 → cutover module by module.
+  7. **B12 backend acceptance:** approved (D-048) and **built on the copies 2026-12-07 (D-049)**, `docs/reports/B12_BACKEND_ACCEPTANCE_REPORT.md`; **backend accepted (D-050)**; committed `d305dfb` and pushed (D-051). Next: frontend F0.
+  8. **F0 frontend foundation:** proposal written 2026-12-07 (D-052), `docs/reports/F0_FRONTEND_FOUNDATION_PROPOSAL.md`, revised with the F0–F8 assessment `docs/reports/F0_F8_FRONTEND_ASSESSMENT.md` (D-053); **approved (D-054)**, packages installed; starts after B13.
+  9. **B13 backend gap closure:** legacy set aside (D-055); proposal approved (D-056); **built on the copies 2026-12-07 (D-057)**, `docs/reports/B13_GAP_CLOSURE_REPORT.md` (API 118 operations, four additive migrations on the copies only); **accepted (D-058)**; not committed. Next: F0.
+- **Still ahead:** frontend F0–F8 → cutover module by module.
 
 ### Phase history (short)
 
@@ -74,7 +75,7 @@ checklist and the reports below.
 | Live database | **`bar_management_db` on MariaDB 10.11.19, 127.0.0.1:3307** (D-024), selected by the project `.env` (only `DB_*`, git-ignored, web-denied). **Start MariaDB 10.11 from `C:\xamp84\xampp-control.exe` after every reboot** (not a Windows service) |
 | Fallback database | The copy on MariaDB 10.4.32 (3306): **untouched since the move**; identical to 10.11 at the switch. Rollback = delete `.env` |
 | Schema | 31 tables, **76 FKs**; migrations 001, 002, **003 applied** (D-023): `organization_id` NOT NULL + FK on all tenant tables except `audit_logs` (nullable by design; 3 `login_failed` rows); 11 organization-scoped unique keys (global ones stay until 004) |
-| Decisions | D-001…D-051 and P-001…P-063 in `DECISIONS.md` (D-019 backend first; D-020 architecture; D-029 B7 accepted; D-030 push; D-031 B8 design approved; D-032 B8 accepted; D-033 B8 pushed; D-034 B9 proposal; D-035 B9 design approved; D-036 B9 built; D-037 B9 accepted; D-038 B9 pushed; D-039 B10 proposal; D-040 B10 design approved; D-041 B10 built; D-042 B10 accepted; D-043 B10 committed, B11 proposal; D-044 B11 design approved; D-045 B11 built; D-046 B11 accepted; D-047 B11 committed, B12 proposal; D-048 B12 approved; D-049 B12 built; D-050 backend accepted; D-051 B10–B12 pushed) |
+| Decisions | D-001…D-058 and P-001…P-071 in `DECISIONS.md` (D-019 backend first; D-020 architecture; D-029 B7 accepted; D-030 push; D-031 B8 design approved; D-032 B8 accepted; D-033 B8 pushed; D-034 B9 proposal; D-035 B9 design approved; D-036 B9 built; D-037 B9 accepted; D-038 B9 pushed; D-039 B10 proposal; D-040 B10 design approved; D-041 B10 built; D-042 B10 accepted; D-043 B10 committed, B11 proposal; D-044 B11 design approved; D-045 B11 built; D-046 B11 accepted; D-047 B11 committed, B12 proposal; D-048 B12 approved; D-049 B12 built; D-050 backend accepted; D-051 B10–B12 pushed; D-052 F0 proposal; D-053 F0–F8 assessment; D-054 F0 approved; D-055 legacy set aside, B13 gap proposal; D-056 B13 approved; D-057 B13 built; D-058 B13 accepted) |
 | S0 Safety | Done (D-015/D-017): private folders and `.git`/dotfiles → 403; CLI guards; `.gitattributes`; verified backup + restore drill; cross-tenant test rebuilt |
 | S1 Tenant correctness | Done (D-018): every tenant insert tagged; about 120 queries scoped; suppliers/purchases/expenses repaired (N7/N8); H4 login check; N5/N6. Report: `docs/migration/S1_TENANT_CORRECTNESS.md`. Committed in `8e816e3` |
 | B0 | Done: migration 003 rehearsed and **applied**; MariaDB 10.11 rehearsed and **moved**; new `tests/legacy_reference_test.php` (92 checks) + report fingerprint; test fixes. Report: `docs/reports/B0_PREREQUISITES_REPORT.md` |
@@ -100,6 +101,7 @@ checklist and the reports below.
 | B10 Offline sync API | **built and tested on the copies 2026-12-07 (design D-040, P-046…P-051; built D-041), accepted by the owner 2026-12-07 (D-042)**, committed `df6821f` + `e2c4420`, pushed (D-051): 2 endpoints (`sync/data`, `sync/push`) with the legacy contract, one transaction per item, roles per action and snapshot block, legacy fixes Y1–Y3 in both apps; no DB change | Laravel 190 passed / 5 skipped; parity 46 items + 17 tables + snapshots per role (PHP 8.2 = 8.4); concurrency 1/3; legacy 92/92, 31/31, 15/15, 20/20, 30/30, 28/28, 41 + C5; `B10_OFFLINE_SYNC_REPORT.md` |
 | B11 Admin & platform | **built 2026-12-07 (D-045), accepted (D-046), committed `a068d3c`, `25892c7`, pushed (D-051)**: users, audit viewer, organization name, per-organization export, SUPER_ADMIN organization operations; legacy fixes K1–K3 (K1 closes C5) | `B11_ADMIN_PLATFORM_DESIGN_PROPOSAL.md`, `B11_ADMIN_PLATFORM_REPORT.md` |
 | B12 Backend acceptance | **built 2026-12-07 (D-049), backend accepted (D-050), committed `d305dfb`, pushed (D-051)**: OpenAPI (100 operations), sync rate limit, security tests, full parity run on PHP 8.2 and 8.4, open items O1–O20 | `B12_BACKEND_ACCEPTANCE_PROPOSAL.md`, `B12_BACKEND_ACCEPTANCE_REPORT.md`, `BACKEND_OPEN_ITEMS.md` |
+| B13 Backend gap closure | **approved (D-056), built on the copies 2026-12-07 (D-057), accepted (D-058), not committed**: password recovery, own profile/password/theme, platform administrators, plans and subscriptions (user limit), dashboard periods, `card` like bank, POS catalogue; 18 new operations (118); four additive migrations on the copies only | `B13_GAP_CLOSURE_PROPOSAL.md`, `B13_GAP_CLOSURE_REPORT.md` |
 
 ## Test status (latest real runs, 2026-12-07, on isolated `*_test` databases)
 
@@ -190,3 +192,8 @@ checklist and the reports below.
 | 2026-12-07 | B12 approved (D-048) and built on the copies (D-049); waiting for acceptance of the backend |
 | 2026-12-07 | Laravel backend B1–B12 accepted (D-050); B12 not committed; frontend F0–F8 next |
 | 2026-12-07 | B12 committed (`d305dfb`); B10–B12 pushed (`ba73d85..d305dfb`, D-051) |
+| 2026-12-07 | F0 frontend foundation: inspection and proposal (D-052); waiting for approval |
+| 2026-12-07 | F0–F8 assessment for the owner's master prompt (D-053); F0 proposal revised; waiting for approval |
+| 2026-12-07 | F0 approved (D-054), packages installed; legacy set aside and B13 gap-closure proposal (D-055); waiting for approval |
+| 2026-12-07 | B13 approved (D-056) and built on the copies (D-057): 18 new operations, four additive migrations (copies only); waiting for acceptance |
+| 2026-12-07 | B13 accepted (D-058); not committed; F0 next |

@@ -1,4 +1,4 @@
-# Backend open items (B12)
+# Backend open items (B12, updated for B13)
 
 **Date:** 2026-12-07 · **Branch:** `phase-4-b1-laravel-foundation` · Decision P-063 (D-048).
 
@@ -54,4 +54,13 @@ backend, but each needs the approval or phase named in its row. Labels: **[V]** 
 |---|---|---|---|
 | O18 | Web routing between legacy and Laravel (`platform/` is web-denied today) | P-004 [R] | Cutover approval per module |
 | O19 | Production server, HTTPS, backups and the deployment runbook | P-003, `CLAUDE.md` §15 [R] | Owner approval; run by the owner |
-| O20 | Push of the B10 and B11 commits (`df6821f`, `e2c4420`, `a068d3c`, `25892c7`) | Git [V] | Owner request |
+| O20 | ~~Push of the B10 and B11 commits~~ – **done** 2026-12-07 (D-051) | Git [V] | – |
+
+## 7. Added by B13 (gap closure, D-056)
+
+| # | Item | Found in | Needs |
+|---|---|---|---|
+| O21 | **The real `bar_management_db` does not have the B13 schema** (`card` in the three payment enums; tables `password_reset_tokens`, `user_preferences`, `plans`, `organization_subscriptions`). Applied only on the copies. Legacy screens still in use at the cutover would not list card amounts by method | `B13_GAP_CLOSURE_REPORT.md` [V] | Cutover plan (F8), backup, production migration approval |
+| O22 | Password reset e-mail: SMTP settings at deployment (development uses the `log` mailer); the frontend page `/reset-password` that the link opens is part of F1 | B13 G1 [V] | Deployment (O19), F1 |
+| O23 | The plan outlet limit (`max_locations`) is stored but not enforced: there is no outlet/location API yet | B13 G6 [V] | Branches feature, product approval |
+| O24 | The subscription status (`trial`, `active`, `past_due`, `cancelled`) is informational; access is blocked only by organization suspension. No prices, billing or payment provider | B13 G6, D-055 [V] | Product decision (CLAUDE.md §11, §17) |
