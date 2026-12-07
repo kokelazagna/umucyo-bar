@@ -58,7 +58,7 @@ categories, products and units, unit conversion and price history, suppliers, cu
 adds the money API: cash sessions via `CashLedger` (the only `cash_transactions` writer), deposits,
 withdrawals, expenses, debt payments + statement, supplier payments. **B7 (committed `cbc0132`, legacy fix
 `c892fe0`, F7 `7aec28f`; B2–B7 pushed 2026-12-04)** adds sales: idempotent POS checkout (`client_id` in `sync_log`, P-027), history, receipt,
-cancel. **B8 (built 2026-12-07, D-031; accepted D-032; not committed)** adds areas, tables and table tabs
+cancel. **B8 (committed `2791393`, legacy fixes T1–T7 `d3393b6`; accepted D-032; pushed 2026-12-07, D-033)** adds areas, tables and table tabs
 (open, draft rounds, serve, settle with a required `client_id` (P-033), close, void, transfer, merge) plus the
 legacy tab fixes T1–T7 (P-035). No other business endpoints exist yet (B9+). Never assume more exists. See
 `docs/reports/B2_B12_EXECUTION_MAP.md`, `B4_MASTER_DATA_REPORT.md`, `B5_INVENTORY_PURCHASING_REPORT.md`,

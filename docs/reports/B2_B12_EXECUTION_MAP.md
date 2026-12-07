@@ -214,7 +214,8 @@ Legend: **DB** = database changes. "§9" = the binding test column of COMPLETE_M
 
 ### B7 – Sales (L-ref: L5)
 
-> **Status 2026-12-04:** built and tested (D-028, P-027…P-031), not committed; see
+> **Status:** built and tested (D-028, P-027…P-031), accepted (D-029), committed `cbc0132`
+> (+ `c892fe0`, `7aec28f`) and pushed 2026-12-04 (D-030); see
 > `B7_SALES_REPORT.md`. Idempotency without a new table (`sync_log.client_id`).
 
 - **Scope (§9):** POS checkout (idempotency), receipts, cancellation, split payments, credit.
@@ -233,7 +234,8 @@ Legend: **DB** = database changes. "§9" = the binding test column of COMPLETE_M
 
 ### B8 – Tables (L-ref: L6)
 
-> **Built 2026-12-07 (D-031, P-032…P-036), not committed:** see `B8_TABLES_REPORT.md`.
+> **Built 2026-12-07 (D-031, P-032…P-036), accepted (D-032), committed `2791393` (+ `d3393b6`)
+> and pushed (D-033):** see `B8_TABLES_REPORT.md`.
 > 19 endpoints; no schema change; settle idempotency through `sync_log.client_id`.
 
 - **Scope (§9):** areas/tables, sessions, rounds, serve, void, settle, transfer, merge.

@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-07 (built 2026-12-04 → 2026-12-07). **Status:** built and tested on the
 copies, **accepted by the owner on 2026-12-07 ("Accept B8", D-032)**, including U8, U9 and
-R1. Nothing is committed or pushed.
+R1. Committed (`d3393b6`, `2791393`) and pushed on 2026-12-07 (D-033).
 
 **Decisions:** D-031 (P-032 … P-036), from `B8_TABLES_DESIGN_PROPOSAL.md`.
 
@@ -288,24 +288,15 @@ reboot. It was started with XAMPP's own command (`mysqld --defaults-file=mysql\b
 
 ## 9. Git state
 
-- **Branch:** `phase-4-b1-laravel-foundation`, HEAD `7aec28f`, in sync with origin.
-- **Uncommitted:**
-  - the B8 files of §2;
-  - the legacy fixes T1–T7 and their test;
-  - the docs;
-  - `tests/reference/legacy_report_fingerprint.json` (line endings only, as before).
-- Nothing pushed.
-
-**Suggested commits** (when approved):
-1. Legacy T1–T7:
-   - `app/Services/table_service.php`, `app/Controllers/table_controller.php`;
-   - `app/Services/sync_service.php`, `app/Views/tables/session.php`;
-   - `tests/legacy_tables_fixes_test.php`.
-2. B8:
-   - the platform files and tests;
-   - the parity harness and fingerprint;
-   - the runner extension;
-   - the docs.
+- **Branch:** `phase-4-b1-laravel-foundation`.
+- **Commits (2026-12-07, owner: "Yes, two commits"):**
+  1. `d3393b6` Legacy fixes T1–T7 (P-035): the table service, controller, offline sync, the
+     tab page and `tests/legacy_tables_fixes_test.php`.
+  2. `2791393` B8: the platform files and tests, the parity harness and fingerprint, the
+     runner extension and the docs.
+- **Pushed** to `origin` (`7aec28f..2791393`, owner: "Push now", D-033). No merge, no PR.
+- **Still uncommitted:** `tests/reference/legacy_report_fingerprint.json` (line endings only,
+  as before).
 
 ## 10. Acceptance matrix
 
@@ -325,5 +316,5 @@ reboot. It was started with XAMPP's own command (`mysqld --defaults-file=mysql\b
 ## 11. Owner decisions
 
 1. ~~Accept B8, including U8, U9 and R1 (§7).~~ Accepted 2026-12-07 (D-032).
-2. Commit the legacy T1–T7 fixes and B8 (two commits, as for B7).
-3. Push when wanted.
+2. ~~Commit the legacy T1–T7 fixes and B8 (two commits).~~ Done: `d3393b6`, `2791393`.
+3. ~~Push.~~ Pushed 2026-12-07 (D-033).
