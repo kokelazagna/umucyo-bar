@@ -1,13 +1,13 @@
 # Project Status – Umucyo Bar BSSBMS
 
-**Updated:** 2026-12-07 · **Branch:** `phase-4-b1-laravel-foundation` @ `6141520` (one commit ahead of
-`origin` at `2791393`: the legacy F1 fix, not pushed; `master` untouched at `5bdf5ce`; no merge, no PR)
+**Updated:** 2026-12-07 · **Branch:** `phase-4-b1-laravel-foundation` @ `8e883c9` (in sync with
+`origin`; `master` untouched at `5bdf5ce`; no merge, no PR)
 
 ### Where the project is now (2026-12-07)
 
-- **Stage:** backend first (D-019). **B0–B8 are done, accepted, committed and pushed.**
-  **B9 (reports and dashboard) is built and accepted (D-036, D-037), not yet committed**
-  (`docs/reports/B9_REPORTS_DASHBOARD_REPORT.md`).
+- **Stage:** backend first (D-019). **B0–B9 are done, accepted, committed and pushed.**
+  B9 (reports and dashboard) was accepted on 2026-12-07 ("Accept B9", D-037) and committed
+  (`6141520` legacy F1, `8e883c9` B9) and pushed the same day (D-038).
   B8 (tables and tabs) was accepted on 2026-12-07 ("Accept B8", D-032) and committed and pushed
   the same day (D-033).
 - **Production:** the legacy PHP app is still the **only** working system and the only
@@ -29,19 +29,19 @@
   - parity with the real legacy report and dashboard functions: 24 requests (JSON + CSV) and the dashboard (PHP 8.2 = 8.4);
   - one-year benchmark (110,000 sales): page 0.77 s, full CSV 7.9 s, full XLSX 19.4 s, 2.4 MB peak memory;
   - Laravel 179 passed / 4 skipped; legacy 92/92, 31/31, 15/15, 20/20, 29/29, cross-tenant 41 + known C5.
-- **Uncommitted now:** the B9 files (Laravel reports, dashboard, tests, parity files, docs) and
-  `tests/reference/legacy_report_fingerprint.json` (line endings only, kept out on purpose).
+  Report: `docs/reports/B9_REPORTS_DASHBOARD_REPORT.md`.
+- **Uncommitted now:** only `tests/reference/legacy_report_fingerprint.json` (line endings
+  only, kept out on purpose).
 - **Next:**
   1. ~~Owner accepts B8~~ – accepted 2026-12-07 (D-032), including U8, U9 and R1.
   2. ~~Two commits~~ – `d3393b6` (legacy T1–T7) and `2791393` (B8), 2026-12-07.
   3. ~~Push~~ – pushed 2026-12-07 (D-033).
   4. **B9 reports and dashboard:** design proposal written 2026-12-07 (D-034),
      `docs/reports/B9_REPORTS_DASHBOARD_DESIGN_REPORT.md` (revision 2), **approved 2026-12-07 (D-035, P-037…P-045)**.
-     Legacy F1 fix (P-040) committed as `6141520` (not pushed). B9 built 2026-12-07 (D-036) and **accepted 2026-12-07 (D-037)**, including W1–W4.
-  5. **Next:** commit B9 and push `6141520` + B9, on the owner's request; then B10 offline sync API.
-     Key finding F1: voided tab lines still count in product sales and in gross and net
-     profit (verified; 0 such lines in the real DB).
-- **Still ahead:** B9 reports & dashboard → B10 offline sync API → B11 admin & platform →
+     Legacy F1 fix (P-040) `6141520`. B9 built 2026-12-07 (D-036), accepted (D-037, including W1–W4),
+     committed as `8e883c9` and pushed with `6141520` (D-038).
+  5. **Next: B10 offline sync API** – read-only legacy inspection and design proposal first, then owner approval.
+- **Still ahead:** B10 offline sync API → B11 admin & platform →
   B12 backend acceptance → frontend F0–F8 → cutover module by module.
 
 ### Phase history (short)
@@ -53,8 +53,10 @@
   parity 56/56 steps + 13/13 tables; accepted D-029.
 - B8 tables `2791393` (T1–T7 `d3393b6`): areas, tables, tabs; parity 127/127 steps +
   17/17 tables; accepted D-032; pushed 2026-12-07 (D-033).
+- B9 reports & dashboard `8e883c9` (F1 `6141520`): 15 reports, CSV/XLSX exports, dashboard;
+  parity 24 requests + dashboard; accepted D-037; pushed 2026-12-07 (D-038).
 
-B4–B7 were accepted by the owner and pushed 2026-12-04 (D-030); B8 on 2026-12-07 (D-033). Details are in the
+B4–B7 were accepted by the owner and pushed 2026-12-04 (D-030); B8 on 2026-12-07 (D-033); B9 on 2026-12-07 (D-038). Details are in the
 checklist and the reports below.
 
 ## Where we are
@@ -65,7 +67,7 @@ checklist and the reports below.
 | Live database | **`bar_management_db` on MariaDB 10.11.19, 127.0.0.1:3307** (D-024), selected by the project `.env` (only `DB_*`, git-ignored, web-denied). **Start MariaDB 10.11 from `C:\xamp84\xampp-control.exe` after every reboot** (not a Windows service) |
 | Fallback database | The copy on MariaDB 10.4.32 (3306): **untouched since the move**; identical to 10.11 at the switch. Rollback = delete `.env` |
 | Schema | 31 tables, **76 FKs**; migrations 001, 002, **003 applied** (D-023): `organization_id` NOT NULL + FK on all tenant tables except `audit_logs` (nullable by design; 3 `login_failed` rows); 11 organization-scoped unique keys (global ones stay until 004) |
-| Decisions | D-001…D-037 and P-001…P-045 in `DECISIONS.md` (D-019 backend first; D-020 architecture; D-029 B7 accepted; D-030 push; D-031 B8 design approved; D-032 B8 accepted; D-033 B8 pushed; D-034 B9 proposal; D-035 B9 design approved; D-036 B9 built; D-037 B9 accepted) |
+| Decisions | D-001…D-038 and P-001…P-045 in `DECISIONS.md` (D-019 backend first; D-020 architecture; D-029 B7 accepted; D-030 push; D-031 B8 design approved; D-032 B8 accepted; D-033 B8 pushed; D-034 B9 proposal; D-035 B9 design approved; D-036 B9 built; D-037 B9 accepted; D-038 B9 pushed) |
 | S0 Safety | Done (D-015/D-017): private folders and `.git`/dotfiles → 403; CLI guards; `.gitattributes`; verified backup + restore drill; cross-tenant test rebuilt |
 | S1 Tenant correctness | Done (D-018): every tenant insert tagged; about 120 queries scoped; suppliers/purchases/expenses repaired (N7/N8); H4 login check; N5/N6. Report: `docs/migration/S1_TENANT_CORRECTNESS.md`. Committed in `8e816e3` |
 | B0 | Done: migration 003 rehearsed and **applied**; MariaDB 10.11 rehearsed and **moved**; new `tests/legacy_reference_test.php` (92 checks) + report fingerprint; test fixes. Report: `docs/reports/B0_PREREQUISITES_REPORT.md` |
@@ -87,7 +89,7 @@ checklist and the reports below.
 | B6 Money | ✅ built on the copies 2026-12-04 (D-026), **accepted by the owner 2026-12-04**, committed `cb5918b` (legacy fixes `a097e81`), pushed; no DB change; legacy fixes P-019/P-025 | 139 passed / 1 skipped; parity 60/60 steps + 9/9 tables (PHP 8.2 = 8.4); cross-tenant + roles; legacy 92/92, 31/31, 15/15, 38/39 (C5); `B6_MONEY_REPORT.md` |
 | B7 Sales | ✅ done on the copies 2026-12-04 (design D-028, P-027…P-031), **accepted by the owner 2026-12-04 ("Accept B7", D-029)**, committed `c892fe0` (legacy fix P-031) + `cbc0132` (B7) + `7aec28f` (legacy fix F7), **pushed 2026-12-04 (D-030)**; no DB change; idempotent checkout through `sync_log.client_id` (P-027) | 153 passed / 2 skipped at acceptance; parity 56/56 steps + 13/13 tables (PHP 8.2 = 8.4); concurrency (4 checkouts with one key → 1 sale; 4 cancels → 1 reversal); 200,000 decimal vectors = legacy PHP 8.2; legacy 92/92, 31/31, 15/15, 41 + C5; `B7_SALES_REPORT.md` |
 | B8 Tables | **built and tested on the copies 2026-12-07 (design approved D-031, P-032…P-036); **accepted by the owner 2026-12-07 (D-032)**, committed `d3393b6` (legacy fixes T1–T7) + `2791393` (B8), **pushed 2026-12-07 (D-033)**: 19 endpoints, settle idempotency (P-033), legacy fixes T1–T7 in both apps (P-035); no DB change | 164 passed / 3 skipped; parity 127/127 steps + 17/17 tables (PHP 8.2 = 8.4); concurrency (open, serve, settle, merge) 3 runs; legacy 92/92, 31/31, 15/15, 20/20, 41 + C5; `B8_TABLES_REPORT.md` |
-| B9 Reports & dashboard | **design approved 2026-12-07 (D-035); legacy F1 fix (P-040) done and tested (`tests/legacy_reports_fixes_test.php` 25/25), not committed**: 4 endpoints (catalog, report, export, dashboard), exact decimals, role-filtered dashboard; findings F1–F9 (F1 voided lines in profit, F3 database time zone, F9 sort ties); revision 2 adds the separate legacy F1 task, CashLedger reuse, performance/export plan, time-zone deployment recommendation; no B9 code yet | `B9_REPORTS_DASHBOARD_DESIGN_REPORT.md` |
+| B9 Reports & dashboard | **Done, accepted (D-037) and pushed (D-038)**: `8e883c9` (legacy F1 `6141520`); 4 endpoints (catalog, report, export, dashboard), 15 reports, streamed CSV and temp-file XLSX, role-filtered dashboard, `CashLedger::summaries()`; parity 24 requests (JSON + CSV) + dashboard; benchmark within targets; Laravel 179 passed / 4 skipped | `B9_REPORTS_DASHBOARD_REPORT.md` |
 | B10 Offline sync API | not started | – |
 | B11 Admin & platform | not started | – |
 | B12 Backend acceptance | not started (owner approval) | – |
@@ -172,3 +174,4 @@ checklist and the reports below.
 | 2026-12-07 | B8 committed as two commits ("Yes, two commits": `d3393b6`, `2791393`) and pushed ("Push now", D-033) |
 | 2026-12-07 | B9 legacy inspection and design proposal (D-034); revision 2 after the owner review (renamed `B9_REPORTS_DASHBOARD_DESIGN_REPORT.md`); waiting for final approval |
 | 2026-12-07 | B9 design approved ("Approve as recommended", D-035, P-037…P-045); legacy F1 fix applied to 3 queries, regression test 25/25 (13 checks fail on the unfixed queries), legacy suites green; not committed |
+| 2026-12-07 | Legacy F1 committed ("Yes, commit F1": `6141520`); B9 built (D-036), accepted ("Accept B9", D-037), committed ("Commit B9": `8e883c9`) and pushed ("Push now", D-038) |
