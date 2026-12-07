@@ -79,18 +79,33 @@ function close_empty_table_session(int $sessionId, int $userId, $conn): void
             throw new RuntimeException('This table session is not open.');
         }
         $served = count_served_items($sessionId, $conn);
-        $sale = find_open_sale_of_session($sessionId, $conn);
-        if ($served > 0 || !empty($sale['data'])) {
+        $sale = find_open_sale_of_session_locked($sessionId, $conn);
+        $emptySale = null;
+        if (!empty($sale['data'])) {
+            // P-035 T5: a bill whose every line was voided and that received no
+            // payment no longer blocks the table; it is cancelled, never deleted.
+            $candidate = $sale['data'][0];
+            if (count_active_sale_items_rows((int)$candidate['id'], $conn) === 0
+                && sum_payments((int)$candidate['id'], $conn) <= 0 && (float)$candidate['amount_paid'] <= 0) {
+                $emptySale = $candidate;
+            }
+        }
+        if ($served > 0 || (!empty($sale['data']) && !$emptySale)) {
             throw new RuntimeException('This table already has served items or a bill. Settle the bill (or void the items) instead of closing it.');
         }
 
         $sessionRow = $session['data'][0];
         $table = find_table_code((int)$sessionRow['table_id'], $conn);
-        close_table_session($sessionId, $userId, 'Closed with nothing served', $conn);
+        if ($emptySale) {
+            mark_sale_merged((int)$emptySale['id'], $userId, 'Closed with every line voided', $conn);
+        }
+        close_table_session($sessionId, $userId, $emptySale ? 'Closed with every line voided' : 'Closed with nothing served', $conn);
+        close_session_orders($sessionId, $conn);   // P-035 T6: never leave a draft round on a closed tab
         set_table_status((int)$sessionRow['table_id'], 'available', $conn);
 
         audit_log($conn, $userId, 'table_session_close', 'table_session', $sessionId,
-            'Table ' . ($table['data'][0]['code'] ?? '#' . $sessionRow['table_id']) . ' closed empty.');
+            'Table ' . ($table['data'][0]['code'] ?? '#' . $sessionRow['table_id']) . ' closed empty.'
+            . ($emptySale ? ' Bill ' . $emptySale['receipt_no'] . ' cancelled (every line voided).' : ''));
         db_commit($conn);
     } catch (Throwable $e) {
         db_rollback($conn);
@@ -324,6 +339,15 @@ function void_served_item(int $sessionId, int $saleItemId, string $reason, int $
             throw new RuntimeException('This line is not an active served item.');
         }
 
+        // P-035 T4: never let the bill fall below what it has already received.
+        $subtotalAfter = round(sum_active_sale_items((int)$sale['id'], $conn) - (float)$line['subtotal'], 2);
+        $totalAfter = round($subtotalAfter - (float)$sale['discount'], 2);
+        $paidSoFar = round((float)$sale['amount_paid'], 2);
+        if ($paidSoFar > $totalAfter + 0.009) {
+            throw new RuntimeException('Voiding this line would make the bill total (' . number_format($totalAfter, 0)
+                . ' RWF) lower than what was already paid (' . number_format($paidSoFar, 0) . ' RWF).');
+        }
+
         void_sale_item($saleItemId, $conn);
         void_order_item((int)$line['order_item_id'], $conn);
 
@@ -371,7 +395,7 @@ function settle_table_session(
     int $sessionId,
     array $payments,
     int $customerId,
-    float $discount,
+    ?float $discount,     // null = keep the stored discount (a non-manager settlement, P-035 T3)
     bool $creditOverride,
     int $userId,
     bool $isManager,
@@ -397,7 +421,11 @@ function settle_table_session(
         $subtotal = (float)$sale['subtotal'];
 
         // ---- discount (manager authorises it; audited) ----
-        $discount = round($discount, 2);
+        $discountGiven = $discount !== null;
+        $discount = $discountGiven ? round($discount, 2) : round((float)$sale['discount'], 2);
+        if ($discount < 0) {
+            throw new RuntimeException('Discount cannot be negative.');   // P-035 T1 (as POS)
+        }
         if ($discount > $subtotal + 0.009) {
             throw new RuntimeException('Discount cannot be more than the subtotal.');
         }
@@ -429,6 +457,12 @@ function settle_table_session(
             $paidNow += $amount;
         }
         $paidNow = round($paidNow, 2);
+        // P-035 T2: no overpayment (as POS); change is given in cash, not recorded.
+        $paidTotal = round($alreadyPaid + $paidNow, 2);
+        if ($paidTotal > $total + 0.009) {
+            throw new RuntimeException('Payments (' . number_format($paidTotal, 0) . ' RWF) are more than the total ('
+                . number_format($total, 0) . ' RWF).');
+        }
 
         // ---- credit for the remaining balance (only when a customer is chosen) ----
         $balanceAfterPayments = round($total - $alreadyPaid - $paidNow, 2);
@@ -503,7 +537,8 @@ function settle_table_session(
         }
 
         $newPaid = round($alreadyPaid + $paidNow, 2);
-        update_sale_settlement((int)$sale['id'], $subtotal, $discount, $total, $newPaid, $credit, $discount > 0 ? $userId : $sale['discount_by'], $conn);
+        update_sale_settlement((int)$sale['id'], $subtotal, $discount, $total, $newPaid, $credit,
+            $discountGiven && $discount > 0 ? $userId : $sale['discount_by'], $conn);
 
         if ($credit > 0) {
             insert_customer_debt((int)$customer['id'], (int)$sale['id'], $credit, $conn);
@@ -513,7 +548,7 @@ function settle_table_session(
                     $sale['receipt_no'] . ' for ' . $customer['full_name'] . ' (table ' . $session['table_code'] . ')');
             }
         }
-        if ($discount > 0) {
+        if ($discountGiven && $discount > 0) {
             audit_log($conn, $userId, 'discount', 'sale', (int)$sale['id'],
                 $sale['receipt_no'] . ': ' . number_format($discount, 0) . ' RWF off ' . number_format($subtotal, 0)
                 . ' (table ' . $session['table_code'] . ')');
@@ -649,6 +684,7 @@ function merge_table_sessions(int $sourceSessionId, int $targetSessionId, string
         $sourceSale = find_open_sale_of_session_locked((int)$source['id'], $conn);
         $targetSale = find_open_sale_of_session_locked((int)$target['id'], $conn);
         $keptReceipt = null;
+        $carriedOver = '';
 
         if (!empty($sourceSale['data']) && empty($targetSale['data'])) {
             // The whole bill simply moves to the target session.
@@ -662,12 +698,19 @@ function merge_table_sessions(int $sourceSessionId, int $targetSessionId, string
 
             $subtotal = sum_active_sale_items((int)$targetSale['data'][0]['id'], $conn);
             $paid = sum_payments((int)$targetSale['data'][0]['id'], $conn);
-            update_sale_totals((int)$targetSale['data'][0]['id'], $subtotal, $subtotal - (float)$targetSale['data'][0]['discount'], $conn);
+            // P-035 T7: both bills keep their discount (the source one is added).
+            $sourceDiscount = round((float)$sourceSale['data'][0]['discount'], 2);
+            $mergedDiscount = round((float)$targetSale['data'][0]['discount'] + $sourceDiscount, 2);
+            $discountBy = $targetSale['data'][0]['discount_by'] ?? $sourceSale['data'][0]['discount_by'];
+            update_sale_totals((int)$targetSale['data'][0]['id'], $subtotal, $subtotal - $mergedDiscount, $conn);
             executeQuery(
-                'UPDATE sales SET amount_paid = ? WHERE id = ? AND organization_id = ?',
-                [round($paid, 2), (int)$targetSale['data'][0]['id'], current_organization_id()],
+                'UPDATE sales SET amount_paid = ?, discount = ?, discount_by = ? WHERE id = ? AND organization_id = ?',
+                [round($paid, 2), $mergedDiscount, $discountBy, (int)$targetSale['data'][0]['id'], current_organization_id()],
                 $conn
             );
+            if ($sourceDiscount > 0) {
+                $carriedOver = ' (discount of ' . number_format($sourceDiscount, 0) . ' RWF carried over)';
+            }
             mark_sale_merged((int)$sourceSale['data'][0]['id'], $userId,
                 'Merged into receipt ' . $targetSale['data'][0]['receipt_no'] . ': ' . $reason, $conn);
             $keptReceipt = $targetSale['data'][0]['receipt_no'];
@@ -679,7 +722,7 @@ function merge_table_sessions(int $sourceSessionId, int $targetSessionId, string
 
         audit_log($conn, $userId, 'table_merge', 'table_session', (int)$target['id'],
             'Session #' . $source['id'] . ' (table ' . $source['table_code'] . ') merged into session #'
-            . $target['id'] . ' (table ' . $target['table_code'] . '): ' . $reason);
+            . $target['id'] . ' (table ' . $target['table_code'] . '): ' . $reason . $carriedOver);
         db_commit($conn);
         return ['target_session' => (int)$target['id'], 'receipt' => $keptReceipt];
     } catch (Throwable $e) {

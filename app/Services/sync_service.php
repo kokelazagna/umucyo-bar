@@ -276,7 +276,7 @@ function sync_run_action(string $type, array $p, int $userId, string $role, $con
                 (int)($p['session_id'] ?? 0),
                 $payments,
                 0,                                              // walk-in only while offline
-                $isManager ? round((float)($p['discount'] ?? 0), 2) : 0.0,
+                $isManager ? round((float)($p['discount'] ?? 0), 2) : null,   // P-035 T3
                 false,
                 $userId, $isManager, $conn
             );

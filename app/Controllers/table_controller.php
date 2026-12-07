@@ -311,7 +311,7 @@ function table_settle($conn): void
             $sessionId,
             $payments,
             $customerId,
-            $isManager ? (float)$discount : 0.0,
+            $isManager ? (float)$discount : null,   // P-035 T3: a non-manager keeps the stored discount
             $isManager && !empty($_POST['override_limit']),
             (int)current_user_id(),
             $isManager,

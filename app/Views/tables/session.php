@@ -253,7 +253,7 @@ $hasServed = $sale && (float)$sale['subtotal'] > 0;
           <input type="text" name="customer_other" hidden maxlength="120" placeholder="Type the new customer name...">
           <?php if ($isManager): ?>
             <label>Discount at settlement (RWF, manager)</label>
-            <input type="number" name="discount" min="0" step="1" value="0">
+            <input type="number" name="discount" min="0" step="1" value="<?= rtrim(rtrim(number_format((float)($tab['sale']['discount'] ?? 0), 2, '.', ''), '0'), '.') ?>"><?php /* P-035 T3: start from the stored discount */ ?>
             <label class="check"><input type="checkbox" name="override_limit" value="1"> Authorize over the credit limit</label>
           <?php endif; ?>
           <p><button type="submit" class="btn btn-primary">Record payment</button></p>
