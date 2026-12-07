@@ -60,9 +60,15 @@ withdrawals, expenses, debt payments + statement, supplier payments. **B7 (commi
 `c892fe0`, F7 `7aec28f`; B2–B7 pushed 2026-12-04)** adds sales: idempotent POS checkout (`client_id` in `sync_log`, P-027), history, receipt,
 cancel. **B8 (committed `2791393`, legacy fixes T1–T7 `d3393b6`; accepted D-032; pushed 2026-12-07, D-033)** adds areas, tables and table tabs
 (open, draft rounds, serve, settle with a required `client_id` (P-033), close, void, transfer, merge) plus the
-legacy tab fixes T1–T7 (P-035). No other business endpoints exist yet (B9+). Never assume more exists. See
+legacy tab fixes T1–T7 (P-035). **B9 (`8e883c9`, legacy fix F1 `6141520`; pushed, D-038)** adds 15 reports, CSV/XLSX
+exports and the dashboard. **B10 (`e2c4420`, legacy fixes Y1–Y3 `df6821f`)** adds offline `sync/data` and `sync/push` with
+the legacy contract. **B11 (`25892c7`, legacy fixes K1–K3 `a068d3c`, which close C5)** adds users, the audit viewer, the
+organization name, the per-organization export and the SUPER_ADMIN organization API. B10 and B11 are not pushed.
+**B12 (backend acceptance)** documents the 100 `/api/v1` routes in `docs/api/openapi.json`. No frontend exists yet. Never
+assume more exists. See
 `docs/reports/B2_B12_EXECUTION_MAP.md`, `B4_MASTER_DATA_REPORT.md`, `B5_INVENTORY_PURCHASING_REPORT.md`,
-`B6_MONEY_REPORT.md`, `B7_SALES_REPORT.md`, `B8_TABLES_REPORT.md`.
+`B6_MONEY_REPORT.md`, `B7_SALES_REPORT.md`, `B8_TABLES_REPORT.md`, `B9_REPORTS_DASHBOARD_REPORT.md`,
+`B10_OFFLINE_SYNC_REPORT.md`, `B11_ADMIN_PLATFORM_REPORT.md`, `B12_BACKEND_ACCEPTANCE_REPORT.md`, `BACKEND_OPEN_ITEMS.md`.
 
 ## 3. Approved target architecture
 

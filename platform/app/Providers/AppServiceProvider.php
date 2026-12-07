@@ -139,6 +139,10 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('api', fn (Request $request) => Limit::perMinute(60)
             ->by($request->user()?->getAuthIdentifier() ?: $request->ip()));
 
+        // B12 P-061 (S9): offline queues sync one item per request plus a snapshot refresh.
+        RateLimiter::for('sync', fn (Request $request) => Limit::perMinute(300)
+            ->by('sync:'.($request->user()?->getAuthIdentifier() ?: $request->ip())));
+
         // P-017: stricter limit for the SUPER_ADMIN operations (B11), per admin, else per IP.
         RateLimiter::for('platform', fn (Request $request) => Limit::perMinute(30)
             ->by('platform:'.(Auth::guard('platform')->id() ?: $request->ip())));

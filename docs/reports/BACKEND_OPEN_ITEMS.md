@@ -1,0 +1,57 @@
+# Backend open items (B12)
+
+**Date:** 2026-12-07 · **Branch:** `phase-4-b1-laravel-foundation` · Decision P-063 (D-048).
+
+Every item the B1–B12 backend work left open on purpose. None of them blocks the acceptance of the
+backend, but each needs the approval or phase named in its row. Labels: **[V]** verified on
+2026-12-07, **[R]** read from the cited document.
+
+## 1. Database and data (need a schema change or a data change, a backup and owner approval)
+
+| # | Item | Found in | Why it waits | Needs |
+|---|---|---|---|---|
+| O1 | **Migration 004:** the global UNIQUE keys on category names, supplier codes, `uq_area_name` and `uq_table_code` make one organization's name or code refuse another's. Laravel answers the same "already exists" message as legacy | B4 report §findings 2, B5, B8 T8, P-036 [R] | Schema change on the real DB, shared with the legacy app | Design, backup, owner approval |
+| O2 | The PUR/SUP/EXP (and customer, product) code sequences are global, not per organization | P-022 [R] | Goes with O1 | Same as O1 |
+| O3 | **Strict SQL mode review:** the connection keeps the server `sql_mode` (non-strict). Bad enum values become `''` in legacy | D-014, P-010, P-014 [R] | Legacy behaviour depends on it | Review, then owner approval |
+| O4 | **Test data:** about 154 areas, 162 tables and 152 tabs of test residue, and organization 2 (`te2`) to classify | P-008, D-011 [R] | Deletion needs a classification and its own approval | Classification report, backup, approval |
+| O5 | Organization settings beyond the name (currency, time zone, address, logo) | B11 U5, P-057 [R] | `organizations` has no such columns | Schema change, product decision |
+
+## 2. Business rules (need a business decision)
+
+| # | Item | Found in | Needs |
+|---|---|---|---|
+| O6 | Cancelling a purchase does not reverse its supplier payments (known gap, kept as legacy) | P-022 [R] | Owner decision on the rule, then both apps |
+| O7 | T9 and T12 kept as legacy in the table tabs | P-036, B8 report [R] | Owner decision if they should change |
+
+## 3. Offline client and frontend phase (F0–F8)
+
+| # | Item | Found in | Needs |
+|---|---|---|---|
+| O8 | **S8:** `offline.js` blocks offline tab payments and offline expenses (their forms carry `data-online-only` fields). The server accepts both | B10 report §5 [R] | Frontend phase |
+| O9 | **S10:** the client treats a 429 answer as "no clear answer" and marks the item rejected after three. The server now has its own sync limit (300/min, P-061), but the client should keep the item pending and wait for `Retry-After` | B12 proposal §3 [R], `offline.js:495-530` | Frontend phase |
+| O10 | `tests/browser/offline.spec.js` still points to `/bssbms3modn`; `tests/other_feature_test.php` is stale (S3) | `CLAUDE.md` §14 [R] | Frontend phase, test clean-up |
+| O11 | The Laravel API has no screens; every feature still runs in the legacy app | D-019 [R] | F0–F8, then a cutover approval per module (P-004/P-005) |
+
+## 4. Repository clean-up (needs approval to remove tracked files)
+
+| # | Item | Found in | Needs |
+|---|---|---|---|
+| O12 | `tests/_test_head*.php` (5 tracked S0 leftovers): `_test_head3.php` is the only error `scripts/lint.php` reports | System audit [R], B12 run [V] | Approval to delete tracked files |
+| O13 | `count_active_owners()` in the protected `app/Models/user_model.php` is no longer called (K3) | B11 A2 [R] | Approved clean-up of a protected file |
+| O14 | `tests/reference/legacy_report_fingerprint.json` differs from `HEAD` in line endings only; kept out of every commit on purpose | Standing rule [V] | Owner decision |
+
+## 5. Product features postponed
+
+| # | Item | Found in | Needs |
+|---|---|---|---|
+| O15 | Invitations (new table and outgoing mail) | P-055 [R] | Design, schema change, approval |
+| O16 | Restore or import of an organization export | P-007, P-053 [R] | Its own design and approval |
+| O17 | Organization slug change (renaming keeps the old slug in export file names) | B11 A3 [R] | Platform operation, if wanted |
+
+## 6. Deployment and cutover
+
+| # | Item | Found in | Needs |
+|---|---|---|---|
+| O18 | Web routing between legacy and Laravel (`platform/` is web-denied today) | P-004 [R] | Cutover approval per module |
+| O19 | Production server, HTTPS, backups and the deployment runbook | P-003, `CLAUDE.md` §15 [R] | Owner approval; run by the owner |
+| O20 | Push of the B10 and B11 commits (`df6821f`, `e2c4420`, `a068d3c`, `25892c7`) | Git [V] | Owner request |

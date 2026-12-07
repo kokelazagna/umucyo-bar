@@ -194,8 +194,11 @@ Route::middleware(['auth:sanctum', 'tenant'])->group(function () {
     Route::get('/reports/{slug}', [ReportController::class, 'show'])->where('slug', '[a-z_]+')->name('reports.show');
     Route::get('/reports/{slug}/export', [ReportController::class, 'export'])->where('slug', '[a-z_]+')->name('reports.export');
     // B10 offline sync (P-046): the legacy contract; roles per snapshot block and per item (P-048, P-049).
-    Route::get('/sync/data', [SyncController::class, 'data'])->name('sync.data');
-    Route::post('/sync/push', [SyncController::class, 'push'])->name('sync.push');
+    // B12 P-061 (S9): the offline client sends one item per request, so sync has its own limit.
+    Route::middleware('throttle:sync')->withoutMiddleware('throttle:api')->group(function () {
+        Route::get('/sync/data', [SyncController::class, 'data'])->name('sync.data');
+        Route::post('/sync/push', [SyncController::class, 'push'])->name('sync.push');
+    });
     Route::get('/dashboard', DashboardController::class)->middleware('can:dashboard.view')->name('dashboard');
 
     // B11 administration (P-052, P-053): owner only, as legacy user/* and backup/*.
