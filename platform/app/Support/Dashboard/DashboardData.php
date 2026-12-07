@@ -1,0 +1,138 @@
+<?php
+
+namespace App\Support\Dashboard;
+
+use App\Reports\Values;
+use App\Services\Money;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * The dashboard figures (legacy dashboard_controller.php, dashboard_service.php,
+ * dashboard_model.php, category_model.php get_category_product_counts,
+ * cash_service.php get_open_cash_session). "Today" is the database date
+ * (CURDATE(), session +02:00), the clock that stamps every sale. Each block is
+ * built only when the caller's role may see it (B9 V5): the controller decides.
+ * Every query is limited to $organizationId (from the TenantContext).
+ */
+final class DashboardData
+{
+    public function __construct(private readonly int $organizationId) {}
+
+    /** @return array{products: int, units: int} legacy get_stock_totals (count and units, every role) */
+    public function stock(): array
+    {
+        $row = DB::table('products')->where('organization_id', $this->organizationId)
+            ->selectRaw('COUNT(*) AS products, COALESCE(SUM(quantity_in_stock), 0) AS units')->first();
+
+        return ['products' => (int) $row->products, 'units' => Values::int($row->units)];
+    }
+
+    /** Legacy get_stock_totals value: Σ quantity × average cost (manager, stock manager). */
+    public function stockValue(): string
+    {
+        return Values::money(DB::table('products')->where('organization_id', $this->organizationId)
+            ->value(DB::raw('COALESCE(SUM(quantity_in_stock * avg_cost), 0)')));
+    }
+
+    /** @return array<string, int|string> legacy get_today_figures (manager); cost of goods = active lines only (F1, P-040) */
+    public function today(): array
+    {
+        $org = $this->organizationId;
+        $sales = Values::num(DB::table('sales')->where('status', 'completed')->whereRaw('DATE(sale_date) = CURDATE()')
+            ->where('organization_id', $org)->value(DB::raw('COALESCE(SUM(total_amount), 0)')));
+        $count = DB::table('sales')->where('status', 'completed')->whereRaw('DATE(sale_date) = CURDATE()')->where('organization_id', $org)->count();
+        $cogs = Values::num(DB::table('sale_items as i')->join('sales as s', 's.id', '=', 'i.sale_id')
+            ->where('s.status', 'completed')->where('i.line_status', 'active')->whereRaw('DATE(s.sale_date) = CURDATE()')
+            ->where('s.organization_id', $org)->value(DB::raw('COALESCE(SUM(i.cost_total), 0)')));
+        $expenses = Values::num(DB::table('expenses')->whereRaw('expense_date = CURDATE()')->where('organization_id', $org)
+            ->value(DB::raw('COALESCE(SUM(amount), 0)')));
+        $purchases = Values::num(DB::table('purchases')->where('status', '<>', 'cancelled')->whereRaw('purchase_date = CURDATE()')
+            ->where('organization_id', $org)->value(DB::raw('COALESCE(SUM(total_cost), 0)')));
+        $cashSales = Values::num(DB::table('payments as p')->join('sales as s', 's.id', '=', 'p.sale_id')
+            ->where('s.status', 'completed')->where('p.method', 'cash')->whereRaw('DATE(p.paid_at) = CURDATE()')
+            ->where('s.organization_id', $org)->value(DB::raw('COALESCE(SUM(p.amount), 0)')));
+        $cashDebts = Values::num(DB::table('debt_payments')->where('method', 'cash')->whereRaw('DATE(paid_at) = CURDATE()')
+            ->where('organization_id', $org)->value(DB::raw('COALESCE(SUM(amount), 0)')));
+        $debts = Values::num(DB::table('customers')->where('organization_id', $org)->value(DB::raw('COALESCE(SUM(current_debt), 0)')));
+        $gross = Money::sub($sales, $cogs);
+
+        return [
+            'sales' => Values::money($sales),
+            'sales_n' => $count,
+            'purchases' => Values::money($purchases),
+            'cash' => Values::money(Money::add($cashSales, $cashDebts)),
+            'expenses' => Values::money($expenses),
+            'gross' => Values::money($gross),
+            'net' => Values::money(Money::sub($gross, $expenses)),
+            'debts' => Values::money($debts),
+        ];
+    }
+
+    /** @return list<array{label: string, date: string, value: string, pct: int}> legacy get_sales_last_days (manager), oldest first */
+    public function chart(int $days = 7): array
+    {
+        $today = Carbon::parse((string) DB::scalar('SELECT CURDATE()'));
+        $from = $today->copy()->subDays($days - 1)->format('Y-m-d');
+        $byDay = DB::table('sales')->selectRaw('DATE(sale_date) AS d, SUM(total_amount) AS t')
+            ->where('status', 'completed')->whereRaw('DATE(sale_date) >= ?', [$from])->whereRaw('DATE(sale_date) <= ?', [$today->format('Y-m-d')])
+            ->where('organization_id', $this->organizationId)->groupBy('d')->pluck('t', 'd')->all();
+        $chart = [];
+        $max = '0';
+        for ($i = $days - 1; $i >= 0; $i--) {
+            $date = $today->copy()->subDays($i);
+            $value = Values::money($byDay[$date->format('Y-m-d')] ?? '0');
+            $chart[] = ['label' => $date->format('D'), 'date' => $date->format('Y-m-d'), 'value' => $value, 'pct' => 0];
+            $max = Money::max($max, $value);
+        }
+        foreach ($chart as $i => $bar) {
+            $chart[$i]['pct'] = Money::cmp($max, '0') > 0
+                ? max(3, (int) Money::round(Money::div(Money::mul($bar['value'], '100'), $max), 0)) : 0;
+        }
+
+        return $chart;
+    }
+
+    /** @return list<array<string, mixed>> legacy get_recent_sales (manager, cashier) */
+    public function recentSales(int $limit = 6): array
+    {
+        return DB::table('sales as s')->leftJoin('customers as c', 'c.id', '=', 's.customer_id')
+            ->select(['s.id', 's.receipt_no', 's.sale_date', 's.total_amount', 's.credit_amount', 's.status', DB::raw("COALESCE(c.full_name, 'Walk-in') AS customer")])
+            ->where('s.organization_id', $this->organizationId)->orderByDesc('s.id')->limit($limit)->get()
+            ->map(fn ($s) => ['id' => (int) $s->id, 'receipt_no' => (string) $s->receipt_no, 'sale_date' => (string) $s->sale_date,
+                'total_amount' => Values::money($s->total_amount), 'credit_amount' => Values::money($s->credit_amount),
+                'status' => (string) $s->status, 'customer' => (string) $s->customer])->all();
+    }
+
+    /** @return array{count: int, items: list<array<string, mixed>>} legacy get_low_stock_products + count (every role); ties by id (V8) */
+    public function lowStock(int $limit = 6): array
+    {
+        $base = DB::table('products')->where('status', 'active')->whereColumn('quantity_in_stock', '<=', 'min_stock')
+            ->where('organization_id', $this->organizationId);
+        $items = (clone $base)->select(['name', 'quantity_in_stock as qty', 'min_stock', 'base_unit'])
+            ->orderByRaw('(min_stock - quantity_in_stock) DESC')->orderBy('name')->orderBy('id')->limit($limit)->get()
+            ->map(fn ($p) => ['name' => (string) $p->name, 'qty' => Values::int($p->qty), 'min_stock' => Values::int($p->min_stock),
+                'base_unit' => (string) $p->base_unit])->all();
+
+        return ['count' => (clone $base)->count(), 'items' => $items];
+    }
+
+    /** @return list<array{name: string, total: int}> legacy get_category_product_counts (every role); ties by id (V8) */
+    public function categories(int $limit = 6): array
+    {
+        return DB::table('categories as c')
+            ->leftJoin('products as p', fn ($j) => $j->on('p.category_id', '=', 'c.id')->on('p.organization_id', '=', 'c.organization_id'))
+            ->selectRaw('c.name AS name, COUNT(p.id) AS total')->where('c.organization_id', $this->organizationId)
+            ->groupBy('c.id', 'c.name')->orderByDesc('total')->orderBy('c.name')->orderBy('c.id')->limit($limit)->get()
+            ->map(fn ($c) => ['name' => (string) $c->name, 'total' => (int) $c->total])->all();
+    }
+
+    /** @return array{id: int, opened_at: string}|null legacy get_open_cash_session (every role) */
+    public function openCashSession(): ?array
+    {
+        $s = DB::table('cash_sessions')->where('status', 'open')->where('organization_id', $this->organizationId)
+            ->orderByDesc('id')->first(['id', 'opened_at']);
+
+        return $s ? ['id' => (int) $s->id, 'opened_at' => (string) $s->opened_at] : null;
+    }
+}

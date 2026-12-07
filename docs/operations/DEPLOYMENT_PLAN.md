@@ -91,3 +91,38 @@ via logrotate; MariaDB slow-query log at 1 s.
 `.env` on the server only (mode 640, owner deploy user). A dedicated DB user with
 privileges on `bar_management_db` only. `APP_KEY` generated on the server. Never
 committed.
+
+## 7. Time zone (B9 P-043, 2026-12-07)
+
+Source: `docs/reports/B9_REPORTS_DASHBOARD_DESIGN_REPORT.md` §7. **Documentation only:** nothing
+here is applied in development or B9. The owner applies it at deployment, under the
+deployment approval.
+
+**Why [V]:** the legacy app never sets the database session time zone, so `NOW()`,
+`CURDATE()` and the `DATETIME` defaults follow the MariaDB server zone. Laravel sets
+`+02:00` on every connection. Kigali is UTC+2 all year (no daylight saving), so a fixed
+`+02:00` is exact. On a server left in UTC, legacy would write `sales.sale_date` and the
+other `DATETIME` columns two hours early while Laravel writes Kigali time, and daily reports
+would split days at 02:00.
+
+**Settings [P]**
+1. MariaDB `[mysqld]`: `default_time_zone = '+02:00'` (covers the legacy app without a code
+   change).
+2. Server OS time zone `Africa/Kigali` (cron, logs and backup file names).
+3. Laravel keeps `DB_TIMEZONE=+02:00` and `APP_TIMEZONE=Africa/Kigali` (the defaults).
+4. Fallback only if the server setting cannot be controlled: `SET time_zone = '+02:00'`
+   right after the legacy connection opens (`app/config/connection.php`). This is a legacy
+   code change and needs its own approval.
+
+**Database move:** `mysqldump` keeps `TIMESTAMP` values correct (`--tz-utc`). `DATETIME`
+values are copied as Kigali wall time and stay correct only with setting 1.
+
+**Pre-deployment checklist item:** setting 1 is in the server configuration before the
+database is restored.
+
+**Verification after deployment**
+- `SELECT @@global.time_zone, @@session.time_zone, NOW(), UTC_TIMESTAMP();` shows `+02:00`
+  and NOW = UTC + 2 hours.
+- Legacy `date('c')` and Laravel `now()` show the same hour.
+- On a copy: one test sale through each app; both `sale_date` values show the same hour.
+- The daily sales report around midnight puts each sale on the right day.

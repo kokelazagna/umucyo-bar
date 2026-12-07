@@ -64,13 +64,53 @@ class CashLedger
 
     public function summary(CashSession $session): CashSummary
     {
-        $byType = array_fill_keys([...self::IN, ...self::OUT], '0.00');
         $rows = DB::table('cash_transactions')
             ->where('organization_id', $session->organization_id)
             ->where('cash_session_id', $session->id)
             ->groupBy('txn_type')
             ->selectRaw('txn_type, SUM(amount) AS total')
             ->get();
+
+        return $this->build($session, $rows);
+    }
+
+    /**
+     * summary() for many sessions with ONE grouped query per organization
+     * (B9 cash reconciliation report, P-037). Each result is built by the same
+     * code as summary(), so the figures are identical.
+     *
+     * @param  iterable<CashSession>  $sessions
+     * @return array<int, CashSummary> session id => summary
+     */
+    public function summaries(iterable $sessions): array
+    {
+        $byOrganization = [];
+        foreach ($sessions as $session) {
+            $byOrganization[(int) $session->organization_id][(int) $session->id] = $session;
+        }
+        $result = [];
+        foreach ($byOrganization as $organizationId => $list) {
+            $grouped = [];
+            foreach (DB::table('cash_transactions')
+                ->where('organization_id', $organizationId)
+                ->whereIn('cash_session_id', array_keys($list))
+                ->groupBy('cash_session_id', 'txn_type')
+                ->selectRaw('cash_session_id, txn_type, SUM(amount) AS total')
+                ->get() as $row) {
+                $grouped[(int) $row->cash_session_id][] = $row;
+            }
+            foreach ($list as $id => $session) {
+                $result[$id] = $this->build($session, $grouped[$id] ?? []);
+            }
+        }
+
+        return $result;
+    }
+
+    /** @param  iterable<object{txn_type: string, total: mixed}>  $rows  per-type totals of one session */
+    private function build(CashSession $session, iterable $rows): CashSummary
+    {
+        $byType = array_fill_keys([...self::IN, ...self::OUT], '0.00');
         foreach ($rows as $row) {
             $byType[$row->txn_type] = Money::round((string) $row->total, 2);
         }

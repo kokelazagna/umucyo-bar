@@ -1,0 +1,4645 @@
+{
+    "about": "Legacy reference for B9 reports and dashboard parity (tests/legacy_reports_dashboard_reference.php). Compared by platform/tests/Feature/Reports/ReportsDashboardParityTest.php.",
+    "generated": "2026-12-07T14:18:02+02:00",
+    "php": "8.2.12",
+    "fixture_sha1": "d0044a662c0f0053ee4b9e1851d9777d208bb43d",
+    "reports": [
+        {
+            "request": [
+                "daily_sales",
+                "2026-10-01",
+                "2026-11-30"
+            ],
+            "from": "2026-10-01",
+            "to": "T-7",
+            "period": "2026-10-01 to T-7",
+            "total_rows": 9,
+            "report": {
+                "title": "Daily sales report",
+                "columns": [
+                    [
+                        "receipt",
+                        "Receipt",
+                        "text"
+                    ],
+                    [
+                        "time",
+                        "Time",
+                        "text"
+                    ],
+                    [
+                        "customer",
+                        "Customer",
+                        "text"
+                    ],
+                    [
+                        "cashier",
+                        "Sold by",
+                        "text"
+                    ],
+                    [
+                        "subtotal",
+                        "Subtotal",
+                        "money"
+                    ],
+                    [
+                        "discount",
+                        "Discount",
+                        "money"
+                    ],
+                    [
+                        "total",
+                        "Total",
+                        "money"
+                    ],
+                    [
+                        "paid",
+                        "Paid now",
+                        "money"
+                    ],
+                    [
+                        "credit",
+                        "On credit",
+                        "money"
+                    ]
+                ],
+                "rows": [
+                    {
+                        "receipt": "RCT{RUN}-1",
+                        "time": "2026-10-06 10:00:00",
+                        "customer": "Walk-in",
+                        "cashier": "Seller {RUN}",
+                        "subtotal": "4800.00",
+                        "discount": "0.00",
+                        "total": "4800.00",
+                        "paid": "4800.00",
+                        "credit": "0.00"
+                    },
+                    {
+                        "receipt": "RCT{RUN}-2",
+                        "time": "2026-10-06 12:00:00",
+                        "customer": "Walk-in",
+                        "cashier": "Seller {RUN}",
+                        "subtotal": "4800.00",
+                        "discount": "0.00",
+                        "total": "4800.00",
+                        "paid": "4800.00",
+                        "credit": "0.00"
+                    },
+                    {
+                        "receipt": "RCT{RUN}-3",
+                        "time": "2026-10-06 09:00:00",
+                        "customer": "Carol {RUN}",
+                        "cashier": "Seller {RUN}",
+                        "subtotal": "2500.00",
+                        "discount": "0.00",
+                        "total": "2500.00",
+                        "paid": "0.00",
+                        "credit": "2500.00"
+                    },
+                    {
+                        "receipt": "RCT{RUN}-4",
+                        "time": "2026-10-06 09:30:00",
+                        "customer": "Alice {RUN}",
+                        "cashier": "Seller {RUN}",
+                        "subtotal": "2000.00",
+                        "discount": "0.00",
+                        "total": "2000.00",
+                        "paid": "0.00",
+                        "credit": "2000.00"
+                    },
+                    {
+                        "receipt": "RCT{RUN}-5",
+                        "time": "2026-11-03 11:00:00",
+                        "customer": "Alice {RUN}",
+                        "cashier": "Seller {RUN}",
+                        "subtotal": "4600.00",
+                        "discount": "600.00",
+                        "total": "4000.00",
+                        "paid": "0.00",
+                        "credit": "4000.00"
+                    },
+                    {
+                        "receipt": "RCT{RUN}-6",
+                        "time": "2026-11-03 15:00:00",
+                        "customer": "Walk-in",
+                        "cashier": "Seller {RUN}",
+                        "subtotal": "3600.00",
+                        "discount": "0.00",
+                        "total": "3600.00",
+                        "paid": "3600.00",
+                        "credit": "0.00"
+                    },
+                    {
+                        "receipt": "RCT{RUN}-7",
+                        "time": "2026-11-04 10:00:00",
+                        "customer": "Bob {RUN}",
+                        "cashier": "Seller {RUN}",
+                        "subtotal": "6000.00",
+                        "discount": "0.00",
+                        "total": "6000.00",
+                        "paid": "0.00",
+                        "credit": "6000.00"
+                    },
+                    {
+                        "receipt": "RCT{RUN}-9",
+                        "time": "2026-11-10 20:00:00",
+                        "customer": "Walk-in",
+                        "cashier": "Seller {RUN}",
+                        "subtotal": "1000.00",
+                        "discount": "0.00",
+                        "total": "1000.00",
+                        "paid": "1000.00",
+                        "credit": "0.00"
+                    },
+                    {
+                        "receipt": "RCT{RUN}-10",
+                        "time": "2026-11-10 21:00:00",
+                        "customer": "Walk-in",
+                        "cashier": "Seller {RUN}",
+                        "subtotal": "1500.00",
+                        "discount": "0.00",
+                        "total": "1500.00",
+                        "paid": "1500.00",
+                        "credit": "0.00"
+                    }
+                ],
+                "totals": {
+                    "receipt": "TOTAL",
+                    "time": "",
+                    "customer": "",
+                    "cashier": "",
+                    "subtotal": "30800.00",
+                    "discount": "600.00",
+                    "total": "30200.00",
+                    "paid": "15700.00",
+                    "credit": "14500.00"
+                },
+                "summary": [
+                    [
+                        "Number of sales",
+                        9,
+                        "int"
+                    ],
+                    [
+                        "Sales revenue",
+                        "30200.00",
+                        "money"
+                    ],
+                    [
+                        "Collected in cash",
+                        "13200.00",
+                        "money"
+                    ],
+                    [
+                        "Collected by Mobile Money",
+                        "1000.00",
+                        "money"
+                    ],
+                    [
+                        "Collected by bank",
+                        "1500.00",
+                        "money"
+                    ],
+                    [
+                        "Sold on credit (not cash received)",
+                        "14500.00",
+                        "money"
+                    ]
+                ],
+                "notes": [
+                    "Cancelled sales are not included (1 cancelled in this period)."
+                ]
+            },
+            "csv": [
+                [
+                    "Daily sales report"
+                ],
+                "Umucyo Bar - 2026-10-01 to T-7 - generated by …",
+                [],
+                [
+                    "Number of sales",
+                    "9.00"
+                ],
+                [
+                    "Sales revenue",
+                    "30200.00"
+                ],
+                [
+                    "Collected in cash",
+                    "13200.00"
+                ],
+                [
+                    "Collected by Mobile Money",
+                    "1000.00"
+                ],
+                [
+                    "Collected by bank",
+                    "1500.00"
+                ],
+                [
+                    "Sold on credit (not cash received)",
+                    "14500.00"
+                ],
+                [],
+                [
+                    "Receipt",
+                    "Time",
+                    "Customer",
+                    "Sold by",
+                    "Subtotal",
+                    "Discount",
+                    "Total",
+                    "Paid now",
+                    "On credit"
+                ],
+                [
+                    "RCT{RUN}-1",
+                    "2026-10-06 10:00:00",
+                    "Walk-in",
+                    "Seller {RUN}",
+                    "4800.00",
+                    "0.00",
+                    "4800.00",
+                    "4800.00",
+                    "0.00"
+                ],
+                [
+                    "RCT{RUN}-2",
+                    "2026-10-06 12:00:00",
+                    "Walk-in",
+                    "Seller {RUN}",
+                    "4800.00",
+                    "0.00",
+                    "4800.00",
+                    "4800.00",
+                    "0.00"
+                ],
+                [
+                    "RCT{RUN}-3",
+                    "2026-10-06 09:00:00",
+                    "Carol {RUN}",
+                    "Seller {RUN}",
+                    "2500.00",
+                    "0.00",
+                    "2500.00",
+                    "0.00",
+                    "2500.00"
+                ],
+                [
+                    "RCT{RUN}-4",
+                    "2026-10-06 09:30:00",
+                    "Alice {RUN}",
+                    "Seller {RUN}",
+                    "2000.00",
+                    "0.00",
+                    "2000.00",
+                    "0.00",
+                    "2000.00"
+                ],
+                [
+                    "RCT{RUN}-5",
+                    "2026-11-03 11:00:00",
+                    "Alice {RUN}",
+                    "Seller {RUN}",
+                    "4600.00",
+                    "600.00",
+                    "4000.00",
+                    "0.00",
+                    "4000.00"
+                ],
+                [
+                    "RCT{RUN}-6",
+                    "2026-11-03 15:00:00",
+                    "Walk-in",
+                    "Seller {RUN}",
+                    "3600.00",
+                    "0.00",
+                    "3600.00",
+                    "3600.00",
+                    "0.00"
+                ],
+                [
+                    "RCT{RUN}-7",
+                    "2026-11-04 10:00:00",
+                    "Bob {RUN}",
+                    "Seller {RUN}",
+                    "6000.00",
+                    "0.00",
+                    "6000.00",
+                    "0.00",
+                    "6000.00"
+                ],
+                [
+                    "RCT{RUN}-9",
+                    "2026-11-10 20:00:00",
+                    "Walk-in",
+                    "Seller {RUN}",
+                    "1000.00",
+                    "0.00",
+                    "1000.00",
+                    "1000.00",
+                    "0.00"
+                ],
+                [
+                    "RCT{RUN}-10",
+                    "2026-11-10 21:00:00",
+                    "Walk-in",
+                    "Seller {RUN}",
+                    "1500.00",
+                    "0.00",
+                    "1500.00",
+                    "1500.00",
+                    "0.00"
+                ],
+                [
+                    "TOTAL",
+                    "",
+                    "",
+                    "",
+                    "30800.00",
+                    "600.00",
+                    "30200.00",
+                    "15700.00",
+                    "14500.00"
+                ],
+                [],
+                [
+                    "Cancelled sales are not included (1 cancelled in this period)."
+                ]
+            ]
+        },
+        {
+            "request": [
+                "weekly_sales",
+                "2026-10-01",
+                "2026-11-30"
+            ],
+            "from": "2026-10-01",
+            "to": "T-7",
+            "period": "2026-10-01 to T-7",
+            "total_rows": 3,
+            "report": {
+                "title": "Weekly sales report",
+                "columns": [
+                    [
+                        "period",
+                        "Week starting (Monday)",
+                        "text"
+                    ],
+                    [
+                        "sales",
+                        "Sales",
+                        "int"
+                    ],
+                    [
+                        "subtotal",
+                        "Subtotal",
+                        "money"
+                    ],
+                    [
+                        "discount",
+                        "Discounts",
+                        "money"
+                    ],
+                    [
+                        "revenue",
+                        "Revenue",
+                        "money"
+                    ],
+                    [
+                        "credit",
+                        "On credit",
+                        "money"
+                    ]
+                ],
+                "rows": [
+                    {
+                        "period": "2026-10-05",
+                        "sales": 4,
+                        "subtotal": "14100.00",
+                        "discount": "0.00",
+                        "revenue": "14100.00",
+                        "credit": "4500.00"
+                    },
+                    {
+                        "period": "2026-11-02",
+                        "sales": 3,
+                        "subtotal": "14200.00",
+                        "discount": "600.00",
+                        "revenue": "13600.00",
+                        "credit": "10000.00"
+                    },
+                    {
+                        "period": "2026-11-09",
+                        "sales": 2,
+                        "subtotal": "2500.00",
+                        "discount": "0.00",
+                        "revenue": "2500.00",
+                        "credit": "0.00"
+                    }
+                ],
+                "totals": {
+                    "period": "TOTAL",
+                    "sales": 9,
+                    "subtotal": "30800.00",
+                    "discount": "600.00",
+                    "revenue": "30200.00",
+                    "credit": "14500.00"
+                },
+                "summary": [
+                    [
+                        "Sales revenue",
+                        "30200.00",
+                        "money"
+                    ],
+                    [
+                        "Number of sales",
+                        9,
+                        "int"
+                    ]
+                ],
+                "notes": [
+                    "Cancelled sales are not included."
+                ]
+            },
+            "csv": [
+                [
+                    "Weekly sales report"
+                ],
+                "Umucyo Bar - 2026-10-01 to T-7 - generated by …",
+                [],
+                [
+                    "Sales revenue",
+                    "30200.00"
+                ],
+                [
+                    "Number of sales",
+                    "9.00"
+                ],
+                [],
+                [
+                    "Week starting (Monday)",
+                    "Sales",
+                    "Subtotal",
+                    "Discounts",
+                    "Revenue",
+                    "On credit"
+                ],
+                [
+                    "2026-10-05",
+                    "4.00",
+                    "14100.00",
+                    "0.00",
+                    "14100.00",
+                    "4500.00"
+                ],
+                [
+                    "2026-11-02",
+                    "3.00",
+                    "14200.00",
+                    "600.00",
+                    "13600.00",
+                    "10000.00"
+                ],
+                [
+                    "2026-11-09",
+                    "2.00",
+                    "2500.00",
+                    "0.00",
+                    "2500.00",
+                    "0.00"
+                ],
+                [
+                    "TOTAL",
+                    "9.00",
+                    "30800.00",
+                    "600.00",
+                    "30200.00",
+                    "14500.00"
+                ],
+                [],
+                [
+                    "Cancelled sales are not included."
+                ]
+            ]
+        },
+        {
+            "request": [
+                "monthly_sales",
+                "2026-10-01",
+                "2026-11-30"
+            ],
+            "from": "2026-10-01",
+            "to": "T-7",
+            "period": "2026-10-01 to T-7",
+            "total_rows": 2,
+            "report": {
+                "title": "Monthly sales report",
+                "columns": [
+                    [
+                        "period",
+                        "Month",
+                        "text"
+                    ],
+                    [
+                        "sales",
+                        "Sales",
+                        "int"
+                    ],
+                    [
+                        "subtotal",
+                        "Subtotal",
+                        "money"
+                    ],
+                    [
+                        "discount",
+                        "Discounts",
+                        "money"
+                    ],
+                    [
+                        "revenue",
+                        "Revenue",
+                        "money"
+                    ],
+                    [
+                        "credit",
+                        "On credit",
+                        "money"
+                    ]
+                ],
+                "rows": [
+                    {
+                        "period": "2026-10",
+                        "sales": 4,
+                        "subtotal": "14100.00",
+                        "discount": "0.00",
+                        "revenue": "14100.00",
+                        "credit": "4500.00"
+                    },
+                    {
+                        "period": "2026-11",
+                        "sales": 5,
+                        "subtotal": "16700.00",
+                        "discount": "600.00",
+                        "revenue": "16100.00",
+                        "credit": "10000.00"
+                    }
+                ],
+                "totals": {
+                    "period": "TOTAL",
+                    "sales": 9,
+                    "subtotal": "30800.00",
+                    "discount": "600.00",
+                    "revenue": "30200.00",
+                    "credit": "14500.00"
+                },
+                "summary": [
+                    [
+                        "Sales revenue",
+                        "30200.00",
+                        "money"
+                    ],
+                    [
+                        "Number of sales",
+                        9,
+                        "int"
+                    ]
+                ],
+                "notes": [
+                    "Cancelled sales are not included."
+                ]
+            },
+            "csv": [
+                [
+                    "Monthly sales report"
+                ],
+                "Umucyo Bar - 2026-10-01 to T-7 - generated by …",
+                [],
+                [
+                    "Sales revenue",
+                    "30200.00"
+                ],
+                [
+                    "Number of sales",
+                    "9.00"
+                ],
+                [],
+                [
+                    "Month",
+                    "Sales",
+                    "Subtotal",
+                    "Discounts",
+                    "Revenue",
+                    "On credit"
+                ],
+                [
+                    "2026-10",
+                    "4.00",
+                    "14100.00",
+                    "0.00",
+                    "14100.00",
+                    "4500.00"
+                ],
+                [
+                    "2026-11",
+                    "5.00",
+                    "16700.00",
+                    "600.00",
+                    "16100.00",
+                    "10000.00"
+                ],
+                [
+                    "TOTAL",
+                    "9.00",
+                    "30800.00",
+                    "600.00",
+                    "30200.00",
+                    "14500.00"
+                ],
+                [],
+                [
+                    "Cancelled sales are not included."
+                ]
+            ]
+        },
+        {
+            "request": [
+                "product_sales",
+                "2026-10-01",
+                "2026-11-30"
+            ],
+            "from": "2026-10-01",
+            "to": "T-7",
+            "period": "2026-10-01 to T-7",
+            "total_rows": 4,
+            "report": {
+                "title": "Product sales report",
+                "columns": [
+                    [
+                        "code",
+                        "Code",
+                        "text"
+                    ],
+                    [
+                        "product",
+                        "Product",
+                        "text"
+                    ],
+                    [
+                        "qty",
+                        "Quantity sold (base units)",
+                        "int"
+                    ],
+                    [
+                        "revenue",
+                        "Revenue",
+                        "money"
+                    ],
+                    [
+                        "cost",
+                        "Cost of goods",
+                        "money"
+                    ],
+                    [
+                        "profit",
+                        "Gross profit",
+                        "money"
+                    ],
+                    [
+                        "margin",
+                        "Margin",
+                        "pct"
+                    ]
+                ],
+                "rows": [
+                    {
+                        "code": "PA{RUN}",
+                        "product": "Beer {RUN}",
+                        "qty": 14,
+                        "revenue": "16800.00",
+                        "cost": "11200.00",
+                        "profit": "5600.00",
+                        "margin": "33.3"
+                    },
+                    {
+                        "code": "PC{RUN}",
+                        "product": "Twin {RUN}",
+                        "qty": 5,
+                        "revenue": "7500.00",
+                        "cost": "5000.00",
+                        "profit": "2500.00",
+                        "margin": "33.3"
+                    },
+                    {
+                        "code": "PB{RUN}",
+                        "product": "Soda {RUN}",
+                        "qty": 10,
+                        "revenue": "5000.00",
+                        "cost": "3000.00",
+                        "profit": "2000.00",
+                        "margin": "40.0"
+                    },
+                    {
+                        "code": "PD{RUN}",
+                        "product": "Twin {RUN}",
+                        "qty": 1,
+                        "revenue": "1500.00",
+                        "cost": "1000.00",
+                        "profit": "500.00",
+                        "margin": "33.3"
+                    }
+                ],
+                "totals": {
+                    "code": "TOTAL",
+                    "product": "",
+                    "qty": "",
+                    "revenue": "30800.00",
+                    "cost": "20200.00",
+                    "profit": "10600.00",
+                    "margin": "34.4"
+                },
+                "summary": [
+                    [
+                        "Products sold",
+                        4,
+                        "int"
+                    ],
+                    [
+                        "Revenue",
+                        "30800.00",
+                        "money"
+                    ],
+                    [
+                        "Gross profit",
+                        "10600.00",
+                        "money"
+                    ]
+                ],
+                "notes": [
+                    "Revenue here is before sale-level discounts. Cost is the weighted average cost at the moment of each sale."
+                ]
+            },
+            "csv": [
+                [
+                    "Product sales report"
+                ],
+                "Umucyo Bar - 2026-10-01 to T-7 - generated by …",
+                [],
+                [
+                    "Products sold",
+                    "4.00"
+                ],
+                [
+                    "Revenue",
+                    "30800.00"
+                ],
+                [
+                    "Gross profit",
+                    "10600.00"
+                ],
+                [],
+                [
+                    "Code",
+                    "Product",
+                    "Quantity sold (base units)",
+                    "Revenue",
+                    "Cost of goods",
+                    "Gross profit",
+                    "Margin"
+                ],
+                [
+                    "PA{RUN}",
+                    "Beer {RUN}",
+                    "14.00",
+                    "16800.00",
+                    "11200.00",
+                    "5600.00",
+                    "33.30"
+                ],
+                [
+                    "PC{RUN}",
+                    "Twin {RUN}",
+                    "5.00",
+                    "7500.00",
+                    "5000.00",
+                    "2500.00",
+                    "33.30"
+                ],
+                [
+                    "PB{RUN}",
+                    "Soda {RUN}",
+                    "10.00",
+                    "5000.00",
+                    "3000.00",
+                    "2000.00",
+                    "40.00"
+                ],
+                [
+                    "PD{RUN}",
+                    "Twin {RUN}",
+                    "1.00",
+                    "1500.00",
+                    "1000.00",
+                    "500.00",
+                    "33.30"
+                ],
+                [
+                    "TOTAL",
+                    "",
+                    "",
+                    "30800.00",
+                    "20200.00",
+                    "10600.00",
+                    "34.40"
+                ],
+                [],
+                [
+                    "Revenue here is before sale-level discounts. Cost is the weighted average cost at the moment of each sale."
+                ]
+            ]
+        },
+        {
+            "request": [
+                "purchases",
+                "2026-10-01",
+                "2026-11-30"
+            ],
+            "from": "2026-10-01",
+            "to": "T-7",
+            "period": "2026-10-01 to T-7",
+            "total_rows": 3,
+            "report": {
+                "title": "Purchase report",
+                "columns": [
+                    [
+                        "ref",
+                        "Reference",
+                        "text"
+                    ],
+                    [
+                        "date",
+                        "Date",
+                        "date"
+                    ],
+                    [
+                        "supplier",
+                        "Supplier",
+                        "text"
+                    ],
+                    [
+                        "status",
+                        "Status",
+                        "text"
+                    ],
+                    [
+                        "total",
+                        "Total cost",
+                        "money"
+                    ],
+                    [
+                        "paid",
+                        "Paid",
+                        "money"
+                    ],
+                    [
+                        "balance",
+                        "Balance owed",
+                        "money"
+                    ]
+                ],
+                "rows": [
+                    {
+                        "ref": "PUR{RUN}-1",
+                        "date": "2026-10-06",
+                        "supplier": "Brew {RUN}",
+                        "status": "confirmed",
+                        "total": "24000.00",
+                        "paid": "10000.00",
+                        "balance": "14000.00"
+                    },
+                    {
+                        "ref": "PUR{RUN}-2",
+                        "date": "2026-11-03",
+                        "supplier": "Bake {RUN}",
+                        "status": "confirmed",
+                        "total": "14000.00",
+                        "paid": "0.00",
+                        "balance": "14000.00"
+                    },
+                    {
+                        "ref": "PUR{RUN}-3",
+                        "date": "2026-11-04",
+                        "supplier": "Brew {RUN}",
+                        "status": "pending",
+                        "total": "5000.00",
+                        "paid": "0.00",
+                        "balance": "0.00"
+                    }
+                ],
+                "totals": {
+                    "ref": "TOTAL",
+                    "date": "",
+                    "supplier": "",
+                    "status": "",
+                    "total": "43000.00",
+                    "paid": "10000.00",
+                    "balance": "28000.00"
+                },
+                "summary": [
+                    [
+                        "Purchases",
+                        3,
+                        "int"
+                    ],
+                    [
+                        "Total cost",
+                        "43000.00",
+                        "money"
+                    ],
+                    [
+                        "Still owed to suppliers",
+                        "28000.00",
+                        "money"
+                    ]
+                ],
+                "notes": [
+                    "Cancelled purchases are not included. Only confirmed purchases have added stock."
+                ]
+            },
+            "csv": [
+                [
+                    "Purchase report"
+                ],
+                "Umucyo Bar - 2026-10-01 to T-7 - generated by …",
+                [],
+                [
+                    "Purchases",
+                    "3.00"
+                ],
+                [
+                    "Total cost",
+                    "43000.00"
+                ],
+                [
+                    "Still owed to suppliers",
+                    "28000.00"
+                ],
+                [],
+                [
+                    "Reference",
+                    "Date",
+                    "Supplier",
+                    "Status",
+                    "Total cost",
+                    "Paid",
+                    "Balance owed"
+                ],
+                [
+                    "PUR{RUN}-1",
+                    "2026-10-06",
+                    "Brew {RUN}",
+                    "confirmed",
+                    "24000.00",
+                    "10000.00",
+                    "14000.00"
+                ],
+                [
+                    "PUR{RUN}-2",
+                    "2026-11-03",
+                    "Bake {RUN}",
+                    "confirmed",
+                    "14000.00",
+                    "0.00",
+                    "14000.00"
+                ],
+                [
+                    "PUR{RUN}-3",
+                    "2026-11-04",
+                    "Brew {RUN}",
+                    "pending",
+                    "5000.00",
+                    "0.00",
+                    "0.00"
+                ],
+                [
+                    "TOTAL",
+                    "",
+                    "",
+                    "",
+                    "43000.00",
+                    "10000.00",
+                    "28000.00"
+                ],
+                [],
+                [
+                    "Cancelled purchases are not included. Only confirmed purchases have added stock."
+                ]
+            ]
+        },
+        {
+            "request": [
+                "stock_balance",
+                "2026-10-01",
+                "2026-11-30"
+            ],
+            "from": "2026-10-01",
+            "to": "T-7",
+            "period": "as of T+0",
+            "total_rows": 5,
+            "report": {
+                "title": "Stock balance report",
+                "columns": [
+                    [
+                        "code",
+                        "Code",
+                        "text"
+                    ],
+                    [
+                        "product",
+                        "Product",
+                        "text"
+                    ],
+                    [
+                        "category",
+                        "Category",
+                        "text"
+                    ],
+                    [
+                        "unit",
+                        "Unit",
+                        "text"
+                    ],
+                    [
+                        "qty",
+                        "In stock",
+                        "int"
+                    ],
+                    [
+                        "avg_cost",
+                        "Avg cost",
+                        "money"
+                    ],
+                    [
+                        "value",
+                        "Stock value (cost)",
+                        "money"
+                    ],
+                    [
+                        "price",
+                        "Selling price",
+                        "money"
+                    ],
+                    [
+                        "retail",
+                        "Value at selling price",
+                        "money"
+                    ],
+                    [
+                        "status",
+                        "Status",
+                        "text"
+                    ]
+                ],
+                "rows": [
+                    {
+                        "code": "PA{RUN}",
+                        "product": "Beer {RUN}",
+                        "category": "Drinks {RUN}",
+                        "unit": "bottle",
+                        "qty": 30,
+                        "avg_cost": "800.00",
+                        "value": "24000.00",
+                        "price": "1200.00",
+                        "retail": "36000.00",
+                        "status": "active"
+                    },
+                    {
+                        "code": "PE{RUN}",
+                        "product": "Chips {RUN}",
+                        "category": "Food {RUN}",
+                        "unit": "bottle",
+                        "qty": 0,
+                        "avg_cost": "250.56",
+                        "value": "0.00",
+                        "price": "600.00",
+                        "retail": "0.00",
+                        "status": "inactive"
+                    },
+                    {
+                        "code": "PB{RUN}",
+                        "product": "Soda {RUN}",
+                        "category": "Drinks {RUN}",
+                        "unit": "bottle",
+                        "qty": 5,
+                        "avg_cost": "300.00",
+                        "value": "1500.00",
+                        "price": "500.00",
+                        "retail": "2500.00",
+                        "status": "active"
+                    },
+                    {
+                        "code": "PC{RUN}",
+                        "product": "Twin {RUN}",
+                        "category": "Drinks {RUN}",
+                        "unit": "bottle",
+                        "qty": 2,
+                        "avg_cost": "1000.00",
+                        "value": "2000.00",
+                        "price": "1500.00",
+                        "retail": "3000.00",
+                        "status": "active"
+                    },
+                    {
+                        "code": "PD{RUN}",
+                        "product": "Twin {RUN}",
+                        "category": "Drinks {RUN}",
+                        "unit": "bottle",
+                        "qty": 2,
+                        "avg_cost": "1000.00",
+                        "value": "2000.00",
+                        "price": "1500.00",
+                        "retail": "3000.00",
+                        "status": "active"
+                    }
+                ],
+                "totals": {
+                    "code": "TOTAL",
+                    "product": "",
+                    "category": "",
+                    "unit": "",
+                    "qty": "",
+                    "avg_cost": "",
+                    "value": "29500.00",
+                    "price": "",
+                    "retail": "44500.00",
+                    "status": ""
+                },
+                "summary": [
+                    [
+                        "Products",
+                        5,
+                        "int"
+                    ],
+                    [
+                        "Stock value at cost",
+                        "29500.00",
+                        "money"
+                    ],
+                    [
+                        "Value at selling price",
+                        "44500.00",
+                        "money"
+                    ],
+                    [
+                        "Potential gross profit",
+                        "15000.00",
+                        "money"
+                    ]
+                ],
+                "notes": [
+                    "Stock is counted in the base unit (bottle or can). Value uses the weighted average cost."
+                ]
+            },
+            "csv": [
+                [
+                    "Stock balance report"
+                ],
+                "Umucyo Bar - as of T+0 - generated by …",
+                [],
+                [
+                    "Products",
+                    "5.00"
+                ],
+                [
+                    "Stock value at cost",
+                    "29500.00"
+                ],
+                [
+                    "Value at selling price",
+                    "44500.00"
+                ],
+                [
+                    "Potential gross profit",
+                    "15000.00"
+                ],
+                [],
+                [
+                    "Code",
+                    "Product",
+                    "Category",
+                    "Unit",
+                    "In stock",
+                    "Avg cost",
+                    "Stock value (cost)",
+                    "Selling price",
+                    "Value at selling price",
+                    "Status"
+                ],
+                [
+                    "PA{RUN}",
+                    "Beer {RUN}",
+                    "Drinks {RUN}",
+                    "bottle",
+                    "30.00",
+                    "800.00",
+                    "24000.00",
+                    "1200.00",
+                    "36000.00",
+                    "active"
+                ],
+                [
+                    "PE{RUN}",
+                    "Chips {RUN}",
+                    "Food {RUN}",
+                    "bottle",
+                    "0.00",
+                    "250.56",
+                    "0.00",
+                    "600.00",
+                    "0.00",
+                    "inactive"
+                ],
+                [
+                    "PB{RUN}",
+                    "Soda {RUN}",
+                    "Drinks {RUN}",
+                    "bottle",
+                    "5.00",
+                    "300.00",
+                    "1500.00",
+                    "500.00",
+                    "2500.00",
+                    "active"
+                ],
+                [
+                    "PC{RUN}",
+                    "Twin {RUN}",
+                    "Drinks {RUN}",
+                    "bottle",
+                    "2.00",
+                    "1000.00",
+                    "2000.00",
+                    "1500.00",
+                    "3000.00",
+                    "active"
+                ],
+                [
+                    "PD{RUN}",
+                    "Twin {RUN}",
+                    "Drinks {RUN}",
+                    "bottle",
+                    "2.00",
+                    "1000.00",
+                    "2000.00",
+                    "1500.00",
+                    "3000.00",
+                    "active"
+                ],
+                [
+                    "TOTAL",
+                    "",
+                    "",
+                    "",
+                    "",
+                    "",
+                    "29500.00",
+                    "",
+                    "44500.00",
+                    ""
+                ],
+                [],
+                [
+                    "Stock is counted in the base unit (bottle or can). Value uses the weighted average cost."
+                ]
+            ]
+        },
+        {
+            "request": [
+                "low_stock",
+                "2026-10-01",
+                "2026-11-30"
+            ],
+            "from": "2026-10-01",
+            "to": "T-7",
+            "period": "as of T+0",
+            "total_rows": 3,
+            "report": {
+                "title": "Low-stock report",
+                "columns": [
+                    [
+                        "code",
+                        "Code",
+                        "text"
+                    ],
+                    [
+                        "product",
+                        "Product",
+                        "text"
+                    ],
+                    [
+                        "category",
+                        "Category",
+                        "text"
+                    ],
+                    [
+                        "unit",
+                        "Unit",
+                        "text"
+                    ],
+                    [
+                        "qty",
+                        "In stock",
+                        "int"
+                    ],
+                    [
+                        "min_stock",
+                        "Minimum level",
+                        "int"
+                    ],
+                    [
+                        "shortfall",
+                        "Short by",
+                        "int"
+                    ]
+                ],
+                "rows": [
+                    {
+                        "code": "PB{RUN}",
+                        "product": "Soda {RUN}",
+                        "category": "Drinks {RUN}",
+                        "unit": "bottle",
+                        "qty": 5,
+                        "min_stock": 10,
+                        "shortfall": 5
+                    },
+                    {
+                        "code": "PC{RUN}",
+                        "product": "Twin {RUN}",
+                        "category": "Drinks {RUN}",
+                        "unit": "bottle",
+                        "qty": 2,
+                        "min_stock": 4,
+                        "shortfall": 2
+                    },
+                    {
+                        "code": "PD{RUN}",
+                        "product": "Twin {RUN}",
+                        "category": "Drinks {RUN}",
+                        "unit": "bottle",
+                        "qty": 2,
+                        "min_stock": 4,
+                        "shortfall": 2
+                    }
+                ],
+                "totals": null,
+                "summary": [
+                    [
+                        "Products to reorder",
+                        3,
+                        "int"
+                    ]
+                ],
+                "notes": [
+                    "Active products at or below their minimum stock level."
+                ]
+            },
+            "csv": [
+                [
+                    "Low-stock report"
+                ],
+                "Umucyo Bar - as of T+0 - generated by …",
+                [],
+                [
+                    "Products to reorder",
+                    "3.00"
+                ],
+                [],
+                [
+                    "Code",
+                    "Product",
+                    "Category",
+                    "Unit",
+                    "In stock",
+                    "Minimum level",
+                    "Short by"
+                ],
+                [
+                    "PB{RUN}",
+                    "Soda {RUN}",
+                    "Drinks {RUN}",
+                    "bottle",
+                    "5.00",
+                    "10.00",
+                    "5.00"
+                ],
+                [
+                    "PC{RUN}",
+                    "Twin {RUN}",
+                    "Drinks {RUN}",
+                    "bottle",
+                    "2.00",
+                    "4.00",
+                    "2.00"
+                ],
+                [
+                    "PD{RUN}",
+                    "Twin {RUN}",
+                    "Drinks {RUN}",
+                    "bottle",
+                    "2.00",
+                    "4.00",
+                    "2.00"
+                ],
+                [],
+                [
+                    "Active products at or below their minimum stock level."
+                ]
+            ]
+        },
+        {
+            "request": [
+                "expired",
+                "2026-10-01",
+                "2026-11-30"
+            ],
+            "from": "2026-10-01",
+            "to": "T-7",
+            "period": "as of T+0",
+            "total_rows": 3,
+            "report": {
+                "title": "Expired-product report",
+                "columns": [
+                    [
+                        "code",
+                        "Code",
+                        "text"
+                    ],
+                    [
+                        "product",
+                        "Product",
+                        "text"
+                    ],
+                    [
+                        "expiry",
+                        "Expiry date",
+                        "date"
+                    ],
+                    [
+                        "state",
+                        "State",
+                        "text"
+                    ],
+                    [
+                        "qty",
+                        "In stock",
+                        "int"
+                    ],
+                    [
+                        "unit",
+                        "Unit",
+                        "text"
+                    ],
+                    [
+                        "value",
+                        "Value at cost",
+                        "money"
+                    ]
+                ],
+                "rows": [
+                    {
+                        "code": "PC{RUN}",
+                        "product": "Twin {RUN}",
+                        "expiry": "T-5",
+                        "state": "EXPIRED 5 day(s) ago",
+                        "qty": 2,
+                        "unit": "bottle",
+                        "value": "2000.00"
+                    },
+                    {
+                        "code": "PD{RUN}",
+                        "product": "Twin {RUN}",
+                        "expiry": "T+0",
+                        "state": "Expires today",
+                        "qty": 2,
+                        "unit": "bottle",
+                        "value": "2000.00"
+                    },
+                    {
+                        "code": "PB{RUN}",
+                        "product": "Soda {RUN}",
+                        "expiry": "T+10",
+                        "state": "Expires in 10 day(s)",
+                        "qty": 5,
+                        "unit": "bottle",
+                        "value": "1500.00"
+                    }
+                ],
+                "totals": {
+                    "code": "TOTAL",
+                    "product": "",
+                    "expiry": "",
+                    "state": "",
+                    "qty": "",
+                    "unit": "",
+                    "value": "5500.00"
+                },
+                "summary": [
+                    [
+                        "Products listed",
+                        3,
+                        "int"
+                    ],
+                    [
+                        "Stock value at risk",
+                        "5500.00",
+                        "money"
+                    ]
+                ],
+                "notes": [
+                    "Lists products with stock that expired or expire within 30 days. Record expired stock with a Stock Adjustment."
+                ]
+            },
+            "csv": [
+                [
+                    "Expired-product report"
+                ],
+                "Umucyo Bar - as of T+0 - generated by …",
+                [],
+                [
+                    "Products listed",
+                    "3.00"
+                ],
+                [
+                    "Stock value at risk",
+                    "5500.00"
+                ],
+                [],
+                [
+                    "Code",
+                    "Product",
+                    "Expiry date",
+                    "State",
+                    "In stock",
+                    "Unit",
+                    "Value at cost"
+                ],
+                [
+                    "PC{RUN}",
+                    "Twin {RUN}",
+                    "T-5",
+                    "EXPIRED 5 day(s) ago",
+                    "2.00",
+                    "bottle",
+                    "2000.00"
+                ],
+                [
+                    "PD{RUN}",
+                    "Twin {RUN}",
+                    "T+0",
+                    "Expires today",
+                    "2.00",
+                    "bottle",
+                    "2000.00"
+                ],
+                [
+                    "PB{RUN}",
+                    "Soda {RUN}",
+                    "T+10",
+                    "Expires in 10 day(s)",
+                    "5.00",
+                    "bottle",
+                    "1500.00"
+                ],
+                [
+                    "TOTAL",
+                    "",
+                    "",
+                    "",
+                    "",
+                    "",
+                    "5500.00"
+                ],
+                [],
+                [
+                    "Lists products with stock that expired or expire within 30 days. Record expired stock with a Stock Adjustment."
+                ]
+            ]
+        },
+        {
+            "request": [
+                "damaged",
+                "2026-10-01",
+                "2026-11-30"
+            ],
+            "from": "2026-10-01",
+            "to": "T-7",
+            "period": "2026-10-01 to T-7",
+            "total_rows": 3,
+            "report": {
+                "title": "Damaged-stock report",
+                "columns": [
+                    [
+                        "date",
+                        "Date",
+                        "text"
+                    ],
+                    [
+                        "code",
+                        "Code",
+                        "text"
+                    ],
+                    [
+                        "product",
+                        "Product",
+                        "text"
+                    ],
+                    [
+                        "type",
+                        "Type",
+                        "text"
+                    ],
+                    [
+                        "qty",
+                        "Quantity",
+                        "int"
+                    ],
+                    [
+                        "value",
+                        "Loss at cost",
+                        "money"
+                    ],
+                    [
+                        "reason",
+                        "Reason",
+                        "text"
+                    ],
+                    [
+                        "user",
+                        "Responsible user",
+                        "text"
+                    ]
+                ],
+                "rows": [
+                    {
+                        "date": "2026-11-03 18:00:00",
+                        "code": "PA{RUN}",
+                        "product": "Beer {RUN}",
+                        "type": "damaged",
+                        "qty": 2,
+                        "value": "1600.00",
+                        "reason": "Broken crate",
+                        "user": "Keeper {RUN}"
+                    },
+                    {
+                        "date": "2026-11-04 18:00:00",
+                        "code": "PC{RUN}",
+                        "product": "Twin {RUN}",
+                        "type": "expired",
+                        "qty": 1,
+                        "value": "1000.00",
+                        "reason": "Out of date",
+                        "user": "Keeper {RUN}"
+                    },
+                    {
+                        "date": "2026-11-10 18:00:00",
+                        "code": "PB{RUN}",
+                        "product": "Soda {RUN}",
+                        "type": "missing",
+                        "qty": 3,
+                        "value": "0.00",
+                        "reason": "Count",
+                        "user": "Keeper {RUN}"
+                    }
+                ],
+                "totals": {
+                    "date": "TOTAL",
+                    "code": "",
+                    "product": "",
+                    "type": "",
+                    "qty": 6,
+                    "value": "2600.00",
+                    "reason": "",
+                    "user": ""
+                },
+                "summary": [
+                    [
+                        "Adjustments",
+                        3,
+                        "int"
+                    ],
+                    [
+                        "Total loss at cost",
+                        "2600.00",
+                        "money"
+                    ]
+                ],
+                "notes": [
+                    "Damaged, expired and missing stock written off in the period."
+                ]
+            },
+            "csv": [
+                [
+                    "Damaged-stock report"
+                ],
+                "Umucyo Bar - 2026-10-01 to T-7 - generated by …",
+                [],
+                [
+                    "Adjustments",
+                    "3.00"
+                ],
+                [
+                    "Total loss at cost",
+                    "2600.00"
+                ],
+                [],
+                [
+                    "Date",
+                    "Code",
+                    "Product",
+                    "Type",
+                    "Quantity",
+                    "Loss at cost",
+                    "Reason",
+                    "Responsible user"
+                ],
+                [
+                    "2026-11-03 18:00:00",
+                    "PA{RUN}",
+                    "Beer {RUN}",
+                    "damaged",
+                    "2.00",
+                    "1600.00",
+                    "Broken crate",
+                    "Keeper {RUN}"
+                ],
+                [
+                    "2026-11-04 18:00:00",
+                    "PC{RUN}",
+                    "Twin {RUN}",
+                    "expired",
+                    "1.00",
+                    "1000.00",
+                    "Out of date",
+                    "Keeper {RUN}"
+                ],
+                [
+                    "2026-11-10 18:00:00",
+                    "PB{RUN}",
+                    "Soda {RUN}",
+                    "missing",
+                    "3.00",
+                    "0.00",
+                    "Count",
+                    "Keeper {RUN}"
+                ],
+                [
+                    "TOTAL",
+                    "",
+                    "",
+                    "",
+                    "6.00",
+                    "2600.00",
+                    "",
+                    ""
+                ],
+                [],
+                [
+                    "Damaged, expired and missing stock written off in the period."
+                ]
+            ]
+        },
+        {
+            "request": [
+                "supplier_balance",
+                "2026-10-01",
+                "2026-11-30"
+            ],
+            "from": "2026-10-01",
+            "to": "T-7",
+            "period": "as of T+0",
+            "total_rows": 2,
+            "report": {
+                "title": "Supplier balance report",
+                "columns": [
+                    [
+                        "code",
+                        "Code",
+                        "text"
+                    ],
+                    [
+                        "supplier",
+                        "Supplier",
+                        "text"
+                    ],
+                    [
+                        "phone",
+                        "Phone",
+                        "text"
+                    ],
+                    [
+                        "purchases",
+                        "Purchases",
+                        "int"
+                    ],
+                    [
+                        "total",
+                        "Total purchased",
+                        "money"
+                    ],
+                    [
+                        "paid",
+                        "Paid",
+                        "money"
+                    ],
+                    [
+                        "balance",
+                        "Outstanding balance",
+                        "money"
+                    ]
+                ],
+                "rows": [
+                    {
+                        "code": "S1{RUN}",
+                        "supplier": "Brew {RUN}",
+                        "phone": "0784",
+                        "purchases": 2,
+                        "total": "29000.00",
+                        "paid": "10000.00",
+                        "balance": "14000.00"
+                    },
+                    {
+                        "code": "S2{RUN}",
+                        "supplier": "Bake {RUN}",
+                        "phone": "0784",
+                        "purchases": 1,
+                        "total": "14000.00",
+                        "paid": "0.00",
+                        "balance": "14000.00"
+                    }
+                ],
+                "totals": {
+                    "code": "TOTAL",
+                    "supplier": "",
+                    "phone": "",
+                    "purchases": 3,
+                    "total": "43000.00",
+                    "paid": "10000.00",
+                    "balance": "28000.00"
+                },
+                "summary": [
+                    [
+                        "Suppliers owed",
+                        2,
+                        "int"
+                    ],
+                    [
+                        "Total outstanding",
+                        "28000.00",
+                        "money"
+                    ]
+                ],
+                "notes": [
+                    "Outstanding balance = total purchase cost minus amount paid (cancelled purchases excluded)."
+                ]
+            },
+            "csv": [
+                [
+                    "Supplier balance report"
+                ],
+                "Umucyo Bar - as of T+0 - generated by …",
+                [],
+                [
+                    "Suppliers owed",
+                    "2.00"
+                ],
+                [
+                    "Total outstanding",
+                    "28000.00"
+                ],
+                [],
+                [
+                    "Code",
+                    "Supplier",
+                    "Phone",
+                    "Purchases",
+                    "Total purchased",
+                    "Paid",
+                    "Outstanding balance"
+                ],
+                [
+                    "S1{RUN}",
+                    "Brew {RUN}",
+                    "784.00",
+                    "2.00",
+                    "29000.00",
+                    "10000.00",
+                    "14000.00"
+                ],
+                [
+                    "S2{RUN}",
+                    "Bake {RUN}",
+                    "784.00",
+                    "1.00",
+                    "14000.00",
+                    "0.00",
+                    "14000.00"
+                ],
+                [
+                    "TOTAL",
+                    "",
+                    "",
+                    "3.00",
+                    "43000.00",
+                    "10000.00",
+                    "28000.00"
+                ],
+                [],
+                [
+                    "Outstanding balance = total purchase cost minus amount paid (cancelled purchases excluded)."
+                ]
+            ]
+        },
+        {
+            "request": [
+                "customer_debt",
+                "2026-10-01",
+                "2026-11-30"
+            ],
+            "from": "2026-10-01",
+            "to": "T-7",
+            "period": "as of T+0",
+            "total_rows": 3,
+            "report": {
+                "title": "Customer debt report",
+                "columns": [
+                    [
+                        "code",
+                        "Code",
+                        "text"
+                    ],
+                    [
+                        "customer",
+                        "Customer",
+                        "text"
+                    ],
+                    [
+                        "phone",
+                        "Phone",
+                        "text"
+                    ],
+                    [
+                        "credit_limit",
+                        "Credit limit",
+                        "money"
+                    ],
+                    [
+                        "debt",
+                        "Debt",
+                        "money"
+                    ],
+                    [
+                        "oldest",
+                        "Oldest unpaid debt",
+                        "text"
+                    ],
+                    [
+                        "flag",
+                        "Warning",
+                        "text"
+                    ],
+                    [
+                        "status",
+                        "Status",
+                        "text"
+                    ]
+                ],
+                "rows": [
+                    {
+                        "code": "C1{RUN}",
+                        "customer": "Alice {RUN}",
+                        "phone": "",
+                        "credit_limit": "10000.00",
+                        "debt": "4000.00",
+                        "oldest": "2026-11-03 11:00:00",
+                        "flag": "",
+                        "status": "active"
+                    },
+                    {
+                        "code": "C2{RUN}",
+                        "customer": "Bob {RUN}",
+                        "phone": "",
+                        "credit_limit": "0.00",
+                        "debt": "4000.00",
+                        "oldest": "2026-11-04 10:00:00",
+                        "flag": "",
+                        "status": "active"
+                    },
+                    {
+                        "code": "C3{RUN}",
+                        "customer": "Carol {RUN}",
+                        "phone": "",
+                        "credit_limit": "1000.00",
+                        "debt": "2500.00",
+                        "oldest": "2026-10-06 09:00:00",
+                        "flag": "OVER LIMIT",
+                        "status": "inactive"
+                    }
+                ],
+                "totals": {
+                    "code": "TOTAL",
+                    "customer": "",
+                    "phone": "",
+                    "credit_limit": "",
+                    "debt": "10500.00",
+                    "oldest": "",
+                    "flag": "",
+                    "status": ""
+                },
+                "summary": [
+                    [
+                        "Customers with debt",
+                        3,
+                        "int"
+                    ],
+                    [
+                        "Total outstanding debt",
+                        "10500.00",
+                        "money"
+                    ]
+                ],
+                "notes": [
+                    "Credit sales are tracked separately from cash received."
+                ]
+            },
+            "csv": [
+                [
+                    "Customer debt report"
+                ],
+                "Umucyo Bar - as of T+0 - generated by …",
+                [],
+                [
+                    "Customers with debt",
+                    "3.00"
+                ],
+                [
+                    "Total outstanding debt",
+                    "10500.00"
+                ],
+                [],
+                [
+                    "Code",
+                    "Customer",
+                    "Phone",
+                    "Credit limit",
+                    "Debt",
+                    "Oldest unpaid debt",
+                    "Warning",
+                    "Status"
+                ],
+                [
+                    "C1{RUN}",
+                    "Alice {RUN}",
+                    "",
+                    "10000.00",
+                    "4000.00",
+                    "2026-11-03 11:00:00",
+                    "",
+                    "active"
+                ],
+                [
+                    "C2{RUN}",
+                    "Bob {RUN}",
+                    "",
+                    "0.00",
+                    "4000.00",
+                    "2026-11-04 10:00:00",
+                    "",
+                    "active"
+                ],
+                [
+                    "C3{RUN}",
+                    "Carol {RUN}",
+                    "",
+                    "1000.00",
+                    "2500.00",
+                    "2026-10-06 09:00:00",
+                    "OVER LIMIT",
+                    "inactive"
+                ],
+                [
+                    "TOTAL",
+                    "",
+                    "",
+                    "",
+                    "10500.00",
+                    "",
+                    "",
+                    ""
+                ],
+                [],
+                [
+                    "Credit sales are tracked separately from cash received."
+                ]
+            ]
+        },
+        {
+            "request": [
+                "daily_expense",
+                "2026-10-01",
+                "2026-11-30"
+            ],
+            "from": "2026-10-01",
+            "to": "T-7",
+            "period": "2026-10-01 to T-7",
+            "total_rows": 3,
+            "report": {
+                "title": "Daily expense report",
+                "columns": [
+                    [
+                        "code",
+                        "ID",
+                        "text"
+                    ],
+                    [
+                        "date",
+                        "Date",
+                        "date"
+                    ],
+                    [
+                        "category",
+                        "Category",
+                        "text"
+                    ],
+                    [
+                        "description",
+                        "Description",
+                        "text"
+                    ],
+                    [
+                        "method",
+                        "Method",
+                        "text"
+                    ],
+                    [
+                        "user",
+                        "Recorded by",
+                        "text"
+                    ],
+                    [
+                        "amount",
+                        "Amount",
+                        "money"
+                    ]
+                ],
+                "rows": [
+                    {
+                        "code": "EXP{RUN}-1",
+                        "date": "2026-10-06",
+                        "category": "Rent {RUN}",
+                        "description": "Expense 1",
+                        "method": "cash",
+                        "user": "Keeper {RUN}",
+                        "amount": "1500.00"
+                    },
+                    {
+                        "code": "EXP{RUN}-2",
+                        "date": "2026-11-03",
+                        "category": "Power {RUN}",
+                        "description": "Expense 2",
+                        "method": "mobile money",
+                        "user": "Keeper {RUN}",
+                        "amount": "800.00"
+                    },
+                    {
+                        "code": "EXP{RUN}-3",
+                        "date": "2026-11-10",
+                        "category": "Rent {RUN}",
+                        "description": "Expense 3",
+                        "method": "bank",
+                        "user": "Keeper {RUN}",
+                        "amount": "2000.00"
+                    }
+                ],
+                "totals": {
+                    "code": "TOTAL",
+                    "date": "",
+                    "category": "",
+                    "description": "",
+                    "method": "",
+                    "user": "",
+                    "amount": "4300.00"
+                },
+                "summary": [
+                    [
+                        "Total expenses",
+                        "4300.00",
+                        "money"
+                    ],
+                    [
+                        "Rent {RUN}",
+                        "3500.00",
+                        "money"
+                    ],
+                    [
+                        "Power {RUN}",
+                        "800.00",
+                        "money"
+                    ]
+                ],
+                "notes": [
+                    "Owner withdrawals are not business expenses and are not listed here."
+                ]
+            },
+            "csv": [
+                [
+                    "Daily expense report"
+                ],
+                "Umucyo Bar - 2026-10-01 to T-7 - generated by …",
+                [],
+                [
+                    "Total expenses",
+                    "4300.00"
+                ],
+                [
+                    "Rent {RUN}",
+                    "3500.00"
+                ],
+                [
+                    "Power {RUN}",
+                    "800.00"
+                ],
+                [],
+                [
+                    "ID",
+                    "Date",
+                    "Category",
+                    "Description",
+                    "Method",
+                    "Recorded by",
+                    "Amount"
+                ],
+                [
+                    "EXP{RUN}-1",
+                    "2026-10-06",
+                    "Rent {RUN}",
+                    "Expense 1",
+                    "cash",
+                    "Keeper {RUN}",
+                    "1500.00"
+                ],
+                [
+                    "EXP{RUN}-2",
+                    "2026-11-03",
+                    "Power {RUN}",
+                    "Expense 2",
+                    "mobile money",
+                    "Keeper {RUN}",
+                    "800.00"
+                ],
+                [
+                    "EXP{RUN}-3",
+                    "2026-11-10",
+                    "Rent {RUN}",
+                    "Expense 3",
+                    "bank",
+                    "Keeper {RUN}",
+                    "2000.00"
+                ],
+                [
+                    "TOTAL",
+                    "",
+                    "",
+                    "",
+                    "",
+                    "",
+                    "4300.00"
+                ],
+                [],
+                [
+                    "Owner withdrawals are not business expenses and are not listed here."
+                ]
+            ]
+        },
+        {
+            "request": [
+                "gross_profit",
+                "2026-10-01",
+                "2026-11-30"
+            ],
+            "from": "2026-10-01",
+            "to": "T-7",
+            "period": "2026-10-01 to T-7",
+            "total_rows": 4,
+            "report": {
+                "title": "Gross profit report",
+                "columns": [
+                    [
+                        "date",
+                        "Date",
+                        "date"
+                    ],
+                    [
+                        "sales",
+                        "Sales",
+                        "int"
+                    ],
+                    [
+                        "revenue",
+                        "Revenue (after discounts)",
+                        "money"
+                    ],
+                    [
+                        "cogs",
+                        "Cost of goods sold",
+                        "money"
+                    ],
+                    [
+                        "gp",
+                        "Gross profit",
+                        "money"
+                    ],
+                    [
+                        "margin",
+                        "Margin",
+                        "pct"
+                    ]
+                ],
+                "rows": [
+                    {
+                        "date": "2026-10-06",
+                        "sales": 4,
+                        "revenue": "14100.00",
+                        "cogs": "9200.00",
+                        "gp": "4900.00",
+                        "margin": "34.8"
+                    },
+                    {
+                        "date": "2026-11-03",
+                        "sales": 2,
+                        "revenue": "7600.00",
+                        "cogs": "5400.00",
+                        "gp": "2200.00",
+                        "margin": "28.9"
+                    },
+                    {
+                        "date": "2026-11-04",
+                        "sales": 1,
+                        "revenue": "6000.00",
+                        "cogs": "4000.00",
+                        "gp": "2000.00",
+                        "margin": "33.3"
+                    },
+                    {
+                        "date": "2026-11-10",
+                        "sales": 2,
+                        "revenue": "2500.00",
+                        "cogs": "1600.00",
+                        "gp": "900.00",
+                        "margin": "36.0"
+                    }
+                ],
+                "totals": {
+                    "date": "TOTAL",
+                    "sales": 9,
+                    "revenue": "30200.00",
+                    "cogs": "20200.00",
+                    "gp": "10000.00",
+                    "margin": "33.1"
+                },
+                "summary": [
+                    [
+                        "Revenue",
+                        "30200.00",
+                        "money"
+                    ],
+                    [
+                        "Cost of goods sold",
+                        "20200.00",
+                        "money"
+                    ],
+                    [
+                        "Gross profit",
+                        "10000.00",
+                        "money"
+                    ],
+                    [
+                        "Margin",
+                        "33.1",
+                        "pct"
+                    ]
+                ],
+                "notes": [
+                    "Cost of goods sold uses the actual weighted average cost saved on each sale, not the selling price."
+                ]
+            },
+            "csv": [
+                [
+                    "Gross profit report"
+                ],
+                "Umucyo Bar - 2026-10-01 to T-7 - generated by …",
+                [],
+                [
+                    "Revenue",
+                    "30200.00"
+                ],
+                [
+                    "Cost of goods sold",
+                    "20200.00"
+                ],
+                [
+                    "Gross profit",
+                    "10000.00"
+                ],
+                [
+                    "Margin",
+                    "33.10"
+                ],
+                [],
+                [
+                    "Date",
+                    "Sales",
+                    "Revenue (after discounts)",
+                    "Cost of goods sold",
+                    "Gross profit",
+                    "Margin"
+                ],
+                [
+                    "2026-10-06",
+                    "4.00",
+                    "14100.00",
+                    "9200.00",
+                    "4900.00",
+                    "34.80"
+                ],
+                [
+                    "2026-11-03",
+                    "2.00",
+                    "7600.00",
+                    "5400.00",
+                    "2200.00",
+                    "28.90"
+                ],
+                [
+                    "2026-11-04",
+                    "1.00",
+                    "6000.00",
+                    "4000.00",
+                    "2000.00",
+                    "33.30"
+                ],
+                [
+                    "2026-11-10",
+                    "2.00",
+                    "2500.00",
+                    "1600.00",
+                    "900.00",
+                    "36.00"
+                ],
+                [
+                    "TOTAL",
+                    "9.00",
+                    "30200.00",
+                    "20200.00",
+                    "10000.00",
+                    "33.10"
+                ],
+                [],
+                [
+                    "Cost of goods sold uses the actual weighted average cost saved on each sale, not the selling price."
+                ]
+            ]
+        },
+        {
+            "request": [
+                "net_profit",
+                "2026-10-01",
+                "2026-11-30"
+            ],
+            "from": "2026-10-01",
+            "to": "T-7",
+            "period": "2026-10-01 to T-7",
+            "total_rows": 7,
+            "report": {
+                "title": "Net profit report",
+                "columns": [
+                    [
+                        "line",
+                        "Description",
+                        "text"
+                    ],
+                    [
+                        "amount",
+                        "Amount (RWF)",
+                        "money"
+                    ]
+                ],
+                "rows": [
+                    {
+                        "line": "Sales revenue (after discounts)",
+                        "amount": "30200.00"
+                    },
+                    {
+                        "line": "Less: cost of goods sold (actual cost)",
+                        "amount": "20200.00"
+                    },
+                    {
+                        "line": "GROSS PROFIT",
+                        "amount": "10000.00",
+                        "_bold": true
+                    },
+                    {
+                        "line": "Less: Rent {RUN}",
+                        "amount": "3500.00"
+                    },
+                    {
+                        "line": "Less: Power {RUN}",
+                        "amount": "800.00"
+                    },
+                    {
+                        "line": "Total operating expenses",
+                        "amount": "4300.00",
+                        "_bold": true
+                    },
+                    {
+                        "line": "NET PROFIT",
+                        "amount": "5700.00",
+                        "_bold": true
+                    }
+                ],
+                "totals": null,
+                "summary": [
+                    [
+                        "Gross profit",
+                        "10000.00",
+                        "money"
+                    ],
+                    [
+                        "Operating expenses",
+                        "4300.00",
+                        "money"
+                    ],
+                    [
+                        "Net profit",
+                        "5700.00",
+                        "money"
+                    ],
+                    [
+                        "Net margin",
+                        "18.9",
+                        "pct"
+                    ]
+                ],
+                "notes": [
+                    "Net profit = gross profit minus operating expenses. Owner withdrawals are NOT expenses and are not deducted.",
+                    "For information: stock written off in this period (damaged, expired, missing) was 2,600 RWF at cost; it is not deducted above."
+                ]
+            },
+            "csv": [
+                [
+                    "Net profit report"
+                ],
+                "Umucyo Bar - 2026-10-01 to T-7 - generated by …",
+                [],
+                [
+                    "Gross profit",
+                    "10000.00"
+                ],
+                [
+                    "Operating expenses",
+                    "4300.00"
+                ],
+                [
+                    "Net profit",
+                    "5700.00"
+                ],
+                [
+                    "Net margin",
+                    "18.90"
+                ],
+                [],
+                [
+                    "Description",
+                    "Amount (RWF)"
+                ],
+                [
+                    "Sales revenue (after discounts)",
+                    "30200.00"
+                ],
+                [
+                    "Less: cost of goods sold (actual cost)",
+                    "20200.00"
+                ],
+                [
+                    "GROSS PROFIT",
+                    "10000.00"
+                ],
+                [
+                    "Less: Rent {RUN}",
+                    "3500.00"
+                ],
+                [
+                    "Less: Power {RUN}",
+                    "800.00"
+                ],
+                [
+                    "Total operating expenses",
+                    "4300.00"
+                ],
+                [
+                    "NET PROFIT",
+                    "5700.00"
+                ],
+                [],
+                [
+                    "Net profit = gross profit minus operating expenses. Owner withdrawals are NOT expenses and are not deducted."
+                ],
+                [
+                    "For information: stock written off in this period (damaged, expired, missing) was 2,600 RWF at cost; it is not deducted above."
+                ]
+            ]
+        },
+        {
+            "request": [
+                "cash_reconciliation",
+                "2026-10-01",
+                "2026-11-30"
+            ],
+            "from": "2026-10-01",
+            "to": "T-7",
+            "period": "2026-10-01 to T-7",
+            "total_rows": 2,
+            "report": {
+                "title": "Cash reconciliation report",
+                "columns": [
+                    [
+                        "session",
+                        "Session",
+                        "text"
+                    ],
+                    [
+                        "opened",
+                        "Opened",
+                        "text"
+                    ],
+                    [
+                        "opening",
+                        "Opening cash",
+                        "money"
+                    ],
+                    [
+                        "sales",
+                        "+ Cash sales",
+                        "money"
+                    ],
+                    [
+                        "debts",
+                        "+ Debt payments",
+                        "money"
+                    ],
+                    [
+                        "deposits",
+                        "+ Deposits",
+                        "money"
+                    ],
+                    [
+                        "suppliers",
+                        "- Suppliers",
+                        "money"
+                    ],
+                    [
+                        "expenses",
+                        "- Expenses",
+                        "money"
+                    ],
+                    [
+                        "withdrawals",
+                        "- Owner withdrawals",
+                        "money"
+                    ],
+                    [
+                        "refunds",
+                        "- Refunds",
+                        "money"
+                    ],
+                    [
+                        "expected",
+                        "Expected cash",
+                        "money"
+                    ],
+                    [
+                        "counted",
+                        "Counted cash",
+                        "money"
+                    ],
+                    [
+                        "variance",
+                        "Variance",
+                        "money"
+                    ],
+                    [
+                        "status",
+                        "Status",
+                        "text"
+                    ]
+                ],
+                "rows": [
+                    {
+                        "session": "#1",
+                        "opened": "2026-10-06 08:00:00",
+                        "opening": "5000.00",
+                        "sales": "9600.00",
+                        "debts": "2000.00",
+                        "deposits": "1000.00",
+                        "suppliers": "10000.00",
+                        "expenses": "1500.00",
+                        "withdrawals": "500.00",
+                        "refunds": "0.00",
+                        "expected": "5600.00",
+                        "counted": "5550.00",
+                        "variance": "-50.00",
+                        "status": "closed"
+                    },
+                    {
+                        "session": "#2",
+                        "opened": "2026-11-03 08:00:00",
+                        "opening": "5600.00",
+                        "sales": "3600.00",
+                        "debts": "0.00",
+                        "deposits": "0.00",
+                        "suppliers": "0.00",
+                        "expenses": "0.00",
+                        "withdrawals": "0.00",
+                        "refunds": "1200.00",
+                        "expected": "8000.00",
+                        "counted": "8000.00",
+                        "variance": "0.00",
+                        "status": "closed"
+                    }
+                ],
+                "totals": null,
+                "summary": [
+                    [
+                        "Cash sessions",
+                        2,
+                        "int"
+                    ],
+                    [
+                        "Total variance (closed sessions)",
+                        "-50.00",
+                        "money"
+                    ]
+                ],
+                "notes": [
+                    "Expected cash = opening + cash sales + debt payments + deposits - supplier payments - expenses - withdrawals - refunds.",
+                    "Credit sales, Mobile Money and bank payments are not counted in the drawer."
+                ]
+            },
+            "csv": [
+                [
+                    "Cash reconciliation report"
+                ],
+                "Umucyo Bar - 2026-10-01 to T-7 - generated by …",
+                [],
+                [
+                    "Cash sessions",
+                    "2.00"
+                ],
+                [
+                    "Total variance (closed sessions)",
+                    "-50.00"
+                ],
+                [],
+                [
+                    "Session",
+                    "Opened",
+                    "Opening cash",
+                    "+ Cash sales",
+                    "+ Debt payments",
+                    "+ Deposits",
+                    "- Suppliers",
+                    "- Expenses",
+                    "- Owner withdrawals",
+                    "- Refunds",
+                    "Expected cash",
+                    "Counted cash",
+                    "Variance",
+                    "Status"
+                ],
+                [
+                    "#1",
+                    "2026-10-06 08:00:00",
+                    "5000.00",
+                    "9600.00",
+                    "2000.00",
+                    "1000.00",
+                    "10000.00",
+                    "1500.00",
+                    "500.00",
+                    "0.00",
+                    "5600.00",
+                    "5550.00",
+                    "-50.00",
+                    "closed"
+                ],
+                [
+                    "#2",
+                    "2026-11-03 08:00:00",
+                    "5600.00",
+                    "3600.00",
+                    "0.00",
+                    "0.00",
+                    "0.00",
+                    "0.00",
+                    "0.00",
+                    "1200.00",
+                    "8000.00",
+                    "8000.00",
+                    "0.00",
+                    "closed"
+                ],
+                [],
+                [
+                    "Expected cash = opening + cash sales + debt payments + deposits - supplier payments - expenses - withdrawals - refunds."
+                ],
+                [
+                    "Credit sales, Mobile Money and bank payments are not counted in the drawer."
+                ]
+            ]
+        },
+        {
+            "request": [
+                "daily_sales",
+                null,
+                null
+            ],
+            "from": "T+0",
+            "to": "T+0",
+            "period": "T+0",
+            "total_rows": 3,
+            "report": {
+                "title": "Daily sales report",
+                "columns": [
+                    [
+                        "receipt",
+                        "Receipt",
+                        "text"
+                    ],
+                    [
+                        "time",
+                        "Time",
+                        "text"
+                    ],
+                    [
+                        "customer",
+                        "Customer",
+                        "text"
+                    ],
+                    [
+                        "cashier",
+                        "Sold by",
+                        "text"
+                    ],
+                    [
+                        "subtotal",
+                        "Subtotal",
+                        "money"
+                    ],
+                    [
+                        "discount",
+                        "Discount",
+                        "money"
+                    ],
+                    [
+                        "total",
+                        "Total",
+                        "money"
+                    ],
+                    [
+                        "paid",
+                        "Paid now",
+                        "money"
+                    ],
+                    [
+                        "credit",
+                        "On credit",
+                        "money"
+                    ]
+                ],
+                "rows": [
+                    {
+                        "receipt": "RCT{RUN}-11",
+                        "time": "T+0 09:00:00",
+                        "customer": "Walk-in",
+                        "cashier": "Seller {RUN}",
+                        "subtotal": "2400.00",
+                        "discount": "0.00",
+                        "total": "2400.00",
+                        "paid": "2400.00",
+                        "credit": "0.00"
+                    },
+                    {
+                        "receipt": "RCT{RUN}-12",
+                        "time": "T+0 10:30:00",
+                        "customer": "Walk-in",
+                        "cashier": "Seller {RUN}",
+                        "subtotal": "1700.00",
+                        "discount": "0.00",
+                        "total": "1700.00",
+                        "paid": "1700.00",
+                        "credit": "0.00"
+                    },
+                    {
+                        "receipt": "RCT{RUN}-13",
+                        "time": "T+0 11:00:00",
+                        "customer": "Walk-in",
+                        "cashier": "Seller {RUN}",
+                        "subtotal": "1200.00",
+                        "discount": "0.00",
+                        "total": "1200.00",
+                        "paid": "1200.00",
+                        "credit": "0.00"
+                    }
+                ],
+                "totals": {
+                    "receipt": "TOTAL",
+                    "time": "",
+                    "customer": "",
+                    "cashier": "",
+                    "subtotal": "5300.00",
+                    "discount": "0.00",
+                    "total": "5300.00",
+                    "paid": "5300.00",
+                    "credit": "0.00"
+                },
+                "summary": [
+                    [
+                        "Number of sales",
+                        3,
+                        "int"
+                    ],
+                    [
+                        "Sales revenue",
+                        "5300.00",
+                        "money"
+                    ],
+                    [
+                        "Collected in cash",
+                        "3600.00",
+                        "money"
+                    ],
+                    [
+                        "Collected by Mobile Money",
+                        "1700.00",
+                        "money"
+                    ],
+                    [
+                        "Collected by bank",
+                        "0.00",
+                        "money"
+                    ],
+                    [
+                        "Sold on credit (not cash received)",
+                        "0.00",
+                        "money"
+                    ]
+                ],
+                "notes": [
+                    "Cancelled sales are not included (0 cancelled in this period)."
+                ]
+            },
+            "csv": [
+                [
+                    "Daily sales report"
+                ],
+                "Umucyo Bar - T+0 - generated by …",
+                [],
+                [
+                    "Number of sales",
+                    "3.00"
+                ],
+                [
+                    "Sales revenue",
+                    "5300.00"
+                ],
+                [
+                    "Collected in cash",
+                    "3600.00"
+                ],
+                [
+                    "Collected by Mobile Money",
+                    "1700.00"
+                ],
+                [
+                    "Collected by bank",
+                    "0.00"
+                ],
+                [
+                    "Sold on credit (not cash received)",
+                    "0.00"
+                ],
+                [],
+                [
+                    "Receipt",
+                    "Time",
+                    "Customer",
+                    "Sold by",
+                    "Subtotal",
+                    "Discount",
+                    "Total",
+                    "Paid now",
+                    "On credit"
+                ],
+                [
+                    "RCT{RUN}-11",
+                    "T+0 09:00:00",
+                    "Walk-in",
+                    "Seller {RUN}",
+                    "2400.00",
+                    "0.00",
+                    "2400.00",
+                    "2400.00",
+                    "0.00"
+                ],
+                [
+                    "RCT{RUN}-12",
+                    "T+0 10:30:00",
+                    "Walk-in",
+                    "Seller {RUN}",
+                    "1700.00",
+                    "0.00",
+                    "1700.00",
+                    "1700.00",
+                    "0.00"
+                ],
+                [
+                    "RCT{RUN}-13",
+                    "T+0 11:00:00",
+                    "Walk-in",
+                    "Seller {RUN}",
+                    "1200.00",
+                    "0.00",
+                    "1200.00",
+                    "1200.00",
+                    "0.00"
+                ],
+                [
+                    "TOTAL",
+                    "",
+                    "",
+                    "",
+                    "5300.00",
+                    "0.00",
+                    "5300.00",
+                    "5300.00",
+                    "0.00"
+                ],
+                [],
+                [
+                    "Cancelled sales are not included (0 cancelled in this period)."
+                ]
+            ]
+        },
+        {
+            "request": [
+                "daily_sales",
+                "2026-02-30",
+                "x"
+            ],
+            "from": "T+0",
+            "to": "T+0",
+            "period": "T+0",
+            "total_rows": 3,
+            "report": {
+                "title": "Daily sales report",
+                "columns": [
+                    [
+                        "receipt",
+                        "Receipt",
+                        "text"
+                    ],
+                    [
+                        "time",
+                        "Time",
+                        "text"
+                    ],
+                    [
+                        "customer",
+                        "Customer",
+                        "text"
+                    ],
+                    [
+                        "cashier",
+                        "Sold by",
+                        "text"
+                    ],
+                    [
+                        "subtotal",
+                        "Subtotal",
+                        "money"
+                    ],
+                    [
+                        "discount",
+                        "Discount",
+                        "money"
+                    ],
+                    [
+                        "total",
+                        "Total",
+                        "money"
+                    ],
+                    [
+                        "paid",
+                        "Paid now",
+                        "money"
+                    ],
+                    [
+                        "credit",
+                        "On credit",
+                        "money"
+                    ]
+                ],
+                "rows": [
+                    {
+                        "receipt": "RCT{RUN}-11",
+                        "time": "T+0 09:00:00",
+                        "customer": "Walk-in",
+                        "cashier": "Seller {RUN}",
+                        "subtotal": "2400.00",
+                        "discount": "0.00",
+                        "total": "2400.00",
+                        "paid": "2400.00",
+                        "credit": "0.00"
+                    },
+                    {
+                        "receipt": "RCT{RUN}-12",
+                        "time": "T+0 10:30:00",
+                        "customer": "Walk-in",
+                        "cashier": "Seller {RUN}",
+                        "subtotal": "1700.00",
+                        "discount": "0.00",
+                        "total": "1700.00",
+                        "paid": "1700.00",
+                        "credit": "0.00"
+                    },
+                    {
+                        "receipt": "RCT{RUN}-13",
+                        "time": "T+0 11:00:00",
+                        "customer": "Walk-in",
+                        "cashier": "Seller {RUN}",
+                        "subtotal": "1200.00",
+                        "discount": "0.00",
+                        "total": "1200.00",
+                        "paid": "1200.00",
+                        "credit": "0.00"
+                    }
+                ],
+                "totals": {
+                    "receipt": "TOTAL",
+                    "time": "",
+                    "customer": "",
+                    "cashier": "",
+                    "subtotal": "5300.00",
+                    "discount": "0.00",
+                    "total": "5300.00",
+                    "paid": "5300.00",
+                    "credit": "0.00"
+                },
+                "summary": [
+                    [
+                        "Number of sales",
+                        3,
+                        "int"
+                    ],
+                    [
+                        "Sales revenue",
+                        "5300.00",
+                        "money"
+                    ],
+                    [
+                        "Collected in cash",
+                        "3600.00",
+                        "money"
+                    ],
+                    [
+                        "Collected by Mobile Money",
+                        "1700.00",
+                        "money"
+                    ],
+                    [
+                        "Collected by bank",
+                        "0.00",
+                        "money"
+                    ],
+                    [
+                        "Sold on credit (not cash received)",
+                        "0.00",
+                        "money"
+                    ]
+                ],
+                "notes": [
+                    "Cancelled sales are not included (0 cancelled in this period)."
+                ]
+            },
+            "csv": [
+                [
+                    "Daily sales report"
+                ],
+                "Umucyo Bar - T+0 - generated by …",
+                [],
+                [
+                    "Number of sales",
+                    "3.00"
+                ],
+                [
+                    "Sales revenue",
+                    "5300.00"
+                ],
+                [
+                    "Collected in cash",
+                    "3600.00"
+                ],
+                [
+                    "Collected by Mobile Money",
+                    "1700.00"
+                ],
+                [
+                    "Collected by bank",
+                    "0.00"
+                ],
+                [
+                    "Sold on credit (not cash received)",
+                    "0.00"
+                ],
+                [],
+                [
+                    "Receipt",
+                    "Time",
+                    "Customer",
+                    "Sold by",
+                    "Subtotal",
+                    "Discount",
+                    "Total",
+                    "Paid now",
+                    "On credit"
+                ],
+                [
+                    "RCT{RUN}-11",
+                    "T+0 09:00:00",
+                    "Walk-in",
+                    "Seller {RUN}",
+                    "2400.00",
+                    "0.00",
+                    "2400.00",
+                    "2400.00",
+                    "0.00"
+                ],
+                [
+                    "RCT{RUN}-12",
+                    "T+0 10:30:00",
+                    "Walk-in",
+                    "Seller {RUN}",
+                    "1700.00",
+                    "0.00",
+                    "1700.00",
+                    "1700.00",
+                    "0.00"
+                ],
+                [
+                    "RCT{RUN}-13",
+                    "T+0 11:00:00",
+                    "Walk-in",
+                    "Seller {RUN}",
+                    "1200.00",
+                    "0.00",
+                    "1200.00",
+                    "1200.00",
+                    "0.00"
+                ],
+                [
+                    "TOTAL",
+                    "",
+                    "",
+                    "",
+                    "5300.00",
+                    "0.00",
+                    "5300.00",
+                    "5300.00",
+                    "0.00"
+                ],
+                [],
+                [
+                    "Cancelled sales are not included (0 cancelled in this period)."
+                ]
+            ]
+        },
+        {
+            "request": [
+                "daily_expense",
+                null,
+                null
+            ],
+            "from": "T+0",
+            "to": "T+0",
+            "period": "T+0",
+            "total_rows": 1,
+            "report": {
+                "title": "Daily expense report",
+                "columns": [
+                    [
+                        "code",
+                        "ID",
+                        "text"
+                    ],
+                    [
+                        "date",
+                        "Date",
+                        "date"
+                    ],
+                    [
+                        "category",
+                        "Category",
+                        "text"
+                    ],
+                    [
+                        "description",
+                        "Description",
+                        "text"
+                    ],
+                    [
+                        "method",
+                        "Method",
+                        "text"
+                    ],
+                    [
+                        "user",
+                        "Recorded by",
+                        "text"
+                    ],
+                    [
+                        "amount",
+                        "Amount",
+                        "money"
+                    ]
+                ],
+                "rows": [
+                    {
+                        "code": "EXP{RUN}-4",
+                        "date": "T+0",
+                        "category": "Power {RUN}",
+                        "description": "Expense 4",
+                        "method": "cash",
+                        "user": "Keeper {RUN}",
+                        "amount": "700.00"
+                    }
+                ],
+                "totals": {
+                    "code": "TOTAL",
+                    "date": "",
+                    "category": "",
+                    "description": "",
+                    "method": "",
+                    "user": "",
+                    "amount": "700.00"
+                },
+                "summary": [
+                    [
+                        "Total expenses",
+                        "700.00",
+                        "money"
+                    ],
+                    [
+                        "Power {RUN}",
+                        "700.00",
+                        "money"
+                    ]
+                ],
+                "notes": [
+                    "Owner withdrawals are not business expenses and are not listed here."
+                ]
+            },
+            "csv": [
+                [
+                    "Daily expense report"
+                ],
+                "Umucyo Bar - T+0 - generated by …",
+                [],
+                [
+                    "Total expenses",
+                    "700.00"
+                ],
+                [
+                    "Power {RUN}",
+                    "700.00"
+                ],
+                [],
+                [
+                    "ID",
+                    "Date",
+                    "Category",
+                    "Description",
+                    "Method",
+                    "Recorded by",
+                    "Amount"
+                ],
+                [
+                    "EXP{RUN}-4",
+                    "T+0",
+                    "Power {RUN}",
+                    "Expense 4",
+                    "cash",
+                    "Keeper {RUN}",
+                    "700.00"
+                ],
+                [
+                    "TOTAL",
+                    "",
+                    "",
+                    "",
+                    "",
+                    "",
+                    "700.00"
+                ],
+                [],
+                [
+                    "Owner withdrawals are not business expenses and are not listed here."
+                ]
+            ]
+        },
+        {
+            "request": [
+                "daily_expense",
+                "2026-02-30",
+                "x"
+            ],
+            "from": "T+0",
+            "to": "T+0",
+            "period": "T+0",
+            "total_rows": 1,
+            "report": {
+                "title": "Daily expense report",
+                "columns": [
+                    [
+                        "code",
+                        "ID",
+                        "text"
+                    ],
+                    [
+                        "date",
+                        "Date",
+                        "date"
+                    ],
+                    [
+                        "category",
+                        "Category",
+                        "text"
+                    ],
+                    [
+                        "description",
+                        "Description",
+                        "text"
+                    ],
+                    [
+                        "method",
+                        "Method",
+                        "text"
+                    ],
+                    [
+                        "user",
+                        "Recorded by",
+                        "text"
+                    ],
+                    [
+                        "amount",
+                        "Amount",
+                        "money"
+                    ]
+                ],
+                "rows": [
+                    {
+                        "code": "EXP{RUN}-4",
+                        "date": "T+0",
+                        "category": "Power {RUN}",
+                        "description": "Expense 4",
+                        "method": "cash",
+                        "user": "Keeper {RUN}",
+                        "amount": "700.00"
+                    }
+                ],
+                "totals": {
+                    "code": "TOTAL",
+                    "date": "",
+                    "category": "",
+                    "description": "",
+                    "method": "",
+                    "user": "",
+                    "amount": "700.00"
+                },
+                "summary": [
+                    [
+                        "Total expenses",
+                        "700.00",
+                        "money"
+                    ],
+                    [
+                        "Power {RUN}",
+                        "700.00",
+                        "money"
+                    ]
+                ],
+                "notes": [
+                    "Owner withdrawals are not business expenses and are not listed here."
+                ]
+            },
+            "csv": [
+                [
+                    "Daily expense report"
+                ],
+                "Umucyo Bar - T+0 - generated by …",
+                [],
+                [
+                    "Total expenses",
+                    "700.00"
+                ],
+                [
+                    "Power {RUN}",
+                    "700.00"
+                ],
+                [],
+                [
+                    "ID",
+                    "Date",
+                    "Category",
+                    "Description",
+                    "Method",
+                    "Recorded by",
+                    "Amount"
+                ],
+                [
+                    "EXP{RUN}-4",
+                    "T+0",
+                    "Power {RUN}",
+                    "Expense 4",
+                    "cash",
+                    "Keeper {RUN}",
+                    "700.00"
+                ],
+                [
+                    "TOTAL",
+                    "",
+                    "",
+                    "",
+                    "",
+                    "",
+                    "700.00"
+                ],
+                [],
+                [
+                    "Owner withdrawals are not business expenses and are not listed here."
+                ]
+            ]
+        },
+        {
+            "request": [
+                "cash_reconciliation",
+                null,
+                null
+            ],
+            "from": "T+0",
+            "to": "T+0",
+            "period": "T+0",
+            "total_rows": 1,
+            "report": {
+                "title": "Cash reconciliation report",
+                "columns": [
+                    [
+                        "session",
+                        "Session",
+                        "text"
+                    ],
+                    [
+                        "opened",
+                        "Opened",
+                        "text"
+                    ],
+                    [
+                        "opening",
+                        "Opening cash",
+                        "money"
+                    ],
+                    [
+                        "sales",
+                        "+ Cash sales",
+                        "money"
+                    ],
+                    [
+                        "debts",
+                        "+ Debt payments",
+                        "money"
+                    ],
+                    [
+                        "deposits",
+                        "+ Deposits",
+                        "money"
+                    ],
+                    [
+                        "suppliers",
+                        "- Suppliers",
+                        "money"
+                    ],
+                    [
+                        "expenses",
+                        "- Expenses",
+                        "money"
+                    ],
+                    [
+                        "withdrawals",
+                        "- Owner withdrawals",
+                        "money"
+                    ],
+                    [
+                        "refunds",
+                        "- Refunds",
+                        "money"
+                    ],
+                    [
+                        "expected",
+                        "Expected cash",
+                        "money"
+                    ],
+                    [
+                        "counted",
+                        "Counted cash",
+                        "money"
+                    ],
+                    [
+                        "variance",
+                        "Variance",
+                        "money"
+                    ],
+                    [
+                        "status",
+                        "Status",
+                        "text"
+                    ]
+                ],
+                "rows": [
+                    {
+                        "session": "#3",
+                        "opened": "T+0 07:00:00",
+                        "opening": "8000.00",
+                        "sales": "3600.00",
+                        "debts": "2000.00",
+                        "deposits": "0.00",
+                        "suppliers": "0.00",
+                        "expenses": "700.00",
+                        "withdrawals": "0.00",
+                        "refunds": "0.00",
+                        "expected": "12900.00",
+                        "counted": "",
+                        "variance": "",
+                        "status": "open"
+                    }
+                ],
+                "totals": null,
+                "summary": [
+                    [
+                        "Cash sessions",
+                        1,
+                        "int"
+                    ],
+                    [
+                        "Total variance (closed sessions)",
+                        "0.00",
+                        "money"
+                    ]
+                ],
+                "notes": [
+                    "Expected cash = opening + cash sales + debt payments + deposits - supplier payments - expenses - withdrawals - refunds.",
+                    "Credit sales, Mobile Money and bank payments are not counted in the drawer."
+                ]
+            },
+            "csv": [
+                [
+                    "Cash reconciliation report"
+                ],
+                "Umucyo Bar - T+0 - generated by …",
+                [],
+                [
+                    "Cash sessions",
+                    "1.00"
+                ],
+                [
+                    "Total variance (closed sessions)",
+                    "0.00"
+                ],
+                [],
+                [
+                    "Session",
+                    "Opened",
+                    "Opening cash",
+                    "+ Cash sales",
+                    "+ Debt payments",
+                    "+ Deposits",
+                    "- Suppliers",
+                    "- Expenses",
+                    "- Owner withdrawals",
+                    "- Refunds",
+                    "Expected cash",
+                    "Counted cash",
+                    "Variance",
+                    "Status"
+                ],
+                [
+                    "#3",
+                    "T+0 07:00:00",
+                    "8000.00",
+                    "3600.00",
+                    "2000.00",
+                    "0.00",
+                    "0.00",
+                    "700.00",
+                    "0.00",
+                    "0.00",
+                    "12900.00",
+                    "",
+                    "",
+                    "open"
+                ],
+                [],
+                [
+                    "Expected cash = opening + cash sales + debt payments + deposits - supplier payments - expenses - withdrawals - refunds."
+                ],
+                [
+                    "Credit sales, Mobile Money and bank payments are not counted in the drawer."
+                ]
+            ]
+        },
+        {
+            "request": [
+                "cash_reconciliation",
+                "2026-02-30",
+                "x"
+            ],
+            "from": "T+0",
+            "to": "T+0",
+            "period": "T+0",
+            "total_rows": 1,
+            "report": {
+                "title": "Cash reconciliation report",
+                "columns": [
+                    [
+                        "session",
+                        "Session",
+                        "text"
+                    ],
+                    [
+                        "opened",
+                        "Opened",
+                        "text"
+                    ],
+                    [
+                        "opening",
+                        "Opening cash",
+                        "money"
+                    ],
+                    [
+                        "sales",
+                        "+ Cash sales",
+                        "money"
+                    ],
+                    [
+                        "debts",
+                        "+ Debt payments",
+                        "money"
+                    ],
+                    [
+                        "deposits",
+                        "+ Deposits",
+                        "money"
+                    ],
+                    [
+                        "suppliers",
+                        "- Suppliers",
+                        "money"
+                    ],
+                    [
+                        "expenses",
+                        "- Expenses",
+                        "money"
+                    ],
+                    [
+                        "withdrawals",
+                        "- Owner withdrawals",
+                        "money"
+                    ],
+                    [
+                        "refunds",
+                        "- Refunds",
+                        "money"
+                    ],
+                    [
+                        "expected",
+                        "Expected cash",
+                        "money"
+                    ],
+                    [
+                        "counted",
+                        "Counted cash",
+                        "money"
+                    ],
+                    [
+                        "variance",
+                        "Variance",
+                        "money"
+                    ],
+                    [
+                        "status",
+                        "Status",
+                        "text"
+                    ]
+                ],
+                "rows": [
+                    {
+                        "session": "#3",
+                        "opened": "T+0 07:00:00",
+                        "opening": "8000.00",
+                        "sales": "3600.00",
+                        "debts": "2000.00",
+                        "deposits": "0.00",
+                        "suppliers": "0.00",
+                        "expenses": "700.00",
+                        "withdrawals": "0.00",
+                        "refunds": "0.00",
+                        "expected": "12900.00",
+                        "counted": "",
+                        "variance": "",
+                        "status": "open"
+                    }
+                ],
+                "totals": null,
+                "summary": [
+                    [
+                        "Cash sessions",
+                        1,
+                        "int"
+                    ],
+                    [
+                        "Total variance (closed sessions)",
+                        "0.00",
+                        "money"
+                    ]
+                ],
+                "notes": [
+                    "Expected cash = opening + cash sales + debt payments + deposits - supplier payments - expenses - withdrawals - refunds.",
+                    "Credit sales, Mobile Money and bank payments are not counted in the drawer."
+                ]
+            },
+            "csv": [
+                [
+                    "Cash reconciliation report"
+                ],
+                "Umucyo Bar - T+0 - generated by …",
+                [],
+                [
+                    "Cash sessions",
+                    "1.00"
+                ],
+                [
+                    "Total variance (closed sessions)",
+                    "0.00"
+                ],
+                [],
+                [
+                    "Session",
+                    "Opened",
+                    "Opening cash",
+                    "+ Cash sales",
+                    "+ Debt payments",
+                    "+ Deposits",
+                    "- Suppliers",
+                    "- Expenses",
+                    "- Owner withdrawals",
+                    "- Refunds",
+                    "Expected cash",
+                    "Counted cash",
+                    "Variance",
+                    "Status"
+                ],
+                [
+                    "#3",
+                    "T+0 07:00:00",
+                    "8000.00",
+                    "3600.00",
+                    "2000.00",
+                    "0.00",
+                    "0.00",
+                    "700.00",
+                    "0.00",
+                    "0.00",
+                    "12900.00",
+                    "",
+                    "",
+                    "open"
+                ],
+                [],
+                [
+                    "Expected cash = opening + cash sales + debt payments + deposits - supplier payments - expenses - withdrawals - refunds."
+                ],
+                [
+                    "Credit sales, Mobile Money and bank payments are not counted in the drawer."
+                ]
+            ]
+        },
+        {
+            "request": [
+                "gross_profit",
+                "2026-11-30",
+                "2026-10-01"
+            ],
+            "from": "2026-10-01",
+            "to": "T-7",
+            "period": "2026-10-01 to T-7",
+            "total_rows": 4,
+            "report": {
+                "title": "Gross profit report",
+                "columns": [
+                    [
+                        "date",
+                        "Date",
+                        "date"
+                    ],
+                    [
+                        "sales",
+                        "Sales",
+                        "int"
+                    ],
+                    [
+                        "revenue",
+                        "Revenue (after discounts)",
+                        "money"
+                    ],
+                    [
+                        "cogs",
+                        "Cost of goods sold",
+                        "money"
+                    ],
+                    [
+                        "gp",
+                        "Gross profit",
+                        "money"
+                    ],
+                    [
+                        "margin",
+                        "Margin",
+                        "pct"
+                    ]
+                ],
+                "rows": [
+                    {
+                        "date": "2026-10-06",
+                        "sales": 4,
+                        "revenue": "14100.00",
+                        "cogs": "9200.00",
+                        "gp": "4900.00",
+                        "margin": "34.8"
+                    },
+                    {
+                        "date": "2026-11-03",
+                        "sales": 2,
+                        "revenue": "7600.00",
+                        "cogs": "5400.00",
+                        "gp": "2200.00",
+                        "margin": "28.9"
+                    },
+                    {
+                        "date": "2026-11-04",
+                        "sales": 1,
+                        "revenue": "6000.00",
+                        "cogs": "4000.00",
+                        "gp": "2000.00",
+                        "margin": "33.3"
+                    },
+                    {
+                        "date": "2026-11-10",
+                        "sales": 2,
+                        "revenue": "2500.00",
+                        "cogs": "1600.00",
+                        "gp": "900.00",
+                        "margin": "36.0"
+                    }
+                ],
+                "totals": {
+                    "date": "TOTAL",
+                    "sales": 9,
+                    "revenue": "30200.00",
+                    "cogs": "20200.00",
+                    "gp": "10000.00",
+                    "margin": "33.1"
+                },
+                "summary": [
+                    [
+                        "Revenue",
+                        "30200.00",
+                        "money"
+                    ],
+                    [
+                        "Cost of goods sold",
+                        "20200.00",
+                        "money"
+                    ],
+                    [
+                        "Gross profit",
+                        "10000.00",
+                        "money"
+                    ],
+                    [
+                        "Margin",
+                        "33.1",
+                        "pct"
+                    ]
+                ],
+                "notes": [
+                    "Cost of goods sold uses the actual weighted average cost saved on each sale, not the selling price."
+                ]
+            },
+            "csv": [
+                [
+                    "Gross profit report"
+                ],
+                "Umucyo Bar - 2026-10-01 to T-7 - generated by …",
+                [],
+                [
+                    "Revenue",
+                    "30200.00"
+                ],
+                [
+                    "Cost of goods sold",
+                    "20200.00"
+                ],
+                [
+                    "Gross profit",
+                    "10000.00"
+                ],
+                [
+                    "Margin",
+                    "33.10"
+                ],
+                [],
+                [
+                    "Date",
+                    "Sales",
+                    "Revenue (after discounts)",
+                    "Cost of goods sold",
+                    "Gross profit",
+                    "Margin"
+                ],
+                [
+                    "2026-10-06",
+                    "4.00",
+                    "14100.00",
+                    "9200.00",
+                    "4900.00",
+                    "34.80"
+                ],
+                [
+                    "2026-11-03",
+                    "2.00",
+                    "7600.00",
+                    "5400.00",
+                    "2200.00",
+                    "28.90"
+                ],
+                [
+                    "2026-11-04",
+                    "1.00",
+                    "6000.00",
+                    "4000.00",
+                    "2000.00",
+                    "33.30"
+                ],
+                [
+                    "2026-11-10",
+                    "2.00",
+                    "2500.00",
+                    "1600.00",
+                    "900.00",
+                    "36.00"
+                ],
+                [
+                    "TOTAL",
+                    "9.00",
+                    "30200.00",
+                    "20200.00",
+                    "10000.00",
+                    "33.10"
+                ],
+                [],
+                [
+                    "Cost of goods sold uses the actual weighted average cost saved on each sale, not the selling price."
+                ]
+            ]
+        },
+        {
+            "request": [
+                "daily_sales",
+                "2026-11-03",
+                "2026-11-03"
+            ],
+            "from": "2026-11-03",
+            "to": "2026-11-03",
+            "period": "2026-11-03",
+            "total_rows": 2,
+            "report": {
+                "title": "Daily sales report",
+                "columns": [
+                    [
+                        "receipt",
+                        "Receipt",
+                        "text"
+                    ],
+                    [
+                        "time",
+                        "Time",
+                        "text"
+                    ],
+                    [
+                        "customer",
+                        "Customer",
+                        "text"
+                    ],
+                    [
+                        "cashier",
+                        "Sold by",
+                        "text"
+                    ],
+                    [
+                        "subtotal",
+                        "Subtotal",
+                        "money"
+                    ],
+                    [
+                        "discount",
+                        "Discount",
+                        "money"
+                    ],
+                    [
+                        "total",
+                        "Total",
+                        "money"
+                    ],
+                    [
+                        "paid",
+                        "Paid now",
+                        "money"
+                    ],
+                    [
+                        "credit",
+                        "On credit",
+                        "money"
+                    ]
+                ],
+                "rows": [
+                    {
+                        "receipt": "RCT{RUN}-5",
+                        "time": "2026-11-03 11:00:00",
+                        "customer": "Alice {RUN}",
+                        "cashier": "Seller {RUN}",
+                        "subtotal": "4600.00",
+                        "discount": "600.00",
+                        "total": "4000.00",
+                        "paid": "0.00",
+                        "credit": "4000.00"
+                    },
+                    {
+                        "receipt": "RCT{RUN}-6",
+                        "time": "2026-11-03 15:00:00",
+                        "customer": "Walk-in",
+                        "cashier": "Seller {RUN}",
+                        "subtotal": "3600.00",
+                        "discount": "0.00",
+                        "total": "3600.00",
+                        "paid": "3600.00",
+                        "credit": "0.00"
+                    }
+                ],
+                "totals": {
+                    "receipt": "TOTAL",
+                    "time": "",
+                    "customer": "",
+                    "cashier": "",
+                    "subtotal": "8200.00",
+                    "discount": "600.00",
+                    "total": "7600.00",
+                    "paid": "3600.00",
+                    "credit": "4000.00"
+                },
+                "summary": [
+                    [
+                        "Number of sales",
+                        2,
+                        "int"
+                    ],
+                    [
+                        "Sales revenue",
+                        "7600.00",
+                        "money"
+                    ],
+                    [
+                        "Collected in cash",
+                        "3600.00",
+                        "money"
+                    ],
+                    [
+                        "Collected by Mobile Money",
+                        "0.00",
+                        "money"
+                    ],
+                    [
+                        "Collected by bank",
+                        "0.00",
+                        "money"
+                    ],
+                    [
+                        "Sold on credit (not cash received)",
+                        "4000.00",
+                        "money"
+                    ]
+                ],
+                "notes": [
+                    "Cancelled sales are not included (0 cancelled in this period)."
+                ]
+            },
+            "csv": [
+                [
+                    "Daily sales report"
+                ],
+                "Umucyo Bar - 2026-11-03 - generated by …",
+                [],
+                [
+                    "Number of sales",
+                    "2.00"
+                ],
+                [
+                    "Sales revenue",
+                    "7600.00"
+                ],
+                [
+                    "Collected in cash",
+                    "3600.00"
+                ],
+                [
+                    "Collected by Mobile Money",
+                    "0.00"
+                ],
+                [
+                    "Collected by bank",
+                    "0.00"
+                ],
+                [
+                    "Sold on credit (not cash received)",
+                    "4000.00"
+                ],
+                [],
+                [
+                    "Receipt",
+                    "Time",
+                    "Customer",
+                    "Sold by",
+                    "Subtotal",
+                    "Discount",
+                    "Total",
+                    "Paid now",
+                    "On credit"
+                ],
+                [
+                    "RCT{RUN}-5",
+                    "2026-11-03 11:00:00",
+                    "Alice {RUN}",
+                    "Seller {RUN}",
+                    "4600.00",
+                    "600.00",
+                    "4000.00",
+                    "0.00",
+                    "4000.00"
+                ],
+                [
+                    "RCT{RUN}-6",
+                    "2026-11-03 15:00:00",
+                    "Walk-in",
+                    "Seller {RUN}",
+                    "3600.00",
+                    "0.00",
+                    "3600.00",
+                    "3600.00",
+                    "0.00"
+                ],
+                [
+                    "TOTAL",
+                    "",
+                    "",
+                    "",
+                    "8200.00",
+                    "600.00",
+                    "7600.00",
+                    "3600.00",
+                    "4000.00"
+                ],
+                [],
+                [
+                    "Cancelled sales are not included (0 cancelled in this period)."
+                ]
+            ]
+        },
+        {
+            "request": [
+                "net_profit",
+                "2026-11-10",
+                "2026-11-10"
+            ],
+            "from": "2026-11-10",
+            "to": "2026-11-10",
+            "period": "2026-11-10",
+            "total_rows": 6,
+            "report": {
+                "title": "Net profit report",
+                "columns": [
+                    [
+                        "line",
+                        "Description",
+                        "text"
+                    ],
+                    [
+                        "amount",
+                        "Amount (RWF)",
+                        "money"
+                    ]
+                ],
+                "rows": [
+                    {
+                        "line": "Sales revenue (after discounts)",
+                        "amount": "2500.00"
+                    },
+                    {
+                        "line": "Less: cost of goods sold (actual cost)",
+                        "amount": "1600.00"
+                    },
+                    {
+                        "line": "GROSS PROFIT",
+                        "amount": "900.00",
+                        "_bold": true
+                    },
+                    {
+                        "line": "Less: Rent {RUN}",
+                        "amount": "2000.00"
+                    },
+                    {
+                        "line": "Total operating expenses",
+                        "amount": "2000.00",
+                        "_bold": true
+                    },
+                    {
+                        "line": "NET PROFIT",
+                        "amount": "-1100.00",
+                        "_bold": true
+                    }
+                ],
+                "totals": null,
+                "summary": [
+                    [
+                        "Gross profit",
+                        "900.00",
+                        "money"
+                    ],
+                    [
+                        "Operating expenses",
+                        "2000.00",
+                        "money"
+                    ],
+                    [
+                        "Net profit",
+                        "-1100.00",
+                        "money"
+                    ],
+                    [
+                        "Net margin",
+                        "-44.0",
+                        "pct"
+                    ]
+                ],
+                "notes": [
+                    "Net profit = gross profit minus operating expenses. Owner withdrawals are NOT expenses and are not deducted.",
+                    "For information: stock written off in this period (damaged, expired, missing) was 0 RWF at cost; it is not deducted above."
+                ]
+            },
+            "csv": [
+                [
+                    "Net profit report"
+                ],
+                "Umucyo Bar - 2026-11-10 - generated by …",
+                [],
+                [
+                    "Gross profit",
+                    "900.00"
+                ],
+                [
+                    "Operating expenses",
+                    "2000.00"
+                ],
+                [
+                    "Net profit",
+                    "-1100.00"
+                ],
+                [
+                    "Net margin",
+                    "-44.00"
+                ],
+                [],
+                [
+                    "Description",
+                    "Amount (RWF)"
+                ],
+                [
+                    "Sales revenue (after discounts)",
+                    "2500.00"
+                ],
+                [
+                    "Less: cost of goods sold (actual cost)",
+                    "1600.00"
+                ],
+                [
+                    "GROSS PROFIT",
+                    "900.00"
+                ],
+                [
+                    "Less: Rent {RUN}",
+                    "2000.00"
+                ],
+                [
+                    "Total operating expenses",
+                    "2000.00"
+                ],
+                [
+                    "NET PROFIT",
+                    "-1100.00"
+                ],
+                [],
+                [
+                    "Net profit = gross profit minus operating expenses. Owner withdrawals are NOT expenses and are not deducted."
+                ],
+                [
+                    "For information: stock written off in this period (damaged, expired, missing) was 0 RWF at cost; it is not deducted above."
+                ]
+            ]
+        }
+    ],
+    "dashboard": {
+        "stock": [
+            5,
+            39,
+            "29500.00"
+        ],
+        "today": {
+            "sales": "5300.00",
+            "sales_n": 3,
+            "purchases": "3000.00",
+            "cash": "5600.00",
+            "expenses": "700.00",
+            "gross": "1800.00",
+            "net": "1100.00",
+            "debts": "10500.00"
+        },
+        "chart": [
+            [
+                "T-6",
+                "0.00",
+                3,
+                true
+            ],
+            [
+                "T-5",
+                "0.00",
+                3,
+                true
+            ],
+            [
+                "T-4",
+                "0.00",
+                3,
+                true
+            ],
+            [
+                "T-3",
+                "0.00",
+                3,
+                true
+            ],
+            [
+                "T-2",
+                "0.00",
+                3,
+                true
+            ],
+            [
+                "T-1",
+                "0.00",
+                3,
+                true
+            ],
+            [
+                "T+0",
+                "5300.00",
+                100,
+                true
+            ]
+        ],
+        "recent": [
+            [
+                "RCT{RUN}-14",
+                "T+0 11:30:00",
+                "1200.00",
+                "0.00",
+                "open",
+                "Walk-in"
+            ],
+            [
+                "RCT{RUN}-13",
+                "T+0 11:00:00",
+                "1200.00",
+                "0.00",
+                "completed",
+                "Walk-in"
+            ],
+            [
+                "RCT{RUN}-12",
+                "T+0 10:30:00",
+                "1700.00",
+                "0.00",
+                "completed",
+                "Walk-in"
+            ],
+            [
+                "RCT{RUN}-11",
+                "T+0 09:00:00",
+                "2400.00",
+                "0.00",
+                "completed",
+                "Walk-in"
+            ],
+            [
+                "RCT{RUN}-10",
+                "2026-11-10 21:00:00",
+                "1500.00",
+                "0.00",
+                "completed",
+                "Walk-in"
+            ],
+            [
+                "RCT{RUN}-9",
+                "2026-11-10 20:00:00",
+                "1000.00",
+                "0.00",
+                "completed",
+                "Walk-in"
+            ]
+        ],
+        "low": {
+            "count": 3,
+            "items": [
+                [
+                    "Soda {RUN}",
+                    5,
+                    10,
+                    "bottle"
+                ],
+                [
+                    "Twin {RUN}",
+                    2,
+                    4,
+                    "bottle"
+                ],
+                [
+                    "Twin {RUN}",
+                    2,
+                    4,
+                    "bottle"
+                ]
+            ]
+        },
+        "categories": [
+            [
+                "Drinks {RUN}",
+                4
+            ],
+            [
+                "Food {RUN}",
+                1
+            ],
+            [
+                "Empty {RUN}",
+                0
+            ]
+        ],
+        "cash_session": "T+0 07:00:00"
+    }
+}

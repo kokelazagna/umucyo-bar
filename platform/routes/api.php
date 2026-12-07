@@ -12,6 +12,8 @@ use App\Http\Controllers\Expenses\ExpenseController;
 use App\Http\Controllers\Inventory\StockController;
 use App\Http\Controllers\Platform\PlatformSessionController;
 use App\Http\Controllers\Purchasing\PurchaseController;
+use App\Http\Controllers\Reports\DashboardController;
+use App\Http\Controllers\Reports\ReportController;
 use App\Http\Controllers\Sales\SaleController;
 use App\Http\Controllers\Tables\FloorController;
 use App\Http\Controllers\Tables\TableSessionController;
@@ -177,6 +179,16 @@ Route::middleware(['auth:sanctum', 'tenant'])->group(function () {
         Route::post('/{session}/transfer', [TableSessionController::class, 'transfer'])->whereNumber('session')->name('transfer');
         Route::post('/{session}/merge', [TableSessionController::class, 'merge'])->whereNumber('session')->name('merge');
     });
+
+    /*
+    | B9 reports and dashboard (P-037, P-038). The report abilities are checked in
+    | ReportController in the approved order (role, slug, report role, format)
+    | before any report query; the export audit row is written before the build.
+    */
+    Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
+    Route::get('/reports/{slug}', [ReportController::class, 'show'])->where('slug', '[a-z_]+')->name('reports.show');
+    Route::get('/reports/{slug}/export', [ReportController::class, 'export'])->where('slug', '[a-z_]+')->name('reports.export');
+    Route::get('/dashboard', DashboardController::class)->middleware('can:dashboard.view')->name('dashboard');
 });
 
 Route::prefix('platform')->name('platform.')->group(function () {
