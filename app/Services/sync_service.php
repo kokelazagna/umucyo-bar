@@ -24,13 +24,34 @@ require_once __DIR__ . '/../Services/audit_service.php';
 
 const SYNC_ACTION_TYPES = ['pos_sale', 'table_draft_add', 'table_draft_update', 'table_serve', 'table_settle', 'expense_create'];
 
+// P-049 Y1: the roles of each queued action, the same as the online pages
+// (pos_controller.php:14, table_controller.php:42, expense_controller.php:11).
+// The owner always passes (has_role).
+const SYNC_ACTION_ROLES = [
+    'pos_sale'           => ['manager', 'cashier'],
+    'table_draft_add'    => ['manager', 'cashier'],
+    'table_draft_update' => ['manager', 'cashier'],
+    'table_serve'        => ['manager', 'cashier'],
+    'table_settle'       => ['manager', 'cashier'],
+    'expense_create'     => ['manager'],
+];
+
+function sync_role_allows(string $role, array $roles): bool
+{
+    return $role === 'owner' || in_array($role, $roles, true);
+}
+
 // ---------------------------------------------------------------------------
 // Snapshot for the offline cache: products + units + prices, categories,
 // customers (with limits and debts), the open cash session and the expense
 // categories. NO passwords or password hashes are ever included.
+// P-049 Y1: each block only for the roles that see it online (customers:
+// customer_controller.php:11; cash session: cash_controller.php:10; expense
+// categories: expense_controller.php:11). Every key stays in the answer.
 // ---------------------------------------------------------------------------
 function sync_snapshot($conn): array
 {
+    $role = (string)current_role();
     // Products with their selling units (same shape as the POS page uses).
     $products = [];
     $active   = get_active_products($conn)['data'];
@@ -62,7 +83,7 @@ function sync_snapshot($conn): array
     }
 
     $customers = [];
-    foreach (get_active_customers($conn)['data'] as $c) {
+    foreach (sync_role_allows($role, ['manager', 'cashier']) ? get_active_customers($conn)['data'] : [] as $c) {
         $customers[] = [
             'id' => (int)$c['id'], 'code' => $c['customer_code'], 'name' => $c['full_name'],
             'phone' => $c['phone'], 'limit' => (float)$c['credit_limit'], 'debt' => (float)$c['current_debt'],
@@ -70,11 +91,11 @@ function sync_snapshot($conn): array
     }
 
     $expenseCategories = [];
-    foreach (get_expense_categories($conn)['data'] as $c) {
+    foreach (sync_role_allows($role, ['manager']) ? get_expense_categories($conn)['data'] : [] as $c) {
         $expenseCategories[] = ['id' => (int)$c['id'], 'name' => $c['name']];
     }
 
-    $session = get_open_cash_session($conn);
+    $session = sync_role_allows($role, ['manager', 'cashier']) ? get_open_cash_session($conn) : null;
     $cashSession = $session ? [
         'id'        => (int)$session['id'],
         'opened_at' => $session['opened_at'],
@@ -129,6 +150,18 @@ function sync_process_one(array $item, int $userId, string $role, $conn): array
         $conn
     );
     if (!$inserted['success']) {
+        // P-049 Y2: a key of this organization that was REJECTED may run again
+        // (a rejected action changed nothing). The conditional UPDATE claims it
+        // atomically: only one concurrent retry gets the affected row.
+        $reclaimed = executeQuery(
+            "UPDATE sync_log SET status = 'processing', user_id = ?, action_type = ?, payload = ?, message = NULL, client_created_at = ?
+             WHERE client_id = ? AND organization_id = ? AND status = 'rejected'",
+            [$userId, $type, json_encode($item, JSON_UNESCAPED_UNICODE), $madeAtSql, $clientId, current_organization_id()],
+            $conn
+        );
+    }
+    // executeQuery answers success for an UPDATE of 0 rows: only 'update success' means the row was claimed.
+    if (!$inserted['success'] && ($reclaimed['msg'] ?? '') !== 'update success') {
         // Already recorded: return what happened the first time (never run it again).
         $prev = executeQuery('SELECT status, message FROM sync_log WHERE client_id = ? AND organization_id = ?', [$clientId, current_organization_id()], $conn);
         $row  = $prev['data'][0] ?? null;
@@ -169,6 +202,9 @@ function sync_process_one(array $item, int $userId, string $role, $conn): array
 // failure throws RuntimeException, which becomes a rejection WITH a reason.
 function sync_run_action(string $type, array $p, int $userId, string $role, $conn): array
 {
+    if (!sync_role_allows($role, SYNC_ACTION_ROLES[$type] ?? [])) {   // P-049 Y1
+        throw new RuntimeException('You do not have permission for this action.');
+    }
     switch ($type) {
 
         case 'pos_sale':
@@ -290,6 +326,11 @@ function sync_run_action(string $type, array $p, int $userId, string $role, $con
             }
             if (!in_array($method, ['cash', 'mobile_money'], true)) {
                 throw new RuntimeException('Invalid payment method in the offline expense.');
+            }
+            // P-049 Y3: "Other / New category" (offline.js sends new_category
+            // instead of category_id) uses the online rule (expense_controller.php:63-65).
+            if (!isset($p['category_id']) && array_key_exists('new_category', $p)) {
+                $p['category_id'] = resolve_or_create_expense_category((string)$p['new_category'], $conn);
             }
             $categoryId = (int)($p['category_id'] ?? 0);
             $cat = executeQuery('SELECT id FROM expense_categories WHERE id = ? AND organization_id = ?', [$categoryId, current_organization_id()], $conn);
