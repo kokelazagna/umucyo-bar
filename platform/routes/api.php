@@ -1,5 +1,8 @@
 <?php
 
+use App\Http\Controllers\Admin\AuditLogController;
+use App\Http\Controllers\Admin\OrganizationController;
+use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Auth\SessionController;
 use App\Http\Controllers\Cash\CashSessionController;
 use App\Http\Controllers\Catalog\CategoryController;
@@ -10,6 +13,7 @@ use App\Http\Controllers\Customers\CustomerController;
 use App\Http\Controllers\Customers\CustomerDebtController;
 use App\Http\Controllers\Expenses\ExpenseController;
 use App\Http\Controllers\Inventory\StockController;
+use App\Http\Controllers\Platform\OrganizationAdminController;
 use App\Http\Controllers\Platform\PlatformSessionController;
 use App\Http\Controllers\Purchasing\PurchaseController;
 use App\Http\Controllers\Reports\DashboardController;
@@ -193,6 +197,25 @@ Route::middleware(['auth:sanctum', 'tenant'])->group(function () {
     Route::get('/sync/data', [SyncController::class, 'data'])->name('sync.data');
     Route::post('/sync/push', [SyncController::class, 'push'])->name('sync.push');
     Route::get('/dashboard', DashboardController::class)->middleware('can:dashboard.view')->name('dashboard');
+
+    // B11 administration (P-052, P-053): owner only, as legacy user/* and backup/*.
+    Route::middleware('can:users.manage')->group(function () {
+        Route::get('/roles', [UserController::class, 'roles'])->name('roles.index');
+        Route::get('/users', [UserController::class, 'index'])->name('users.index');
+        Route::post('/users', [UserController::class, 'store'])->name('users.store');
+        Route::get('/users/{user}', [UserController::class, 'show'])->whereNumber('user')->name('users.show');
+        Route::put('/users/{user}', [UserController::class, 'update'])->whereNumber('user')->name('users.update');
+        Route::post('/users/{user}/toggle', [UserController::class, 'toggle'])->whereNumber('user')->name('users.toggle');
+    });
+    Route::middleware('can:audit.view')->group(function () {
+        Route::get('/audit-logs', [AuditLogController::class, 'index'])->name('audit-logs.index');
+        Route::get('/audit-logs/actions', [AuditLogController::class, 'actions'])->name('audit-logs.actions');
+    });
+    Route::middleware('can:organization.manage')->group(function () {
+        Route::get('/organization', [OrganizationController::class, 'show'])->name('organization.show');
+        Route::put('/organization', [OrganizationController::class, 'update'])->name('organization.update');
+    });
+    Route::get('/organization/export', [OrganizationController::class, 'export'])->middleware('can:organization.export')->name('organization.export');
 });
 
 Route::prefix('platform')->name('platform.')->group(function () {
@@ -200,5 +223,15 @@ Route::prefix('platform')->name('platform.')->group(function () {
     Route::middleware(['auth:platform', 'platform.active'])->group(function () {
         Route::post('/auth/logout', [PlatformSessionController::class, 'logout'])->name('logout');
         Route::get('/me', [PlatformSessionController::class, 'me'])->name('me');
+
+        // B11 (P-056): organization operations. No backup or restore in the web API (D-010).
+        Route::middleware('throttle:platform')->group(function () {
+            Route::get('/organizations', [OrganizationAdminController::class, 'index'])->name('organizations.index');
+            Route::post('/organizations', [OrganizationAdminController::class, 'store'])->name('organizations.store');
+            Route::get('/organizations/{organization}', [OrganizationAdminController::class, 'show'])->whereNumber('organization')->name('organizations.show');
+            Route::post('/organizations/{organization}/suspend', [OrganizationAdminController::class, 'suspend'])->whereNumber('organization')->name('organizations.suspend');
+            Route::post('/organizations/{organization}/activate', [OrganizationAdminController::class, 'activate'])->whereNumber('organization')->name('organizations.activate');
+            Route::get('/audit-logs', [OrganizationAdminController::class, 'audit'])->name('audit-logs.index');
+        });
     });
 });

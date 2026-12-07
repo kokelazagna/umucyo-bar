@@ -1,0 +1,41 @@
+{
+  "about": "B11 users parity scenario. Replayed by tests/legacy_admin_reference.php (real legacy user controller) and platform/tests/Feature/Admin/AdminParityTest.php (/api/v1). {run} is replaced by a run token; 'role' becomes the role id ('nope' = an unknown id); 'target' is a username ('{owner}' = the fixture owner, '{manager}' = the fixture manager).",
+  "steps": [
+    {"as": "manager", "op": "user.store", "input": {"full_name": "Mia {run}", "username": "mia_{run}", "email": "", "phone": "", "role": "cashier", "status": "active", "password": "Secret123", "password2": "Secret123"}},
+    {"as": "cashier", "op": "user.toggle", "target": "{manager}"},
+    {"as": "owner", "op": "user.store", "input": {"full_name": "A", "username": "a b", "email": "not-an-email", "phone": "x", "role": "nope", "status": "active", "password": "short", "password2": "other"}},
+    {"as": "owner", "op": "user.store", "input": {"full_name": "Ann {run}", "username": "ann_{run}", "email": "", "phone": "", "role": "cashier", "status": "active", "password": "Secret123", "password2": "Secret124"}},
+    {"as": "owner", "op": "user.store", "input": {"full_name": "Ann {run}", "username": "ann_{run}", "email": "", "phone": "", "role": "cashier", "status": "active", "password": "", "password2": ""}},
+    {"as": "owner", "op": "user.store", "input": {"full_name": "Ann {run}", "username": "ann_{run}", "email": "ann_{run}@example.test", "phone": "+250 788 000 001", "role": "cashier", "status": "active", "password": "Secret123", "password2": "Secret123"}},
+    {"as": "owner", "op": "user.store", "input": {"full_name": "Ann Again", "username": "ann_{run}", "email": "ann_{run}@example.test", "phone": "", "role": "cashier", "status": "active", "password": "Secret123", "password2": "Secret123"}},
+    {"as": "owner", "op": "user.store", "input": {"full_name": "Bob {run}", "username": "bob.{run}", "email": "", "phone": "", "role": "owner", "status": "inactive", "password": "Owner2026", "password2": "Owner2026"}},
+    {"as": "owner", "op": "user.store", "input": {"full_name": "Cy {run}", "username": "cy-{run}", "email": "", "phone": "0788000002", "role": "stock_manager", "status": "weird", "password": "Stock2026", "password2": "Stock2026"}},
+    {"as": "owner", "op": "user.update", "target": "ann_{run}", "input": {"full_name": "Ann Updated {run}", "username": "ann_{run}", "email": "ann_{run}@example.test", "phone": "+250 788 000 001", "role": "manager", "status": "active", "password": "", "password2": ""}},
+    {"as": "owner", "op": "user.update", "target": "ann_{run}", "input": {"full_name": "Ann Updated {run}", "username": "ann_{run}", "email": "ann_{run}@example.test", "phone": "", "role": "manager", "status": "active", "password": "NewSecret456", "password2": "NewSecret456"}},
+    {"as": "owner", "op": "user.update", "target": "ann_{run}", "input": {"full_name": "Ann Updated {run}", "username": "ann_{run}", "email": "", "phone": "", "role": "manager", "status": "active", "password": "abcdefgh", "password2": "abcdefgh"}},
+    {"as": "owner", "op": "user.update", "target": "ann_{run}", "input": {"full_name": "Ann Updated {run}", "username": "ann_{run}", "email": "", "phone": "", "role": "manager", "status": "banned", "password": "", "password2": ""}},
+    {"as": "owner", "op": "user.update", "target": "{manager}", "input": {"full_name": "Parity manager", "username": "ann_{run}", "email": "ann_{run}@example.test", "phone": "", "role": "manager", "status": "active", "password": "", "password2": ""}},
+    {"as": "owner", "op": "user.update", "target": "{owner}", "input": {"full_name": "Parity owner renamed", "username": "{owner}", "email": "", "phone": "0788 111 222", "role": "cashier", "status": "inactive", "password": "", "password2": ""}},
+    {"as": "owner", "op": "user.toggle", "target": "{owner}"},
+    {"as": "owner", "op": "user.toggle", "target": "ann_{run}"},
+    {"as": "owner", "op": "user.toggle", "target": "ann_{run}"},
+    {"as": "owner", "op": "user.toggle", "target": "bob.{run}"},
+    {"as": "owner", "op": "user.update", "target": "bob.{run}", "input": {"full_name": "Bob {run}", "username": "bob.{run}", "email": "bob_{run}@example.test", "phone": "", "role": "manager", "status": "active", "password": "", "password2": ""}},
+    {"as": "owner", "op": "user.store", "input": {"full_name": "Cy {run}", "username": "cy-{run}", "email": "", "phone": "0788000002", "role": "stock_manager", "status": "inactive", "password": "Stock2026", "password2": "Stock2026"}},
+    {"as": "owner", "op": "user.toggle", "target": "cy-{run}"}
+  ],
+  "passwords": [
+    ["ann_{run}", "NewSecret456"],
+    ["ann_{run}", "Secret123"],
+    ["bob.{run}", "Owner2026"]
+  ],
+  "audit_searches": [
+    {},
+    {"action": "role_change"},
+    {"action": "user_update"},
+    {"user": "{owner}"},
+    {"from": "{today}", "to": "{today}"},
+    {"from": "2000-01-01", "to": "2000-01-02"},
+    {"from": "not-a-date", "action": "user_inactive"}
+  ]
+}

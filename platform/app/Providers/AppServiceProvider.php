@@ -13,6 +13,7 @@ use Illuminate\Console\Events\CommandStarting;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Events\ConnectionEstablished;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
@@ -137,6 +138,10 @@ class AppServiceProvider extends ServiceProvider
 
         RateLimiter::for('api', fn (Request $request) => Limit::perMinute(60)
             ->by($request->user()?->getAuthIdentifier() ?: $request->ip()));
+
+        // P-017: stricter limit for the SUPER_ADMIN operations (B11), per admin, else per IP.
+        RateLimiter::for('platform', fn (Request $request) => Limit::perMinute(30)
+            ->by('platform:'.(Auth::guard('platform')->id() ?: $request->ip())));
     }
 
     /**

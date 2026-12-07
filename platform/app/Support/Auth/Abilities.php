@@ -39,6 +39,8 @@ final class Abilities
         'settings.manage' => ['manager'],                            // settings_controller.php:13
         'users.manage' => [],                                        // user_controller.php:12 (owner only)
         'organization.export' => [],                                 // backup_controller.php:10 (owner only; full DB is SUPER_ADMIN, D-010)
+        'audit.view' => [],                                          // user_controller.php:12 user/audit (owner only), B11 P-052
+        'organization.manage' => [],                                 // B11 P-052/P-057: organization name (owner only; legacy has no screen)
     ];
 
     public static function allows(?string $role, string $ability): bool

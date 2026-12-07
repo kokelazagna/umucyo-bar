@@ -1,0 +1,681 @@
+{
+    "about": "Legacy reference for B11 users and audit viewer parity (tests/legacy_admin_reference.php). Compared by platform/tests/Feature/Admin/AdminParityTest.php.",
+    "generated": "2026-12-07T19:15:24+02:00",
+    "php": "8.2.12",
+    "scenario_sha1": "6986778ec432ad1c4c020e61f41f18beba78ed04",
+    "steps": [
+        [
+            0,
+            "manager",
+            "user.store",
+            "forbidden",
+            []
+        ],
+        [
+            1,
+            "cashier",
+            "user.toggle",
+            "forbidden",
+            []
+        ],
+        [
+            2,
+            "owner",
+            "user.store",
+            "rejected",
+            [
+                "Choose a role.",
+                "Email address is not valid.",
+                "Full name is required (2 to 120 characters).",
+                "Password must be at least 8 characters with at least one letter and one digit.",
+                "Phone number is not valid.",
+                "Username must be 3 to 50 characters: letters, digits, dot, dash or underscore."
+            ]
+        ],
+        [
+            3,
+            "owner",
+            "user.store",
+            "rejected",
+            [
+                "The two passwords do not match."
+            ]
+        ],
+        [
+            4,
+            "owner",
+            "user.store",
+            "rejected",
+            [
+                "Password must be at least 8 characters with at least one letter and one digit."
+            ]
+        ],
+        [
+            5,
+            "owner",
+            "user.store",
+            "accepted",
+            []
+        ],
+        [
+            6,
+            "owner",
+            "user.store",
+            "rejected",
+            [
+                "This email is already used by another user.",
+                "This username is already taken."
+            ]
+        ],
+        [
+            7,
+            "owner",
+            "user.store",
+            "accepted",
+            []
+        ],
+        [
+            8,
+            "owner",
+            "user.store",
+            "rejected",
+            [
+                "Choose a valid status."
+            ]
+        ],
+        [
+            9,
+            "owner",
+            "user.update",
+            "accepted",
+            []
+        ],
+        [
+            10,
+            "owner",
+            "user.update",
+            "accepted",
+            []
+        ],
+        [
+            11,
+            "owner",
+            "user.update",
+            "rejected",
+            [
+                "Password must be at least 8 characters with at least one letter and one digit."
+            ]
+        ],
+        [
+            12,
+            "owner",
+            "user.update",
+            "rejected",
+            [
+                "Choose a valid status."
+            ]
+        ],
+        [
+            13,
+            "owner",
+            "user.update",
+            "rejected",
+            [
+                "This email is already used by another user.",
+                "This username is already taken."
+            ]
+        ],
+        [
+            14,
+            "owner",
+            "user.update",
+            "accepted",
+            []
+        ],
+        [
+            15,
+            "owner",
+            "user.toggle",
+            "rejected",
+            [
+                "You cannot deactivate your own account."
+            ]
+        ],
+        [
+            16,
+            "owner",
+            "user.toggle",
+            "accepted",
+            []
+        ],
+        [
+            17,
+            "owner",
+            "user.toggle",
+            "accepted",
+            []
+        ],
+        [
+            18,
+            "owner",
+            "user.toggle",
+            "accepted",
+            []
+        ],
+        [
+            19,
+            "owner",
+            "user.update",
+            "accepted",
+            []
+        ],
+        [
+            20,
+            "owner",
+            "user.store",
+            "accepted",
+            []
+        ],
+        [
+            21,
+            "owner",
+            "user.toggle",
+            "accepted",
+            []
+        ]
+    ],
+    "passwords": [
+        [
+            "ann_{run}",
+            "NewSecret456",
+            true
+        ],
+        [
+            "ann_{run}",
+            "Secret123",
+            false
+        ],
+        [
+            "bob.{run}",
+            "Owner2026",
+            true
+        ]
+    ],
+    "snapshot": {
+        "users": [
+            [
+                "Parity owner renamed",
+                "par_owner_{run}",
+                null,
+                "0788 111 222",
+                "owner",
+                "active"
+            ],
+            [
+                "Parity manager",
+                "par_manager_{run}",
+                "par_manager_{run}@example.test",
+                null,
+                "manager",
+                "active"
+            ],
+            [
+                "Parity cashier",
+                "par_cashier_{run}",
+                "par_cashier_{run}@example.test",
+                null,
+                "cashier",
+                "active"
+            ],
+            [
+                "Parity stock_manager",
+                "par_stock_manager_{run}",
+                "par_stock_manager_{run}@example.test",
+                null,
+                "stock_manager",
+                "active"
+            ],
+            [
+                "Ann Updated {run}",
+                "ann_{run}",
+                "ann_{run}@example.test",
+                null,
+                "manager",
+                "active"
+            ],
+            [
+                "Bob {run}",
+                "bob.{run}",
+                "bob_{run}@example.test",
+                null,
+                "manager",
+                "active"
+            ],
+            [
+                "Cy {run}",
+                "cy-{run}",
+                null,
+                "0788000002",
+                "stock_manager",
+                "active"
+            ]
+        ],
+        "audit_logs": [
+            [
+                "owner",
+                "user_create",
+                "user",
+                "ann_{run}",
+                "ann_{run} (cashier)"
+            ],
+            [
+                "owner",
+                "user_create",
+                "user",
+                "bob.{run}",
+                "bob.{run} (owner)"
+            ],
+            [
+                "owner",
+                "role_change",
+                "user",
+                "ann_{run}",
+                "ann_{run}: cashier -> manager"
+            ],
+            [
+                "owner",
+                "user_update",
+                "user",
+                "ann_{run}",
+                "ann_{run}"
+            ],
+            [
+                "owner",
+                "password_reset",
+                "user",
+                "ann_{run}",
+                "ann_{run}"
+            ],
+            [
+                "owner",
+                "user_update",
+                "user",
+                "ann_{run}",
+                "ann_{run}"
+            ],
+            [
+                "owner",
+                "user_update",
+                "user",
+                "par_owner_{run}",
+                "par_owner_{run}"
+            ],
+            [
+                "owner",
+                "user_inactive",
+                "user",
+                "ann_{run}",
+                "ann_{run}"
+            ],
+            [
+                "owner",
+                "user_active",
+                "user",
+                "ann_{run}",
+                "ann_{run}"
+            ],
+            [
+                "owner",
+                "user_active",
+                "user",
+                "bob.{run}",
+                "bob.{run}"
+            ],
+            [
+                "owner",
+                "role_change",
+                "user",
+                "bob.{run}",
+                "bob.{run}: owner -> manager"
+            ],
+            [
+                "owner",
+                "user_update",
+                "user",
+                "bob.{run}",
+                "bob.{run}"
+            ],
+            [
+                "owner",
+                "user_create",
+                "user",
+                "cy-{run}",
+                "cy-{run} (stock_manager)"
+            ],
+            [
+                "owner",
+                "user_active",
+                "user",
+                "cy-{run}",
+                "cy-{run}"
+            ]
+        ]
+    },
+    "audit_searches": [
+        [
+            [
+                "user_active",
+                "cy-{run}",
+                "cy-{run}",
+                "Parity owner renamed"
+            ],
+            [
+                "user_create",
+                "cy-{run}",
+                "cy-{run} (stock_manager)",
+                "Parity owner renamed"
+            ],
+            [
+                "user_update",
+                "bob.{run}",
+                "bob.{run}",
+                "Parity owner renamed"
+            ],
+            [
+                "role_change",
+                "bob.{run}",
+                "bob.{run}: owner -> manager",
+                "Parity owner renamed"
+            ],
+            [
+                "user_active",
+                "bob.{run}",
+                "bob.{run}",
+                "Parity owner renamed"
+            ],
+            [
+                "user_active",
+                "ann_{run}",
+                "ann_{run}",
+                "Parity owner renamed"
+            ],
+            [
+                "user_inactive",
+                "ann_{run}",
+                "ann_{run}",
+                "Parity owner renamed"
+            ],
+            [
+                "user_update",
+                "par_owner_{run}",
+                "par_owner_{run}",
+                "Parity owner renamed"
+            ],
+            [
+                "user_update",
+                "ann_{run}",
+                "ann_{run}",
+                "Parity owner renamed"
+            ],
+            [
+                "password_reset",
+                "ann_{run}",
+                "ann_{run}",
+                "Parity owner renamed"
+            ],
+            [
+                "user_update",
+                "ann_{run}",
+                "ann_{run}",
+                "Parity owner renamed"
+            ],
+            [
+                "role_change",
+                "ann_{run}",
+                "ann_{run}: cashier -> manager",
+                "Parity owner renamed"
+            ],
+            [
+                "user_create",
+                "bob.{run}",
+                "bob.{run} (owner)",
+                "Parity owner renamed"
+            ],
+            [
+                "user_create",
+                "ann_{run}",
+                "ann_{run} (cashier)",
+                "Parity owner renamed"
+            ]
+        ],
+        [
+            [
+                "role_change",
+                "bob.{run}",
+                "bob.{run}: owner -> manager",
+                "Parity owner renamed"
+            ],
+            [
+                "role_change",
+                "ann_{run}",
+                "ann_{run}: cashier -> manager",
+                "Parity owner renamed"
+            ]
+        ],
+        [
+            [
+                "user_update",
+                "bob.{run}",
+                "bob.{run}",
+                "Parity owner renamed"
+            ],
+            [
+                "user_update",
+                "par_owner_{run}",
+                "par_owner_{run}",
+                "Parity owner renamed"
+            ],
+            [
+                "user_update",
+                "ann_{run}",
+                "ann_{run}",
+                "Parity owner renamed"
+            ],
+            [
+                "user_update",
+                "ann_{run}",
+                "ann_{run}",
+                "Parity owner renamed"
+            ]
+        ],
+        [
+            [
+                "user_active",
+                "cy-{run}",
+                "cy-{run}",
+                "Parity owner renamed"
+            ],
+            [
+                "user_create",
+                "cy-{run}",
+                "cy-{run} (stock_manager)",
+                "Parity owner renamed"
+            ],
+            [
+                "user_update",
+                "bob.{run}",
+                "bob.{run}",
+                "Parity owner renamed"
+            ],
+            [
+                "role_change",
+                "bob.{run}",
+                "bob.{run}: owner -> manager",
+                "Parity owner renamed"
+            ],
+            [
+                "user_active",
+                "bob.{run}",
+                "bob.{run}",
+                "Parity owner renamed"
+            ],
+            [
+                "user_active",
+                "ann_{run}",
+                "ann_{run}",
+                "Parity owner renamed"
+            ],
+            [
+                "user_inactive",
+                "ann_{run}",
+                "ann_{run}",
+                "Parity owner renamed"
+            ],
+            [
+                "user_update",
+                "par_owner_{run}",
+                "par_owner_{run}",
+                "Parity owner renamed"
+            ],
+            [
+                "user_update",
+                "ann_{run}",
+                "ann_{run}",
+                "Parity owner renamed"
+            ],
+            [
+                "password_reset",
+                "ann_{run}",
+                "ann_{run}",
+                "Parity owner renamed"
+            ],
+            [
+                "user_update",
+                "ann_{run}",
+                "ann_{run}",
+                "Parity owner renamed"
+            ],
+            [
+                "role_change",
+                "ann_{run}",
+                "ann_{run}: cashier -> manager",
+                "Parity owner renamed"
+            ],
+            [
+                "user_create",
+                "bob.{run}",
+                "bob.{run} (owner)",
+                "Parity owner renamed"
+            ],
+            [
+                "user_create",
+                "ann_{run}",
+                "ann_{run} (cashier)",
+                "Parity owner renamed"
+            ]
+        ],
+        [
+            [
+                "user_active",
+                "cy-{run}",
+                "cy-{run}",
+                "Parity owner renamed"
+            ],
+            [
+                "user_create",
+                "cy-{run}",
+                "cy-{run} (stock_manager)",
+                "Parity owner renamed"
+            ],
+            [
+                "user_update",
+                "bob.{run}",
+                "bob.{run}",
+                "Parity owner renamed"
+            ],
+            [
+                "role_change",
+                "bob.{run}",
+                "bob.{run}: owner -> manager",
+                "Parity owner renamed"
+            ],
+            [
+                "user_active",
+                "bob.{run}",
+                "bob.{run}",
+                "Parity owner renamed"
+            ],
+            [
+                "user_active",
+                "ann_{run}",
+                "ann_{run}",
+                "Parity owner renamed"
+            ],
+            [
+                "user_inactive",
+                "ann_{run}",
+                "ann_{run}",
+                "Parity owner renamed"
+            ],
+            [
+                "user_update",
+                "par_owner_{run}",
+                "par_owner_{run}",
+                "Parity owner renamed"
+            ],
+            [
+                "user_update",
+                "ann_{run}",
+                "ann_{run}",
+                "Parity owner renamed"
+            ],
+            [
+                "password_reset",
+                "ann_{run}",
+                "ann_{run}",
+                "Parity owner renamed"
+            ],
+            [
+                "user_update",
+                "ann_{run}",
+                "ann_{run}",
+                "Parity owner renamed"
+            ],
+            [
+                "role_change",
+                "ann_{run}",
+                "ann_{run}: cashier -> manager",
+                "Parity owner renamed"
+            ],
+            [
+                "user_create",
+                "bob.{run}",
+                "bob.{run} (owner)",
+                "Parity owner renamed"
+            ],
+            [
+                "user_create",
+                "ann_{run}",
+                "ann_{run} (cashier)",
+                "Parity owner renamed"
+            ]
+        ],
+        [],
+        [
+            [
+                "user_inactive",
+                "ann_{run}",
+                "ann_{run}",
+                "Parity owner renamed"
+            ]
+        ]
+    ],
+    "audit_actions": [
+        "password_reset",
+        "role_change",
+        "user_active",
+        "user_create",
+        "user_inactive",
+        "user_update"
+    ]
+}
