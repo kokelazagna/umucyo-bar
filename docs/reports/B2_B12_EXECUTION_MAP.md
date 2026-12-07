@@ -233,6 +233,9 @@ Legend: **DB** = database changes. "§9" = the binding test column of COMPLETE_M
 
 ### B8 – Tables (L-ref: L6)
 
+> **Built 2026-12-07 (D-031, P-032…P-036), not committed:** see `B8_TABLES_REPORT.md`.
+> 19 endpoints; no schema change; settle idempotency through `sync_log.client_id`.
+
 - **Scope (§9):** areas/tables, sessions, rounds, serve, void, settle, transfer, merge.
 - **Workflows:**
   - W12: one open session per table.

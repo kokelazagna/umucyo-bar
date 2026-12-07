@@ -13,6 +13,8 @@ use App\Http\Controllers\Inventory\StockController;
 use App\Http\Controllers\Platform\PlatformSessionController;
 use App\Http\Controllers\Purchasing\PurchaseController;
 use App\Http\Controllers\Sales\SaleController;
+use App\Http\Controllers\Tables\FloorController;
+use App\Http\Controllers\Tables\TableSessionController;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 
@@ -144,6 +146,37 @@ Route::middleware(['auth:sanctum', 'tenant'])->group(function () {
     });
     Route::post('/sales/{sale}/cancel', [SaleController::class, 'cancel'])
         ->middleware('can:sales.cancel')->whereNumber('sale')->name('sales.cancel');
+
+    /*
+    | B8 tables (P-032): the floor (areas, tables), table tabs, draft rounds,
+    | serve, settle (idempotent, P-033), close; manager void, transfer, merge.
+    | Legacy table_controller.php and settings_controller.php. Role before validation.
+    */
+    Route::get('/areas', [FloorController::class, 'areas'])->name('areas.index');
+    Route::get('/tables', [FloorController::class, 'tables'])->name('tables.index');
+    Route::middleware('can:settings.manage')->group(function () {
+        Route::post('/areas', [FloorController::class, 'storeArea'])->name('areas.store');
+        Route::put('/areas/{area}', [FloorController::class, 'updateArea'])->whereNumber('area')->name('areas.update');
+        Route::post('/tables', [FloorController::class, 'storeTable'])->name('tables.store');
+        Route::put('/tables/{table}', [FloorController::class, 'updateTable'])->whereNumber('table')->name('tables.update');
+    });
+    Route::middleware('can:tables.serve')->prefix('table-sessions')->name('table-sessions.')->group(function () {
+        Route::get('/', [TableSessionController::class, 'index'])->name('index');
+        Route::post('/', [TableSessionController::class, 'open'])->name('open');
+        Route::get('/{session}', [TableSessionController::class, 'show'])->whereNumber('session')->name('show');
+        Route::post('/{session}/items', [TableSessionController::class, 'addItem'])->whereNumber('session')->name('items.add');
+        Route::put('/{session}/items/{item}', [TableSessionController::class, 'updateItem'])->whereNumber(['session', 'item'])->name('items.update');
+        Route::delete('/{session}/items/{item}', [TableSessionController::class, 'removeItem'])->whereNumber(['session', 'item'])->name('items.remove');
+        Route::delete('/{session}/items', [TableSessionController::class, 'clearDraft'])->whereNumber('session')->name('items.clear');
+        Route::post('/{session}/serve', [TableSessionController::class, 'serve'])->whereNumber('session')->name('serve');
+        Route::post('/{session}/settle', [TableSessionController::class, 'settle'])->whereNumber('session')->name('settle');
+        Route::post('/{session}/close', [TableSessionController::class, 'close'])->whereNumber('session')->name('close');
+    });
+    Route::middleware('can:tables.manage')->prefix('table-sessions')->name('table-sessions.')->group(function () {
+        Route::post('/{session}/void', [TableSessionController::class, 'void'])->whereNumber('session')->name('void');
+        Route::post('/{session}/transfer', [TableSessionController::class, 'transfer'])->whereNumber('session')->name('transfer');
+        Route::post('/{session}/merge', [TableSessionController::class, 'merge'])->whereNumber('session')->name('merge');
+    });
 });
 
 Route::prefix('platform')->name('platform.')->group(function () {

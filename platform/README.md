@@ -70,4 +70,8 @@ approval (CLAUDE.md §6).
   `../tests/reference/legacy_sales_fingerprint.json` (regenerate with `tests/legacy_sales_reference.php` on **PHP 8.2**).
   Concurrency (real processes, commits a test organization): `$env:RUN_CONCURRENCY='1'; php artisan test --filter=SalesConcurrencyTest`.
   Run Laravel tests in a shell **without** exported `DB_*` variables (they override phpunit.xml).
+- Tables and tabs: **built in B8** (`/api/v1/areas`, `/tables`, `/table-sessions/*`: open, draft items, serve, settle, close,
+  void, transfer, merge; settle needs a `client_id`, P-033). Parity: `tests/Feature/Tables/TablesParityTest.php` against
+  `../tests/reference/legacy_tables_fingerprint.json` (regenerate with `tests/legacy_tables_reference.php` on **PHP 8.2**).
+  Concurrency: `$env:RUN_CONCURRENCY='1'; php artisan test --filter=TablesConcurrencyTest`.
 - Routing between the legacy app and Laravel (P-004).

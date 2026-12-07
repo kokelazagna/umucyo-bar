@@ -45,22 +45,24 @@ Repository: `https://github.com/kokelazagna/umucyo-bar.git`. Local root:
   or check scripts in `database/migrations/`; they live in `database/migrations_pending/`.
 - Paths are case-sensitive on Linux; `scripts/verify-case-sensitive-paths.php` must pass.
 
-**Laravel 13 foundation (B1 `1766408`) + B2 models (`05d29fc`, not pushed) + B3 identity &
-tenancy (`e88d14e`, not pushed):** `platform/` holds the skeleton, Sanctum, the schema baseline,
+**Laravel 13 foundation (B1 `1766408`) + B2 models (`05d29fc`, pushed) + B3 identity &
+tenancy (`e88d14e`, pushed):** `platform/` holds the skeleton, Sanctum, the schema baseline,
 DB safety guards, 32 Eloquent models with tenant scoping and ledger guards, session login
 (`/api/v1/auth/*`), membership (`organization_user`), tenant middleware, the role matrix and the
 dedicated SUPER_ADMIN guard (`platform_admins`, P-017). It runs **only** on the copies
 `umucyo_dev` / `umucyo_laravel_test` (3307; the B3 tables exist only there), is web-denied
-(`platform/.htaccess`). **B4 (committed `eaee0ca`, not pushed)** adds the master data API:
+(`platform/.htaccess`). **B4 (committed `eaee0ca`, pushed)** adds the master data API:
 categories, products and units, unit conversion and price history, suppliers, customers.
-**B5 (committed `f41394c`, not pushed)** adds stock adjustments/movements and purchases
-(save, confirm, cancel; `Money`, `CostingService`, `StockLedger`). **B6 (committed `cb5918b`, legacy fixes `a097e81`, not pushed)**
+**B5 (committed `f41394c`, pushed)** adds stock adjustments/movements and purchases
+(save, confirm, cancel; `Money`, `CostingService`, `StockLedger`). **B6 (committed `cb5918b`, legacy fixes `a097e81`, pushed)**
 adds the money API: cash sessions via `CashLedger` (the only `cash_transactions` writer), deposits,
 withdrawals, expenses, debt payments + statement, supplier payments. **B7 (committed `cbc0132`, legacy fix
-`c892fe0`, not pushed)** adds sales: idempotent POS checkout (`client_id` in `sync_log`, P-027), history, receipt,
-cancel. No other business endpoints exist yet (B8+). Never assume more exists. See
+`c892fe0`, F7 `7aec28f`; B2–B7 pushed 2026-12-04)** adds sales: idempotent POS checkout (`client_id` in `sync_log`, P-027), history, receipt,
+cancel. **B8 (built 2026-12-07, D-031; accepted D-032; not committed)** adds areas, tables and table tabs
+(open, draft rounds, serve, settle with a required `client_id` (P-033), close, void, transfer, merge) plus the
+legacy tab fixes T1–T7 (P-035). No other business endpoints exist yet (B9+). Never assume more exists. See
 `docs/reports/B2_B12_EXECUTION_MAP.md`, `B4_MASTER_DATA_REPORT.md`, `B5_INVENTORY_PURCHASING_REPORT.md`,
-`B6_MONEY_REPORT.md`, `B7_SALES_REPORT.md`.
+`B6_MONEY_REPORT.md`, `B7_SALES_REPORT.md`, `B8_TABLES_REPORT.md`.
 
 ## 3. Approved target architecture
 

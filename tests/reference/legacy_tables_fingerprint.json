@@ -1,0 +1,2370 @@
+{
+    "about": "Legacy reference for B8 tables parity (tests/legacy_tables_reference.php). Compared by platform/tests/Feature/Tables/TablesParityTest.php.",
+    "generated": "2026-12-07T13:10:39+02:00",
+    "php": "8.2.12",
+    "scenario_sha1": "9f63b58c0bbaf8ecda18a1ca6459164def9f2afe",
+    "steps": [
+        [
+            0,
+            "manager",
+            "category.store",
+            "accepted",
+            []
+        ],
+        [
+            1,
+            "manager",
+            "product.store",
+            "accepted",
+            []
+        ],
+        [
+            2,
+            "manager",
+            "product.store",
+            "accepted",
+            []
+        ],
+        [
+            3,
+            "manager",
+            "supplier.store",
+            "accepted",
+            []
+        ],
+        [
+            4,
+            "manager",
+            "purchase.store",
+            "accepted",
+            []
+        ],
+        [
+            5,
+            "manager",
+            "purchase.confirm",
+            "accepted",
+            []
+        ],
+        [
+            6,
+            "manager",
+            "customer.store",
+            "accepted",
+            []
+        ],
+        [
+            7,
+            "manager",
+            "customer.store",
+            "accepted",
+            []
+        ],
+        [
+            8,
+            "manager",
+            "customer.store",
+            "accepted",
+            []
+        ],
+        [
+            9,
+            "cashier",
+            "area.store",
+            "forbidden",
+            []
+        ],
+        [
+            10,
+            "manager",
+            "area.store",
+            "rejected",
+            [
+                "Enter an area name (2 to 80 characters)."
+            ]
+        ],
+        [
+            11,
+            "manager",
+            "area.store",
+            "accepted",
+            []
+        ],
+        [
+            12,
+            "manager",
+            "area.store",
+            "rejected",
+            [
+                "That area name already exists."
+            ]
+        ],
+        [
+            13,
+            "manager",
+            "area.store",
+            "accepted",
+            []
+        ],
+        [
+            14,
+            "manager",
+            "area.update",
+            "accepted",
+            []
+        ],
+        [
+            15,
+            "manager",
+            "tablecfg.store",
+            "rejected",
+            [
+                "Enter a table code such as T07."
+            ]
+        ],
+        [
+            16,
+            "manager",
+            "tablecfg.store",
+            "rejected",
+            [
+                "Capacity must be from 1 to 100 seats."
+            ]
+        ],
+        [
+            17,
+            "manager",
+            "tablecfg.store",
+            "accepted",
+            []
+        ],
+        [
+            18,
+            "manager",
+            "tablecfg.store",
+            "rejected",
+            [
+                "That table code already exists."
+            ]
+        ],
+        [
+            19,
+            "manager",
+            "tablecfg.store",
+            "accepted",
+            []
+        ],
+        [
+            20,
+            "manager",
+            "tablecfg.store",
+            "accepted",
+            []
+        ],
+        [
+            21,
+            "manager",
+            "tablecfg.store",
+            "accepted",
+            []
+        ],
+        [
+            22,
+            "manager",
+            "tablecfg.store",
+            "accepted",
+            []
+        ],
+        [
+            23,
+            "manager",
+            "tablecfg.store",
+            "accepted",
+            []
+        ],
+        [
+            24,
+            "manager",
+            "tablecfg.update",
+            "accepted",
+            []
+        ],
+        [
+            25,
+            "manager",
+            "tablecfg.update",
+            "rejected",
+            [
+                "Check the table code, area and capacity."
+            ]
+        ],
+        [
+            26,
+            "manager",
+            "tablecfg.update",
+            "accepted",
+            []
+        ],
+        [
+            27,
+            "manager",
+            "fixture",
+            "accepted",
+            []
+        ],
+        [
+            28,
+            "stock_manager",
+            "tab.open",
+            "forbidden",
+            []
+        ],
+        [
+            29,
+            "cashier",
+            "tab.open",
+            "rejected",
+            [
+                "Table not found or not active."
+            ]
+        ],
+        [
+            30,
+            "cashier",
+            "tab.open",
+            "rejected",
+            [
+                "Table T6{RUN} is out of service."
+            ]
+        ],
+        [
+            31,
+            "cashier",
+            "tab.open",
+            "accepted",
+            []
+        ],
+        [
+            32,
+            "cashier",
+            "tab.open",
+            "rejected",
+            [
+                "Table T1{RUN} already has an open session (session @1)."
+            ]
+        ],
+        [
+            33,
+            "cashier",
+            "tab.open",
+            "rejected",
+            [
+                "Choose an active waiter."
+            ]
+        ],
+        [
+            34,
+            "stock_manager",
+            "tab.add",
+            "forbidden",
+            []
+        ],
+        [
+            35,
+            "cashier",
+            "tab.add",
+            "rejected",
+            [
+                "Quantity must be a whole number from 1 to 100000."
+            ]
+        ],
+        [
+            36,
+            "cashier",
+            "tab.add",
+            "rejected",
+            [
+                "This product is not available."
+            ]
+        ],
+        [
+            37,
+            "cashier",
+            "tab.add",
+            "rejected",
+            [
+                "Invalid unit for this product."
+            ]
+        ],
+        [
+            38,
+            "cashier",
+            "tab.add",
+            "rejected",
+            [
+                "\"Beer {run}\" has no selling price for pack."
+            ]
+        ],
+        [
+            39,
+            "cashier",
+            "tab.add",
+            "accepted",
+            []
+        ],
+        [
+            40,
+            "cashier",
+            "tab.add",
+            "accepted",
+            []
+        ],
+        [
+            41,
+            "cashier",
+            "tab.update",
+            "rejected",
+            [
+                "Quantity must be a whole number from 1 to 100000."
+            ]
+        ],
+        [
+            42,
+            "cashier",
+            "tab.update",
+            "accepted",
+            []
+        ],
+        [
+            43,
+            "cashier",
+            "tab.serve",
+            "rejected",
+            [
+                "Not enough stock for \"Beer {run}\": 46 bottle(s) available, 72 requested."
+            ]
+        ],
+        [
+            44,
+            "cashier",
+            "tab.remove",
+            "accepted",
+            []
+        ],
+        [
+            45,
+            "cashier",
+            "tab.add",
+            "accepted",
+            []
+        ],
+        [
+            46,
+            "cashier",
+            "tab.serve",
+            "accepted",
+            []
+        ],
+        [
+            47,
+            "cashier",
+            "tab.serve",
+            "rejected",
+            [
+                "There are no unserved draft items to serve."
+            ]
+        ],
+        [
+            48,
+            "cashier",
+            "tab.add",
+            "accepted",
+            []
+        ],
+        [
+            49,
+            "cashier",
+            "tab.clear",
+            "accepted",
+            []
+        ],
+        [
+            50,
+            "cashier",
+            "tab.update",
+            "rejected",
+            [
+                "Only unserved draft items can be changed."
+            ]
+        ],
+        [
+            51,
+            "cashier",
+            "tab.add",
+            "accepted",
+            []
+        ],
+        [
+            52,
+            "manager",
+            "fixture",
+            "accepted",
+            []
+        ],
+        [
+            53,
+            "cashier",
+            "tab.serve",
+            "rejected",
+            [
+                "\"Beer {run}\" is no longer available. Remove it from the round."
+            ]
+        ],
+        [
+            54,
+            "manager",
+            "fixture",
+            "accepted",
+            []
+        ],
+        [
+            55,
+            "cashier",
+            "tab.serve",
+            "accepted",
+            []
+        ],
+        [
+            56,
+            "cashier",
+            "tab.void",
+            "forbidden",
+            []
+        ],
+        [
+            57,
+            "manager",
+            "tab.void",
+            "rejected",
+            [
+                "A reason of at least 3 characters is required to void a served item."
+            ]
+        ],
+        [
+            58,
+            "manager",
+            "tab.void",
+            "accepted",
+            []
+        ],
+        [
+            59,
+            "manager",
+            "tab.void",
+            "rejected",
+            [
+                "This line is not an active served item."
+            ]
+        ],
+        [
+            60,
+            "cashier",
+            "tab.settle",
+            "rejected",
+            [
+                "Open a cash session first: cash payments must be recorded in the till."
+            ]
+        ],
+        [
+            61,
+            "cashier",
+            "cash.open",
+            "accepted",
+            []
+        ],
+        [
+            62,
+            "cashier",
+            "tab.settle",
+            "rejected",
+            [
+                "Payment line 1: a transaction reference is required for mobile_money."
+            ]
+        ],
+        [
+            63,
+            "cashier",
+            "tab.settle",
+            "rejected",
+            [
+                "Payments (5,000 RWF) are more than the total (3,000 RWF)."
+            ]
+        ],
+        [
+            64,
+            "cashier",
+            "tab.settle",
+            "accepted",
+            []
+        ],
+        [
+            65,
+            "cashier",
+            "tab.settle",
+            "conflict",
+            []
+        ],
+        [
+            66,
+            "manager",
+            "tab.void",
+            "rejected",
+            [
+                "Voiding this line would make the bill total (1,000 RWF) lower than what was already paid (1,500 RWF)."
+            ]
+        ],
+        [
+            67,
+            "manager",
+            "tab.settle",
+            "rejected",
+            [
+                "The discount would make the total (1,000 RWF) less than what was already paid (1,500 RWF). Use a smaller discount."
+            ]
+        ],
+        [
+            68,
+            "manager",
+            "tab.settle",
+            "rejected",
+            [
+                "Discount cannot be negative."
+            ]
+        ],
+        [
+            69,
+            "manager",
+            "tab.settle",
+            "rejected",
+            [
+                "Bob {run} is not authorized for credit (credit limit is 0)."
+            ]
+        ],
+        [
+            70,
+            "cashier",
+            "tab.add",
+            "accepted",
+            []
+        ],
+        [
+            71,
+            "manager",
+            "tab.settle",
+            "rejected",
+            [
+                "The table still has 1 unserved draft item(s). Serve them (they are not billed) or remove them before closing the bill."
+            ]
+        ],
+        [
+            72,
+            "cashier",
+            "tab.remove",
+            "accepted",
+            []
+        ],
+        [
+            73,
+            "manager",
+            "tab.settle",
+            "accepted",
+            []
+        ],
+        [
+            74,
+            "manager",
+            "tab.settle",
+            "conflict",
+            []
+        ],
+        [
+            75,
+            "cashier",
+            "tab.open",
+            "accepted",
+            []
+        ],
+        [
+            76,
+            "cashier",
+            "tab.add",
+            "accepted",
+            []
+        ],
+        [
+            77,
+            "cashier",
+            "tab.serve",
+            "accepted",
+            []
+        ],
+        [
+            78,
+            "cashier",
+            "tab.settle",
+            "rejected",
+            [
+                "The selected customer is not active."
+            ]
+        ],
+        [
+            79,
+            "cashier",
+            "tab.settle",
+            "rejected",
+            [
+                "Credit limit exceeded for Alice {run}: limit 10,000 RWF, current debt 0 RWF, this bill adds 12,000 RWF. Ask a manager to authorize it."
+            ]
+        ],
+        [
+            80,
+            "cashier",
+            "tab.settle",
+            "rejected",
+            [
+                "Credit limit exceeded for Alice {run}: limit 10,000 RWF, current debt 0 RWF, this bill adds 12,000 RWF. Ask a manager to authorize it."
+            ]
+        ],
+        [
+            81,
+            "cashier",
+            "tab.transfer",
+            "forbidden",
+            []
+        ],
+        [
+            82,
+            "manager",
+            "tab.transfer",
+            "rejected",
+            [
+                "A reason of at least 3 characters is required to transfer a table."
+            ]
+        ],
+        [
+            83,
+            "manager",
+            "tab.transfer",
+            "rejected",
+            [
+                "Choose a different table."
+            ]
+        ],
+        [
+            84,
+            "manager",
+            "tab.transfer",
+            "rejected",
+            [
+                "Table T6{RUN} is out of service."
+            ]
+        ],
+        [
+            85,
+            "manager",
+            "tab.transfer",
+            "rejected",
+            [
+                "Target table not found or not active."
+            ]
+        ],
+        [
+            86,
+            "manager",
+            "tab.transfer",
+            "accepted",
+            []
+        ],
+        [
+            87,
+            "manager",
+            "tab.settle",
+            "accepted",
+            []
+        ],
+        [
+            88,
+            "cashier",
+            "tab.open",
+            "accepted",
+            []
+        ],
+        [
+            89,
+            "cashier",
+            "tab.open",
+            "accepted",
+            []
+        ],
+        [
+            90,
+            "cashier",
+            "tab.open",
+            "accepted",
+            []
+        ],
+        [
+            91,
+            "cashier",
+            "tab.add",
+            "accepted",
+            []
+        ],
+        [
+            92,
+            "cashier",
+            "tab.serve",
+            "accepted",
+            []
+        ],
+        [
+            93,
+            "cashier",
+            "tab.add",
+            "accepted",
+            []
+        ],
+        [
+            94,
+            "cashier",
+            "tab.serve",
+            "accepted",
+            []
+        ],
+        [
+            95,
+            "manager",
+            "tab.settle",
+            "accepted",
+            []
+        ],
+        [
+            96,
+            "cashier",
+            "tab.add",
+            "accepted",
+            []
+        ],
+        [
+            97,
+            "cashier",
+            "tab.merge",
+            "forbidden",
+            []
+        ],
+        [
+            98,
+            "manager",
+            "tab.merge",
+            "rejected",
+            [
+                "Choose two different tables."
+            ]
+        ],
+        [
+            99,
+            "manager",
+            "tab.merge",
+            "rejected",
+            [
+                "A reason of at least 3 characters is required to merge tables."
+            ]
+        ],
+        [
+            100,
+            "manager",
+            "tab.merge",
+            "accepted",
+            []
+        ],
+        [
+            101,
+            "manager",
+            "tab.merge",
+            "rejected",
+            [
+                "The source table has no open session."
+            ]
+        ],
+        [
+            102,
+            "cashier",
+            "tab.add",
+            "accepted",
+            []
+        ],
+        [
+            103,
+            "manager",
+            "tab.merge",
+            "accepted",
+            []
+        ],
+        [
+            104,
+            "cashier",
+            "tab.close",
+            "rejected",
+            [
+                "This table already has served items or a bill. Settle the bill (or void the items) instead of closing it."
+            ]
+        ],
+        [
+            105,
+            "cashier",
+            "tab.serve",
+            "accepted",
+            []
+        ],
+        [
+            106,
+            "manager",
+            "tab.settle",
+            "accepted",
+            []
+        ],
+        [
+            107,
+            "cashier",
+            "tab.open",
+            "accepted",
+            []
+        ],
+        [
+            108,
+            "cashier",
+            "tab.close",
+            "accepted",
+            []
+        ],
+        [
+            109,
+            "cashier",
+            "tab.close",
+            "rejected",
+            [
+                "This table session is not open."
+            ]
+        ],
+        [
+            110,
+            "cashier",
+            "tab.settle",
+            "rejected",
+            [
+                "This table session is not open."
+            ]
+        ],
+        [
+            111,
+            "cashier",
+            "tab.open",
+            "accepted",
+            []
+        ],
+        [
+            112,
+            "cashier",
+            "tab.add",
+            "accepted",
+            []
+        ],
+        [
+            113,
+            "cashier",
+            "tab.serve",
+            "accepted",
+            []
+        ],
+        [
+            114,
+            "manager",
+            "tab.void",
+            "accepted",
+            []
+        ],
+        [
+            115,
+            "cashier",
+            "tab.settle",
+            "rejected",
+            [
+                "This bill has no active served items. Void history is kept; open a new round to sell more."
+            ]
+        ],
+        [
+            116,
+            "cashier",
+            "tab.close",
+            "accepted",
+            []
+        ],
+        [
+            117,
+            "owner",
+            "tab.open",
+            "accepted",
+            []
+        ],
+        [
+            118,
+            "owner",
+            "tab.add",
+            "accepted",
+            []
+        ],
+        [
+            119,
+            "owner",
+            "tab.serve",
+            "accepted",
+            []
+        ],
+        [
+            120,
+            "cashier",
+            "tab.settle",
+            "accepted",
+            []
+        ],
+        [
+            121,
+            "manager",
+            "cash.close",
+            "accepted",
+            []
+        ],
+        [
+            122,
+            "cashier",
+            "tab.open",
+            "accepted",
+            []
+        ],
+        [
+            123,
+            "cashier",
+            "tab.add",
+            "accepted",
+            []
+        ],
+        [
+            124,
+            "cashier",
+            "tab.serve",
+            "accepted",
+            []
+        ],
+        [
+            125,
+            "cashier",
+            "tab.settle",
+            "rejected",
+            [
+                "Open a cash session first: cash payments must be recorded in the till."
+            ]
+        ],
+        [
+            126,
+            "cashier",
+            "tab.settle",
+            "accepted",
+            []
+        ]
+    ],
+    "snapshot": {
+        "bar_areas": [
+            [
+                "Main {run}",
+                "1",
+                "1"
+            ],
+            [
+                "Terrace {run}",
+                "3",
+                "1"
+            ]
+        ],
+        "bar_tables": [
+            [
+                "T1{RUN}",
+                "Main {run}",
+                "4",
+                "available",
+                "1",
+                "Window"
+            ],
+            [
+                "T2{RUN}",
+                "Main {run}",
+                "8",
+                "available",
+                "1",
+                "Bar"
+            ],
+            [
+                "T3{RUN}",
+                "Main {run}",
+                "6",
+                "available",
+                "1",
+                ""
+            ],
+            [
+                "T4{RUN}",
+                "Terrace {run}",
+                "4",
+                "available",
+                "1",
+                "Corner"
+            ],
+            [
+                "T5{RUN}",
+                "Main {run}",
+                "4",
+                "available",
+                "0",
+                ""
+            ],
+            [
+                "T6{RUN}",
+                "Main {run}",
+                "4",
+                "out_of_service",
+                "1",
+                ""
+            ]
+        ],
+        "table_sessions": [
+            [
+                "table session #1",
+                "T1{RUN}",
+                "cashier",
+                "cashier",
+                "closed",
+                "1",
+                "manager",
+                null
+            ],
+            [
+                "table session #2",
+                "T3{RUN}",
+                "cashier",
+                null,
+                "closed",
+                "1",
+                "manager",
+                null
+            ],
+            [
+                "table session #3",
+                "T1{RUN}",
+                "cashier",
+                null,
+                "closed",
+                "1",
+                "manager",
+                null
+            ],
+            [
+                "table session #4",
+                "T4{RUN}",
+                "cashier",
+                "manager",
+                "closed",
+                "1",
+                "manager",
+                "Merged into session @3 (T1{RUN}): Friends joined"
+            ],
+            [
+                "table session #5",
+                "T3{RUN}",
+                "cashier",
+                null,
+                "closed",
+                "1",
+                "manager",
+                "Merged into session @3 (T1{RUN}): Same group"
+            ],
+            [
+                "table session #6",
+                "T2{RUN}",
+                "cashier",
+                null,
+                "closed",
+                "1",
+                "cashier",
+                "Closed with nothing served"
+            ],
+            [
+                "table session #7",
+                "T2{RUN}",
+                "cashier",
+                null,
+                "closed",
+                "1",
+                "cashier",
+                "Closed with every line voided"
+            ],
+            [
+                "table session #8",
+                "T2{RUN}",
+                "owner",
+                "owner",
+                "closed",
+                "1",
+                "cashier",
+                null
+            ],
+            [
+                "table session #9",
+                "T2{RUN}",
+                "cashier",
+                null,
+                "closed",
+                "1",
+                "cashier",
+                null
+            ]
+        ],
+        "orders": [
+            [
+                "order #1",
+                "table session #1",
+                "TABLE",
+                "cashier",
+                "served"
+            ],
+            [
+                "order #2",
+                "table session #1",
+                "TABLE",
+                "cashier",
+                "served"
+            ],
+            [
+                "order #3",
+                "table session #1",
+                "TABLE",
+                "cashier",
+                "closed"
+            ],
+            [
+                "order #4",
+                "table session #2",
+                "TABLE",
+                "cashier",
+                "served"
+            ],
+            [
+                "order #5",
+                "table session #3",
+                "TABLE",
+                "cashier",
+                "served"
+            ],
+            [
+                "order #6",
+                "table session #3",
+                "TABLE",
+                "cashier",
+                "served"
+            ],
+            [
+                "order #7",
+                "table session #3",
+                "TABLE",
+                "cashier",
+                "served"
+            ],
+            [
+                "order #8",
+                "table session #3",
+                "TABLE",
+                "cashier",
+                "served"
+            ],
+            [
+                "order #9",
+                "table session #7",
+                "TABLE",
+                "cashier",
+                "served"
+            ],
+            [
+                "order #10",
+                "table session #8",
+                "TABLE",
+                "owner",
+                "served"
+            ],
+            [
+                "order #11",
+                "table session #9",
+                "TABLE",
+                "cashier",
+                "served"
+            ]
+        ],
+        "order_items": [
+            [
+                "order #1",
+                "Beer {run}",
+                "bottle",
+                "1",
+                "1000.00",
+                "833.3333",
+                "2",
+                "2",
+                "served",
+                "1",
+                "cashier"
+            ],
+            [
+                "order #1",
+                "Beer {run}",
+                "bottle",
+                "1",
+                "1000.00",
+                "833.3333",
+                "1",
+                "1",
+                "void",
+                "1",
+                "cashier"
+            ],
+            [
+                "order #2",
+                "Beer {run}",
+                "bottle",
+                "1",
+                "1000.00",
+                "833.3333",
+                "1",
+                "1",
+                "served",
+                "1",
+                "cashier"
+            ],
+            [
+                "order #4",
+                "Beer {run}",
+                "bottle",
+                "1",
+                "1000.00",
+                "833.3333",
+                "12",
+                "12",
+                "served",
+                "1",
+                "cashier"
+            ],
+            [
+                "order #5",
+                "Beer {run}",
+                "bottle",
+                "1",
+                "1000.00",
+                "833.3333",
+                "2",
+                "2",
+                "served",
+                "1",
+                "cashier"
+            ],
+            [
+                "order #6",
+                "Beer {run}",
+                "bottle",
+                "1",
+                "1000.00",
+                "833.3333",
+                "1",
+                "1",
+                "served",
+                "1",
+                "cashier"
+            ],
+            [
+                "order #7",
+                "Beer {run}",
+                "bottle",
+                "1",
+                "1000.00",
+                "833.3333",
+                "1",
+                "1",
+                "served",
+                "1",
+                "cashier"
+            ],
+            [
+                "order #8",
+                "Beer {run}",
+                "bottle",
+                "1",
+                "1000.00",
+                "833.3333",
+                "1",
+                "1",
+                "served",
+                "1",
+                "cashier"
+            ],
+            [
+                "order #9",
+                "Beer {run}",
+                "bottle",
+                "1",
+                "1000.00",
+                "833.3333",
+                "1",
+                "1",
+                "void",
+                "1",
+                "cashier"
+            ],
+            [
+                "order #10",
+                "Beer {run}",
+                "bottle",
+                "1",
+                "1000.00",
+                "833.3333",
+                "1",
+                "1",
+                "served",
+                "1",
+                "owner"
+            ],
+            [
+                "order #11",
+                "Beer {run}",
+                "bottle",
+                "1",
+                "1000.00",
+                "833.3333",
+                "1",
+                "1",
+                "served",
+                "1",
+                "cashier"
+            ]
+        ],
+        "sales": [
+            [
+                "sale #1",
+                null,
+                "table session #1",
+                "session #1",
+                "3000.00",
+                "500.00",
+                "2500.00",
+                "2500.00",
+                "0.00",
+                "completed",
+                "cashier",
+                "manager",
+                null,
+                "0",
+                null
+            ],
+            [
+                "sale #2",
+                null,
+                "table session #2",
+                "session #1",
+                "12000.00",
+                "0.00",
+                "12000.00",
+                "1000.00",
+                "11000.00",
+                "completed",
+                "cashier",
+                null,
+                null,
+                "0",
+                null
+            ],
+            [
+                "sale #3",
+                null,
+                "table session #3",
+                "session #1",
+                "5000.00",
+                "200.00",
+                "4800.00",
+                "4800.00",
+                "0.00",
+                "completed",
+                "cashier",
+                "manager",
+                null,
+                "0",
+                null
+            ],
+            [
+                "sale #4",
+                null,
+                "table session #4",
+                null,
+                "1000.00",
+                "200.00",
+                "800.00",
+                "300.00",
+                "0.00",
+                "cancelled",
+                "cashier",
+                "manager",
+                "manager",
+                "1",
+                "Merged into receipt sale #3: Friends joined"
+            ],
+            [
+                "sale #5",
+                null,
+                "table session #7",
+                null,
+                "0.00",
+                "0.00",
+                "0.00",
+                "0.00",
+                "0.00",
+                "cancelled",
+                "cashier",
+                null,
+                "cashier",
+                "1",
+                "Closed with every line voided"
+            ],
+            [
+                "sale #6",
+                null,
+                "table session #8",
+                "session #1",
+                "1000.00",
+                "0.00",
+                "1000.00",
+                "1000.00",
+                "0.00",
+                "completed",
+                "owner",
+                null,
+                null,
+                "0",
+                null
+            ],
+            [
+                "sale #7",
+                null,
+                "table session #9",
+                null,
+                "1000.00",
+                "0.00",
+                "1000.00",
+                "1000.00",
+                "0.00",
+                "completed",
+                "cashier",
+                null,
+                null,
+                "0",
+                null
+            ]
+        ],
+        "sale_items": [
+            [
+                "sale #1",
+                "Beer {run}",
+                "bottle",
+                "2",
+                "2",
+                "1000.00",
+                "833.3333",
+                "2000.00",
+                "1666.67",
+                "active"
+            ],
+            [
+                "sale #1",
+                "Beer {run}",
+                "bottle",
+                "1",
+                "1",
+                "1000.00",
+                "833.3333",
+                "1000.00",
+                "833.33",
+                "void"
+            ],
+            [
+                "sale #1",
+                "Beer {run}",
+                "bottle",
+                "1",
+                "1",
+                "1000.00",
+                "833.3333",
+                "1000.00",
+                "833.33",
+                "active"
+            ],
+            [
+                "sale #2",
+                "Beer {run}",
+                "bottle",
+                "12",
+                "12",
+                "1000.00",
+                "833.3333",
+                "12000.00",
+                "10000.00",
+                "active"
+            ],
+            [
+                "sale #3",
+                "Beer {run}",
+                "bottle",
+                "2",
+                "2",
+                "1000.00",
+                "833.3333",
+                "2000.00",
+                "1666.67",
+                "active"
+            ],
+            [
+                "sale #3",
+                "Beer {run}",
+                "bottle",
+                "1",
+                "1",
+                "1000.00",
+                "833.3333",
+                "1000.00",
+                "833.33",
+                "active"
+            ],
+            [
+                "sale #3",
+                "Beer {run}",
+                "bottle",
+                "1",
+                "1",
+                "1000.00",
+                "833.3333",
+                "1000.00",
+                "833.33",
+                "active"
+            ],
+            [
+                "sale #3",
+                "Beer {run}",
+                "bottle",
+                "1",
+                "1",
+                "1000.00",
+                "833.3333",
+                "1000.00",
+                "833.33",
+                "active"
+            ],
+            [
+                "sale #5",
+                "Beer {run}",
+                "bottle",
+                "1",
+                "1",
+                "1000.00",
+                "833.3333",
+                "1000.00",
+                "833.33",
+                "void"
+            ],
+            [
+                "sale #6",
+                "Beer {run}",
+                "bottle",
+                "1",
+                "1",
+                "1000.00",
+                "833.3333",
+                "1000.00",
+                "833.33",
+                "active"
+            ],
+            [
+                "sale #7",
+                "Beer {run}",
+                "bottle",
+                "1",
+                "1",
+                "1000.00",
+                "833.3333",
+                "1000.00",
+                "833.33",
+                "active"
+            ]
+        ],
+        "payments": [
+            [
+                "sale #1",
+                "cash",
+                "1500.00",
+                null,
+                "cashier"
+            ],
+            [
+                "sale #1",
+                "cash",
+                "1000.00",
+                null,
+                "manager"
+            ],
+            [
+                "sale #2",
+                "cash",
+                "1000.00",
+                null,
+                "manager"
+            ],
+            [
+                "sale #3",
+                "mobile_money",
+                "300.00",
+                "MM-9",
+                "manager"
+            ],
+            [
+                "sale #3",
+                "cash",
+                "2000.00",
+                null,
+                "manager"
+            ],
+            [
+                "sale #3",
+                "bank",
+                "2500.00",
+                "B-1",
+                "manager"
+            ],
+            [
+                "sale #6",
+                "cash",
+                "1000.00",
+                null,
+                "cashier"
+            ],
+            [
+                "sale #7",
+                "mobile_money",
+                "1000.00",
+                "MM-2",
+                "cashier"
+            ]
+        ],
+        "stock_movements": [
+            [
+                "Beer {run}",
+                "purchase",
+                "48",
+                "48",
+                "833.3333",
+                "purchase",
+                "purchase #1",
+                "Purchase purchase #1 received",
+                "manager"
+            ],
+            [
+                "Beer {run}",
+                "sale",
+                "-2",
+                "46",
+                "833.3333",
+                "sale",
+                "sale #1",
+                "Served at table T1{RUN} (round @1)",
+                "cashier"
+            ],
+            [
+                "Beer {run}",
+                "sale",
+                "-1",
+                "45",
+                "833.3333",
+                "sale",
+                "sale #1",
+                "Served at table T1{RUN} (round @1)",
+                "cashier"
+            ],
+            [
+                "Beer {run}",
+                "sale",
+                "-1",
+                "44",
+                "833.3333",
+                "sale",
+                "sale #1",
+                "Served at table T1{RUN} (round @2)",
+                "cashier"
+            ],
+            [
+                "Beer {run}",
+                "sale_cancel",
+                "1",
+                "45",
+                "833.3333",
+                "sale",
+                "sale #1",
+                "Void served item (1 x) from bill sale #1: Spilled",
+                "manager"
+            ],
+            [
+                "Beer {run}",
+                "sale",
+                "-12",
+                "33",
+                "833.3333",
+                "sale",
+                "sale #2",
+                "Served at table T2{RUN} (round @4)",
+                "cashier"
+            ],
+            [
+                "Beer {run}",
+                "sale",
+                "-2",
+                "31",
+                "833.3333",
+                "sale",
+                "sale #3",
+                "Served at table T1{RUN} (round @5)",
+                "cashier"
+            ],
+            [
+                "Beer {run}",
+                "sale",
+                "-1",
+                "30",
+                "833.3333",
+                "sale",
+                "sale #4",
+                "Served at table T4{RUN} (round @6)",
+                "cashier"
+            ],
+            [
+                "Beer {run}",
+                "sale",
+                "-1",
+                "29",
+                "833.3333",
+                "sale",
+                "sale #3",
+                "Served at table T1{RUN} (round @7)",
+                "cashier"
+            ],
+            [
+                "Beer {run}",
+                "sale",
+                "-1",
+                "28",
+                "833.3333",
+                "sale",
+                "sale #3",
+                "Served at table T1{RUN} (round @8)",
+                "cashier"
+            ],
+            [
+                "Beer {run}",
+                "sale",
+                "-1",
+                "27",
+                "833.3333",
+                "sale",
+                "sale #5",
+                "Served at table T2{RUN} (round @9)",
+                "cashier"
+            ],
+            [
+                "Beer {run}",
+                "sale_cancel",
+                "1",
+                "28",
+                "833.3333",
+                "sale",
+                "sale #5",
+                "Void served item (1 x) from bill sale #5: Wrong table",
+                "manager"
+            ],
+            [
+                "Beer {run}",
+                "sale",
+                "-1",
+                "27",
+                "833.3333",
+                "sale",
+                "sale #6",
+                "Served at table T2{RUN} (round @10)",
+                "owner"
+            ],
+            [
+                "Beer {run}",
+                "sale",
+                "-1",
+                "26",
+                "833.3333",
+                "sale",
+                "sale #7",
+                "Served at table T2{RUN} (round @11)",
+                "cashier"
+            ]
+        ],
+        "products": [
+            [
+                "Beer {run}",
+                "26",
+                "833.3333",
+                "833.33",
+                "active"
+            ],
+            [
+                "Soda {run}",
+                "0",
+                "0.0000",
+                "300.00",
+                "inactive"
+            ]
+        ],
+        "cash_sessions": [
+            [
+                "session #1",
+                "0.00",
+                "6500.00",
+                "0.00",
+                "-6500.00",
+                "closed",
+                "Parity end",
+                "cashier",
+                "manager"
+            ]
+        ],
+        "cash_transactions": [
+            [
+                "session #1",
+                "sale",
+                "in",
+                "1500.00",
+                "sale",
+                "sale #1",
+                "Table bill sale #1 (table T1{RUN})",
+                "cashier"
+            ],
+            [
+                "session #1",
+                "sale",
+                "in",
+                "1000.00",
+                "sale",
+                "sale #1",
+                "Table bill sale #1 (table T1{RUN})",
+                "manager"
+            ],
+            [
+                "session #1",
+                "sale",
+                "in",
+                "1000.00",
+                "sale",
+                "sale #2",
+                "Table bill sale #2 (table T3{RUN})",
+                "manager"
+            ],
+            [
+                "session #1",
+                "sale",
+                "in",
+                "2000.00",
+                "sale",
+                "sale #3",
+                "Table bill sale #3 (table T1{RUN})",
+                "manager"
+            ],
+            [
+                "session #1",
+                "sale",
+                "in",
+                "1000.00",
+                "sale",
+                "sale #6",
+                "Table bill sale #6 (table T2{RUN})",
+                "cashier"
+            ]
+        ],
+        "customers": [
+            [
+                "CUS-####",
+                "Alice {run}",
+                "10000.00",
+                "11000.00",
+                "active"
+            ],
+            [
+                "CUS-####",
+                "Bob {run}",
+                "0.00",
+                "0.00",
+                "active"
+            ],
+            [
+                "CUS-####",
+                "Carol {run}",
+                "5000.00",
+                "0.00",
+                "inactive"
+            ],
+            [
+                "CUS-####",
+                "Eve {run}",
+                "0.00",
+                "0.00",
+                "active"
+            ]
+        ],
+        "customer_debts": [
+            [
+                "Alice {run}",
+                "sale #2",
+                "11000.00",
+                "0.00",
+                "11000.00",
+                "open"
+            ]
+        ],
+        "audit_logs": [
+            [
+                "manager",
+                "category_create",
+                "category",
+                "Drinks {run}",
+                "Drinks {run}"
+            ],
+            [
+                "manager",
+                "product_create",
+                "product",
+                "Beer {run}",
+                "Beer {run}"
+            ],
+            [
+                "manager",
+                "product_create",
+                "product",
+                "Soda {run}",
+                "Soda {run}"
+            ],
+            [
+                "manager",
+                "supplier_create",
+                "supplier",
+                "id?",
+                "Brew {run}"
+            ],
+            [
+                "manager",
+                "purchase_create",
+                "purchase",
+                "purchase #1",
+                "purchase #1 total 40000.00"
+            ],
+            [
+                "manager",
+                "purchase_confirm",
+                "purchase",
+                "purchase #1",
+                null
+            ],
+            [
+                "manager",
+                "customer_create",
+                "customer",
+                "Alice {run}",
+                "Alice {run}"
+            ],
+            [
+                "manager",
+                "customer_create",
+                "customer",
+                "Bob {run}",
+                "Bob {run}"
+            ],
+            [
+                "manager",
+                "customer_create",
+                "customer",
+                "Carol {run}",
+                "Carol {run}"
+            ],
+            [
+                "manager",
+                "area_create",
+                "bar_area",
+                "Main {run}",
+                "Area \"Main {run}\" added."
+            ],
+            [
+                "manager",
+                "area_create",
+                "bar_area",
+                "Terrace {run}",
+                "Area \"Patio {run}\" added."
+            ],
+            [
+                "manager",
+                "area_update",
+                "bar_area",
+                "Terrace {run}",
+                "Area updated to \"Terrace {run}\"."
+            ],
+            [
+                "manager",
+                "table_create",
+                "bar_table",
+                "T1{RUN}",
+                "Table T1{RUN} added."
+            ],
+            [
+                "manager",
+                "table_create",
+                "bar_table",
+                "T2{RUN}",
+                "Table T2{RUN} added."
+            ],
+            [
+                "manager",
+                "table_create",
+                "bar_table",
+                "T3{RUN}",
+                "Table T3{RUN} added."
+            ],
+            [
+                "manager",
+                "table_create",
+                "bar_table",
+                "T4{RUN}",
+                "Table T4{RUN} added."
+            ],
+            [
+                "manager",
+                "table_create",
+                "bar_table",
+                "T5{RUN}",
+                "Table T5{RUN} added."
+            ],
+            [
+                "manager",
+                "table_create",
+                "bar_table",
+                "T6{RUN}",
+                "Table T6{RUN} added."
+            ],
+            [
+                "manager",
+                "table_update",
+                "bar_table",
+                "T5{RUN}",
+                "Table T5{RUN} updated."
+            ],
+            [
+                "manager",
+                "table_update",
+                "bar_table",
+                "T2{RUN}",
+                "Table T2{RUN} updated."
+            ],
+            [
+                "cashier",
+                "table_session_open",
+                "table_session",
+                "table session #1",
+                "Table T1{RUN} opened (waiter assigned)"
+            ],
+            [
+                "cashier",
+                "table_serve",
+                "sale",
+                "sale #1",
+                "sale #1: served 2 line(s) at table T1{RUN}"
+            ],
+            [
+                "cashier",
+                "table_serve",
+                "sale",
+                "sale #1",
+                "sale #1: served 1 line(s) at table T1{RUN}"
+            ],
+            [
+                "manager",
+                "table_item_void",
+                "sale",
+                "sale #1",
+                "sale #1: voided line @2 (1 x): Spilled"
+            ],
+            [
+                "cashier",
+                "cash_session_open",
+                "cash_session",
+                "session #1",
+                "Opening balance 0 RWF"
+            ],
+            [
+                "cashier",
+                "table_partial_payment",
+                "sale",
+                "sale #1",
+                "sale #1: received 1,500 RWF, outstanding 1,500 RWF (table T1{RUN})"
+            ],
+            [
+                "manager",
+                "discount",
+                "sale",
+                "sale #1",
+                "sale #1: 500 RWF off 3,000 (table T1{RUN})"
+            ],
+            [
+                "manager",
+                "table_settle",
+                "sale",
+                "sale #1",
+                "sale #1 settled for table T1{RUN}: total 2,500 RWF, paid 2,500 RWF, credit 0 RWF"
+            ],
+            [
+                "cashier",
+                "table_session_open",
+                "table_session",
+                "table session #2",
+                "Table T2{RUN} opened"
+            ],
+            [
+                "cashier",
+                "table_serve",
+                "sale",
+                "sale #2",
+                "sale #2: served 1 line(s) at table T2{RUN}"
+            ],
+            [
+                "manager",
+                "table_transfer",
+                "table_session",
+                "table session #2",
+                "Session moved from T2{RUN} to T3{RUN}: Window seat"
+            ],
+            [
+                "manager",
+                "credit_limit_override",
+                "sale",
+                "sale #2",
+                "sale #2 for Alice {run} (table T3{RUN})"
+            ],
+            [
+                "manager",
+                "table_settle",
+                "sale",
+                "sale #2",
+                "sale #2 settled for table T3{RUN}: total 12,000 RWF, paid 1,000 RWF, credit 11,000 RWF"
+            ],
+            [
+                "cashier",
+                "table_session_open",
+                "table_session",
+                "table session #3",
+                "Table T1{RUN} opened"
+            ],
+            [
+                "cashier",
+                "table_session_open",
+                "table_session",
+                "table session #4",
+                "Table T4{RUN} opened (waiter assigned)"
+            ],
+            [
+                "cashier",
+                "table_session_open",
+                "table_session",
+                "table session #5",
+                "Table T3{RUN} opened"
+            ],
+            [
+                "cashier",
+                "table_serve",
+                "sale",
+                "sale #3",
+                "sale #3: served 1 line(s) at table T1{RUN}"
+            ],
+            [
+                "cashier",
+                "table_serve",
+                "sale",
+                "sale #4",
+                "sale #4: served 1 line(s) at table T4{RUN}"
+            ],
+            [
+                "manager",
+                "discount",
+                "sale",
+                "sale #4",
+                "sale #4: 200 RWF off 1,000 (table T4{RUN})"
+            ],
+            [
+                "manager",
+                "table_partial_payment",
+                "sale",
+                "sale #4",
+                "sale #4: received 300 RWF, outstanding 500 RWF (table T4{RUN})"
+            ],
+            [
+                "manager",
+                "table_merge",
+                "table_session",
+                "table session #3",
+                "Session @4 (table T4{RUN}) merged into session @3 (table T1{RUN}): Friends joined (discount of 200 RWF carried over)"
+            ],
+            [
+                "manager",
+                "table_merge",
+                "table_session",
+                "table session #3",
+                "Session @5 (table T3{RUN}) merged into session @3 (table T1{RUN}): Same group"
+            ],
+            [
+                "cashier",
+                "table_serve",
+                "sale",
+                "sale #3",
+                "sale #3: served 2 line(s) at table T1{RUN}"
+            ],
+            [
+                "manager",
+                "discount",
+                "sale",
+                "sale #3",
+                "sale #3: 200 RWF off 5,000 (table T1{RUN})"
+            ],
+            [
+                "manager",
+                "table_settle",
+                "sale",
+                "sale #3",
+                "sale #3 settled for table T1{RUN}: total 4,800 RWF, paid 4,800 RWF, credit 0 RWF"
+            ],
+            [
+                "cashier",
+                "table_session_open",
+                "table_session",
+                "table session #6",
+                "Table T2{RUN} opened"
+            ],
+            [
+                "cashier",
+                "table_session_close",
+                "table_session",
+                "table session #6",
+                "Table T2{RUN} closed empty."
+            ],
+            [
+                "cashier",
+                "table_session_open",
+                "table_session",
+                "table session #7",
+                "Table T2{RUN} opened"
+            ],
+            [
+                "cashier",
+                "table_serve",
+                "sale",
+                "sale #5",
+                "sale #5: served 1 line(s) at table T2{RUN}"
+            ],
+            [
+                "manager",
+                "table_item_void",
+                "sale",
+                "sale #5",
+                "sale #5: voided line @9 (1 x): Wrong table"
+            ],
+            [
+                "cashier",
+                "table_session_close",
+                "table_session",
+                "table session #7",
+                "Table T2{RUN} closed empty. Bill sale #5 cancelled (every line voided)."
+            ],
+            [
+                "owner",
+                "table_session_open",
+                "table_session",
+                "table session #8",
+                "Table T2{RUN} opened (waiter assigned)"
+            ],
+            [
+                "owner",
+                "table_serve",
+                "sale",
+                "sale #6",
+                "sale #6: served 1 line(s) at table T2{RUN}"
+            ],
+            [
+                "cashier",
+                "customer_create",
+                "customer",
+                "Eve {run}",
+                "Eve {run} (added from the bill form)"
+            ],
+            [
+                "cashier",
+                "table_settle",
+                "sale",
+                "sale #6",
+                "sale #6 settled for table T2{RUN}: total 1,000 RWF, paid 1,000 RWF, credit 0 RWF"
+            ],
+            [
+                "manager",
+                "cash_session_close",
+                "cash_session",
+                "session #1",
+                "Expected 6,500, counted 0, variance -6,500"
+            ],
+            [
+                "cashier",
+                "table_session_open",
+                "table_session",
+                "table session #9",
+                "Table T2{RUN} opened"
+            ],
+            [
+                "cashier",
+                "table_serve",
+                "sale",
+                "sale #7",
+                "sale #7: served 1 line(s) at table T2{RUN}"
+            ],
+            [
+                "cashier",
+                "table_settle",
+                "sale",
+                "sale #7",
+                "sale #7 settled for table T2{RUN}: total 1,000 RWF, paid 1,000 RWF, credit 0 RWF"
+            ]
+        ]
+    }
+}

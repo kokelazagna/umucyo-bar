@@ -1,14 +1,50 @@
 # Project Status – Umucyo Bar BSSBMS
 
-**Updated:** 2026-12-04 · **Branch:** `phase-4-b1-laravel-foundation` @ `cb5918b`
-(B1 + B1.1 pushed; B2–B6 committed, not pushed; `master` untouched at `5bdf5ce`)
-**Phase:** **B5 inventory & purchasing built, tested and accepted; B4 + B5 committed (`eaee0ca`, `f41394c`), not pushed**.
-Parity with the real legacy controllers: 48/48 steps, 7/7 tables, supplier history; WAC equal to
-the legacy PHP 8.2 results on 6,000 vectors. Supplier payments (W8) moved to B6. No DB change.
-Reports: `docs/reports/B4_MASTER_DATA_REPORT.md`, `docs/reports/B5_INVENTORY_PURCHASING_REPORT.md`.
-**B5 accepted by the owner (2026-12-04, "Accept B5").**
-**B6 money built, tested and committed (2026-12-04: legacy fixes `a097e81`, B6 `cb5918b`; not pushed)** after D-026 (P-019…P-026): 15 endpoints on `CashLedger`, parity 60/60 steps + 9/9 tables (legacy PHP 8.2 = 8.4), Laravel 139 passed / 1 skip, three small approved legacy fixes. Report: `docs/reports/B6_MONEY_REPORT.md`. **B6 accepted by the owner (2026-12-04, "Accept B6", incl. M9).** **Next:** push decision (O-12); then B7 when approved.
-**B7 sales built and tested (2026-12-04, D-028; committed: P-031 `c892fe0`, B7 `cbc0132`; not pushed)**: `/api/v1/sales` checkout/history/receipt/cancel, idempotency through `sync_log.client_id` (no schema change), parity 56/56 steps + 13/13 tables (legacy PHP 8.2 = 8.4), Laravel 153 passed / 2 skipped, legacy receipt fix P-031. Report: `docs/reports/B7_SALES_REPORT.md`. **B7 accepted by the owner (2026-12-04, "Accept B7", D-029).** Legacy F7 (table-bill cancel crash) fixed, not committed yet. **Next:** push decision (O-12); B8 only when approved.
+**Updated:** 2026-12-07 · **Branch:** `phase-4-b1-laravel-foundation` @ `7aec28f` (in sync with
+`origin`; `master` untouched at `5bdf5ce`; no merge, no PR)
+
+### Where the project is now (2026-12-07)
+
+- **Stage:** backend first (D-019). **B0–B7 are done, accepted, committed and pushed.**
+  **B8 (tables and tabs) is built, tested and accepted by the owner (2026-12-07, "Accept B8",
+  D-032).** It is not committed yet.
+- **Production:** the legacy PHP app is still the **only** working system and the only
+  writer. Laravel (`platform/`) is not user-facing and runs only on the copies
+  `umucyo_dev` / `umucyo_laravel_test`.
+- **Database:** no schema change since migration 003 (D-023). The real
+  `bar_management_db` (MariaDB 10.11, port 3307) was only read. MariaDB 10.11 must be
+  started after every reboot (it was down on 2026-12-07 and was started again).
+- **B8 in numbers [V, 2026-12-07]:**
+  - 19 endpoints;
+  - parity with the real legacy controllers 127/127 steps and 17/17 tables (PHP 8.2 = 8.4);
+  - concurrency proven (open, serve, settle, merge);
+  - Laravel 164 passed / 3 skipped;
+  - legacy 92/92, 31/31, 15/15, 20/20, cross-tenant 41 + known C5.
+
+  Report: `docs/reports/B8_TABLES_REPORT.md`.
+- **Uncommitted now:**
+  - the B8 code and tests;
+  - the legacy tab fixes T1–T7 (P-035);
+  - the docs and decisions D-030/D-031;
+  - `tests/reference/legacy_report_fingerprint.json` (line endings only).
+- **Next:**
+  1. ~~Owner accepts B8~~ – accepted 2026-12-07 (D-032), including U8, U9 and R1.
+  2. Two commits on request: legacy T1–T7, then B8.
+  3. Push on request.
+  4. B9 reports and dashboard (design proposal first).
+- **Still ahead:** B9 reports & dashboard → B10 offline sync API → B11 admin & platform →
+  B12 backend acceptance → frontend F0–F8 → cutover module by module.
+
+### Phase history (short)
+
+- B4 master data `eaee0ca`.
+- B5 inventory & purchasing `f41394c`.
+- B6 money `cb5918b` (legacy fixes `a097e81`).
+- B7 sales `cbc0132` (P-031 `c892fe0`, F7 `7aec28f`): checkout, history, receipt, cancel;
+  parity 56/56 steps + 13/13 tables; accepted D-029.
+
+Each was accepted by the owner and pushed 2026-12-04 (D-030). Details are in the
+checklist and the reports below.
 
 ## Where we are
 
@@ -18,14 +54,14 @@ Reports: `docs/reports/B4_MASTER_DATA_REPORT.md`, `docs/reports/B5_INVENTORY_PUR
 | Live database | **`bar_management_db` on MariaDB 10.11.19, 127.0.0.1:3307** (D-024), selected by the project `.env` (only `DB_*`, git-ignored, web-denied). **Start MariaDB 10.11 from `C:\xamp84\xampp-control.exe` after every reboot** (not a Windows service) |
 | Fallback database | The copy on MariaDB 10.4.32 (3306): **untouched since the move**; identical to 10.11 at the switch. Rollback = delete `.env` |
 | Schema | 31 tables, **76 FKs**; migrations 001, 002, **003 applied** (D-023): `organization_id` NOT NULL + FK on all tenant tables except `audit_logs` (nullable by design; 3 `login_failed` rows); 11 organization-scoped unique keys (global ones stay until 004) |
-| Decisions | D-001…D-024 in `DECISIONS.md` (D-019 backend first; D-020 architecture; D-022 push incident; D-023 and D-024 completed) |
+| Decisions | D-001…D-032 and P-001…P-036 in `DECISIONS.md` (D-019 backend first; D-020 architecture; D-029 B7 accepted; D-030 push; D-031 B8 design approved; D-032 B8 accepted) |
 | S0 Safety | Done (D-015/D-017): private folders and `.git`/dotfiles → 403; CLI guards; `.gitattributes`; verified backup + restore drill; cross-tenant test rebuilt |
 | S1 Tenant correctness | Done (D-018): every tenant insert tagged; about 120 queries scoped; suppliers/purchases/expenses repaired (N7/N8); H4 login check; N5/N6. Report: `docs/migration/S1_TENANT_CORRECTNESS.md`. Committed in `8e816e3` |
 | B0 | Done: migration 003 rehearsed and **applied**; MariaDB 10.11 rehearsed and **moved**; new `tests/legacy_reference_test.php` (92 checks) + report fingerprint; test fixes. Report: `docs/reports/B0_PREREQUISITES_REPORT.md` |
 | Environment | XAMPP 8.4.28 in `C:\xamp84` (PHP 8.4.28, Apache 8080/8443, MariaDB 10.11.19 on 3307), `C:\composer\composer84.cmd`, Git long paths. Local DB root with empty password (D-016, dev only) |
 | Design system | Approved 2026-11-27 (`docs/design/`), not implemented (frontend comes after the backend, D-019) |
 | Laravel | **B1 foundation built 2026-12-04** (committed `1766408`, pushed): Laravel 13.45.0 + Sanctum 4.5 in `platform/` (web-denied), `/api/v1/health`, baseline adopting the legacy schema, DB guards; runs only on `umucyo_dev` / `umucyo_laravel_test`. **B1.1 hardening** done the same day (actual-DB guard, server `sql_mode`, `+02:00`, JSON API errors, security headers, throttle, 30-min session, no Tailwind); **27 tests pass, 1 skipped**. Reports: `docs/reports/B1_LARAVEL_FOUNDATION_REPORT.md`, `B1_FINAL_REVIEW_2026-12-04.md`, `B1_1_HARDENING_REPORT.md` |
-| Commits | `8e816e3` (S0+S1, pushed early, D-022); `8ada056` (B0, 14 files); `1766408` (B1 + B1.1, 69 files), each committed and pushed 2026-12-04 on approval. No merge, no PR |
+| Commits | `8e816e3` (S0+S1); `8ada056` (B0); `1766408` (B1 + B1.1); B2 `05d29fc`; B3 `e88d14e`; B4 `eaee0ca`; B5 `f41394c`; B6 `a097e81` + `cb5918b`; B7 `c892fe0` + `cbc0132` + `7aec28f`. All pushed (last push 2026-12-04, D-030). No merge, no PR |
 
 ## B-phase checklist (verified results only; map: `docs/reports/B2_B12_EXECUTION_MAP.md`)
 
@@ -33,30 +69,33 @@ Reports: `docs/reports/B4_MASTER_DATA_REPORT.md`, `docs/reports/B5_INVENTORY_PUR
 |---|---|---|
 | B0 Prerequisites | ✅ done, committed `8ada056` | `B0_PREREQUISITES_REPORT.md` |
 | B1 + B1.1 Foundation | ✅ done, committed and pushed `1766408` | 27 passed / 1 skipped; `B1_1_HARDENING_REPORT.md` |
-| B2 Models | ✅ done, committed (not pushed) | 55 passed / 1 skipped (1 105 assertions); 76/76 FKs, 26/26 enums; schemas unchanged; legacy 92/92; `B2_MODELS_REPORT.md` |
-| B3 Identity & tenancy | ✅ done on the copies, committed (not pushed) (migrations M1/M2 on `umucyo_laravel_test` + `umucyo_dev` only; real DB at cutover) | 92 passed / 1 skipped; CSRF, cross-tenant, role matrix, platform separation; legacy 92/92; `B3_IDENTITY_TENANCY_REPORT.md` |
-| B4 Master data API | ✅ done on the copies, committed `eaee0ca` (not pushed) (owner: "go to b4"); no DB change | 109 passed / 1 skipped; parity vs real legacy controllers 46/46 steps + 7/7 tables (PHP 8.2 = 8.4); cross-tenant + roles; legacy 92/92, 31/31, 15/15, 36/37 (C5); `B4_MASTER_DATA_REPORT.md` |
-| B5 Inventory & purchasing | ✅ done on the copies, **accepted by the owner 2026-12-04**, committed `f41394c` (not pushed); no DB change; W8 payments moved to B6 | 125 passed / 1 skipped; parity 48/48 steps + 7/7 tables + supplier history (PHP 8.2 = 8.4); 6,000 cost vectors; cross-tenant + roles; legacy 92/92, 31/31, 15/15, 36/37 (C5); `B5_INVENTORY_PURCHASING_REPORT.md` |
-| B6 Money | ✅ built on the copies 2026-12-04 (D-026), **accepted by the owner 2026-12-04**, committed `cb5918b` (legacy fixes `a097e81`), not pushed; no DB change; legacy fixes P-019/P-025 | 139 passed / 1 skipped; parity 60/60 steps + 9/9 tables (PHP 8.2 = 8.4); cross-tenant + roles; legacy 92/92, 31/31, 15/15, 38/39 (C5); `B6_MONEY_REPORT.md` |
-| B7 Sales | **built and tested 2026-12-04 (D-028), accepted by the owner (D-029); committed `c892fe0` + `cbc0132`, not pushed**: 4 endpoints, idempotent checkout (P-027), parity 56/56 steps + 13/13 tables, concurrency proven, Laravel 153 passed / 2 skipped; legacy fix P-031; legacy finding F7 (table-bill cancel crash) fixed 2026-12-04. Report: `docs/reports/B7_SALES_REPORT.md` | – |
-| B8 Tables | not started | – |
+| B2 Models | ✅ done, committed `05d29fc`, pushed | 55 passed / 1 skipped (1 105 assertions); 76/76 FKs, 26/26 enums; schemas unchanged; legacy 92/92; `B2_MODELS_REPORT.md` |
+| B3 Identity & tenancy | ✅ done on the copies, committed `e88d14e`, pushed (migrations M1/M2 on `umucyo_laravel_test` + `umucyo_dev` only; real DB at cutover) | 92 passed / 1 skipped; CSRF, cross-tenant, role matrix, platform separation; legacy 92/92; `B3_IDENTITY_TENANCY_REPORT.md` |
+| B4 Master data API | ✅ done on the copies, committed `eaee0ca`, pushed (owner: "go to b4"); no DB change | 109 passed / 1 skipped; parity vs real legacy controllers 46/46 steps + 7/7 tables (PHP 8.2 = 8.4); cross-tenant + roles; legacy 92/92, 31/31, 15/15, 36/37 (C5); `B4_MASTER_DATA_REPORT.md` |
+| B5 Inventory & purchasing | ✅ done on the copies, **accepted by the owner 2026-12-04**, committed `f41394c`, pushed; no DB change; W8 payments moved to B6 | 125 passed / 1 skipped; parity 48/48 steps + 7/7 tables + supplier history (PHP 8.2 = 8.4); 6,000 cost vectors; cross-tenant + roles; legacy 92/92, 31/31, 15/15, 36/37 (C5); `B5_INVENTORY_PURCHASING_REPORT.md` |
+| B6 Money | ✅ built on the copies 2026-12-04 (D-026), **accepted by the owner 2026-12-04**, committed `cb5918b` (legacy fixes `a097e81`), pushed; no DB change; legacy fixes P-019/P-025 | 139 passed / 1 skipped; parity 60/60 steps + 9/9 tables (PHP 8.2 = 8.4); cross-tenant + roles; legacy 92/92, 31/31, 15/15, 38/39 (C5); `B6_MONEY_REPORT.md` |
+| B7 Sales | ✅ done on the copies 2026-12-04 (design D-028, P-027…P-031), **accepted by the owner 2026-12-04 ("Accept B7", D-029)**, committed `c892fe0` (legacy fix P-031) + `cbc0132` (B7) + `7aec28f` (legacy fix F7), **pushed 2026-12-04 (D-030)**; no DB change; idempotent checkout through `sync_log.client_id` (P-027) | 153 passed / 2 skipped at acceptance; parity 56/56 steps + 13/13 tables (PHP 8.2 = 8.4); concurrency (4 checkouts with one key → 1 sale; 4 cancels → 1 reversal); 200,000 decimal vectors = legacy PHP 8.2; legacy 92/92, 31/31, 15/15, 41 + C5; `B7_SALES_REPORT.md` |
+| B8 Tables | **built and tested on the copies 2026-12-07 (design approved D-031, P-032…P-036); **accepted by the owner 2026-12-07 (D-032)**; not committed: 19 endpoints, settle idempotency (P-033), legacy fixes T1–T7 in both apps (P-035); no DB change | 164 passed / 3 skipped; parity 127/127 steps + 17/17 tables (PHP 8.2 = 8.4); concurrency (open, serve, settle, merge) 3 runs; legacy 92/92, 31/31, 15/15, 20/20, 41 + C5; `B8_TABLES_REPORT.md` |
 | B9 Reports & dashboard | not started | – |
 | B10 Offline sync API | not started | – |
 | B11 Admin & platform | not started | – |
 | B12 Backend acceptance | not started (owner approval) | – |
 
-## Test status (latest real runs, 2026-11-27, on isolated `*_test` databases)
+## Test status (latest real runs, 2026-12-07, on isolated `*_test` databases)
 
-| Suite | PHP 8.2 | PHP 8.4 | Notes |
-|---|---|---|---|
-| `legacy_reference_test.php` | 92/92 | 92/92 | Report fingerprint identical across 8.2/10.4, 8.2/10.4+003, 8.4/10.11+003 |
-| `cross_tenant_test.php` | 36/37 | 36/37 | 1 known failure: C5 whole-DB backup (out of scope until SUPER_ADMIN design) |
-| `acceptance.php` | 31/31 | 31/31 | – |
-| `console_login_test.php` | 15/15 | 15/15 | – |
-| `render.php` | all OK | all OK | Incl. the receipt-isolation check |
-| `other_feature_test.php` | stale | – | Steps 1–2 pass; steps 3–5 fail because of the test script (S3) |
-| Playwright offline suite | not run | – | Stale `BASE`, needs Node packages |
-| `scripts/lint.php` | 125 OK + 1 | – | Pre-existing parse error in debug script `tests/_test_head3.php` |
+| Suite | Result | Notes |
+|---|---|---|
+| `php artisan test` (PHP 8.4, `umucyo_laravel_test`) | 164 passed, 3 skipped | Skips: the known B1 skip plus the two on-demand concurrency tests (B7, B8); `TablesConcurrencyTest` passed 3 times on demand |
+| `legacy_reference_test.php` (PHP 8.2) | 92/92 | Report fingerprint unchanged (only its timestamp; restored) |
+| `legacy_tables_fixes_test.php` (PHP 8.2) | 20/20 | T1–T7 |
+| `cross_tenant_test.php` | 41 passed + 1 known | C5 whole-DB backup (out of scope until SUPER_ADMIN design) |
+| `acceptance.php` | 31/31 | – |
+| `console_login_test.php` | 15/15 | – |
+| `render.php` | all OK | Incl. the receipt-isolation check |
+| `scripts/lint.php` | 139 OK + 1 | Pre-existing parse error in debug script `tests/_test_head3.php` |
+| Parity B4–B8 (in the Laravel suite) | all passed | Legacy references written on PHP 8.2; B8 also checked equal on PHP 8.4 |
+| `other_feature_test.php` | stale | Steps 3–5 fail because of the test script (S3) |
+| Playwright offline suite | not run | Stale `BASE`, needs Node packages |
 
 **Safety note:** `acceptance.php`, `render.php` and `console_login_test.php` have **no
 `*_test` guard**, and `.env` now points to the real DB. Always set `DB_DATABASE` to a
@@ -68,7 +107,7 @@ Reports: `docs/reports/B4_MASTER_DATA_REPORT.md`, `docs/reports/B5_INVENTORY_PUR
 2. Guards for the three unguarded tests (proposal).
 3. Off-machine encrypted copy of `C:\umucyo-backups` (only on this laptop).
 4. ~~B1: Laravel 13 + Sanctum install in `platform/`~~ – committed and pushed (`1766408`).
-   B2–B6 committed (not pushed): `05d29fc`, `e88d14e`, `eaee0ca`, `f41394c`, `a097e81`, `cb5918b`.
+   B2–B7 committed and pushed (D-030). B8 not committed yet.
 6. ~~**B5 findings (owner decisions):**~~ decided 2026-12-04 (D-026, P-019…P-026; fixes committed in `a097e81`). two legacy crashes since v2.2: stock adjustment (`stock_controller.php` misses `sale_model.php`) and purchase cancel (`purchase_controller.php` misses `supplier_validator.php`); one-line fixes proposed. PHP 8.4 serves legacy with different float rounding on edge values (keep PHP 8.2 as the legacy writer). Non-cash supplier payments: B6 (confirm).
 7. ~~**Before B6:**~~ decided: statement Option A in Laravel (P-026); legacy page fix later. Legacy customer statement defect (`customer_controller.php:96-131` loops
    over the paged result array). Intended behaviour needs an owner decision (B4 report §5).
@@ -114,3 +153,8 @@ Reports: `docs/reports/B4_MASTER_DATA_REPORT.md`, `docs/reports/B5_INVENTORY_PUR
 | 2026-12-04 | B6 decisions approved ("Approve as recommended", D-026); legacy fixes P-019/P-025 applied; B6 money built and tested (not committed) |
 | 2026-12-04 | B6 accepted by the owner ("Accept B6"), including the M9 difference |
 | 2026-12-04 | B6 committed as two commits on owner approval ("Two commits, no push"): legacy fixes `a097e81`, B6 `cb5918b`; not pushed |
+| 2026-12-04 | B7 built, accepted ("Accept B7", D-029) and committed (`c892fe0`, `cbc0132`, F7 `7aec28f`) |
+| 2026-12-04 | B2–B7 pushed ("Push", D-030); B8 design proposal written |
+| 2026-12-04 | B8 design approved ("Approve as recommended", D-031, P-032…P-036); legacy tab fixes T1–T7 and B8 built |
+| 2026-12-07 | B8 finished: parity harness (127 steps, 17 tables), concurrency test, full re-runs, report |
+| 2026-12-07 | B8 accepted by the owner ("Accept B8", D-032), including U8, U9 and R1; not committed |

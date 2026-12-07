@@ -44,13 +44,15 @@ $_SESSION['user'] = [
     'role' => $job['user']['role'], 'organization_id' => (int)$job['user']['organization_id'], 'organization_name' => '',
 ];
 // Optional session values a page would have set before the POST (B7: the POS
-// one-time token `pos_token`, set by pos/index). Only whitelisted keys.
+// one-time token `pos_token`, set by pos/index; B8: the per-form one-time
+// tokens `table_tokens` [action => token], set by table/index and
+// table/session). Only whitelisted keys.
 foreach ((array)($job['session'] ?? []) as $key => $value) {
-    if (!in_array($key, ['pos_token'], true)) {
+    if (!in_array($key, ['pos_token', 'table_tokens'], true)) {
         fwrite(STDERR, "REFUSED session key: $key\n");
         exit(2);
     }
-    $_SESSION[$key] = (string)$value;
+    $_SESSION[$key] = $key === 'table_tokens' ? array_map('strval', (array)$value) : (string)$value;
 }
 $_SERVER['REQUEST_METHOD'] = 'POST';
 $_POST = $job['post'] ?? [];
