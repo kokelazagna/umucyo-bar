@@ -63,7 +63,7 @@ cancel. **B8 (committed `2791393`, legacy fixes T1–T7 `d3393b6`; accepted D-03
 legacy tab fixes T1–T7 (P-035). **B9 (`8e883c9`, legacy fix F1 `6141520`; pushed, D-038)** adds 15 reports, CSV/XLSX
 exports and the dashboard. **B10 (`e2c4420`, legacy fixes Y1–Y3 `df6821f`)** adds offline `sync/data` and `sync/push` with
 the legacy contract. **B11 (`25892c7`, legacy fixes K1–K3 `a068d3c`, which close C5)** adds users, the audit viewer, the
-organization name, the per-organization export and the SUPER_ADMIN organization API. B10 and B11 are not pushed.
+organization name, the per-organization export and the SUPER_ADMIN organization API. B10–B12 are pushed (D-051).
 **B12 (backend acceptance)** documents the 100 `/api/v1` routes in `docs/api/openapi.json`. No frontend exists yet. Never
 assume more exists. See
 `docs/reports/B2_B12_EXECUTION_MAP.md`, `B4_MASTER_DATA_REPORT.md`, `B5_INVENTORY_PURCHASING_REPORT.md`,
