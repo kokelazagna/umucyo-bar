@@ -46,7 +46,7 @@ function query_product_sales(string $a, string $b, $conn)
     $query = "SELECT p.product_code AS code, p.name AS product, SUM(i.base_quantity) AS qty, SUM(i.subtotal) AS revenue,
                 SUM(i.cost_total) AS cost, SUM(i.subtotal) - SUM(i.cost_total) AS profit
            FROM sale_items i JOIN sales s ON s.id = i.sale_id JOIN products p ON p.id = i.product_id
-          WHERE s.status = 'completed' AND s.sale_date BETWEEN ? AND ? AND s.organization_id = ?
+          WHERE s.status = 'completed' AND i.line_status = 'active' AND s.sale_date BETWEEN ? AND ? AND s.organization_id = ?
           GROUP BY p.id ORDER BY revenue DESC";
     return executeQuery($query, [$a, $b, current_organization_id()], $conn);
 }
@@ -150,7 +150,7 @@ function query_cost_by_day(string $a, string $b, $conn)
 {
     $query = "SELECT DATE(s.sale_date) AS d, SUM(i.cost_total) AS cogs
            FROM sale_items i JOIN sales s ON s.id = i.sale_id
-          WHERE s.status = 'completed' AND s.sale_date BETWEEN ? AND ? AND s.organization_id = ? GROUP BY d";
+          WHERE s.status = 'completed' AND i.line_status = 'active' AND s.sale_date BETWEEN ? AND ? AND s.organization_id = ? GROUP BY d";
     return executeQuery($query, [$a, $b, current_organization_id()], $conn);
 }
 

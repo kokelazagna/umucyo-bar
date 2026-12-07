@@ -29,7 +29,7 @@ function get_today_figures($conn): array
 
     $sales = (float)($value("SELECT COALESCE(SUM(total_amount), 0) AS total FROM sales WHERE status = 'completed' AND DATE(sale_date) = CURDATE() AND organization_id = ?", [$org])['data'][0]['total'] ?? 0);
     $cogs  = (float)($value("SELECT COALESCE(SUM(i.cost_total), 0) AS total FROM sale_items i JOIN sales s ON s.id = i.sale_id
-          WHERE s.status = 'completed' AND DATE(s.sale_date) = CURDATE() AND s.organization_id = ?", [$org])['data'][0]['total'] ?? 0);
+          WHERE s.status = 'completed' AND i.line_status = 'active' AND DATE(s.sale_date) = CURDATE() AND s.organization_id = ?", [$org])['data'][0]['total'] ?? 0);
     $expenses = (float)($value('SELECT COALESCE(SUM(amount), 0) AS total FROM expenses WHERE expense_date = CURDATE() AND organization_id = ?', [$org])['data'][0]['total'] ?? 0);
     $cash     = (float)($value(
         "SELECT COALESCE((SELECT SUM(p.amount) FROM payments p JOIN sales s ON s.id = p.sale_id
