@@ -13,7 +13,7 @@ final readonly class SettleInput
 {
     /** @param  list<array{method: string, amount: string, reference: string}>  $payments */
     public function __construct(
-        public string $clientId,
+        public ?string $clientId, // null: the caller already claimed the key (offline sync, P-047)
         public array $payments,
         public ?string $discount,
         public int $customerId,

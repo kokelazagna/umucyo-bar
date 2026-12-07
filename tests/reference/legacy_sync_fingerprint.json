@@ -1,0 +1,1935 @@
+{
+    "about": "B10 offline sync parity reference (P-051), legacy sync_process_batch / sync_snapshot after Y1-Y3; written by tests/legacy_sync_reference.php",
+    "fixture_sha1": "fb21d1fce4672ef0cebf1ccd66c53e60706b1ad9",
+    "php": "8.2.12",
+    "snapshots_before": {
+        "owner": {
+            "products": [
+                {
+                    "code": "SS{RUN}",
+                    "name": "Soda {RUN}",
+                    "brand": "Brand",
+                    "barcode": null,
+                    "base_unit": "bottle",
+                    "category": "Drinks {RUN}",
+                    "stock": 3,
+                    "units": [
+                        {
+                            "name": "bottle",
+                            "factor": 1,
+                            "price": 500
+                        }
+                    ]
+                },
+                {
+                    "code": "SB{RUN}",
+                    "name": "Beer {RUN}",
+                    "brand": "Brand",
+                    "barcode": null,
+                    "base_unit": "bottle",
+                    "category": "Drinks {RUN}",
+                    "stock": 40,
+                    "units": [
+                        {
+                            "name": "bottle",
+                            "factor": 1,
+                            "price": 1000
+                        },
+                        {
+                            "name": "crate",
+                            "factor": 12,
+                            "price": 11000
+                        }
+                    ]
+                }
+            ],
+            "categories": [
+                "Drinks {RUN}"
+            ],
+            "customers": [
+                {
+                    "code": "CA{RUN}",
+                    "name": "Alice {RUN}",
+                    "phone": "0788000001",
+                    "limit": 10000,
+                    "debt": 0
+                }
+            ],
+            "expense_categories": [
+                "Repairs {RUN}",
+                "Fuel {RUN}"
+            ],
+            "cash_session": {
+                "expected": 5000,
+                "has_opened_at": true
+            },
+            "keys": [
+                "products",
+                "categories",
+                "customers",
+                "expense_categories",
+                "cash_session",
+                "server_time"
+            ]
+        },
+        "manager": {
+            "products": [
+                {
+                    "code": "SS{RUN}",
+                    "name": "Soda {RUN}",
+                    "brand": "Brand",
+                    "barcode": null,
+                    "base_unit": "bottle",
+                    "category": "Drinks {RUN}",
+                    "stock": 3,
+                    "units": [
+                        {
+                            "name": "bottle",
+                            "factor": 1,
+                            "price": 500
+                        }
+                    ]
+                },
+                {
+                    "code": "SB{RUN}",
+                    "name": "Beer {RUN}",
+                    "brand": "Brand",
+                    "barcode": null,
+                    "base_unit": "bottle",
+                    "category": "Drinks {RUN}",
+                    "stock": 40,
+                    "units": [
+                        {
+                            "name": "bottle",
+                            "factor": 1,
+                            "price": 1000
+                        },
+                        {
+                            "name": "crate",
+                            "factor": 12,
+                            "price": 11000
+                        }
+                    ]
+                }
+            ],
+            "categories": [
+                "Drinks {RUN}"
+            ],
+            "customers": [
+                {
+                    "code": "CA{RUN}",
+                    "name": "Alice {RUN}",
+                    "phone": "0788000001",
+                    "limit": 10000,
+                    "debt": 0
+                }
+            ],
+            "expense_categories": [
+                "Repairs {RUN}",
+                "Fuel {RUN}"
+            ],
+            "cash_session": {
+                "expected": 5000,
+                "has_opened_at": true
+            },
+            "keys": [
+                "products",
+                "categories",
+                "customers",
+                "expense_categories",
+                "cash_session",
+                "server_time"
+            ]
+        },
+        "cashier": {
+            "products": [
+                {
+                    "code": "SS{RUN}",
+                    "name": "Soda {RUN}",
+                    "brand": "Brand",
+                    "barcode": null,
+                    "base_unit": "bottle",
+                    "category": "Drinks {RUN}",
+                    "stock": 3,
+                    "units": [
+                        {
+                            "name": "bottle",
+                            "factor": 1,
+                            "price": 500
+                        }
+                    ]
+                },
+                {
+                    "code": "SB{RUN}",
+                    "name": "Beer {RUN}",
+                    "brand": "Brand",
+                    "barcode": null,
+                    "base_unit": "bottle",
+                    "category": "Drinks {RUN}",
+                    "stock": 40,
+                    "units": [
+                        {
+                            "name": "bottle",
+                            "factor": 1,
+                            "price": 1000
+                        },
+                        {
+                            "name": "crate",
+                            "factor": 12,
+                            "price": 11000
+                        }
+                    ]
+                }
+            ],
+            "categories": [
+                "Drinks {RUN}"
+            ],
+            "customers": [
+                {
+                    "code": "CA{RUN}",
+                    "name": "Alice {RUN}",
+                    "phone": "0788000001",
+                    "limit": 10000,
+                    "debt": 0
+                }
+            ],
+            "expense_categories": [],
+            "cash_session": {
+                "expected": 5000,
+                "has_opened_at": true
+            },
+            "keys": [
+                "products",
+                "categories",
+                "customers",
+                "expense_categories",
+                "cash_session",
+                "server_time"
+            ]
+        },
+        "stock_manager": {
+            "products": [
+                {
+                    "code": "SS{RUN}",
+                    "name": "Soda {RUN}",
+                    "brand": "Brand",
+                    "barcode": null,
+                    "base_unit": "bottle",
+                    "category": "Drinks {RUN}",
+                    "stock": 3,
+                    "units": [
+                        {
+                            "name": "bottle",
+                            "factor": 1,
+                            "price": 500
+                        }
+                    ]
+                },
+                {
+                    "code": "SB{RUN}",
+                    "name": "Beer {RUN}",
+                    "brand": "Brand",
+                    "barcode": null,
+                    "base_unit": "bottle",
+                    "category": "Drinks {RUN}",
+                    "stock": 40,
+                    "units": [
+                        {
+                            "name": "bottle",
+                            "factor": 1,
+                            "price": 1000
+                        },
+                        {
+                            "name": "crate",
+                            "factor": 12,
+                            "price": 11000
+                        }
+                    ]
+                }
+            ],
+            "categories": [
+                "Drinks {RUN}"
+            ],
+            "customers": [],
+            "expense_categories": [],
+            "cash_session": null,
+            "keys": [
+                "products",
+                "categories",
+                "customers",
+                "expense_categories",
+                "cash_session",
+                "server_time"
+            ]
+        }
+    },
+    "results": [
+        {
+            "status": "accepted",
+            "client_id": "{RUN}-k01",
+            "message": "Sale RECEIPT1 accepted (2,000 RWF)",
+            "ref": {
+                "ref_type": "sale",
+                "ref": "sale1",
+                "message": "Sale RECEIPT1 accepted (2,000 RWF)"
+            }
+        },
+        {
+            "status": "accepted",
+            "client_id": "{RUN}-k02",
+            "message": "Sale RECEIPT2 accepted (1,000 RWF)",
+            "ref": {
+                "ref_type": "sale",
+                "ref": "sale2",
+                "message": "Sale RECEIPT2 accepted (1,000 RWF)"
+            }
+        },
+        {
+            "status": "rejected",
+            "client_id": "{RUN}-k03",
+            "message": "Only a manager or the owner can give a discount."
+        },
+        {
+            "status": "accepted",
+            "client_id": "{RUN}-k04",
+            "message": "Sale RECEIPT3 accepted (1,800 RWF)",
+            "ref": {
+                "ref_type": "sale",
+                "ref": "sale3",
+                "message": "Sale RECEIPT3 accepted (1,800 RWF)"
+            }
+        },
+        {
+            "status": "rejected",
+            "client_id": "{RUN}-k05",
+            "message": "Bank payments are online only. This sale was rejected."
+        },
+        {
+            "status": "rejected",
+            "client_id": "{RUN}-k06",
+            "message": "Invalid payment method in the offline sale."
+        },
+        {
+            "status": "rejected",
+            "client_id": "{RUN}-k07",
+            "message": "The offline sale had no items."
+        },
+        {
+            "status": "rejected",
+            "client_id": "{RUN}-k08",
+            "message": "Offline sales must be fully paid (cash or Mobile Money). Credit sales are online only."
+        },
+        {
+            "status": "rejected",
+            "client_id": "{RUN}-k09",
+            "message": "Offline sales can only be for the walk-in customer. Credit sales are online only."
+        },
+        {
+            "status": "rejected",
+            "client_id": "{RUN}-k10",
+            "message": "Not enough stock for \"Soda {RUN}\": 3 bottle(s) available, 5 requested."
+        },
+        {
+            "status": "rejected",
+            "client_id": "{RUN}-k11",
+            "message": "Select a customer to sell on credit, or record payments that cover the total."
+        },
+        {
+            "status": "rejected",
+            "client_id": "{RUN}-k12",
+            "message": "Payments (1,500 RWF) are more than the total (1,000 RWF)."
+        },
+        {
+            "status": "rejected",
+            "client_id": "{RUN}-k13",
+            "message": "You do not have permission for this action."
+        },
+        {
+            "status": "rejected",
+            "client_id": "bad key!",
+            "message": "Invalid idempotency key (this action cannot be accepted)."
+        },
+        {
+            "status": "rejected",
+            "client_id": "{RUN}-k15",
+            "message": "This offline action type is not allowed on the server."
+        },
+        {
+            "status": "duplicate",
+            "client_id": "{RUN}-k02",
+            "message": "Already synced earlier (accepted). Nothing was done again."
+        },
+        {
+            "status": "accepted",
+            "client_id": "{RUN}-k07",
+            "message": "Sale RECEIPT4 accepted (1,000 RWF)",
+            "ref": {
+                "ref_type": "sale",
+                "ref": "sale4",
+                "message": "Sale RECEIPT4 accepted (1,000 RWF)"
+            }
+        },
+        {
+            "status": "accepted",
+            "client_id": "{RUN}-k18",
+            "message": "Draft item added to the table tab.",
+            "ref": {
+                "ref_type": "order_item",
+                "ref": "order_item1",
+                "message": "Draft item added to the table tab."
+            }
+        },
+        {
+            "status": "accepted",
+            "client_id": "{RUN}-k19",
+            "message": "Draft item added to the table tab.",
+            "ref": {
+                "ref_type": "order_item",
+                "ref": "order_item2",
+                "message": "Draft item added to the table tab."
+            }
+        },
+        {
+            "status": "accepted",
+            "client_id": "{RUN}-k20",
+            "message": "Draft item quantity updated.",
+            "ref": {
+                "ref_type": "order_item",
+                "ref": "order_item2",
+                "message": "Draft item quantity updated."
+            }
+        },
+        {
+            "status": "accepted",
+            "client_id": "{RUN}-k21",
+            "message": "Draft item removed.",
+            "ref": {
+                "ref_type": "order_item",
+                "ref": "order_item1",
+                "message": "Draft item removed."
+            }
+        },
+        {
+            "status": "accepted",
+            "client_id": "{RUN}-k22",
+            "message": "Draft item added to the table tab.",
+            "ref": {
+                "ref_type": "order_item",
+                "ref": "order_item3",
+                "message": "Draft item added to the table tab."
+            }
+        },
+        {
+            "status": "accepted",
+            "client_id": "{RUN}-k23",
+            "message": "Serving round confirmed on the table tab.",
+            "ref": {
+                "ref_type": "sale",
+                "ref": "sale5",
+                "message": "Serving round confirmed on the table tab."
+            }
+        },
+        {
+            "status": "rejected",
+            "client_id": "{RUN}-k24",
+            "message": "Only unserved draft items can be changed."
+        },
+        {
+            "status": "rejected",
+            "client_id": "{RUN}-k25",
+            "message": "You do not have permission for this action."
+        },
+        {
+            "status": "rejected",
+            "client_id": "{RUN}-k26",
+            "message": "There are no unserved draft items to serve."
+        },
+        {
+            "status": "rejected",
+            "client_id": "{RUN}-k27",
+            "message": "Bank payments are online only. This settlement was rejected."
+        },
+        {
+            "status": "rejected",
+            "client_id": "{RUN}-k28",
+            "message": "Settling a tab on customer credit is online only. This settlement was rejected."
+        },
+        {
+            "status": "rejected",
+            "client_id": "{RUN}-k29",
+            "message": "A settlement needs at least one payment (cash or Mobile Money while offline)."
+        },
+        {
+            "status": "accepted",
+            "client_id": "{RUN}-k30",
+            "message": "Table tab payment recorded (synced).",
+            "ref": {
+                "ref_type": "sale",
+                "ref": "sale5",
+                "message": "Table tab payment recorded (synced)."
+            }
+        },
+        {
+            "status": "accepted",
+            "client_id": "{RUN}-k31",
+            "message": "Table tab payment recorded (synced).",
+            "ref": {
+                "ref_type": "sale",
+                "ref": "sale5",
+                "message": "Table tab payment recorded (synced)."
+            }
+        },
+        {
+            "status": "rejected",
+            "client_id": "{RUN}-k32",
+            "message": "This table session is not open."
+        },
+        {
+            "status": "accepted",
+            "client_id": "{RUN}-k33",
+            "message": "Expense accepted (700 RWF).",
+            "ref": {
+                "ref_type": "expense",
+                "ref": "expense1",
+                "message": "Expense accepted (700 RWF)."
+            }
+        },
+        {
+            "status": "rejected",
+            "client_id": "{RUN}-k34",
+            "message": "You do not have permission for this action."
+        },
+        {
+            "status": "rejected",
+            "client_id": "{RUN}-k35",
+            "message": "Bank expenses are online only. This expense was rejected."
+        },
+        {
+            "status": "rejected",
+            "client_id": "{RUN}-k36",
+            "message": "Invalid payment method in the offline expense."
+        },
+        {
+            "status": "rejected",
+            "client_id": "{RUN}-k37",
+            "message": "The expense category no longer exists on the server."
+        },
+        {
+            "status": "rejected",
+            "client_id": "{RUN}-k38",
+            "message": "The expense date is not valid."
+        },
+        {
+            "status": "rejected",
+            "client_id": "{RUN}-k39",
+            "message": "The expense amount must be greater than 0."
+        },
+        {
+            "status": "accepted",
+            "client_id": "{RUN}-k40",
+            "message": "Expense accepted (400 RWF).",
+            "ref": {
+                "ref_type": "expense",
+                "ref": "expense2",
+                "message": "Expense accepted (400 RWF)."
+            }
+        },
+        {
+            "status": "rejected",
+            "client_id": "{RUN}-k41",
+            "message": "Type the category name (2 to 80 characters)."
+        },
+        {
+            "status": "rejected",
+            "client_id": "{RUN}-k42",
+            "message": "Not enough cash in the drawer. Expected cash is 12,500 RWF."
+        },
+        {
+            "status": "rejected",
+            "client_id": "{RUN}-k43",
+            "message": "This product is not available."
+        },
+        {
+            "status": "rejected",
+            "client_id": "{RUN}-k44",
+            "message": "This table session is not open."
+        },
+        {
+            "status": "rejected",
+            "client_id": "{RUN}-k13",
+            "message": "You do not have permission for this action."
+        },
+        {
+            "status": "accepted",
+            "client_id": "{RUN}-k46",
+            "message": "Sale RECEIPT6 accepted (11,000 RWF)",
+            "ref": {
+                "ref_type": "sale",
+                "ref": "sale6",
+                "message": "Sale RECEIPT6 accepted (11,000 RWF)"
+            }
+        }
+    ],
+    "snapshots_after": {
+        "owner": {
+            "products": [
+                {
+                    "code": "SS{RUN}",
+                    "name": "Soda {RUN}",
+                    "brand": "Brand",
+                    "barcode": null,
+                    "base_unit": "bottle",
+                    "category": "Drinks {RUN}",
+                    "stock": 1,
+                    "units": [
+                        {
+                            "name": "bottle",
+                            "factor": 1,
+                            "price": 500
+                        }
+                    ]
+                },
+                {
+                    "code": "SB{RUN}",
+                    "name": "Beer {RUN}",
+                    "brand": "Brand",
+                    "barcode": null,
+                    "base_unit": "bottle",
+                    "category": "Drinks {RUN}",
+                    "stock": 20,
+                    "units": [
+                        {
+                            "name": "bottle",
+                            "factor": 1,
+                            "price": 1000
+                        },
+                        {
+                            "name": "crate",
+                            "factor": 12,
+                            "price": 11000
+                        }
+                    ]
+                }
+            ],
+            "categories": [
+                "Drinks {RUN}"
+            ],
+            "customers": [
+                {
+                    "code": "CA{RUN}",
+                    "name": "Alice {RUN}",
+                    "phone": "0788000001",
+                    "limit": 10000,
+                    "debt": 0
+                }
+            ],
+            "expense_categories": [
+                "Repairs {RUN}",
+                "Fuel {RUN}",
+                "Transport {RUN}"
+            ],
+            "cash_session": {
+                "expected": 23500,
+                "has_opened_at": true
+            },
+            "keys": [
+                "products",
+                "categories",
+                "customers",
+                "expense_categories",
+                "cash_session",
+                "server_time"
+            ]
+        },
+        "manager": {
+            "products": [
+                {
+                    "code": "SS{RUN}",
+                    "name": "Soda {RUN}",
+                    "brand": "Brand",
+                    "barcode": null,
+                    "base_unit": "bottle",
+                    "category": "Drinks {RUN}",
+                    "stock": 1,
+                    "units": [
+                        {
+                            "name": "bottle",
+                            "factor": 1,
+                            "price": 500
+                        }
+                    ]
+                },
+                {
+                    "code": "SB{RUN}",
+                    "name": "Beer {RUN}",
+                    "brand": "Brand",
+                    "barcode": null,
+                    "base_unit": "bottle",
+                    "category": "Drinks {RUN}",
+                    "stock": 20,
+                    "units": [
+                        {
+                            "name": "bottle",
+                            "factor": 1,
+                            "price": 1000
+                        },
+                        {
+                            "name": "crate",
+                            "factor": 12,
+                            "price": 11000
+                        }
+                    ]
+                }
+            ],
+            "categories": [
+                "Drinks {RUN}"
+            ],
+            "customers": [
+                {
+                    "code": "CA{RUN}",
+                    "name": "Alice {RUN}",
+                    "phone": "0788000001",
+                    "limit": 10000,
+                    "debt": 0
+                }
+            ],
+            "expense_categories": [
+                "Repairs {RUN}",
+                "Fuel {RUN}",
+                "Transport {RUN}"
+            ],
+            "cash_session": {
+                "expected": 23500,
+                "has_opened_at": true
+            },
+            "keys": [
+                "products",
+                "categories",
+                "customers",
+                "expense_categories",
+                "cash_session",
+                "server_time"
+            ]
+        },
+        "cashier": {
+            "products": [
+                {
+                    "code": "SS{RUN}",
+                    "name": "Soda {RUN}",
+                    "brand": "Brand",
+                    "barcode": null,
+                    "base_unit": "bottle",
+                    "category": "Drinks {RUN}",
+                    "stock": 1,
+                    "units": [
+                        {
+                            "name": "bottle",
+                            "factor": 1,
+                            "price": 500
+                        }
+                    ]
+                },
+                {
+                    "code": "SB{RUN}",
+                    "name": "Beer {RUN}",
+                    "brand": "Brand",
+                    "barcode": null,
+                    "base_unit": "bottle",
+                    "category": "Drinks {RUN}",
+                    "stock": 20,
+                    "units": [
+                        {
+                            "name": "bottle",
+                            "factor": 1,
+                            "price": 1000
+                        },
+                        {
+                            "name": "crate",
+                            "factor": 12,
+                            "price": 11000
+                        }
+                    ]
+                }
+            ],
+            "categories": [
+                "Drinks {RUN}"
+            ],
+            "customers": [
+                {
+                    "code": "CA{RUN}",
+                    "name": "Alice {RUN}",
+                    "phone": "0788000001",
+                    "limit": 10000,
+                    "debt": 0
+                }
+            ],
+            "expense_categories": [],
+            "cash_session": {
+                "expected": 23500,
+                "has_opened_at": true
+            },
+            "keys": [
+                "products",
+                "categories",
+                "customers",
+                "expense_categories",
+                "cash_session",
+                "server_time"
+            ]
+        },
+        "stock_manager": {
+            "products": [
+                {
+                    "code": "SS{RUN}",
+                    "name": "Soda {RUN}",
+                    "brand": "Brand",
+                    "barcode": null,
+                    "base_unit": "bottle",
+                    "category": "Drinks {RUN}",
+                    "stock": 1,
+                    "units": [
+                        {
+                            "name": "bottle",
+                            "factor": 1,
+                            "price": 500
+                        }
+                    ]
+                },
+                {
+                    "code": "SB{RUN}",
+                    "name": "Beer {RUN}",
+                    "brand": "Brand",
+                    "barcode": null,
+                    "base_unit": "bottle",
+                    "category": "Drinks {RUN}",
+                    "stock": 20,
+                    "units": [
+                        {
+                            "name": "bottle",
+                            "factor": 1,
+                            "price": 1000
+                        },
+                        {
+                            "name": "crate",
+                            "factor": 12,
+                            "price": 11000
+                        }
+                    ]
+                }
+            ],
+            "categories": [
+                "Drinks {RUN}"
+            ],
+            "customers": [],
+            "expense_categories": [],
+            "cash_session": null,
+            "keys": [
+                "products",
+                "categories",
+                "customers",
+                "expense_categories",
+                "cash_session",
+                "server_time"
+            ]
+        }
+    },
+    "state": {
+        "sales": [
+            [
+                "RECEIPT1",
+                null,
+                null,
+                "session",
+                "2000.00",
+                "0.00",
+                "2000.00",
+                "2000.00",
+                "0.00",
+                "completed",
+                "owner",
+                null,
+                "today"
+            ],
+            [
+                "RECEIPT2",
+                null,
+                null,
+                "session",
+                "1000.00",
+                "0.00",
+                "1000.00",
+                "1000.00",
+                "0.00",
+                "completed",
+                "cashier",
+                null,
+                "today"
+            ],
+            [
+                "RECEIPT3",
+                null,
+                null,
+                "session",
+                "2000.00",
+                "200.00",
+                "1800.00",
+                "1800.00",
+                "0.00",
+                "completed",
+                "manager",
+                "manager",
+                "today"
+            ],
+            [
+                "RECEIPT4",
+                null,
+                null,
+                "session",
+                "1000.00",
+                "0.00",
+                "1000.00",
+                "1000.00",
+                "0.00",
+                "completed",
+                "cashier",
+                null,
+                "today"
+            ],
+            [
+                "RECEIPT5",
+                "tab1",
+                null,
+                "session",
+                "3000.00",
+                "100.00",
+                "2900.00",
+                "2900.00",
+                "0.00",
+                "completed",
+                "cashier",
+                "manager",
+                "today"
+            ],
+            [
+                "RECEIPT6",
+                null,
+                null,
+                "session",
+                "11000.00",
+                "0.00",
+                "11000.00",
+                "11000.00",
+                "0.00",
+                "completed",
+                "cashier",
+                null,
+                "today"
+            ]
+        ],
+        "sale_items": [
+            [
+                "RECEIPT1",
+                "Beer {RUN}",
+                "bottle",
+                "2",
+                "2",
+                "1000.00",
+                "600.0000",
+                "2000.00",
+                "1200.00",
+                "active",
+                null
+            ],
+            [
+                "RECEIPT2",
+                "Beer {RUN}",
+                "bottle",
+                "1",
+                "1",
+                "1000.00",
+                "600.0000",
+                "1000.00",
+                "600.00",
+                "active",
+                null
+            ],
+            [
+                "RECEIPT3",
+                "Beer {RUN}",
+                "bottle",
+                "2",
+                "2",
+                "1000.00",
+                "600.0000",
+                "2000.00",
+                "1200.00",
+                "active",
+                null
+            ],
+            [
+                "RECEIPT4",
+                "Beer {RUN}",
+                "bottle",
+                "1",
+                "1",
+                "1000.00",
+                "600.0000",
+                "1000.00",
+                "600.00",
+                "active",
+                null
+            ],
+            [
+                "RECEIPT5",
+                "Beer {RUN}",
+                "bottle",
+                "2",
+                "2",
+                "1000.00",
+                "600.0000",
+                "2000.00",
+                "1200.00",
+                "active",
+                "item"
+            ],
+            [
+                "RECEIPT5",
+                "Soda {RUN}",
+                "bottle",
+                "2",
+                "2",
+                "500.00",
+                "300.0000",
+                "1000.00",
+                "600.00",
+                "active",
+                "item"
+            ],
+            [
+                "RECEIPT6",
+                "Beer {RUN}",
+                "crate",
+                "1",
+                "12",
+                "11000.00",
+                "600.0000",
+                "11000.00",
+                "7200.00",
+                "active",
+                null
+            ]
+        ],
+        "payments": [
+            [
+                "RECEIPT1",
+                "cash",
+                "2000.00",
+                null,
+                "owner"
+            ],
+            [
+                "RECEIPT2",
+                "cash",
+                "500.00",
+                null,
+                "cashier"
+            ],
+            [
+                "RECEIPT2",
+                "mobile_money",
+                "500.00",
+                "MM1",
+                "cashier"
+            ],
+            [
+                "RECEIPT3",
+                "cash",
+                "1800.00",
+                null,
+                "manager"
+            ],
+            [
+                "RECEIPT4",
+                "cash",
+                "1000.00",
+                null,
+                "cashier"
+            ],
+            [
+                "RECEIPT5",
+                "cash",
+                "1000.00",
+                null,
+                "cashier"
+            ],
+            [
+                "RECEIPT5",
+                "cash",
+                "1900.00",
+                null,
+                "manager"
+            ],
+            [
+                "RECEIPT6",
+                "cash",
+                "11000.00",
+                null,
+                "cashier"
+            ]
+        ],
+        "products": [
+            [
+                "Beer {RUN}",
+                "20",
+                "600.0000",
+                "active"
+            ],
+            [
+                "Soda {RUN}",
+                "1",
+                "300.0000",
+                "active"
+            ],
+            [
+                "Old {RUN}",
+                "10",
+                "500.0000",
+                "inactive"
+            ]
+        ],
+        "stock_movements": [
+            [
+                "Beer {RUN}",
+                "sale",
+                "-2",
+                "38",
+                "600.0000",
+                "sale",
+                "sale1",
+                "Sale RECEIPT1",
+                "owner"
+            ],
+            [
+                "Beer {RUN}",
+                "sale",
+                "-1",
+                "37",
+                "600.0000",
+                "sale",
+                "sale2",
+                "Sale RECEIPT2",
+                "cashier"
+            ],
+            [
+                "Beer {RUN}",
+                "sale",
+                "-2",
+                "35",
+                "600.0000",
+                "sale",
+                "sale3",
+                "Sale RECEIPT3",
+                "manager"
+            ],
+            [
+                "Beer {RUN}",
+                "sale",
+                "-1",
+                "34",
+                "600.0000",
+                "sale",
+                "sale4",
+                "Sale RECEIPT4",
+                "cashier"
+            ],
+            [
+                "Beer {RUN}",
+                "sale",
+                "-2",
+                "32",
+                "600.0000",
+                "sale",
+                "sale5",
+                "Served at table T1{RUN} (round #{ID})",
+                "cashier"
+            ],
+            [
+                "Soda {RUN}",
+                "sale",
+                "-2",
+                "1",
+                "300.0000",
+                "sale",
+                "sale5",
+                "Served at table T1{RUN} (round #{ID})",
+                "cashier"
+            ],
+            [
+                "Beer {RUN}",
+                "sale",
+                "-12",
+                "20",
+                "600.0000",
+                "sale",
+                "sale6",
+                "Sale RECEIPT6",
+                "cashier"
+            ]
+        ],
+        "cash": [
+            [
+                "sale",
+                "in",
+                "2000.00",
+                "sale",
+                "sale1",
+                "Sale RECEIPT1",
+                "owner"
+            ],
+            [
+                "sale",
+                "in",
+                "500.00",
+                "sale",
+                "sale2",
+                "Sale RECEIPT2",
+                "cashier"
+            ],
+            [
+                "sale",
+                "in",
+                "1800.00",
+                "sale",
+                "sale3",
+                "Sale RECEIPT3",
+                "manager"
+            ],
+            [
+                "sale",
+                "in",
+                "1000.00",
+                "sale",
+                "sale4",
+                "Sale RECEIPT4",
+                "cashier"
+            ],
+            [
+                "sale",
+                "in",
+                "1000.00",
+                "sale",
+                "sale5",
+                "Table bill RECEIPT5 (table T1{RUN})",
+                "cashier"
+            ],
+            [
+                "sale",
+                "in",
+                "1900.00",
+                "sale",
+                "sale5",
+                "Table bill RECEIPT5 (table T1{RUN})",
+                "manager"
+            ],
+            [
+                "expense",
+                "out",
+                "700.00",
+                "expense",
+                "expense1",
+                "Fix tap {RUN}",
+                "manager"
+            ],
+            [
+                "sale",
+                "in",
+                "11000.00",
+                "sale",
+                "sale6",
+                "Sale RECEIPT6",
+                "cashier"
+            ]
+        ],
+        "expenses": [
+            [
+                "Repairs {RUN}",
+                "Fix tap {RUN}",
+                "700.00",
+                "cash",
+                "today",
+                "session",
+                "manager"
+            ],
+            [
+                "Transport {RUN}",
+                "Moto {RUN}",
+                "400.00",
+                "mobile_money",
+                "today",
+                "session",
+                "manager"
+            ]
+        ],
+        "expense_categories": [
+            [
+                "Repairs {RUN}",
+                "active"
+            ],
+            [
+                "Fuel {RUN}",
+                "active"
+            ],
+            [
+                "Transport {RUN}",
+                "active"
+            ]
+        ],
+        "customers": [
+            [
+                "Alice {RUN}",
+                "0.00"
+            ],
+            [
+                "Zed {RUN}",
+                "0.00"
+            ]
+        ],
+        "orders": [
+            [
+                "tab1",
+                "TABLE",
+                "served",
+                "cashier"
+            ]
+        ],
+        "order_items": [
+            [
+                "tab1",
+                "Soda {RUN}",
+                "bottle",
+                "2",
+                "2",
+                "1",
+                "500.00",
+                "300.0000",
+                "served",
+                "cashier"
+            ],
+            [
+                "tab1",
+                "Beer {RUN}",
+                "bottle",
+                "2",
+                "2",
+                "1",
+                "1000.00",
+                "600.0000",
+                "served",
+                "cashier"
+            ]
+        ],
+        "tabs": [
+            [
+                "T1{RUN}",
+                "closed",
+                "manager",
+                "available"
+            ],
+            [
+                "T2{RUN}",
+                "open",
+                null,
+                "occupied"
+            ]
+        ],
+        "cash_sessions": [
+            [
+                "open",
+                "5000.00",
+                null
+            ]
+        ],
+        "sync_log": [
+            [
+                "{RUN}-k01",
+                "owner",
+                "pos_sale",
+                "accepted",
+                "Sale RECEIPT1 accepted (2,000 RWF)",
+                "sale",
+                "sale1",
+                "2026-12-07 08:00:00"
+            ],
+            [
+                "{RUN}-k02",
+                "cashier",
+                "pos_sale",
+                "accepted",
+                "Sale RECEIPT2 accepted (1,000 RWF)",
+                "sale",
+                "sale2",
+                "2026-12-07 08:00:00"
+            ],
+            [
+                "{RUN}-k03",
+                "cashier",
+                "pos_sale",
+                "rejected",
+                "Only a manager or the owner can give a discount.",
+                null,
+                null,
+                "2026-12-07 08:00:00"
+            ],
+            [
+                "{RUN}-k04",
+                "manager",
+                "pos_sale",
+                "accepted",
+                "Sale RECEIPT3 accepted (1,800 RWF)",
+                "sale",
+                "sale3",
+                "2026-12-07 08:00:00"
+            ],
+            [
+                "{RUN}-k05",
+                "cashier",
+                "pos_sale",
+                "rejected",
+                "Bank payments are online only. This sale was rejected.",
+                null,
+                null,
+                "2026-12-07 08:00:00"
+            ],
+            [
+                "{RUN}-k06",
+                "cashier",
+                "pos_sale",
+                "rejected",
+                "Invalid payment method in the offline sale.",
+                null,
+                null,
+                "2026-12-07 08:00:00"
+            ],
+            [
+                "{RUN}-k07",
+                "cashier",
+                "pos_sale",
+                "accepted",
+                "Sale RECEIPT4 accepted (1,000 RWF)",
+                "sale",
+                "sale4",
+                "2026-12-07 08:00:00"
+            ],
+            [
+                "{RUN}-k08",
+                "cashier",
+                "pos_sale",
+                "rejected",
+                "Offline sales must be fully paid (cash or Mobile Money). Credit sales are online only.",
+                null,
+                null,
+                "2026-12-07 08:00:00"
+            ],
+            [
+                "{RUN}-k09",
+                "cashier",
+                "pos_sale",
+                "rejected",
+                "Offline sales can only be for the walk-in customer. Credit sales are online only.",
+                null,
+                null,
+                "2026-12-07 08:00:00"
+            ],
+            [
+                "{RUN}-k10",
+                "cashier",
+                "pos_sale",
+                "rejected",
+                "Not enough stock for \"Soda {RUN}\": 3 bottle(s) available, 5 requested.",
+                null,
+                null,
+                "2026-12-07 08:00:00"
+            ],
+            [
+                "{RUN}-k11",
+                "cashier",
+                "pos_sale",
+                "rejected",
+                "Select a customer to sell on credit, or record payments that cover the total.",
+                null,
+                null,
+                "2026-12-07 08:00:00"
+            ],
+            [
+                "{RUN}-k12",
+                "cashier",
+                "pos_sale",
+                "rejected",
+                "Payments (1,500 RWF) are more than the total (1,000 RWF).",
+                null,
+                null,
+                "2026-12-07 08:00:00"
+            ],
+            [
+                "{RUN}-k13",
+                "stock_manager",
+                "pos_sale",
+                "rejected",
+                "You do not have permission for this action.",
+                null,
+                null,
+                "2026-12-07 08:00:00"
+            ],
+            [
+                "{RUN}-k18",
+                "cashier",
+                "table_draft_add",
+                "accepted",
+                "Draft item added to the table tab.",
+                "order_item",
+                "item",
+                "2026-12-07 08:00:00"
+            ],
+            [
+                "{RUN}-k19",
+                "cashier",
+                "table_draft_add",
+                "accepted",
+                "Draft item added to the table tab.",
+                "order_item",
+                "item",
+                "2026-12-07 08:00:00"
+            ],
+            [
+                "{RUN}-k20",
+                "cashier",
+                "table_draft_update",
+                "accepted",
+                "Draft item quantity updated.",
+                "order_item",
+                "item",
+                "2026-12-07 08:00:00"
+            ],
+            [
+                "{RUN}-k21",
+                "cashier",
+                "table_draft_update",
+                "accepted",
+                "Draft item removed.",
+                "order_item",
+                "item",
+                "2026-12-07 08:00:00"
+            ],
+            [
+                "{RUN}-k22",
+                "cashier",
+                "table_draft_add",
+                "accepted",
+                "Draft item added to the table tab.",
+                "order_item",
+                "item",
+                "2026-12-07 08:00:00"
+            ],
+            [
+                "{RUN}-k23",
+                "cashier",
+                "table_serve",
+                "accepted",
+                "Serving round confirmed on the table tab.",
+                "sale",
+                "sale5",
+                "2026-12-07 08:00:00"
+            ],
+            [
+                "{RUN}-k24",
+                "cashier",
+                "table_draft_update",
+                "rejected",
+                "Only unserved draft items can be changed.",
+                null,
+                null,
+                "2026-12-07 08:00:00"
+            ],
+            [
+                "{RUN}-k25",
+                "stock_manager",
+                "table_serve",
+                "rejected",
+                "You do not have permission for this action.",
+                null,
+                null,
+                "2026-12-07 08:00:00"
+            ],
+            [
+                "{RUN}-k26",
+                "cashier",
+                "table_serve",
+                "rejected",
+                "There are no unserved draft items to serve.",
+                null,
+                null,
+                "2026-12-07 08:00:00"
+            ],
+            [
+                "{RUN}-k27",
+                "cashier",
+                "table_settle",
+                "rejected",
+                "Bank payments are online only. This settlement was rejected.",
+                null,
+                null,
+                "2026-12-07 08:00:00"
+            ],
+            [
+                "{RUN}-k28",
+                "cashier",
+                "table_settle",
+                "rejected",
+                "Settling a tab on customer credit is online only. This settlement was rejected.",
+                null,
+                null,
+                "2026-12-07 08:00:00"
+            ],
+            [
+                "{RUN}-k29",
+                "cashier",
+                "table_settle",
+                "rejected",
+                "A settlement needs at least one payment (cash or Mobile Money while offline).",
+                null,
+                null,
+                "2026-12-07 08:00:00"
+            ],
+            [
+                "{RUN}-k30",
+                "cashier",
+                "table_settle",
+                "accepted",
+                "Table tab payment recorded (synced).",
+                "sale",
+                "sale5",
+                "2026-12-07 08:00:00"
+            ],
+            [
+                "{RUN}-k31",
+                "manager",
+                "table_settle",
+                "accepted",
+                "Table tab payment recorded (synced).",
+                "sale",
+                "sale5",
+                "2026-12-07 08:00:00"
+            ],
+            [
+                "{RUN}-k32",
+                "cashier",
+                "table_settle",
+                "rejected",
+                "This table session is not open.",
+                null,
+                null,
+                "2026-12-07 08:00:00"
+            ],
+            [
+                "{RUN}-k33",
+                "manager",
+                "expense_create",
+                "accepted",
+                "Expense accepted (700 RWF).",
+                "expense",
+                "expense1",
+                "2026-12-07 08:00:00"
+            ],
+            [
+                "{RUN}-k34",
+                "cashier",
+                "expense_create",
+                "rejected",
+                "You do not have permission for this action.",
+                null,
+                null,
+                "2026-12-07 08:00:00"
+            ],
+            [
+                "{RUN}-k35",
+                "manager",
+                "expense_create",
+                "rejected",
+                "Bank expenses are online only. This expense was rejected.",
+                null,
+                null,
+                "2026-12-07 08:00:00"
+            ],
+            [
+                "{RUN}-k36",
+                "manager",
+                "expense_create",
+                "rejected",
+                "Invalid payment method in the offline expense.",
+                null,
+                null,
+                "2026-12-07 08:00:00"
+            ],
+            [
+                "{RUN}-k37",
+                "manager",
+                "expense_create",
+                "rejected",
+                "The expense category no longer exists on the server.",
+                null,
+                null,
+                "2026-12-07 08:00:00"
+            ],
+            [
+                "{RUN}-k38",
+                "manager",
+                "expense_create",
+                "rejected",
+                "The expense date is not valid.",
+                null,
+                null,
+                "2026-12-07 08:00:00"
+            ],
+            [
+                "{RUN}-k39",
+                "manager",
+                "expense_create",
+                "rejected",
+                "The expense amount must be greater than 0.",
+                null,
+                null,
+                "2026-12-07 08:00:00"
+            ],
+            [
+                "{RUN}-k40",
+                "manager",
+                "expense_create",
+                "accepted",
+                "Expense accepted (400 RWF).",
+                "expense",
+                "expense2",
+                "2026-12-07 08:00:00"
+            ],
+            [
+                "{RUN}-k41",
+                "manager",
+                "expense_create",
+                "rejected",
+                "Type the category name (2 to 80 characters).",
+                null,
+                null,
+                "2026-12-07 08:00:00"
+            ],
+            [
+                "{RUN}-k42",
+                "owner",
+                "expense_create",
+                "rejected",
+                "Not enough cash in the drawer. Expected cash is 12,500 RWF.",
+                null,
+                null,
+                "2026-12-07 08:00:00"
+            ],
+            [
+                "{RUN}-k43",
+                "manager",
+                "table_draft_add",
+                "rejected",
+                "This product is not available.",
+                null,
+                null,
+                "2026-12-07 08:00:00"
+            ],
+            [
+                "{RUN}-k44",
+                "manager",
+                "table_draft_add",
+                "rejected",
+                "This table session is not open.",
+                null,
+                null,
+                "2026-12-07 08:00:00"
+            ],
+            [
+                "{RUN}-k46",
+                "cashier",
+                "pos_sale",
+                "accepted",
+                "Sale RECEIPT6 accepted (11,000 RWF)",
+                "sale",
+                "sale6",
+                "2026-12-07 08:00:00"
+            ]
+        ],
+        "audit": [
+            [
+                "sale_create",
+                "sale",
+                "RECEIPT1 total 2,000 RWF",
+                "owner"
+            ],
+            [
+                "sync_pos_sale",
+                "sale",
+                "Synced from offline queue (key {RUN}-k01): Sale RECEIPT1 accepted (2,000 RWF)",
+                "owner"
+            ],
+            [
+                "sale_create",
+                "sale",
+                "RECEIPT2 total 1,000 RWF",
+                "cashier"
+            ],
+            [
+                "sync_pos_sale",
+                "sale",
+                "Synced from offline queue (key {RUN}-k02): Sale RECEIPT2 accepted (1,000 RWF)",
+                "cashier"
+            ],
+            [
+                "discount",
+                "sale",
+                "RECEIPT3: 200 RWF off 2,000",
+                "manager"
+            ],
+            [
+                "sale_create",
+                "sale",
+                "RECEIPT3 total 1,800 RWF",
+                "manager"
+            ],
+            [
+                "sync_pos_sale",
+                "sale",
+                "Synced from offline queue (key {RUN}-k04): Sale RECEIPT3 accepted (1,800 RWF)",
+                "manager"
+            ],
+            [
+                "sale_create",
+                "sale",
+                "RECEIPT4 total 1,000 RWF",
+                "cashier"
+            ],
+            [
+                "sync_pos_sale",
+                "sale",
+                "Synced from offline queue (key {RUN}-k07): Sale RECEIPT4 accepted (1,000 RWF)",
+                "cashier"
+            ],
+            [
+                "sync_table_draft_add",
+                "order_item",
+                "Synced from offline queue (key {RUN}-k18): Draft item added to the table tab.",
+                "cashier"
+            ],
+            [
+                "sync_table_draft_add",
+                "order_item",
+                "Synced from offline queue (key {RUN}-k19): Draft item added to the table tab.",
+                "cashier"
+            ],
+            [
+                "sync_table_draft_update",
+                "order_item",
+                "Synced from offline queue (key {RUN}-k20): Draft item quantity updated.",
+                "cashier"
+            ],
+            [
+                "sync_table_draft_update",
+                "order_item",
+                "Synced from offline queue (key {RUN}-k21): Draft item removed.",
+                "cashier"
+            ],
+            [
+                "sync_table_draft_add",
+                "order_item",
+                "Synced from offline queue (key {RUN}-k22): Draft item added to the table tab.",
+                "cashier"
+            ],
+            [
+                "table_serve",
+                "sale",
+                "RECEIPT5: served 2 line(s) at table T1{RUN}",
+                "cashier"
+            ],
+            [
+                "sync_table_serve",
+                "sale",
+                "Synced from offline queue (key {RUN}-k23): Serving round confirmed on the table tab.",
+                "cashier"
+            ],
+            [
+                "table_partial_payment",
+                "sale",
+                "RECEIPT5: received 1,000 RWF, outstanding 2,000 RWF (table T1{RUN})",
+                "cashier"
+            ],
+            [
+                "sync_table_settle",
+                "sale",
+                "Synced from offline queue (key {RUN}-k30): Table tab payment recorded (synced).",
+                "cashier"
+            ],
+            [
+                "discount",
+                "sale",
+                "RECEIPT5: 100 RWF off 3,000 (table T1{RUN})",
+                "manager"
+            ],
+            [
+                "table_settle",
+                "sale",
+                "RECEIPT5 settled for table T1{RUN}: total 2,900 RWF, paid 2,900 RWF, credit 0 RWF",
+                "manager"
+            ],
+            [
+                "sync_table_settle",
+                "sale",
+                "Synced from offline queue (key {RUN}-k31): Table tab payment recorded (synced).",
+                "manager"
+            ],
+            [
+                "expense_create",
+                "expense",
+                "700 RWF: Fix tap {RUN}",
+                "manager"
+            ],
+            [
+                "sync_expense_create",
+                "expense",
+                "Synced from offline queue (key {RUN}-k33): Expense accepted (700 RWF).",
+                "manager"
+            ],
+            [
+                "expense_category_create",
+                "expense_category",
+                "Transport {RUN} (added from the expense form)",
+                "manager"
+            ],
+            [
+                "expense_create",
+                "expense",
+                "400 RWF: Moto {RUN}",
+                "manager"
+            ],
+            [
+                "sync_expense_create",
+                "expense",
+                "Synced from offline queue (key {RUN}-k40): Expense accepted (400 RWF).",
+                "manager"
+            ],
+            [
+                "sale_create",
+                "sale",
+                "RECEIPT6 total 11,000 RWF",
+                "cashier"
+            ],
+            [
+                "sync_pos_sale",
+                "sale",
+                "Synced from offline queue (key {RUN}-k46): Sale RECEIPT6 accepted (11,000 RWF)",
+                "cashier"
+            ]
+        ]
+    }
+}

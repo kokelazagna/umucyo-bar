@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\EnsureActiveMembership;
 use App\Http\Middleware\EnsureActivePlatformAdmin;
+use App\Http\Middleware\LegacyCsrfField;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetTenantContext;
 use Illuminate\Foundation\Application;
@@ -24,6 +25,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->throttleApi();
         // Security headers on every response.
         $middleware->append(SecurityHeaders::class);
+        // B10 P-046: the offline client's `_csrf` body field (sync push only) feeds the CSRF check.
+        $middleware->append(LegacyCsrfField::class);
         // B3: tenant endpoints = active membership + tenant context (session only).
         $middleware->appendToGroup('tenant', [EnsureActiveMembership::class, SetTenantContext::class]);
         $middleware->alias(['platform.active' => EnsureActivePlatformAdmin::class]);

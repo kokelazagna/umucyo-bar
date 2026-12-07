@@ -53,13 +53,14 @@ class SettleTab
         try {
             return DB::transaction(fn (): array => $this->settle($in, $sessionId, $userId, $isManager));
         } catch (UniqueConstraintViolationException $e) {
-            throw TabKeys::isDuplicate($e) ? TabKeys::duplicate($in->clientId, self::ACTION, $in->request($sessionId)) : $e;
+            throw $in->clientId !== null && TabKeys::isDuplicate($e) ? TabKeys::duplicate($in->clientId, self::ACTION, $in->request($sessionId)) : $e;
         }
     }
 
     private function settle(SettleInput $in, int $sessionId, int $userId, bool $isManager): array
     {
-        $key = TabKeys::claim($in->clientId, self::ACTION, $in->request($sessionId), $userId);
+        // P-047: no key when the caller (offline sync) already claimed one in this transaction.
+        $key = $in->clientId === null ? null : TabKeys::claim($in->clientId, self::ACTION, $in->request($sessionId), $userId);
         $customerId = $in->customerOther !== null ? $this->otherCustomer($in->customerOther, $userId) : $in->customerId;
 
         $session = Floor::lockOpenSession($sessionId);
@@ -226,7 +227,9 @@ class SettleTab
             $this->audit->record('table_partial_payment', $userId, 'sale', $sale->id, $receipt.': received '.CashLedger::rwf0($paidNow)
                 .' RWF, outstanding '.CashLedger::rwf0($outstanding).' RWF (table '.$tableCode.')');
         }
-        TabKeys::finish($key, $closed ? 'Tab settled: '.$receipt : 'Payment recorded on '.$receipt, 'sale', $sale->id);
+        if ($key !== null) {
+            TabKeys::finish($key, $closed ? 'Tab settled: '.$receipt : 'Payment recorded on '.$receipt, 'sale', $sale->id);
+        }
 
         return ['sale' => $sale->refresh(), 'total' => $total, 'paid' => $paidTotal, 'credit' => $credit, 'outstanding' => $outstanding, 'closed' => $closed];
     }

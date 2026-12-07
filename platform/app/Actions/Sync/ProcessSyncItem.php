@@ -1,0 +1,379 @@
+<?php
+
+namespace App\Actions\Sync;
+
+use App\Actions\Expenses\CreateExpense;
+use App\Actions\Sales\CreateSale;
+use App\Actions\Tables\AddDraftItem;
+use App\Actions\Tables\ServeRound;
+use App\Actions\Tables\SettleTab;
+use App\Actions\Tables\UpdateDraftItem;
+use App\Enums\SyncStatus;
+use App\Models\ExpenseCategory;
+use App\Models\SyncLog;
+use App\Services\AuditLogger;
+use App\Services\CashLedger;
+use App\Support\Expenses\ExpenseInput;
+use App\Support\Sales\CheckoutInput;
+use App\Support\Sync\SyncRejected;
+use App\Support\Tables\SettleInput;
+use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Validation\ValidationException;
+use Throwable;
+
+/**
+ * One queued offline action (legacy sync_service.php sync_process_one and
+ * sync_run_action, :107-318, with the fixes Y1-Y3 of P-049).
+ *
+ * P-047: ONE transaction per item. Its first statement is the legacy-shaped
+ * sync_log row (action_type = the item type, payload = the item JSON,
+ * client_created_at), then the B6/B7/B8 action runs inside the same
+ * transaction with no key of its own (null client id: "already claimed").
+ * - accepted: the row, the action and the sync_<type> audit row commit together;
+ * - refused by a business rule: everything rolls back, then a `rejected` row
+ *   is recorded on its own (the key keeps its history, as legacy);
+ * - a key of this organization that was rejected may run again (Y2), under
+ *   a FOR UPDATE lock of its row;
+ * - an unexpected error: a generic message, nothing recorded, so a retry
+ *   runs again (X3); the error is logged on the server.
+ * The server stays the authority: every rule is the online action's.
+ *
+ * @phpstan-type Result array{status: string, client_id: string, message: string, ref?: array<string, mixed>}
+ */
+class ProcessSyncItem
+{
+    public const TYPES = ['pos_sale', 'table_draft_add', 'table_draft_update', 'table_serve', 'table_settle', 'expense_create'];
+
+    /** P-049 Y1: the online ability of each type (pos_controller:14, table_controller:42, expense_controller:11). */
+    public const ABILITIES = [
+        'pos_sale' => 'pos.sell',
+        'table_draft_add' => 'tables.serve',
+        'table_draft_update' => 'tables.serve',
+        'table_serve' => 'tables.serve',
+        'table_settle' => 'tables.serve',
+        'expense_create' => 'expenses.manage',
+    ];
+
+    public const KEY_FORMAT = '/^[A-Za-z0-9._-]{8,64}$/';
+
+    public const BAD_KEY = 'Invalid idempotency key (this action cannot be accepted).';
+
+    public const BAD_TYPE = 'This offline action type is not allowed on the server.';
+
+    public const NO_PERMISSION = 'You do not have permission for this action.';
+
+    public const UNKNOWN = 'This action is already being processed or its result is unknown. Check the server records before re-creating it.';
+
+    public const FAILED = 'The server could not process this action. Retry it later.';
+
+    public function __construct(
+        private readonly CreateSale $createSale,
+        private readonly AddDraftItem $addDraftItem,
+        private readonly UpdateDraftItem $updateDraftItem,
+        private readonly ServeRound $serveRound,
+        private readonly SettleTab $settleTab,
+        private readonly CreateExpense $createExpense,
+        private readonly AuditLogger $audit,
+    ) {}
+
+    /**
+     * @param  mixed  $item  one element of `actions` as decoded from the JSON body
+     * @return Result
+     */
+    public function __invoke(mixed $item, int $userId): array
+    {
+        $item = is_array($item) ? $item : [];
+        $clientId = trim(self::str($item['client_id'] ?? ''));
+        $type = self::str($item['type'] ?? '');
+        $payload = is_array($item['payload'] ?? null) ? $item['payload'] : [];
+        $madeAt = self::str($item['created_at'] ?? '');
+
+        if (preg_match(self::KEY_FORMAT, $clientId) !== 1) {
+            return ['status' => 'rejected', 'client_id' => $clientId, 'message' => self::BAD_KEY];
+        }
+        if (! in_array($type, self::TYPES, true)) {
+            return ['status' => 'rejected', 'client_id' => $clientId, 'message' => self::BAD_TYPE];
+        }
+        $row = [
+            'client_id' => $clientId,
+            'user_id' => $userId,
+            'action_type' => $type,
+            'payload' => json_encode($item, JSON_UNESCAPED_UNICODE),
+            'client_created_at' => preg_match('/^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}/', $madeAt) === 1
+                ? str_replace('T', ' ', substr($madeAt, 0, 19)) : null,
+        ];
+
+        try {
+            return $this->attempt($row, $type, $payload, $userId, retry: false);
+        } catch (UniqueConstraintViolationException $e) {
+            if (! str_contains($e->getMessage(), "for key 'uq_sync_client'")) {
+                return $this->failed($clientId, $type, $e);
+            }
+        } catch (Throwable $e) {
+            return $this->failed($clientId, $type, $e);
+        }
+
+        // The key exists. Y2: a rejected key of this organization runs again.
+        $existing = SyncLog::query()->where('client_id', $clientId)->first(); // tenant-scoped
+        if ($existing !== null && $existing->getRawOriginal('status') === SyncStatus::Rejected->value) {
+            try {
+                return $this->attempt($row, $type, $payload, $userId, retry: true);
+            } catch (Throwable $e) {
+                return $this->failed($clientId, $type, $e);
+            }
+        }
+
+        return $this->duplicate($clientId);
+    }
+
+    /**
+     * @param  array<string, mixed>  $row
+     * @param  array<string, mixed>  $payload
+     * @return Result
+     */
+    private function attempt(array $row, string $type, array $payload, int $userId, bool $retry): array
+    {
+        $clientId = $row['client_id'];
+        try {
+            return DB::transaction(function () use ($row, $type, $payload, $userId, $retry, $clientId): array {
+                if ($retry) {
+                    $key = SyncLog::query()->where('client_id', $clientId)->where('status', SyncStatus::Rejected->value)->lockForUpdate()->first();
+                    if ($key === null) {
+                        return $this->duplicate($clientId); // another retry took it first
+                    }
+                    $key->update($row + ['status' => SyncStatus::Accepted, 'message' => null]);
+                } else {
+                    $key = SyncLog::create($row + ['status' => SyncStatus::Accepted]);
+                }
+
+                $ref = $this->run($type, $payload, $userId);
+                $key->update(['message' => mb_substr($ref['message'], 0, 500), 'result_ref_type' => $ref['ref_type'], 'result_ref_id' => $ref['ref_id']]);
+                $this->audit->record('sync_'.$type, $userId, $ref['ref_type'], $ref['ref_id'],
+                    'Synced from offline queue (key '.$clientId.'): '.$ref['message']);
+
+                return ['status' => 'accepted', 'client_id' => $clientId, 'message' => $ref['message'], 'ref' => $ref];
+            });
+        } catch (SyncRejected|ValidationException $e) {
+            $message = $e instanceof ValidationException ? (string) collect($e->errors())->flatten()->first() : $e->getMessage();
+            $this->recordRejected($row, $message, $retry);
+
+            return ['status' => 'rejected', 'client_id' => $clientId, 'message' => $message];
+        }
+    }
+
+    /** @param  array<string, mixed>  $row */
+    private function recordRejected(array $row, string $message, bool $retry): void
+    {
+        $values = $row + ['status' => SyncStatus::Rejected, 'message' => mb_substr($message, 0, 500), 'result_ref_type' => null, 'result_ref_id' => null];
+        if ($retry) {
+            SyncLog::query()->where('client_id', $row['client_id'])->update($values);
+
+            return;
+        }
+        try {
+            SyncLog::create($values);
+        } catch (UniqueConstraintViolationException) {
+            // a concurrent push of the same key recorded it first: its row stands
+        }
+    }
+
+    /** @return Result */
+    private function duplicate(string $clientId): array
+    {
+        $existing = SyncLog::query()->where('client_id', $clientId)->first(); // tenant-scoped: another organization's key reveals nothing
+        $status = $existing?->getRawOriginal('status');
+        if (in_array($status, [SyncStatus::Accepted->value, SyncStatus::Rejected->value], true)) {
+            return ['status' => 'duplicate', 'client_id' => $clientId, 'message' => 'Already synced earlier ('.$status.'). Nothing was done again.'];
+        }
+
+        return ['status' => 'duplicate', 'client_id' => $clientId, 'message' => self::UNKNOWN];
+    }
+
+    /** @return Result */
+    private function failed(string $clientId, string $type, Throwable $e): array
+    {
+        Log::error('Offline sync item failed', ['client_id' => $clientId, 'type' => $type, 'exception' => $e]);
+
+        return ['status' => 'rejected', 'client_id' => $clientId, 'message' => self::FAILED];
+    }
+
+    /**
+     * Maps one item to its online action (legacy sync_run_action). Business
+     * refusals throw ValidationException (the action's message) or SyncRejected.
+     *
+     * @param  array<string, mixed>  $p
+     * @return array{ref_type: string, ref_id: int, message: string}
+     */
+    private function run(string $type, array $p, int $userId): array
+    {
+        if (! Gate::allows(self::ABILITIES[$type])) {
+            throw new SyncRejected(self::NO_PERMISSION);
+        }
+
+        switch ($type) {
+            case 'pos_sale':
+                // Offline sales: walk-in customer, cash or Mobile Money, fully paid.
+                $payments = $this->payments($p, 'Bank payments are online only. This sale was rejected.', 'Invalid payment method in the offline sale.');
+                $items = [];
+                foreach (self::list($p['items'] ?? []) as $line) {
+                    $line = is_array($line) ? $line : [];
+                    $items[] = ['product_id' => self::int($line['product_id'] ?? 0), 'unit_id' => self::int($line['unit_id'] ?? 0),
+                        'quantity' => self::int($line['quantity'] ?? 0)];
+                }
+                if ($items === []) {
+                    throw new SyncRejected('The offline sale had no items.');
+                }
+                if ($payments === []) {
+                    throw new SyncRejected('Offline sales must be fully paid (cash or Mobile Money). Credit sales are online only.');
+                }
+                if (self::int($p['customer_id'] ?? 0) !== 0) {
+                    throw new SyncRejected('Offline sales can only be for the walk-in customer. Credit sales are online only.');
+                }
+                $sale = ($this->createSale)(new CheckoutInput(null, $items, $payments, self::money($p['discount'] ?? 0), 0, null, false),
+                    $userId, Gate::allows('sales.discount'));
+
+                return ['ref_type' => 'sale', 'ref_id' => (int) $sale->id,
+                    'message' => 'Sale '.$sale->receipt_no.' accepted ('.CashLedger::rwf0((string) $sale->getRawOriginal('total_amount')).' RWF)'];
+
+            case 'table_draft_add':
+                $item = ($this->addDraftItem)(self::int($p['session_id'] ?? 0), self::int($p['product_id'] ?? 0),
+                    self::int($p['unit_id'] ?? 0), self::int($p['quantity'] ?? 0), $userId);
+
+                return ['ref_type' => 'order_item', 'ref_id' => (int) $item->id, 'message' => 'Draft item added to the table tab.'];
+
+            case 'table_draft_update':
+                $quantity = self::int($p['quantity'] ?? 0);
+                ($this->updateDraftItem)(self::int($p['session_id'] ?? 0), self::int($p['item_id'] ?? 0), $quantity);
+
+                return ['ref_type' => 'order_item', 'ref_id' => self::int($p['item_id'] ?? 0),
+                    'message' => $quantity === 0 ? 'Draft item removed.' : 'Draft item quantity updated.'];
+
+            case 'table_serve':
+                $served = ($this->serveRound)(self::int($p['session_id'] ?? 0), $userId);
+
+                return ['ref_type' => 'sale', 'ref_id' => (int) $served['sale']->id, 'message' => 'Serving round confirmed on the table tab.'];
+
+            case 'table_settle':
+                $payments = $this->payments($p, 'Bank payments are online only. This settlement was rejected.', 'Invalid payment method in the offline settlement.');
+                if (self::int($p['customer_id'] ?? 0) !== 0) {
+                    throw new SyncRejected('Settling a tab on customer credit is online only. This settlement was rejected.');
+                }
+                if ($payments === []) {
+                    throw new SyncRejected('A settlement needs at least one payment (cash or Mobile Money while offline).');
+                }
+                $isManager = Gate::allows('sales.discount');
+                $result = ($this->settleTab)(new SettleInput(null, $payments, $isManager ? self::money($p['discount'] ?? 0) : null, 0, null, false),
+                    self::int($p['session_id'] ?? 0), $userId, $isManager); // P-035 T3: a non-manager keeps the stored discount
+
+                return ['ref_type' => 'sale', 'ref_id' => (int) $result['sale']->id, 'message' => 'Table tab payment recorded (synced).'];
+
+            case 'expense_create':
+                return $this->expense($p, $userId);
+        }
+
+        throw new SyncRejected('Unknown offline action type.');
+    }
+
+    /**
+     * @param  array<string, mixed>  $p
+     * @return array{ref_type: string, ref_id: int, message: string}
+     */
+    private function expense(array $p, int $userId): array
+    {
+        $method = self::str($p['payment_method'] ?? '');
+        if ($method === 'bank') {
+            throw new SyncRejected('Bank expenses are online only. This expense was rejected.');
+        }
+        if (! in_array($method, ['cash', 'mobile_money'], true)) {
+            throw new SyncRejected('Invalid payment method in the offline expense.');
+        }
+        $input = new ExpenseInput;
+        // P-049 Y3: "Other / New category" (offline.js sends new_category instead of category_id).
+        if (! isset($p['category_id']) && array_key_exists('new_category', $p)) {
+            $name = trim(self::str($p['new_category']));
+            if (mb_strlen($name) < 2 || mb_strlen($name) > 80) {
+                throw new SyncRejected('Type the category name (2 to 80 characters).');
+            }
+            $categoryId = (int) (ExpenseCategory::query()->whereRaw('LOWER(name) = ?', [mb_strtolower($name)])->value('id') ?? 0);
+            if ($categoryId === 0) {
+                $input->newCategory = $name; // created inside the expense transaction (B6 P-023 M6)
+            }
+        } else {
+            $categoryId = self::int($p['category_id'] ?? 0);
+            if (! ExpenseCategory::query()->whereKey($categoryId)->exists()) {
+                throw new SyncRejected('The expense category no longer exists on the server.');
+            }
+        }
+        $date = self::str($p['expense_date'] ?? '');
+        if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) !== 1) {
+            throw new SyncRejected('The expense date is not valid.');
+        }
+        $amount = self::money($p['amount'] ?? 0);
+        if ((float) $amount <= 0) {
+            throw new SyncRejected('The expense amount must be greater than 0.');
+        }
+        $input->data = ['category_id' => $categoryId, 'description' => mb_substr(trim(self::str($p['description'] ?? '')), 0, 255),
+            'amount' => $amount, 'payment_method' => $method, 'expense_date' => $date];
+        $expense = ($this->createExpense)($input, $userId);
+
+        return ['ref_type' => 'expense', 'ref_id' => (int) $expense->id, 'message' => 'Expense accepted ('.CashLedger::rwf0($amount).' RWF).'];
+    }
+
+    /**
+     * Legacy payment filter of pos_sale and table_settle: bank refused, only
+     * cash and Mobile Money, amounts rounded to 2 decimals, > 0 kept,
+     * references cut to 60 characters.
+     *
+     * @param  array<string, mixed>  $p
+     * @return list<array{method: string, amount: string, reference: string}>
+     */
+    private function payments(array $p, string $bank, string $invalid): array
+    {
+        $payments = [];
+        foreach (self::list($p['payments'] ?? []) as $pay) {
+            $pay = is_array($pay) ? $pay : [];
+            $method = self::str($pay['method'] ?? '');
+            if ($method === 'bank') {
+                throw new SyncRejected($bank);
+            }
+            if (! in_array($method, ['cash', 'mobile_money'], true)) {
+                throw new SyncRejected($invalid);
+            }
+            $amount = self::money($pay['amount'] ?? 0);
+            if ((float) $amount > 0) {
+                $payments[] = ['method' => $method, 'amount' => $amount, 'reference' => mb_substr(self::str($pay['reference'] ?? ''), 0, 60)];
+            }
+        }
+
+        return $payments;
+    }
+
+    // ---- the legacy (int), (float) and (string) casts of the JSON values ----
+
+    private static function int(mixed $value): int
+    {
+        return is_array($value) ? ($value === [] ? 0 : 1) : (int) $value;
+    }
+
+    /** round((float) $value, 2) as a 2-decimal string. */
+    private static function money(mixed $value): string
+    {
+        $float = is_array($value) ? ($value === [] ? 0.0 : 1.0) : (float) $value;
+
+        return number_format(round($float, 2), 2, '.', '');
+    }
+
+    private static function str(mixed $value): string
+    {
+        return is_scalar($value) ? (string) $value : '';
+    }
+
+    /** (array) of a JSON value: a list stays, an object's values, a scalar becomes one element. */
+    private static function list(mixed $value): array
+    {
+        return array_values((array) $value);
+    }
+}

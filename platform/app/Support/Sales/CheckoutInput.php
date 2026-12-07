@@ -20,7 +20,7 @@ final readonly class CheckoutInput
      * @param  list<array{method: string, amount: string, reference: string}>  $payments
      */
     public function __construct(
-        public string $clientId,
+        public ?string $clientId, // null: the caller already claimed the key (offline sync, P-047)
         public array $items,
         public array $payments,
         public string $discount,

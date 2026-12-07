@@ -15,6 +15,7 @@ use App\Http\Controllers\Purchasing\PurchaseController;
 use App\Http\Controllers\Reports\DashboardController;
 use App\Http\Controllers\Reports\ReportController;
 use App\Http\Controllers\Sales\SaleController;
+use App\Http\Controllers\Sync\SyncController;
 use App\Http\Controllers\Tables\FloorController;
 use App\Http\Controllers\Tables\TableSessionController;
 use Illuminate\Support\Facades\DB;
@@ -188,6 +189,9 @@ Route::middleware(['auth:sanctum', 'tenant'])->group(function () {
     Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
     Route::get('/reports/{slug}', [ReportController::class, 'show'])->where('slug', '[a-z_]+')->name('reports.show');
     Route::get('/reports/{slug}/export', [ReportController::class, 'export'])->where('slug', '[a-z_]+')->name('reports.export');
+    // B10 offline sync (P-046): the legacy contract; roles per snapshot block and per item (P-048, P-049).
+    Route::get('/sync/data', [SyncController::class, 'data'])->name('sync.data');
+    Route::post('/sync/push', [SyncController::class, 'push'])->name('sync.push');
     Route::get('/dashboard', DashboardController::class)->middleware('can:dashboard.view')->name('dashboard');
 });
 

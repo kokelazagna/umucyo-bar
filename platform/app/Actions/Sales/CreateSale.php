@@ -66,7 +66,7 @@ class CreateSale
             try {
                 return DB::transaction(fn (): Sale => $this->sell($in, $userId, $isManager));
             } catch (UniqueConstraintViolationException $e) {
-                if (str_contains($e->getMessage(), "for key 'uq_sync_client'")) {
+                if ($in->clientId !== null && str_contains($e->getMessage(), "for key 'uq_sync_client'")) {
                     throw $this->duplicate($in);
                 }
                 if (preg_match("/for key '(receipt_no|uq_sales_receipt_org)'/", $e->getMessage()) !== 1) {
@@ -81,7 +81,8 @@ class CreateSale
 
     private function sell(CheckoutInput $in, int $userId, bool $isManager): Sale
     {
-        $key = SyncLog::create([
+        // P-047: no key when the caller (offline sync) already claimed one in this transaction.
+        $key = $in->clientId === null ? null : SyncLog::create([
             'client_id' => $in->clientId,
             'user_id' => $userId,
             'action_type' => 'pos_checkout',
@@ -269,7 +270,7 @@ class CreateSale
         }
         $this->audit->record('sale_create', $userId, 'sale', $sale->id, $receipt.' total '.CashLedger::rwf0($total).' RWF');
 
-        $key->update(['message' => 'Sale '.$receipt, 'result_ref_type' => 'sale', 'result_ref_id' => $sale->id]);
+        $key?->update(['message' => 'Sale '.$receipt, 'result_ref_type' => 'sale', 'result_ref_id' => $sale->id]);
 
         return $sale;
     }
