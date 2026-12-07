@@ -70,24 +70,35 @@ function user_update($conn): void
 
 function user_toggle($conn): void
 {
-    $id     = post_int('id');
-    $found  = find_user($id, $conn);
+    $id = post_int('id');
+    [$type, $message] = ['danger', 'User not found.'];
 
-    if (!$found['success'] || empty($found['data'])) {
-        flash('danger', 'User not found.');
-    } elseif ($id === (int)current_user_id()) {
-        flash('danger', 'You cannot deactivate your own account.');
-    } else {
-        $user = $found['data'][0];
-        $newStatus = $user['status'] === 'active' ? 'inactive' : 'active';
-        if ($newStatus === 'inactive' && $user['role_name'] === 'owner' && count_active_owners($id, $conn) < 1) {
-            flash('danger', 'You cannot deactivate the last active owner.');
+    // K3 (P-054): one transaction; the active owners are locked before the last-owner check.
+    db_begin($conn);
+    try {
+        $owners = lock_active_owners($conn)['data'] ?? [];
+        $found = find_user($id, $conn, true);
+        if (!$found['success'] || empty($found['data'])) {
+            [$type, $message] = ['danger', 'User not found.'];
+        } elseif ($id === (int)current_user_id()) {
+            [$type, $message] = ['danger', 'You cannot deactivate your own account.'];
         } else {
-            set_user_status($id, $newStatus, $conn);
-            audit_log($conn, current_user_id(), 'user_' . $newStatus, 'user', $id, $user['username']);
-            flash('success', 'User "' . $user['username'] . '" is now ' . $newStatus . '.');
+            $user = $found['data'][0];
+            $newStatus = $user['status'] === 'active' ? 'inactive' : 'active';
+            if ($newStatus === 'inactive' && $user['role_name'] === 'owner' && other_active_owners($owners, $id) < 1) {
+                [$type, $message] = ['danger', 'You cannot deactivate the last active owner.'];
+            } else {
+                set_user_status($id, $newStatus, $conn);
+                audit_log($conn, current_user_id(), 'user_' . $newStatus, 'user', $id, $user['username']);
+                [$type, $message] = ['success', 'User "' . $user['username'] . '" is now ' . $newStatus . '.'];
+            }
         }
+        db_commit($conn);
+    } catch (Throwable $e) {
+        db_rollback($conn);
+        throw $e;
     }
+    flash($type, $message);
     redirect('user');
 }
 
@@ -168,14 +179,6 @@ function user_save(?int $id, $conn): void
         }
     }
 
-    // Keep at least one active owner
-    if ($existing && $existing['role_name'] === 'owner' && !$errors) {
-        $stillOwner = isset($roles[$d['role_id']]) && $roles[$d['role_id']] === 'owner';
-        if ((!$stillOwner || $d['status'] !== 'active') && count_active_owners((int)$id, $conn) < 1) {
-            $errors[] = 'There must always be at least one active owner.';
-        }
-    }
-
     if (!$errors) {
         $d['email'] = $d['email'] !== '' ? $d['email'] : null;
         $d['phone'] = $d['phone'] !== '' ? $d['phone'] : null;
@@ -183,18 +186,37 @@ function user_save(?int $id, $conn): void
             $result = create_user($d, $hash, $conn);
             audit_log($conn, current_user_id(), 'user_create', 'user', (int)$result['data']['id'], $d['username'] . ' (' . $roles[$d['role_id']] . ')');
             flash('success', 'User "' . $d['username'] . '" created.');
-        } else {
-            update_user((int)$id, $d, $hash, $conn);
-            if ((int)$existing['role_id'] !== $d['role_id']) {
-                audit_log($conn, current_user_id(), 'role_change', 'user', (int)$id, $d['username'] . ': ' . $existing['role_name'] . ' -> ' . $roles[$d['role_id']]);
-            }
-            if ($hash !== null) {
-                audit_log($conn, current_user_id(), 'password_reset', 'user', (int)$id, $d['username']);
-            }
-            audit_log($conn, current_user_id(), 'user_update', 'user', (int)$id, $d['username']);
-            flash('success', 'User "' . $d['username'] . '" updated.');
+            redirect('user');
         }
-        redirect('user');
+
+        // K3 (P-054): one transaction; the active owners are locked and the user is read
+        // again before the check that keeps at least one active owner.
+        db_begin($conn);
+        try {
+            $owners = lock_active_owners($conn)['data'] ?? [];
+            $current = find_user((int)$id, $conn, true)['data'][0] ?? $existing;
+            $stillOwner = isset($roles[$d['role_id']]) && $roles[$d['role_id']] === 'owner';
+            if ($current['role_name'] === 'owner' && (!$stillOwner || $d['status'] !== 'active') && other_active_owners($owners, (int)$id) < 1) {
+                $errors[] = 'There must always be at least one active owner.';
+            } else {
+                update_user((int)$id, $d, $hash, $conn);
+                if ((int)$current['role_id'] !== $d['role_id']) {
+                    audit_log($conn, current_user_id(), 'role_change', 'user', (int)$id, $d['username'] . ': ' . $current['role_name'] . ' -> ' . $roles[$d['role_id']]);
+                }
+                if ($hash !== null) {
+                    audit_log($conn, current_user_id(), 'password_reset', 'user', (int)$id, $d['username']);
+                }
+                audit_log($conn, current_user_id(), 'user_update', 'user', (int)$id, $d['username']);
+            }
+            db_commit($conn);
+        } catch (Throwable $e) {
+            db_rollback($conn);
+            throw $e;
+        }
+        if (!$errors) {
+            flash('success', 'User "' . $d['username'] . '" updated.');
+            redirect('user');
+        }
     }
 
     // Errors: show the form again with what the user typed

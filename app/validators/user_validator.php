@@ -24,8 +24,9 @@ function validate_user(array $d, string $password, string $password2, ?array $ex
     if (!isset($roles[$d['role_id']])) {
         $errors[] = 'Choose a role.';
     }
+    // K2 (P-054): an unknown status used to reach the database and be stored as '' (locking the user out).
     if (!in_array($d['status'], ['active', 'inactive'], true)) {
-        $d['status'] = 'active';
+        $errors[] = 'Choose a valid status.';
     }
 
     // A password is required for a new user; when editing it is optional (empty = keep the old one)

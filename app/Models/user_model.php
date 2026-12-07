@@ -54,10 +54,11 @@ function get_users_page(int $page, int $perPage, $conn)
     return paged_query($query, [current_organization_id()], $page, $perPage, $conn);
 }
 
-function find_user(int $id, $conn)
+// $lock (K3): inside a transaction, read the latest committed row and lock it.
+function find_user(int $id, $conn, bool $lock = false)
 {
     $query = 'SELECT u.*, r.name AS role_name FROM users u JOIN roles r ON r.id = u.role_id
-          WHERE u.id = ? AND u.organization_id = ?';
+          WHERE u.id = ? AND u.organization_id = ?' . ($lock ? ' FOR UPDATE' : '');
     return executeQuery($query, [$id, current_organization_id()], $conn);
 }
 
@@ -88,6 +89,25 @@ function count_active_owners(int $excludeId, $conn): int
           WHERE r.name = 'owner' AND u.status = 'active' AND u.id <> ? AND u.organization_id = ?";
     $result = executeQuery($query, [$excludeId, current_organization_id()], $conn);
     return (int)($result['data'][0]['total'] ?? 0);
+}
+
+// K3 (P-054): locks the organization's active owner rows until the end of the
+// transaction, so two owners changing each other at the same moment are checked
+// one after the other (the last active owner is always kept). Count the owners
+// from THIS result (other_active_owners): a locking read sees the latest committed
+// rows, while a plain SELECT later in the same transaction may still see the
+// snapshot from before the other owner's change (REPEATABLE READ).
+function lock_active_owners($conn)
+{
+    $query = "SELECT u.id FROM users u JOIN roles r ON r.id = u.role_id
+          WHERE r.name = 'owner' AND u.status = 'active' AND u.organization_id = ? FOR UPDATE";
+    return executeQuery($query, [current_organization_id()], $conn);
+}
+
+// The active owners of lock_active_owners() other than $excludeId.
+function other_active_owners(array $lockedOwners, int $excludeId): int
+{
+    return count(array_filter($lockedOwners, fn ($row) => (int)$row['id'] !== $excludeId));
 }
 
 function create_user(array $d, string $hash, $conn)

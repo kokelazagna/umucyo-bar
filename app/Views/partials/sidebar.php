@@ -17,7 +17,7 @@ $menu = [
     ['Settings',         'settings',    ['manager'],                           true,  'sliders'],
     ['Users',            'user',       [],                                    true,  'customers'],
     ['Audit Log',         'user/audit', [],                                    true,  'audit'],
-    ['Backup & Restore', 'backup',      [],                                    true,  'sliders'],
+    ['Data export',      'backup',      [],                                    true,  'sliders'],
 ];
 ?>
 <aside class="sidebar" id="sidebar" aria-label="Main navigation">
