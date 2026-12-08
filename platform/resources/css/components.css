@@ -1872,6 +1872,203 @@
     border-bottom: var(--ub-border-width) solid var(--ub-ink-200);
 }
 
+/* ---------------------------------------------------------------- Account and shell (F1) */
+
+.ub-sidebar__brand {
+    display: inline-flex;
+    border-radius: var(--ub-radius-md);
+}
+
+.ub-sidebar__brand:hover {
+    text-decoration: none;
+}
+
+.ub-sidebar__link--soon {
+    color: var(--ub-text-muted);
+    cursor: default;
+}
+
+.ub-sidebar__link--soon:hover {
+    background: transparent;
+    color: var(--ub-text-muted);
+}
+
+.ub-sidebar__soon {
+    margin-left: auto;
+    padding: 0 var(--ub-space-2);
+    border: var(--ub-border-width) solid var(--ub-border);
+    border-radius: var(--ub-radius-full);
+    color: var(--ub-text-muted);
+    font-size: var(--ub-text-xs);
+    line-height: var(--ub-leading-md);
+    font-weight: var(--ub-weight-medium);
+}
+
+.ub-shell[data-sidebar="collapsed"] .ub-sidebar__soon {
+    display: none;
+}
+
+@media (max-width: 1023.98px) {
+    .ub-shell[data-sidebar="collapsed"] .ub-sidebar__soon {
+        display: inline;
+    }
+}
+
+.ub-org-name {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ub-space-2);
+    min-width: 0;
+    max-width: 40%;
+    color: var(--ub-text-muted);
+    font-weight: var(--ub-weight-medium);
+    white-space: nowrap;
+}
+
+.ub-org-name span,
+.ub-org-switcher .ub-btn span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.ub-org-switcher {
+    min-width: 0;
+    max-width: 40%;
+}
+
+.ub-org-switcher .ub-btn {
+    max-width: 100%;
+}
+
+/* The page title repeats the h1; on narrow screens the organization takes its place. */
+@media (max-width: 767.98px) {
+    .ub-org-name + .ub-topbar__title,
+    .ub-org-switcher + .ub-topbar__title {
+        visibility: hidden;
+    }
+
+    .ub-org-name,
+    .ub-org-switcher {
+        flex: 1;
+        max-width: none;
+    }
+}
+
+.ub-user-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ub-space-2);
+    min-height: var(--ub-touch-min);
+    padding: 0 var(--ub-space-2);
+    border: 0;
+    border-radius: var(--ub-radius-md);
+    background: transparent;
+    color: var(--ub-text);
+}
+
+.ub-user-btn:hover {
+    background: var(--ub-surface-sunken);
+}
+
+.ub-user-btn__text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    line-height: var(--ub-leading-xs);
+    text-align: left;
+}
+
+.ub-user-btn__name {
+    font-weight: var(--ub-weight-medium);
+}
+
+.ub-user-btn__role {
+    color: var(--ub-text-muted);
+    font-size: var(--ub-text-xs);
+}
+
+@media (max-width: 767.98px) {
+    .ub-user-btn__text,
+    .ub-user-btn > .ub-icon {
+        display: none;
+    }
+}
+
+.ub-avatar {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: var(--ub-control-sm);
+    height: var(--ub-control-sm);
+    border-radius: var(--ub-radius-full);
+    background: var(--ub-primary-soft);
+    color: var(--ub-primary);
+    font-size: var(--ub-text-xs);
+    font-weight: var(--ub-weight-semibold);
+}
+
+.ub-dropdown__header {
+    display: flex;
+    flex-direction: column;
+    padding: var(--ub-space-2) var(--ub-space-3);
+}
+
+.ub-affix__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--ub-touch-min);
+    border: 0;
+    border-left: var(--ub-border-width) solid var(--ub-border);
+    background: transparent;
+    color: var(--ub-text-muted);
+}
+
+.ub-affix__btn:hover {
+    color: var(--ub-text);
+}
+
+.ub-auth__head {
+    margin-bottom: var(--ub-space-6);
+    text-align: center;
+}
+
+.ub-auth__head h1 {
+    font-size: var(--ub-text-2xl);
+    line-height: var(--ub-leading-2xl);
+}
+
+.ub-auth__head p {
+    margin-top: var(--ub-space-2);
+}
+
+.ub-auth__row {
+    display: flex;
+    justify-content: flex-end;
+}
+
+.ub-auth__row--center {
+    justify-content: center;
+}
+
+.ub-auth__card--wide {
+    width: min(100%, var(--ub-modal-md));
+}
+
+.ub-auth__card .ub-alert {
+    margin-bottom: var(--ub-space-4);
+}
+
+.ub-form-narrow {
+    max-width: var(--ub-modal-md);
+}
+
+.ub-row--tight {
+    gap: var(--ub-space-2);
+    flex-wrap: nowrap;
+}
+
 /* ---------------------------------------------------------------- Patterns (P-073)
    Shared building blocks for the module screens: charts, meters, list toolbars, chips,
    the POS catalogue and order, and the table floor. */
@@ -2445,4 +2642,9 @@
 
 .ub-gallery__spaced {
     margin-top: var(--ub-space-4);
+}
+
+/* Secondary table columns that give way on phones, so the key columns fit without scrolling (F1). */
+@media (max-width: 479.98px) {
+    .ub-hide-narrow { display: none; }
 }

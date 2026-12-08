@@ -1,0 +1,41 @@
+<?php
+
+/*
+| F1 (D-062/D-063): the application navigation, one list for every role.
+|
+| Each item names the ability (App\Support\Auth\Abilities) that may see it; the owner sees
+| everything. `route` is the named web route once the page exists; until then `phase` says
+| which frontend phase builds it and the item is shown disabled with a "Soon" badge.
+| Showing an item is never authorization: every page and API call checks again on the server.
+*/
+
+return [
+    ['label' => 'Overview', 'items' => [
+        ['label' => 'Home', 'icon' => 'layout-dashboard', 'route' => 'home', 'abilities' => ['dashboard.view']],
+    ]],
+    ['label' => 'Sell', 'items' => [
+        ['label' => 'Point of sale', 'icon' => 'shopping-cart', 'phase' => 'F2', 'abilities' => ['pos.sell']],
+        ['label' => 'Tables and tabs', 'icon' => 'utensils-crossed', 'phase' => 'F2', 'abilities' => ['tables.serve']],
+        ['label' => 'Sales', 'icon' => 'receipt', 'phase' => 'F2', 'abilities' => ['sales.view']],
+    ]],
+    ['label' => 'Stock', 'items' => [
+        ['label' => 'Products', 'icon' => 'package', 'phase' => 'F4', 'abilities' => ['catalog.manage']],
+        ['label' => 'Inventory', 'icon' => 'boxes', 'phase' => 'F4', 'abilities' => ['stock.manage']],
+        ['label' => 'Purchases', 'icon' => 'truck', 'phase' => 'F4', 'abilities' => ['purchases.manage']],
+        ['label' => 'Suppliers', 'icon' => 'building-2', 'phase' => 'F4', 'abilities' => ['catalog.manage']],
+    ]],
+    ['label' => 'Money', 'items' => [
+        ['label' => 'Cash sessions', 'icon' => 'wallet', 'phase' => 'F4', 'abilities' => ['cash.operate']],
+        ['label' => 'Expenses', 'icon' => 'banknote', 'phase' => 'F4', 'abilities' => ['expenses.manage']],
+        ['label' => 'Customers and debts', 'icon' => 'hand-coins', 'phase' => 'F4', 'abilities' => ['customers.manage']],
+    ]],
+    ['label' => 'Insights', 'items' => [
+        ['label' => 'Reports', 'icon' => 'chart-column', 'phase' => 'F5', 'abilities' => ['reports.sales_money', 'reports.stock']],
+    ]],
+    ['label' => 'Administration', 'items' => [
+        ['label' => 'Users', 'icon' => 'user-cog', 'phase' => 'F6', 'abilities' => ['users.manage']],
+        ['label' => 'Audit log', 'icon' => 'scroll-text', 'phase' => 'F6', 'abilities' => ['audit.view']],
+        ['label' => 'Organization', 'icon' => 'settings', 'phase' => 'F6', 'abilities' => ['organization.manage']],
+        ['label' => 'Data export', 'icon' => 'database-backup', 'phase' => 'F6', 'abilities' => ['organization.export']],
+    ]],
+];

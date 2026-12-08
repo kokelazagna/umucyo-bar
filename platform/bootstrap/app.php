@@ -5,6 +5,7 @@ use App\Http\Middleware\EnsureActivePlatformAdmin;
 use App\Http\Middleware\LegacyCsrfField;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetTenantContext;
+use App\Support\View\Shell;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -30,9 +31,13 @@ return Application::configure(basePath: dirname(__DIR__))
         // B3: tenant endpoints = active membership + tenant context (session only).
         $middleware->appendToGroup('tenant', [EnsureActiveMembership::class, SetTenantContext::class]);
         $middleware->alias(['platform.active' => EnsureActivePlatformAdmin::class]);
-        // The API has no login page: unauthenticated requests get a 401 JSON
-        // instead of a redirect to a `login` route.
-        $middleware->redirectGuestsTo(fn (Request $request) => null);
+        // The API answers unauthenticated requests with a 401 JSON (no redirect).
+        // F1: a browser page sends a guest to the sign-in page, keeping a same-origin
+        // return path; a signed-in member opening a guest page goes home.
+        $middleware->redirectGuestsTo(fn (Request $request) => $request->is('api/*') || $request->expectsJson()
+            ? null
+            : route('login', ['return' => Shell::safeReturn($request->getRequestUri())]));
+        $middleware->redirectUsersTo(fn () => route('home'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // The API always answers JSON, whatever the client's Accept header.

@@ -103,9 +103,10 @@ class ApiHardeningTest extends TestCase
         $this->assertLessThan(60, abs($dbNow->getTimestamp() - time()));
     }
 
-    public function test_no_web_pages_exist_before_the_frontend_stage(): void
+    public function test_web_pages_are_only_the_signed_in_shell_and_no_scaffolding(): void
     {
-        $this->get('/')->assertNotFound();
+        // F1 (D-063): "/" is the signed-in home; guests are sent to sign-in. No Laravel scaffolding pages.
+        $this->get('/')->assertRedirect('/login?return=%2F');
         $this->assertFileDoesNotExist(resource_path('views/welcome.blade.php'));
 
         $package = json_decode((string) file_get_contents(base_path('package.json')), true);

@@ -21,6 +21,8 @@ references only (P-072, P-073). New npm packages need owner approval.
 | JS modules | `resources/js/ui/*.js`, wired in `resources/js/app.js` by `data-ub-*` attributes |
 | API client | `resources/js/api.js` (`window.ub.api`) |
 | Display formatting | `@money($x)`, `@date($d)`, `@datetime($d)`, `App\Support\View\Format` |
+| Shell data and navigation | `App\Support\View\Shell::for($request)` (shared as `$shell`), items in `config/navigation.php` with their abilities; an item without a built route shows as "Soon" |
+| API forms | `data-ub-api="PUT auth/profile"` + `data-ub-success="redirect|reload|swap|toast"` (`ui/api-form.js`); 422 errors land on their fields |
 | Galleries (local only) | `/_ui` (components), `/_ui/reference` (patterns) |
 
 ## Rules
@@ -51,6 +53,8 @@ cd platform; npm run build
 C:\xamp84\php\php.exe artisan test tests/Feature/Frontend
 node tests/Browser/f0-review.mjs http://localhost:8000
 node tests/Browser/f0-keyboard.mjs http://localhost:8000
+# signed-in pages: server on the throwaway DB (see tests/Browser/f1-flows.mjs header)
+node tests/Browser/f1-flows.mjs http://localhost:8001
 ```
 
 The browser scripts need `php artisan serve` with `APP_ENV=local`; extend their page list

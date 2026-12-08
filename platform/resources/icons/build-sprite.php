@@ -12,7 +12,7 @@ $icons = [
     'menu', 'panel-left-close', 'panel-left-open', 'x', 'search', 'chevron-down', 'chevron-left', 'chevron-right',
     'chevron-up', 'check', 'plus', 'minus', 'trash-2', 'pencil', 'ellipsis', 'info', 'circle-check', 'triangle-alert',
     'circle-alert', 'shield-x', 'wifi', 'wifi-off', 'refresh-cw', 'cloud-upload', 'sun', 'moon', 'monitor', 'log-out',
-    'user', 'building-2', 'calendar', 'download', 'printer', 'arrow-up', 'arrow-down', 'arrow-up-down', 'inbox',
+    'user', 'eye', 'eye-off', 'key-round', 'mail', 'palette', 'building-2', 'calendar', 'download', 'printer', 'arrow-up', 'arrow-down', 'arrow-up-down', 'inbox',
     'search-x', 'lock-keyhole',
     // Modules
     'layout-dashboard', 'shopping-cart', 'utensils-crossed', 'receipt', 'package', 'boxes', 'truck', 'wallet', 'users',

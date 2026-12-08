@@ -1,0 +1,56 @@
+// Signed-in shell behaviours (F1): sign out, organization switch, session expiry, password visibility.
+import { api } from '../api';
+import { toast } from './toast';
+
+const USER_KEYS = ['ub-theme', 'ub-sidebar'];
+
+export function initAccount() {
+    document.addEventListener('click', async (event) => {
+        const logout = event.target.closest('[data-ub-logout]');
+        if (logout) {
+            logout.disabled = true;
+            try { await api('auth/logout', { method: 'POST', quietSession: true }); } catch { /* signed out already */ }
+            USER_KEYS.forEach((key) => { try { localStorage.removeItem(key); } catch { /* ignore */ } });
+            window.location.assign('/login');
+            return;
+        }
+
+        const org = event.target.closest('[data-ub-switch-org]');
+        if (org) {
+            if (org.getAttribute('aria-checked') === 'true') return;
+            try {
+                await api('auth/organization', { method: 'POST', body: { membership_id: Number(org.dataset.ubSwitchOrg) } });
+                window.location.assign('/');
+            } catch (error) {
+                toast(error.message, { variant: 'danger' });
+            }
+            return;
+        }
+
+        const eye = event.target.closest('[data-ub-password-toggle]');
+        if (eye) {
+            const input = document.getElementById(eye.getAttribute('aria-controls'));
+            const show = input.type === 'password';
+            input.type = show ? 'text' : 'password';
+            eye.setAttribute('aria-pressed', String(show));
+            eye.querySelector('use')?.setAttribute('href', show ? '#i-eye-off' : '#i-eye');
+            eye.querySelector('.ub-visually-hidden').textContent = show ? 'Hide password' : 'Show password';
+        }
+    });
+
+    // Any API call that finds the session gone: offer to sign in again and come back here.
+    const dialog = document.getElementById('ub-session-dialog');
+    if (dialog) {
+        const link = dialog.querySelector('[data-ub-session-login]');
+        document.addEventListener('ub:session-expired', () => {
+            if (dialog.open) return;
+            const back = window.location.pathname + window.location.search + window.location.hash;
+            link.href = `/login?return=${encodeURIComponent(back)}`;
+            dialog.showModal();
+        });
+        dialog.addEventListener('cancel', (event) => event.preventDefault()); // a decision is needed
+    }
+
+    // Toasts requested by other modules without importing toast.js.
+    document.addEventListener('ub:toast', (event) => toast(event.detail.message, { variant: event.detail.variant }));
+}

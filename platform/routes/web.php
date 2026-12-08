@@ -1,21 +1,42 @@
 <?php
 
+use App\Http\Middleware\RenderWebPageErrors;
+use App\Support\View\Shell;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 /*
-| Web routes. The business screens arrive with F1–F8 (D-019, D-054); `/` stays 404 until then.
-|
-| F0: the component gallery is a developer tool. It answers only when APP_ENV=local and is 404
-| everywhere else, including production and the test suite (F0 acceptance criterion 8).
+| Web pages (D-020 data pattern): the server renders the shell and the page frame;
+| data and every action go through /api/v1 from the browser. No business logic here.
 */
 
+// F1 (D-062/D-063): sign-in and password recovery, for guests only.
+Route::middleware('guest')->group(function () {
+    Route::get('/login', fn (Request $request) => view('auth.login', [
+        'return' => Shell::safeReturn($request->query('return')),
+        'reset' => $request->boolean('reset'),
+    ]))->name('login');
+    Route::view('/forgot-password', 'auth.forgot-password')->name('password.request');
+    Route::get('/reset-password', fn (Request $request) => view('auth.reset-password', [
+        'token' => (string) $request->query('token', ''),
+        'email' => (string) $request->query('email', ''),
+    ]))->name('password.reset');
+});
+
+// F1: pages of the signed-in member. Same session guard and tenant checks as the API.
+Route::middleware(['auth', RenderWebPageErrors::class, 'tenant'])->group(function () {
+    Route::view('/', 'home')->name('home');
+    Route::view('/profile', 'account.profile')->name('profile');
+});
+
+// F0: the component gallery and the design reference (P-073) are developer tools.
+// They answer only when APP_ENV=local and are 404 everywhere else.
 Route::get('/_ui', function () {
     abort_unless(app()->isLocal(), 404);
 
     return view('dev.ui-gallery');
 })->name('dev.ui-gallery');
 
-// P-073: design reference gallery, pattern compositions (dashboard, inventory, POS, tables, cash). Local only.
 Route::get('/_ui/reference', function () {
     abort_unless(app()->isLocal(), 404);
 

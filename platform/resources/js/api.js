@@ -21,6 +21,16 @@ export class ApiError extends Error {
     get isForbidden() { return this.status === 403; }
 }
 
+let csrfReady = null;
+
+/** Sanctum sets the XSRF-TOKEN cookie on /sanctum/csrf-cookie; fetch it once before the first write. */
+export function ensureCsrf() {
+    if (cookie('XSRF-TOKEN')) return Promise.resolve();
+    csrfReady ??= fetch('/sanctum/csrf-cookie', { credentials: 'same-origin', headers: { Accept: 'application/json' } })
+        .finally(() => { csrfReady = null; });
+    return csrfReady;
+}
+
 function cookie(name) {
     const match = document.cookie.match(new RegExp(`(?:^|; )${name}=([^;]*)`));
     return match ? decodeURIComponent(match[1]) : null;
@@ -28,9 +38,12 @@ function cookie(name) {
 
 /**
  * @param {string} path e.g. "products" or "/sales/12"
- * @param {{method?: string, body?: unknown, query?: Record<string, string|number>, signal?: AbortSignal}} options
+ * @param {{method?: string, body?: unknown, query?: Record<string, string|number>, signal?: AbortSignal, quietSession?: boolean}} options
  */
-export async function api(path, { method = 'GET', body, query, signal } = {}) {
+export async function api(path, { method = 'GET', body, query, signal, quietSession = false } = {}) {
+    if (method !== 'GET') {
+        try { await ensureCsrf(); } catch { /* the request below reports the network error */ }
+    }
     const url = new URL(`/api/v1/${String(path).replace(/^\/+/, '')}`, window.location.origin);
     Object.entries(query || {}).forEach(([key, value]) => {
         if (value !== undefined && value !== null && value !== '') url.searchParams.set(key, String(value));
@@ -64,7 +77,10 @@ export async function api(path, { method = 'GET', body, query, signal } = {}) {
             419: 'Your session has ended. Sign in again.',
             429: 'Too many requests. Wait a moment and try again.',
         }[response.status] || 'Something went wrong. Try again in a moment.';
-        throw new ApiError(response.status, data?.message || fallback, data?.errors || {}, data);
+        const error = new ApiError(response.status, data?.message || fallback, data?.errors || {}, data);
+        // Signed-in pages listen for this and offer "Sign in again" (F1). Guest forms pass quietSession.
+        if (error.isSessionExpired && !quietSession) document.dispatchEvent(new CustomEvent('ub:session-expired'));
+        throw error;
     }
     return data;
 }

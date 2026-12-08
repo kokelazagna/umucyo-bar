@@ -1,0 +1,1061 @@
+{
+  "checks": [
+    {
+      "name": "wrong password shows a generic error",
+      "ok": true,
+      "detail": "\n    \n    Invalid username or password.\n"
+    },
+    {
+      "name": "guest is sent to sign-in with return",
+      "ok": true,
+      "detail": "http://localhost:8001/login?return=%2Fprofile"
+    },
+    {
+      "name": "sign-in returns to the requested page",
+      "ok": true,
+      "detail": "http://localhost:8001/profile"
+    },
+    {
+      "name": "owner navigation has 16 items incl. administration",
+      "ok": true,
+      "detail": "Home, Point of sale, Tables and tabs, Sales, Products, Inventory, Purchases, Suppliers, Cash sessions, Expenses, Customers and debts, Reports, Users, Audit log, Organization, Data export"
+    },
+    {
+      "name": "unbuilt modules are disabled \"Soon\" items",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "organization name in the top bar",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "profile change is saved",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "server validation error is shown on the field",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "choosing dark applies at once",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "saved theme follows the user to another browser",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "switching organization changes context and role navigation",
+      "ok": true,
+      "detail": "Home, Point of sale, Tables and tabs, Sales, Cash sessions, Customers and debts"
+    },
+    {
+      "name": "expired session opens the sign-in-again dialog",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "sign-in-again link returns to the page",
+      "ok": true,
+      "detail": "/login?return=%2Fprofile"
+    },
+    {
+      "name": "sign out ends the session",
+      "ok": true,
+      "detail": "http://localhost:8001/login?return=%2F"
+    },
+    {
+      "name": "sign out clears the cached theme",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "flow pages had no console/CSP errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "suspended organization: sign-in refused with a message",
+      "ok": true,
+      "detail": "\n    \n    Invalid username or password.\n"
+    },
+    {
+      "name": "forgot password shows the same answer for any address",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "reset link was mailed",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "reset leads to sign-in with a confirmation",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the new password signs in",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "stock manager navigation",
+      "ok": true,
+      "detail": "Home, Products, Inventory, Purchases, Suppliers, Reports"
+    },
+    {
+      "name": "kbd: sign-in field has initial focus",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "kbd: Tab reaches the password",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "kbd: password toggle is reachable with a visible focus",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "kbd: Space shows the password",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "kbd: Enter submits the sign-in form",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "kbd: first Tab is the skip link",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "kbd: skip link moves focus to main",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "kbd: Enter opens the account menu",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "kbd: arrows move inside the menu",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "kbd: Escape closes the menu and returns focus",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "kbd: arrow keys switch profile tabs",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "kbd: Tab enters the appearance panel",
+      "ok": true,
+      "detail": "tabpanel"
+    },
+    {
+      "name": "kbd: no console errors",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "matrix": [
+    {
+      "name": "login",
+      "theme": "light",
+      "width": 320,
+      "ok": true,
+      "actualTheme": "light",
+      "scroll": 320,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "login",
+      "theme": "light",
+      "width": 375,
+      "ok": true,
+      "actualTheme": "light",
+      "scroll": 375,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "login",
+      "theme": "light",
+      "width": 390,
+      "ok": true,
+      "actualTheme": "light",
+      "scroll": 390,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "login",
+      "theme": "light",
+      "width": 768,
+      "ok": true,
+      "actualTheme": "light",
+      "scroll": 768,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "login",
+      "theme": "light",
+      "width": 1024,
+      "ok": true,
+      "actualTheme": "light",
+      "scroll": 1024,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "login",
+      "theme": "light",
+      "width": 1280,
+      "ok": true,
+      "actualTheme": "light",
+      "scroll": 1280,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "login",
+      "theme": "light",
+      "width": 1440,
+      "ok": true,
+      "actualTheme": "light",
+      "scroll": 1440,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "login",
+      "theme": "light",
+      "width": 1920,
+      "ok": true,
+      "actualTheme": "light",
+      "scroll": 1920,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "login",
+      "theme": "dark",
+      "width": 320,
+      "ok": true,
+      "actualTheme": "dark",
+      "scroll": 320,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "login",
+      "theme": "dark",
+      "width": 375,
+      "ok": true,
+      "actualTheme": "dark",
+      "scroll": 375,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "login",
+      "theme": "dark",
+      "width": 390,
+      "ok": true,
+      "actualTheme": "dark",
+      "scroll": 390,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "login",
+      "theme": "dark",
+      "width": 768,
+      "ok": true,
+      "actualTheme": "dark",
+      "scroll": 768,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "login",
+      "theme": "dark",
+      "width": 1024,
+      "ok": true,
+      "actualTheme": "dark",
+      "scroll": 1024,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "login",
+      "theme": "dark",
+      "width": 1280,
+      "ok": true,
+      "actualTheme": "dark",
+      "scroll": 1280,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "login",
+      "theme": "dark",
+      "width": 1440,
+      "ok": true,
+      "actualTheme": "dark",
+      "scroll": 1440,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "login",
+      "theme": "dark",
+      "width": 1920,
+      "ok": true,
+      "actualTheme": "dark",
+      "scroll": 1920,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "forgot",
+      "theme": "light",
+      "width": 320,
+      "ok": true,
+      "actualTheme": "light",
+      "scroll": 320,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "forgot",
+      "theme": "light",
+      "width": 375,
+      "ok": true,
+      "actualTheme": "light",
+      "scroll": 375,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "forgot",
+      "theme": "light",
+      "width": 390,
+      "ok": true,
+      "actualTheme": "light",
+      "scroll": 390,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "forgot",
+      "theme": "light",
+      "width": 768,
+      "ok": true,
+      "actualTheme": "light",
+      "scroll": 768,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "forgot",
+      "theme": "light",
+      "width": 1024,
+      "ok": true,
+      "actualTheme": "light",
+      "scroll": 1024,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "forgot",
+      "theme": "light",
+      "width": 1280,
+      "ok": true,
+      "actualTheme": "light",
+      "scroll": 1280,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "forgot",
+      "theme": "light",
+      "width": 1440,
+      "ok": true,
+      "actualTheme": "light",
+      "scroll": 1440,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "forgot",
+      "theme": "light",
+      "width": 1920,
+      "ok": true,
+      "actualTheme": "light",
+      "scroll": 1920,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "forgot",
+      "theme": "dark",
+      "width": 320,
+      "ok": true,
+      "actualTheme": "dark",
+      "scroll": 320,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "forgot",
+      "theme": "dark",
+      "width": 375,
+      "ok": true,
+      "actualTheme": "dark",
+      "scroll": 375,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "forgot",
+      "theme": "dark",
+      "width": 390,
+      "ok": true,
+      "actualTheme": "dark",
+      "scroll": 390,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "forgot",
+      "theme": "dark",
+      "width": 768,
+      "ok": true,
+      "actualTheme": "dark",
+      "scroll": 768,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "forgot",
+      "theme": "dark",
+      "width": 1024,
+      "ok": true,
+      "actualTheme": "dark",
+      "scroll": 1024,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "forgot",
+      "theme": "dark",
+      "width": 1280,
+      "ok": true,
+      "actualTheme": "dark",
+      "scroll": 1280,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "forgot",
+      "theme": "dark",
+      "width": 1440,
+      "ok": true,
+      "actualTheme": "dark",
+      "scroll": 1440,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "forgot",
+      "theme": "dark",
+      "width": 1920,
+      "ok": true,
+      "actualTheme": "dark",
+      "scroll": 1920,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "home",
+      "theme": "light",
+      "width": 320,
+      "ok": true,
+      "actualTheme": "light",
+      "scroll": 320,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "home",
+      "theme": "light",
+      "width": 375,
+      "ok": true,
+      "actualTheme": "light",
+      "scroll": 375,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "home",
+      "theme": "light",
+      "width": 390,
+      "ok": true,
+      "actualTheme": "light",
+      "scroll": 390,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "home",
+      "theme": "light",
+      "width": 768,
+      "ok": true,
+      "actualTheme": "light",
+      "scroll": 768,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "home",
+      "theme": "light",
+      "width": 1024,
+      "ok": true,
+      "actualTheme": "light",
+      "scroll": 1024,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "home",
+      "theme": "light",
+      "width": 1280,
+      "ok": true,
+      "actualTheme": "light",
+      "scroll": 1280,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "home",
+      "theme": "light",
+      "width": 1440,
+      "ok": true,
+      "actualTheme": "light",
+      "scroll": 1440,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "home",
+      "theme": "light",
+      "width": 1920,
+      "ok": true,
+      "actualTheme": "light",
+      "scroll": 1920,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "home",
+      "theme": "dark",
+      "width": 320,
+      "ok": true,
+      "actualTheme": "dark",
+      "scroll": 320,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "home",
+      "theme": "dark",
+      "width": 375,
+      "ok": true,
+      "actualTheme": "dark",
+      "scroll": 375,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "home",
+      "theme": "dark",
+      "width": 390,
+      "ok": true,
+      "actualTheme": "dark",
+      "scroll": 390,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "home",
+      "theme": "dark",
+      "width": 768,
+      "ok": true,
+      "actualTheme": "dark",
+      "scroll": 768,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "home",
+      "theme": "dark",
+      "width": 1024,
+      "ok": true,
+      "actualTheme": "dark",
+      "scroll": 1024,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "home",
+      "theme": "dark",
+      "width": 1280,
+      "ok": true,
+      "actualTheme": "dark",
+      "scroll": 1280,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "home",
+      "theme": "dark",
+      "width": 1440,
+      "ok": true,
+      "actualTheme": "dark",
+      "scroll": 1440,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "home",
+      "theme": "dark",
+      "width": 1920,
+      "ok": true,
+      "actualTheme": "dark",
+      "scroll": 1920,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "profile",
+      "theme": "light",
+      "width": 320,
+      "ok": true,
+      "actualTheme": "light",
+      "scroll": 320,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "profile",
+      "theme": "light",
+      "width": 375,
+      "ok": true,
+      "actualTheme": "light",
+      "scroll": 375,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "profile",
+      "theme": "light",
+      "width": 390,
+      "ok": true,
+      "actualTheme": "light",
+      "scroll": 390,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "profile",
+      "theme": "light",
+      "width": 768,
+      "ok": true,
+      "actualTheme": "light",
+      "scroll": 768,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "profile",
+      "theme": "light",
+      "width": 1024,
+      "ok": true,
+      "actualTheme": "light",
+      "scroll": 1024,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "profile",
+      "theme": "light",
+      "width": 1280,
+      "ok": true,
+      "actualTheme": "light",
+      "scroll": 1280,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "profile",
+      "theme": "light",
+      "width": 1440,
+      "ok": true,
+      "actualTheme": "light",
+      "scroll": 1440,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "profile",
+      "theme": "light",
+      "width": 1920,
+      "ok": true,
+      "actualTheme": "light",
+      "scroll": 1920,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "profile",
+      "theme": "dark",
+      "width": 320,
+      "ok": true,
+      "actualTheme": "dark",
+      "scroll": 320,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "profile",
+      "theme": "dark",
+      "width": 375,
+      "ok": true,
+      "actualTheme": "dark",
+      "scroll": 375,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "profile",
+      "theme": "dark",
+      "width": 390,
+      "ok": true,
+      "actualTheme": "dark",
+      "scroll": 390,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "profile",
+      "theme": "dark",
+      "width": 768,
+      "ok": true,
+      "actualTheme": "dark",
+      "scroll": 768,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "profile",
+      "theme": "dark",
+      "width": 1024,
+      "ok": true,
+      "actualTheme": "dark",
+      "scroll": 1024,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "profile",
+      "theme": "dark",
+      "width": 1280,
+      "ok": true,
+      "actualTheme": "dark",
+      "scroll": 1280,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "profile",
+      "theme": "dark",
+      "width": 1440,
+      "ok": true,
+      "actualTheme": "dark",
+      "scroll": 1440,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "profile",
+      "theme": "dark",
+      "width": 1920,
+      "ok": true,
+      "actualTheme": "dark",
+      "scroll": 1920,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "notfound",
+      "theme": "light",
+      "width": 320,
+      "ok": true,
+      "actualTheme": "light",
+      "scroll": 320,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "notfound",
+      "theme": "light",
+      "width": 375,
+      "ok": true,
+      "actualTheme": "light",
+      "scroll": 375,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "notfound",
+      "theme": "light",
+      "width": 390,
+      "ok": true,
+      "actualTheme": "light",
+      "scroll": 390,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "notfound",
+      "theme": "light",
+      "width": 768,
+      "ok": true,
+      "actualTheme": "light",
+      "scroll": 768,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "notfound",
+      "theme": "light",
+      "width": 1024,
+      "ok": true,
+      "actualTheme": "light",
+      "scroll": 1024,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "notfound",
+      "theme": "light",
+      "width": 1280,
+      "ok": true,
+      "actualTheme": "light",
+      "scroll": 1280,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "notfound",
+      "theme": "light",
+      "width": 1440,
+      "ok": true,
+      "actualTheme": "light",
+      "scroll": 1440,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "notfound",
+      "theme": "light",
+      "width": 1920,
+      "ok": true,
+      "actualTheme": "light",
+      "scroll": 1920,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "notfound",
+      "theme": "dark",
+      "width": 320,
+      "ok": true,
+      "actualTheme": "dark",
+      "scroll": 320,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "notfound",
+      "theme": "dark",
+      "width": 375,
+      "ok": true,
+      "actualTheme": "dark",
+      "scroll": 375,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "notfound",
+      "theme": "dark",
+      "width": 390,
+      "ok": true,
+      "actualTheme": "dark",
+      "scroll": 390,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "notfound",
+      "theme": "dark",
+      "width": 768,
+      "ok": true,
+      "actualTheme": "dark",
+      "scroll": 768,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "notfound",
+      "theme": "dark",
+      "width": 1024,
+      "ok": true,
+      "actualTheme": "dark",
+      "scroll": 1024,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "notfound",
+      "theme": "dark",
+      "width": 1280,
+      "ok": true,
+      "actualTheme": "dark",
+      "scroll": 1280,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "notfound",
+      "theme": "dark",
+      "width": 1440,
+      "ok": true,
+      "actualTheme": "dark",
+      "scroll": 1440,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "notfound",
+      "theme": "dark",
+      "width": 1920,
+      "ok": true,
+      "actualTheme": "dark",
+      "scroll": 1920,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    }
+  ]
+}

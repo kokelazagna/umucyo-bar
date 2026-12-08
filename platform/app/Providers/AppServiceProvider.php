@@ -8,6 +8,7 @@ use App\Support\Auth\Abilities;
 use App\Support\Tenancy\CurrentMembership;
 use App\Support\Tenancy\TenantContext;
 use App\Support\View\Format;
+use App\Support\View\Shell;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Console\Events\CommandFinished;
 use Illuminate\Console\Events\CommandStarting;
@@ -20,6 +21,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Laravel\Sanctum\Sanctum;
 use RuntimeException;
@@ -126,6 +128,10 @@ class AppServiceProvider extends ServiceProvider
         Blade::directive('money', fn (string $e) => "<?php echo e({$format}::money({$e})); ?>");
         Blade::directive('date', fn (string $e) => "<?php echo e({$format}::date({$e})); ?>");
         Blade::directive('datetime', fn (string $e) => "<?php echo e({$format}::dateTime({$e})); ?>");
+
+        // F1: the signed-in member's shell data (user, organization, role, navigation) for the
+        // app layout and the member pages; null for guests and the local galleries.
+        View::composer(['components.layouts.app', 'home', 'account.*'], fn ($view) => $view->with('shell', Shell::for(request())));
 
         // /api/v1 rate limit (SECURITY_ARCHITECTURE §2): per user, else per IP.
         // D-020: cookie sessions only. Bearer tokens are not issued (no

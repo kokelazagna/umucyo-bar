@@ -12,9 +12,9 @@ use Tests\TestCase;
  */
 class FrontendFoundationTest extends TestCase
 {
-    public function test_root_still_has_no_page(): void
+    public function test_root_is_the_signed_in_home_since_f1(): void
     {
-        $this->get('/')->assertNotFound();
+        $this->get('/')->assertRedirect('/login?return=%2F');
     }
 
     public function test_galleries_are_not_found_outside_local(): void

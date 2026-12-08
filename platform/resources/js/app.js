@@ -6,6 +6,8 @@ import { initDropdowns } from './ui/dropdown';
 import { initTabs } from './ui/tabs';
 import { initToasts, toast } from './ui/toast';
 import { initControls } from './ui/controls';
+import { initApiForms } from './ui/api-form';
+import { initAccount } from './ui/account';
 import { api, ApiError } from './api';
 
 function init() {
@@ -17,6 +19,8 @@ function init() {
     initTabs();
     initToasts();
     initControls();
+    initApiForms();
+    initAccount();
 }
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

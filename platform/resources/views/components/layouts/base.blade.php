@@ -1,10 +1,11 @@
-@props(['title' => null, 'theme' => 'system', 'bodyClass' => null])
+@props(['title' => null, 'theme' => 'system', 'serverTheme' => null, 'bodyClass' => null])
 {{--
     Document shell for every page. The inline script runs before the first paint, so there is no theme flash:
-    stored choice (localStorage "ub-theme") → server preference ($theme, from /auth/preferences later) → prefers-color-scheme.
+    signed in: the saved preference ($serverTheme, /auth/preferences) wins and refreshes the local cache;
+    otherwise the stored choice (localStorage "ub-theme") → $theme → prefers-color-scheme.
 --}}
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-theme="light" data-theme-pref="{{ $theme }}">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-theme="light" data-theme-pref="{{ $theme }}" @if ($serverTheme) data-theme-server="{{ $serverTheme }}" @endif>
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -14,8 +15,10 @@
     <title>{{ $title ? $title.' · ' : '' }}{{ config('app.name', 'Umucyo Bar') }}</title>
     <script nonce="{{ Vite::cspNonce() }}">
         (function () {
-            var root = document.documentElement, pref = root.getAttribute('data-theme-pref') || 'system';
-            try { pref = localStorage.getItem('ub-theme') || pref; } catch (e) {}
+            var root = document.documentElement, server = root.getAttribute('data-theme-server'), pref = root.getAttribute('data-theme-pref') || 'system';
+            try {
+                if (server) { localStorage.setItem('ub-theme', server); pref = server; } else { pref = localStorage.getItem('ub-theme') || pref; }
+            } catch (e) { pref = server || pref; }
             var dark = pref === 'dark' || (pref !== 'light' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
             root.setAttribute('data-theme', dark ? 'dark' : 'light');
         })();

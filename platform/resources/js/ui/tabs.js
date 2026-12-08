@@ -12,6 +12,15 @@ export function initTabs() {
             });
             if (focus) tab.focus();
         };
+        // data-ub-tabs-hash: #name opens that tab (links such as /profile#password).
+        if (root.hasAttribute('data-ub-tabs-hash')) {
+            const fromHash = () => {
+                const target = window.location.hash && tabs.find((tab) => tab.id.endsWith(`-${window.location.hash.slice(1)}-tab`));
+                if (target) select(target, false);
+            };
+            fromHash();
+            window.addEventListener('hashchange', fromHash); // same-page links (e.g. already on /profile)
+        }
         tabs.forEach((tab, index) => {
             tab.addEventListener('click', () => select(tab));
             tab.addEventListener('keydown', (event) => {
