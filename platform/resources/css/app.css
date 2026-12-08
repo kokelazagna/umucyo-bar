@@ -1,2 +1,6 @@
-/* Frontend stylesheet entry point (F0). Design tokens from docs/design/ as CSS
-   custom properties; no Tailwind (P-011). */
+/* Frontend stylesheet entry point (F0). Design tokens from docs/design/ as CSS custom
+   properties; plain CSS, no Tailwind (P-011). Inter is self-hosted (P-065, SIL OFL). */
+@import "@fontsource-variable/inter/wght.css";
+@import "./tokens.css";
+@import "./base.css";
+@import "./components.css";

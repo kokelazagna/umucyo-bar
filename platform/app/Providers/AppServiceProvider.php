@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Support\Auth\Abilities;
 use App\Support\Tenancy\CurrentMembership;
 use App\Support\Tenancy\TenantContext;
+use App\Support\View\Format;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Console\Events\CommandFinished;
 use Illuminate\Console\Events\CommandStarting;
@@ -14,6 +15,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Events\ConnectionEstablished;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
@@ -118,6 +120,12 @@ class AppServiceProvider extends ServiceProvider
                 self::stripDropStatements(database_path('schema'));
             }
         });
+
+        // F0 display helpers: @money($amount) → "1,500 RWF", @date / @datetime in Africa/Kigali.
+        $format = '\\'.Format::class;
+        Blade::directive('money', fn (string $e) => "<?php echo e({$format}::money({$e})); ?>");
+        Blade::directive('date', fn (string $e) => "<?php echo e({$format}::date({$e})); ?>");
+        Blade::directive('datetime', fn (string $e) => "<?php echo e({$format}::dateTime({$e})); ?>");
 
         // /api/v1 rate limit (SECURITY_ARCHITECTURE §2): per user, else per IP.
         // D-020: cookie sessions only. Bearer tokens are not issued (no

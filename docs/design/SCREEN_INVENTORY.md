@@ -10,6 +10,18 @@ not checked.
 
 Roles come from `partials/sidebar.php` (the owner always has access).
 
+## Laravel frontend (`platform/`, F0 2026-12-08)
+
+| View | Purpose | Design | Gates | Notes |
+|---|---|---|---|---|
+| `components/layouts/base` | Document shell (no-flash theme, skip link, sprite, toasts) | built | F0 report §5 | nonce CSP |
+| `components/layouts/app` | Sidebar (grouped, collapsible, off-canvas < 1024 px) + top bar + main | built | F0 report §5 | navigation content comes with F1 |
+| `components/layouts/auth`, `print` | Sign-in shell; receipts/report print (always light) | built | render only | used from F1 |
+| `dev/ui-gallery` (`/_ui`) | Every component and state | built | 12/12 | local only |
+| `dev/ui-reference` (`/_ui/reference`) | Dashboard, inventory, POS, table floor, cash patterns (P-073) | built | 12/12 | local only, sample figures |
+
+The legacy rows below describe `app/Views` (set aside, D-055).
+
 ## Shell and shared partials
 
 | View | Purpose | Priority | Design | Gates | Notes |

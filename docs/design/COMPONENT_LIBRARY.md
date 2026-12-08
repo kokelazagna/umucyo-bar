@@ -1,6 +1,14 @@
 # Umucyo Bar – Component Library
 
-**Status: Approved – 2026-11-27 (not yet implemented).** All values reference tokens in
+**Status: Approved – 2026-11-27; implemented in F0 (2026-12-08) as Blade components
+`<x-ui.*>` in `platform/resources/views/components/ui/`** (the name `x-ub.*` below was the
+plan; the built prefix is `x-ui`). Every component and state is shown at `/_ui` (local
+only); pattern compositions (dashboard, inventory, POS, table floor, cash count) at
+`/_ui/reference` (P-073). F0 added the pattern components `chart-bar`, `meter`,
+`filter-bar`, `chip`, `product-tile`, `order-line` and `table-tile`. Code conventions:
+[FRONTEND_CONVENTIONS.md](FRONTEND_CONVENTIONS.md).
+
+All values reference tokens in
 [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md). Class names use a `ub-` prefix (BEM:
 `ub-btn`, `ub-btn--primary`, `ub-btn__icon`). Legacy classes (`btn-primary`, `panel`,
 `badge-green`, …) are mapped to these during the migration. After the Laravel

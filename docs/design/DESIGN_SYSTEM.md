@@ -101,7 +101,7 @@ The ratios were measured on 2026-11-27. On white, success/warning/danger/info ar
 
 - Spacing (4-pt scale): `--ub-space-0` 0, `-1` 4, `-2` 8, `-3` 12, `-4` 16, `-5` 20,
   `-6` 24, `-8` 32, `-10` 40, `-12` 48, `-16` 64 px.
-- Radius: `--ub-radius-sm` 6, `-md` 10, `-lg` 14, `-xl` 20, `-full` 9999 px.
+- Radius: `--ub-radius-sm` 4, `-md` 8, `-lg` 12, `-xl` 16, `-full` 9999 px (P-072, was 6/10/14/20).
 - Borders: `--ub-border-width` 1 px, `--ub-border-strong` 2 px (selected / focus companions).
 - Shadows (low, soft, slightly violet-tinted):
   `--ub-shadow-xs` `0 1px 2px rgb(31 29 43 / .06)`,
@@ -172,3 +172,18 @@ replacement.
    screen by screen.
 
 Changing any of these needs a new approval from the user.
+
+### Refinements built in F0 (2026-12-08)
+
+- **P-072:** shadcn/ui as a visual reference only: quieter neutral surfaces, thin borders,
+  the smaller radii above, lighter shadows (`tokens.css` is the source of the exact values),
+  medium-weight labels, pill tabs, outline badges.
+- **P-073:** Linear, Stripe Dashboard, Shopify Admin, Square POS and Toast as product
+  references; patterns in `/_ui/reference`.
+- **Contrast tokens:** status text on its soft tint needs `--ub-success-text`,
+  `--ub-warning-text`, `--ub-danger-text`, `--ub-info-text` (success and warning base
+  colours reach only ~4.3:1 on their tint). Input borders use `--ub-border-input` (≥ 3:1).
+  Both themes are checked by `platform/tests/Feature/Frontend/DesignTokensTest.php`.
+- **New tokens:** `--ub-surface-sunken`, `--ub-border-input`, `--ub-text-placeholder`,
+  `--ub-primary-soft`, `--ub-selected`, `--ub-*-soft`, `--ub-on-danger`, `--ub-overlay`,
+  `--ub-sidebar-bg`, `--ub-font-mono`, control heights, modal/drawer/tooltip widths.

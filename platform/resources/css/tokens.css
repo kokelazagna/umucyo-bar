@@ -1,0 +1,227 @@
+/*
+ * Umucyo Bar design tokens (docs/design/DESIGN_SYSTEM.md §3, approved 2026-11-27; F0).
+ * Every component value comes from here. Light is the default; dark is a full token
+ * set, applied by [data-theme="dark"] or, when the user has not chosen, by
+ * prefers-color-scheme. tests/Unit/Design/ContrastTest.php reads this file and checks
+ * every text and UI pair in both themes.
+ *
+ * P-072 (2026-12-07): the visual language follows shadcn/ui (quiet neutral surfaces, thin
+ * borders, small radii, light shadows, medium-weight labels) on this stack; violet and Inter stay.
+ */
+
+:root {
+    /* 3.1 Primitives */
+    --ub-violet-50: #f4f1ff;
+    --ub-violet-100: #e9e3ff;
+    --ub-violet-300: #b9a6fb;
+    --ub-violet-500: #7b5cf5;
+    --ub-violet-600: #6a4ae6;
+    --ub-violet-700: #5b3fd6;
+    --ub-violet-900: #2a1d6b;
+    --ub-amber-400: #ffb347;
+    --ub-orange-500: #ff9a3c;
+    --ub-coral-500: #f2706b;
+    --ub-ink-900: #1f1d2b;
+    --ub-ink-600: #6b6a80;
+    --ub-ink-400: #9a9aaf;
+    --ub-ink-200: #e5e3ee;
+    --ub-ink-100: #f1f0f7;
+    --ub-ink-50: #f8f7fc;
+    --ub-white: #ffffff;
+
+    /* 3.2 Semantic – light (contrast pairs checked by ContrastTest) */
+    --ub-bg: #f8f7fc;
+    --ub-surface: #ffffff;
+    --ub-surface-raised: #ffffff;
+    --ub-surface-sunken: #f1f0f7;
+    --ub-border: #e5e3ee;
+    --ub-border-input: #85839a;
+    --ub-text: #1f1d2b;
+    --ub-text-muted: #6b6a80;
+    --ub-text-placeholder: #9a9aaf;
+    --ub-primary: #6a4ae6;
+    --ub-primary-hover: #5b3fd6;
+    --ub-on-primary: #ffffff;
+    --ub-primary-soft: #efebfc;
+    --ub-selected: #e9e3ff;
+    --ub-success: #15803d;
+    --ub-warning: #b45309;
+    --ub-danger: #b91c1c;
+    --ub-danger-hover: #991b1b;
+    --ub-info: #1d4ed8;
+    --ub-success-soft: #e5f1ea;
+    --ub-warning-soft: #f7ece4;
+    --ub-danger-soft: #f7e6e6;
+    --ub-info-soft: #e6ecfb;
+    /* Status text on its soft tint (F0 addition: the base success/warning reach only 4.3:1 on an 11 % tint) */
+    --ub-success-text: #116a32;
+    --ub-warning-text: #9a4708;
+    --ub-danger-text: #b91c1c;
+    --ub-info-text: #1d4ed8;
+    --ub-on-danger: #ffffff;
+    --ub-overlay: rgb(15 13 23 / 0.48);
+    --ub-sidebar-bg: #ffffff;
+
+    /* Charts (COMPONENT_LIBRARY: series colours) */
+    --ub-chart-1: #6a4ae6;
+    --ub-chart-2: #ffb347;
+    --ub-chart-3: #6b6a80;
+    --ub-chart-4: #f2706b;
+    --ub-chart-5: #1d4ed8;
+
+    /* 3.3 Typography */
+    --ub-font-sans: "Inter Variable", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --ub-font-mono: ui-monospace, "Cascadia Code", Consolas, monospace;
+    --ub-text-xs: 0.75rem;
+    --ub-leading-xs: 1rem;
+    --ub-text-sm: 0.8125rem;
+    --ub-leading-sm: 1.125rem;
+    --ub-text-md: 0.875rem;
+    --ub-leading-md: 1.25rem;
+    --ub-text-lg: 1rem;
+    --ub-leading-lg: 1.5rem;
+    --ub-text-xl: 1.25rem;
+    --ub-leading-xl: 1.75rem;
+    --ub-text-2xl: 1.5rem;
+    --ub-leading-2xl: 2rem;
+    --ub-text-3xl: 1.875rem;
+    --ub-leading-3xl: 2.25rem;
+    --ub-weight-regular: 400;
+    --ub-weight-medium: 500;
+    --ub-weight-semibold: 600;
+    --ub-weight-bold: 700;
+
+    /* 3.4 Spacing (4-pt), radius, borders, shadows */
+    --ub-space-0: 0;
+    --ub-space-px: 1px;
+    --ub-space-1: 0.25rem;
+    --ub-space-2: 0.5rem;
+    --ub-space-3: 0.75rem;
+    --ub-space-4: 1rem;
+    --ub-space-5: 1.25rem;
+    --ub-space-6: 1.5rem;
+    --ub-space-8: 2rem;
+    --ub-space-10: 2.5rem;
+    --ub-space-12: 3rem;
+    --ub-space-16: 4rem;
+    --ub-radius-sm: 4px;
+    --ub-radius-md: 8px;
+    --ub-radius-lg: 12px;
+    --ub-radius-xl: 16px;
+    --ub-radius-full: 9999px;
+    --ub-border-width: 1px;
+    --ub-border-strong: 2px;
+    --ub-shadow-xs: 0 1px 2px 0 rgb(31 29 43 / 0.05);
+    --ub-shadow-sm: 0 1px 3px 0 rgb(31 29 43 / 0.08), 0 1px 2px -1px rgb(31 29 43 / 0.08);
+    --ub-shadow-md: 0 4px 6px -1px rgb(31 29 43 / 0.08), 0 2px 4px -2px rgb(31 29 43 / 0.08);
+    --ub-shadow-lg: 0 10px 15px -3px rgb(31 29 43 / 0.1), 0 4px 6px -4px rgb(31 29 43 / 0.1);
+
+    /* 3.5 Layout */
+    --ub-sidebar-w: 240px;
+    --ub-sidebar-w-collapsed: 72px;
+    --ub-topbar-h: 60px;
+    --ub-content-max: 1440px;
+    --ub-content-narrow: 760px;
+    --ub-gutter: 1rem;
+    --ub-touch-min: 44px;
+    --ub-touch-pos: 56px;
+    --ub-control-sm: 32px;
+    --ub-control-md: 40px;
+    --ub-control-lg: 48px;
+    --ub-control-xl: 56px;
+    --ub-icon-sm: 16px;
+    --ub-icon-md: 20px;
+    --ub-icon-lg: 24px;
+    --ub-modal-sm: 400px;
+    --ub-modal-md: 560px;
+    --ub-modal-lg: 760px;
+    --ub-drawer-w: 420px;
+    --ub-tooltip-max: 240px;
+
+    /* 3.6 Z-index */
+    --ub-z-base: 0;
+    --ub-z-sticky: 100;
+    --ub-z-sidebar: 200;
+    --ub-z-dropdown: 300;
+    --ub-z-drawer: 400;
+    --ub-z-modal: 500;
+    --ub-z-toast: 600;
+    --ub-z-tooltip: 700;
+    --ub-z-offline-bar: 800;
+
+    /* 3.7 Motion */
+    --ub-dur-fast: 120ms;
+    --ub-dur-base: 200ms;
+    --ub-dur-slow: 280ms;
+    --ub-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+    /* 3.8 Focus */
+    --ub-focus-ring: 0 0 0 2px var(--ub-surface), 0 0 0 4px var(--ub-primary);
+
+    color-scheme: light;
+}
+
+@media (min-width: 768px) {
+    :root {
+        --ub-gutter: 1.5rem;
+    }
+}
+
+@media (min-width: 1280px) {
+    :root {
+        --ub-gutter: 2rem;
+    }
+}
+
+/* 3.2 Semantic – dark (complete set, never a filter) */
+:root[data-theme="dark"] {
+    --ub-bg: #0f0d17;
+    --ub-surface: #15131f;
+    --ub-surface-raised: #1d1a2a;
+    --ub-surface-sunken: #0f0d17;
+    --ub-border: #2c2940;
+    --ub-border-input: #6e6b85;
+    --ub-text: #e7e5f0;
+    --ub-text-muted: #9d9bb0;
+    --ub-text-placeholder: #77748c;
+    --ub-primary: #a78bfa;
+    --ub-primary-hover: #c4b5fd;
+    --ub-on-primary: #15131f;
+    --ub-primary-soft: #2f2946;
+    --ub-selected: #2c2642;
+    --ub-success: #4ade80;
+    --ub-warning: #fbbf24;
+    --ub-danger: #f87171;
+    --ub-danger-hover: #fca5a5;
+    --ub-info: #60a5fa;
+    --ub-success-soft: #1f3830;
+    --ub-warning-soft: #3e3220;
+    --ub-danger-soft: #3e242e;
+    --ub-info-soft: #222d46;
+    --ub-success-text: #4ade80;
+    --ub-warning-text: #fbbf24;
+    --ub-danger-text: #f87171;
+    --ub-info-text: #60a5fa;
+    --ub-on-danger: #15131f;
+    --ub-overlay: rgb(0 0 0 / 0.6);
+    --ub-sidebar-bg: #15131f;
+    --ub-chart-1: #a78bfa;
+    --ub-chart-2: #ffb347;
+    --ub-chart-3: #9d9bb0;
+    --ub-chart-4: #f2706b;
+    --ub-chart-5: #60a5fa;
+    --ub-shadow-xs: 0 1px 2px rgb(0 0 0 / 0.4);
+    --ub-shadow-sm: 0 2px 6px -1px rgb(0 0 0 / 0.45);
+    --ub-shadow-md: 0 8px 20px -6px rgb(0 0 0 / 0.5);
+    --ub-shadow-lg: 0 24px 48px -12px rgb(0 0 0 / 0.6);
+
+    color-scheme: dark;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    :root {
+        --ub-dur-fast: 1ms;
+        --ub-dur-base: 1ms;
+        --ub-dur-slow: 1ms;
+    }
+}
