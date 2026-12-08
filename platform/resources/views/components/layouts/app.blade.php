@@ -1,4 +1,4 @@
-@props(['title', 'theme' => 'system'])
+@props(['title', 'theme' => 'system', 'wide' => false])
 {{--
     Authenticated shell: grouped collapsible sidebar (off-canvas below 1024 px), top bar, main.
     $shell (view composer, App\Support\View\Shell) carries the signed-in member's user, organization,
@@ -6,6 +6,9 @@
 --}}
 @php($shell ??= null)
 <x-layouts.base :title="$title" :theme="$theme" :server-theme="$shell['theme'] ?? null">
+    @isset($head)
+        <x-slot:head>{{ $head }}</x-slot:head>
+    @endisset
     <div class="ub-shell" data-ub-shell data-sidebar="expanded">
         <aside class="ub-sidebar" id="ub-sidebar" aria-label="Sidebar">
             <div class="ub-sidebar__head">
@@ -42,7 +45,7 @@
             </div>
         </header>
         <main id="main" class="ub-main" tabindex="-1">
-            <div class="ub-container">{{ $slot }}</div>
+            <div @class(['ub-container', 'ub-container--wide' => $wide])>{{ $slot }}</div>
         </main>
     </div>
     @if ($shell)<x-ui.session-dialog />@endif

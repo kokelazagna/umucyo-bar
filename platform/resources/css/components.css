@@ -219,6 +219,11 @@
     max-width: var(--ub-content-narrow);
 }
 
+/* Work surfaces that use the whole screen (POS, F2a). */
+.ub-container--wide {
+    max-width: none;
+}
+
 .ub-backdrop {
     position: fixed;
     inset: 0;
@@ -1865,11 +1870,28 @@
 
 .ub-print__header {
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
     gap: var(--ub-space-4);
     padding-bottom: var(--ub-space-4);
     margin-bottom: var(--ub-space-6);
     border-bottom: var(--ub-border-width) solid var(--ub-ink-200);
+}
+
+@media (max-width: 480px) {
+    .ub-print {
+        padding: var(--ub-space-4);
+    }
+
+    .ub-print__header .ub-num {
+        white-space: normal;
+        text-align: left;
+    }
+
+    .ub-print__header h1 {
+        font-size: var(--ub-text-lg);
+        overflow-wrap: anywhere;
+    }
 }
 
 /* ---------------------------------------------------------------- Account and shell (F1) */
@@ -2318,7 +2340,7 @@
 .ub-pos__tiles {
     display: grid;
     gap: var(--ub-space-3);
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 136px), 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 152px), 1fr));
 }
 
 .ub-product-tile {
@@ -2388,6 +2410,11 @@
     .ub-order {
         position: sticky;
         top: calc(var(--ub-topbar-h) + var(--ub-space-4));
+        /* Fits below the page header before any scroll, so Charge is always on screen. */
+        max-height: calc(100vh - var(--ub-topbar-h) - 6rem);
+        max-height: calc(100dvh - var(--ub-topbar-h) - 6rem);
+        overflow-y: auto;
+        overscroll-behavior: contain;
     }
 }
 
@@ -2647,4 +2674,385 @@
 /* Secondary table columns that give way on phones, so the key columns fit without scrolling (F1). */
 @media (max-width: 479.98px) {
     .ub-hide-narrow { display: none; }
+}
+
+/* ---------------------------------------------------------------------------
+   Point of sale page (F2a). Builds on .ub-pos, .ub-product-tile and .ub-order (F0).
+   --------------------------------------------------------------------------- */
+.ub-stack--sm {
+    gap: var(--ub-space-2);
+}
+
+.ub-row--between {
+    justify-content: space-between;
+}
+
+.ub-pos-page {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ub-space-4);
+}
+
+.ub-pos-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ub-space-2) var(--ub-space-4);
+}
+
+.ub-pos-bar__title {
+    margin: 0;
+    font-size: var(--ub-text-xl);
+    line-height: var(--ub-leading-xl);
+}
+
+.ub-pos-bar__status {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ub-space-2);
+    margin-right: auto;
+}
+
+.ub-search--lg .ub-input {
+    min-height: var(--ub-touch-pos);
+    font-size: var(--ub-text-md);
+}
+
+.ub-pos__count {
+    margin: 0;
+    font-size: var(--ub-text-sm);
+}
+
+.ub-skeleton--tile {
+    height: calc(var(--ub-touch-pos) * 2);
+    border-radius: var(--ub-radius-lg);
+}
+
+.ub-product-tile__stock {
+    color: var(--ub-text-muted);
+    font-size: var(--ub-text-sm);
+}
+
+.ub-order__title {
+    display: flex;
+    align-items: center;
+    gap: var(--ub-space-2);
+    margin: 0;
+    font-size: var(--ub-text-lg);
+}
+
+.ub-order__subtitle {
+    margin: 0;
+    font-size: var(--ub-text-md);
+}
+
+.ub-order__empty {
+    margin: 0;
+    padding: var(--ub-space-6) var(--ub-space-4);
+    color: var(--ub-text-muted);
+    text-align: center;
+}
+
+.ub-order__section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ub-space-3);
+    padding: var(--ub-space-4);
+    border-top: var(--ub-border-width) solid var(--ub-border);
+}
+
+.ub-order__note {
+    display: flex;
+    gap: var(--ub-space-2);
+    margin: 0;
+    padding: 0 var(--ub-space-4) var(--ub-space-3);
+    color: var(--ub-text-muted);
+    font-size: var(--ub-text-xs);
+}
+
+.ub-order__balance {
+    margin: 0;
+    font-weight: var(--ub-weight-medium);
+}
+
+.ub-order__balance[data-state="credit"] {
+    color: var(--ub-warning-text);
+}
+
+.ub-order__balance[data-state="over"] {
+    color: var(--ub-danger-text);
+}
+
+.ub-segmented--compact {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 88px), 1fr));
+}
+
+.ub-segmented--compact .ub-segmented__option {
+    align-items: center;
+    min-height: var(--ub-touch-min);
+    padding: var(--ub-space-2) var(--ub-space-3);
+}
+
+.ub-pick-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ub-space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.ub-pick-list:empty {
+    display: none;
+}
+
+.ub-pick-list__item {
+    display: flex;
+    width: 100%;
+    min-height: var(--ub-touch-min);
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ub-space-3);
+    padding: var(--ub-space-2) var(--ub-space-3);
+    border: var(--ub-border-width) solid var(--ub-border);
+    border-radius: var(--ub-radius-md);
+    background: var(--ub-surface);
+    color: var(--ub-text);
+    text-align: left;
+}
+
+.ub-pick-list__item:hover {
+    border-color: var(--ub-primary);
+}
+
+.ub-picked {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ub-space-3);
+    padding: var(--ub-space-3);
+    border-radius: var(--ub-radius-md);
+    background: var(--ub-primary-soft);
+}
+
+.ub-picked p {
+    margin: 0;
+}
+
+.ub-picked__name {
+    font-weight: var(--ub-weight-semibold);
+}
+
+.ub-pay-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+    align-items: end;
+    gap: var(--ub-space-2);
+}
+
+.ub-pay-row__ref {
+    grid-column: 1 / 3;
+}
+
+.ub-pay-row__remove {
+    grid-column: 3;
+    grid-row: 1;
+}
+
+.ub-pay-row:first-child .ub-pay-row__remove {
+    visibility: hidden;
+}
+
+.ub-unit-choice {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0 var(--ub-space-3);
+    min-height: var(--ub-touch-pos);
+    padding: var(--ub-space-3) var(--ub-space-4);
+    border: var(--ub-border-width) solid var(--ub-border);
+    border-radius: var(--ub-radius-md);
+    background: var(--ub-surface);
+    color: var(--ub-text);
+    text-align: left;
+}
+
+.ub-unit-choice:hover:not(:disabled) {
+    border-color: var(--ub-primary);
+}
+
+.ub-unit-choice:disabled {
+    background: var(--ub-surface-sunken);
+    color: var(--ub-text-muted);
+    cursor: not-allowed;
+}
+
+.ub-unit-choice__name {
+    font-weight: var(--ub-weight-semibold);
+}
+
+.ub-unit-choice__price {
+    font-weight: var(--ub-weight-semibold);
+}
+
+.ub-text-warning {
+    color: var(--ub-warning-text);
+}
+
+.ub-done {
+    display: flex;
+    align-items: center;
+    gap: var(--ub-space-3);
+    margin: 0;
+    color: var(--ub-success-text);
+}
+
+/* The charge button stays visible: at the bottom of the page below 1024 px, at the bottom of the
+   scrolling order panel from 1024 px. */
+.ub-order__pay {
+    position: sticky;
+    bottom: 0;
+    padding-top: var(--ub-space-3);
+    border-top: var(--ub-border-width) solid var(--ub-border);
+    border-radius: 0 0 var(--ub-radius-lg) var(--ub-radius-lg);
+    background: var(--ub-surface);
+}
+
+/* Sales pages (F2a): filter form, pager, receipt. */
+.ub-filter-bar--form {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
+    align-items: end;
+    margin-bottom: 0;
+}
+
+.ub-filter-bar--form .ub-filter-bar__actions {
+    justify-content: flex-start;
+}
+
+.ub-pager {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--ub-space-3);
+}
+
+.ub-detail {
+    display: grid;
+    gap: var(--ub-space-4);
+    grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 1024px) {
+    .ub-detail {
+        grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+        align-items: start;
+    }
+}
+
+.ub-detail__main,
+.ub-detail__side {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ub-space-4);
+    min-width: 0;
+}
+
+.ub-totals {
+    display: grid;
+    gap: var(--ub-space-2);
+    margin: 0;
+}
+
+.ub-totals div {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--ub-space-3);
+}
+
+.ub-totals dt {
+    color: var(--ub-text-muted);
+}
+
+.ub-totals dd {
+    margin: 0;
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--ub-weight-medium);
+}
+
+.ub-totals__grand {
+    padding-top: var(--ub-space-2);
+    border-top: var(--ub-border-width) solid var(--ub-border);
+    font-size: var(--ub-text-lg);
+}
+
+.ub-totals__grand dt {
+    color: var(--ub-text);
+    font-weight: var(--ub-weight-semibold);
+}
+
+/* Receipt (80 mm printers and A4): one narrow column, always light (x-layouts.print). */
+.ub-receipt {
+    width: 100%;
+    max-width: 80mm;
+    margin: 0 auto;
+    font-size: var(--ub-text-sm);
+}
+
+.ub-receipt h2 {
+    margin: 0 0 var(--ub-space-2);
+    font-size: var(--ub-text-md);
+}
+
+.ub-receipt table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.ub-receipt th,
+.ub-receipt td {
+    padding: var(--ub-space-1) 0;
+    border-bottom: var(--ub-border-width) dashed var(--ub-border);
+    text-align: left;
+    vertical-align: top;
+}
+
+.ub-receipt .ub-num {
+    text-align: right;
+}
+
+.ub-receipt__meta {
+    display: grid;
+    gap: var(--ub-space-1);
+    margin: 0 0 var(--ub-space-3);
+}
+
+.ub-receipt__meta div,
+.ub-receipt__totals div {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--ub-space-2);
+}
+
+.ub-receipt__meta dd,
+.ub-receipt__totals dd {
+    margin: 0;
+}
+
+.ub-receipt__totals {
+    display: grid;
+    gap: var(--ub-space-1);
+    margin: var(--ub-space-3) 0;
+}
+
+.ub-receipt__grand {
+    font-size: var(--ub-text-md);
+    font-weight: var(--ub-weight-semibold);
+}
+
+.ub-receipt__foot {
+    margin-top: var(--ub-space-4);
+    color: var(--ub-text-muted);
+    text-align: center;
 }

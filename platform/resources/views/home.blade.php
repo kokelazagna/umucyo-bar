@@ -6,7 +6,7 @@
     $hour = (int) now()->format('G');
     $greeting = $hour < 12 ? 'Good morning' : ($hour < 18 ? 'Good afternoon' : 'Good evening');
     $first = \Illuminate\Support\Str::before(trim((string) $shell['user']['full_name']), ' ') ?: $shell['user']['username'];
-    $modules = collect($shell['nav'])->flatMap(fn ($g) => collect($g['items'])->map(fn ($i) => $i + ['group' => $g['label']]))->whereNotNull('phase');
+    $modules = collect($shell['nav'])->flatMap(fn ($g) => collect($g['items'])->map(fn ($i) => $i + ['group' => $g['label']]))->reject(fn ($i) => $i['label'] === 'Home');
 @endphp
 <x-layouts.app title="Home">
     <x-ui.page-header :title="$greeting.', '.$first" :description="'You are signed in to '.$shell['organization']['name'].' as '.str_replace('_', ' ', $shell['role']).'.'">
@@ -14,14 +14,15 @@
     </x-ui.page-header>
 
     <div class="ub-grid ub-grid--wide">
-        <x-ui.card title="Your workspace" description="The new Umucyo Bar is arriving module by module. Your role gives you these modules:" :flush="true">
+        <x-ui.card title="Your workspace" description="The new Umucyo Bar arrives module by module. Your role gives you these modules:" :flush="true">
             <x-ui.table caption="Modules for your role" :caption-hidden="true">
                 <x-slot:head><x-ui.th>Module</x-ui.th><x-ui.th class="ub-hide-narrow">Area</x-ui.th><x-ui.th>Status</x-ui.th></x-slot:head>
                 @foreach ($modules as $module)
                     <tr>
-                        <td><span class="ub-row ub-row--tight"><x-ui.icon :name="$module['icon']" size="sm" /> {{ $module['label'] }}</span></td>
+                        <td><span class="ub-row ub-row--tight"><x-ui.icon :name="$module['icon']" size="sm" />
+                            @if ($module['href'])<a class="ub-link" href="{{ $module['href'] }}">{{ $module['label'] }}</a>@else{{ $module['label'] }}@endif</span></td>
                         <td class="ub-muted ub-hide-narrow">{{ $module['group'] }}</td>
-                        <td><x-ui.badge variant="info">Arrives in {{ $module['phase'] }}</x-ui.badge></td>
+                        <td>@if ($module['href'])<x-ui.badge variant="success">Ready</x-ui.badge>@else<x-ui.badge variant="info">Arrives in {{ $module['phase'] }}</x-ui.badge>@endif</td>
                     </tr>
                 @endforeach
             </x-ui.table>

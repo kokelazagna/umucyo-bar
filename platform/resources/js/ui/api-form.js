@@ -1,5 +1,6 @@
 // Forms that talk to /api/v1 (F1). <form data-ub-api="METHOD path"> sends its fields as JSON through api.js.
 //   data-ub-success="redirect" + data-ub-redirect="/url" | "toast" (+ data-ub-message) | "swap" | "reload"
+//                   | "event" (dispatches ub:api-success on the form, detail = the response)
 //   data-ub-reset   clears the fields after success (password forms)
 //   data-ub-guest   sign-in pages: a 401/419 is shown in the form, not as "session ended"
 // 422 errors are written next to their fields (aria-invalid + aria-describedby); other errors go to
@@ -69,7 +70,8 @@ async function submit(form) {
         const mode = form.dataset.ubSuccess || 'toast';
         if (mode === 'redirect') { window.location.assign(form.dataset.ubRedirect || '/'); return; }
         if (mode === 'reload') { window.location.reload(); return; }
-        if (mode === 'swap') {
+        if (mode === 'event') { form.dispatchEvent(new CustomEvent('ub:api-success', { bubbles: true, detail: response })); }
+        else if (mode === 'swap') {
             const scope = form.closest('[data-ub-swap]');
             const target = scope?.parentElement.querySelector('[data-ub-swap-target]');
             if (scope && target) { scope.hidden = true; target.hidden = false; target.querySelector('h1, h2, [tabindex]')?.setAttribute('tabindex', '-1'); target.querySelector('h1, h2')?.focus(); }

@@ -1,0 +1,1010 @@
+{
+  "checks": [
+    {
+      "name": "catalogue: 4 test products as tiles",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "out of stock tile is disabled",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "low stock shows a \"left\" badge",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "cashier sees no discount field",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "cash session badge says open",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "search filters tiles",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "barcode Enter opens the unit picker (bottle / crate)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "unit picker adds the line",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "preview total 2,400 RWF",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "first payment follows the total",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "cash sale saved with the server total",
+      "ok": true,
+      "detail": "{\"ok\":true,\"receipt\":\"REC-20261208-0049\",\"total\":\"2,400 RWF\",\"credit\":\"0 RWF\"}"
+    },
+    {
+      "name": "one sale row and stock down by 2",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "receipt link points at the sale receipt",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "new sale: order is empty",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "lost answer shows an error and keeps the order",
+      "ok": true,
+      "detail": "{\"ok\":false,\"message\":\"\\n    \\n    You appear to be offline. Check the connection and try again.\\n\"}"
+    },
+    {
+      "name": "retry shows the already-saved sale",
+      "ok": true,
+      "detail": "{\"ok\":true,\"receipt\":\"REC-20261208-0050\",\"total\":\"600 RWF\",\"credit\":\"0 RWF\"}"
+    },
+    {
+      "name": "lost answer + retry = exactly one sale",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "double click on Charge = one sale",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "split payment row prefilled with the rest",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "reference field for Mobile Money",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "split payment saved",
+      "ok": true,
+      "detail": "{\"ok\":true,\"receipt\":\"REC-20261208-0052\",\"total\":\"1,200 RWF\",\"credit\":\"0 RWF\"}"
+    },
+    {
+      "name": "paid in full: no customer is asked for",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "an unpaid amount asks for the customer who owes it",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "balance says the rest goes on credit",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "credit sale saved with 1,000 RWF on credit",
+      "ok": true,
+      "detail": "{\"ok\":true,\"receipt\":\"REC-20261208-0053\",\"total\":\"1,500 RWF\",\"credit\":\"1,000 RWF\"}"
+    },
+    {
+      "name": "unpaid amount without a customer is refused",
+      "ok": true,
+      "detail": "{\"ok\":false,\"message\":\"\\n    \\n    Select a customer to sell on credit, or record payments that cover the total.\\n\"}"
+    },
+    {
+      "name": "credit refused for a customer with limit 0",
+      "ok": true,
+      "detail": "{\"ok\":false,\"message\":\"\\n    \\n    Habimana Eric (test) is not authorized for credit (credit limit is 0).\\n\"}"
+    },
+    {
+      "name": "clear also forgets the customer",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "more than in stock refused by the server",
+      "ok": true,
+      "detail": "{\"ok\":false,\"message\":\"\\n    \\n    Not enough stock for \\\"Mutzig 33cl\\\": 5 bottle(s) available, 7 requested.\\n\"}"
+    },
+    {
+      "name": "stock error shown on the line",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "refusals saved nothing",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "offline: message shown and Charge disabled",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "online again: order kept and Charge enabled",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "pos pages had no console/CSP errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "no session: banner shown and Charge disabled",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "no session: Charge stays disabled with items",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "session opened from the POS; order kept",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "sale after opening the session",
+      "ok": true,
+      "detail": "{\"ok\":true,\"receipt\":\"REC-20261208-0054\",\"total\":\"600 RWF\",\"credit\":\"0 RWF\"}"
+    },
+    {
+      "name": "manager sees the discount field",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "discount lowers the preview",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "discounted sale saved at 1,000 RWF",
+      "ok": true,
+      "detail": "{\"ok\":true,\"receipt\":\"REC-20261208-0055\",\"total\":\"1,000 RWF\",\"credit\":\"0 RWF\"}"
+    },
+    {
+      "name": "sales list shows the newest sale first",
+      "ok": true,
+      "detail": "REC-20261208-0055 vs \n            REC-20261208-0055\n            08 Dec 2026, 12:49\n            Walk-in\n            Eric Mugisha\n            1,000 RWF\n            –\n            Completed\n        "
+    },
+    {
+      "name": "receipt search keeps the filter in the URL",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "sale detail shows lines and payments",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "cancel needs a reason of 3+ characters (server message)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "cancelled sale shows its reason and no cancel button",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "cancel returned the stock",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "receipt stays light with a dark preference",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "receipt marks the sale cancelled",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "manager pages had no console/CSP errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "stock manager gets the 403 page on /pos",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "kbd: Enter in search adds the single match",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "kbd: tiles are reachable with Tab and show focus",
+      "ok": true,
+      "detail": "{\"tag\":\"button\",\"id\":\"\",\"text\":\"Fanta Orange 30cl\\n            Soft drinks (test)\\n           \",\"data\":\"product\",\"ring\":true}"
+    },
+    {
+      "name": "kbd: Enter on a tile adds it",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "kbd: Space on + raises the quantity and keeps focus",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "kbd: unit picker takes focus",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "kbd: Escape closes the picker",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "kbd: Tab from the payment reaches Charge",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "kbd: Enter on Charge saves; the dialog has focus",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "kbd: closing the dialog returns to search",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "matrix": [
+    {
+      "name": "pos",
+      "theme": "light",
+      "width": 320,
+      "ok": true,
+      "actual": "light",
+      "scroll": 320,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "pos",
+      "theme": "light",
+      "width": 375,
+      "ok": true,
+      "actual": "light",
+      "scroll": 375,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "pos",
+      "theme": "light",
+      "width": 390,
+      "ok": true,
+      "actual": "light",
+      "scroll": 390,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "pos",
+      "theme": "light",
+      "width": 768,
+      "ok": true,
+      "actual": "light",
+      "scroll": 768,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "pos",
+      "theme": "light",
+      "width": 1024,
+      "ok": true,
+      "actual": "light",
+      "scroll": 1024,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "pos",
+      "theme": "light",
+      "width": 1280,
+      "ok": true,
+      "actual": "light",
+      "scroll": 1280,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "pos",
+      "theme": "light",
+      "width": 1440,
+      "ok": true,
+      "actual": "light",
+      "scroll": 1440,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "pos",
+      "theme": "light",
+      "width": 1920,
+      "ok": true,
+      "actual": "light",
+      "scroll": 1920,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "pos",
+      "theme": "dark",
+      "width": 320,
+      "ok": true,
+      "actual": "dark",
+      "scroll": 320,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "pos",
+      "theme": "dark",
+      "width": 375,
+      "ok": true,
+      "actual": "dark",
+      "scroll": 375,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "pos",
+      "theme": "dark",
+      "width": 390,
+      "ok": true,
+      "actual": "dark",
+      "scroll": 390,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "pos",
+      "theme": "dark",
+      "width": 768,
+      "ok": true,
+      "actual": "dark",
+      "scroll": 768,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "pos",
+      "theme": "dark",
+      "width": 1024,
+      "ok": true,
+      "actual": "dark",
+      "scroll": 1024,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "pos",
+      "theme": "dark",
+      "width": 1280,
+      "ok": true,
+      "actual": "dark",
+      "scroll": 1280,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "pos",
+      "theme": "dark",
+      "width": 1440,
+      "ok": true,
+      "actual": "dark",
+      "scroll": 1440,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "pos",
+      "theme": "dark",
+      "width": 1920,
+      "ok": true,
+      "actual": "dark",
+      "scroll": 1920,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "sales",
+      "theme": "light",
+      "width": 320,
+      "ok": true,
+      "actual": "light",
+      "scroll": 320,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "sales",
+      "theme": "light",
+      "width": 375,
+      "ok": true,
+      "actual": "light",
+      "scroll": 375,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "sales",
+      "theme": "light",
+      "width": 390,
+      "ok": true,
+      "actual": "light",
+      "scroll": 390,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "sales",
+      "theme": "light",
+      "width": 768,
+      "ok": true,
+      "actual": "light",
+      "scroll": 768,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "sales",
+      "theme": "light",
+      "width": 1024,
+      "ok": true,
+      "actual": "light",
+      "scroll": 1024,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "sales",
+      "theme": "light",
+      "width": 1280,
+      "ok": true,
+      "actual": "light",
+      "scroll": 1280,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "sales",
+      "theme": "light",
+      "width": 1440,
+      "ok": true,
+      "actual": "light",
+      "scroll": 1440,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "sales",
+      "theme": "light",
+      "width": 1920,
+      "ok": true,
+      "actual": "light",
+      "scroll": 1920,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "sales",
+      "theme": "dark",
+      "width": 320,
+      "ok": true,
+      "actual": "dark",
+      "scroll": 320,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "sales",
+      "theme": "dark",
+      "width": 375,
+      "ok": true,
+      "actual": "dark",
+      "scroll": 375,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "sales",
+      "theme": "dark",
+      "width": 390,
+      "ok": true,
+      "actual": "dark",
+      "scroll": 390,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "sales",
+      "theme": "dark",
+      "width": 768,
+      "ok": true,
+      "actual": "dark",
+      "scroll": 768,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "sales",
+      "theme": "dark",
+      "width": 1024,
+      "ok": true,
+      "actual": "dark",
+      "scroll": 1024,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "sales",
+      "theme": "dark",
+      "width": 1280,
+      "ok": true,
+      "actual": "dark",
+      "scroll": 1280,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "sales",
+      "theme": "dark",
+      "width": 1440,
+      "ok": true,
+      "actual": "dark",
+      "scroll": 1440,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "sales",
+      "theme": "dark",
+      "width": 1920,
+      "ok": true,
+      "actual": "dark",
+      "scroll": 1920,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "sale",
+      "theme": "light",
+      "width": 320,
+      "ok": true,
+      "actual": "light",
+      "scroll": 320,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "sale",
+      "theme": "light",
+      "width": 375,
+      "ok": true,
+      "actual": "light",
+      "scroll": 375,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "sale",
+      "theme": "light",
+      "width": 390,
+      "ok": true,
+      "actual": "light",
+      "scroll": 390,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "sale",
+      "theme": "light",
+      "width": 768,
+      "ok": true,
+      "actual": "light",
+      "scroll": 768,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "sale",
+      "theme": "light",
+      "width": 1024,
+      "ok": true,
+      "actual": "light",
+      "scroll": 1024,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "sale",
+      "theme": "light",
+      "width": 1280,
+      "ok": true,
+      "actual": "light",
+      "scroll": 1280,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "sale",
+      "theme": "light",
+      "width": 1440,
+      "ok": true,
+      "actual": "light",
+      "scroll": 1440,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "sale",
+      "theme": "light",
+      "width": 1920,
+      "ok": true,
+      "actual": "light",
+      "scroll": 1920,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "sale",
+      "theme": "dark",
+      "width": 320,
+      "ok": true,
+      "actual": "dark",
+      "scroll": 320,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "sale",
+      "theme": "dark",
+      "width": 375,
+      "ok": true,
+      "actual": "dark",
+      "scroll": 375,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "sale",
+      "theme": "dark",
+      "width": 390,
+      "ok": true,
+      "actual": "dark",
+      "scroll": 390,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "sale",
+      "theme": "dark",
+      "width": 768,
+      "ok": true,
+      "actual": "dark",
+      "scroll": 768,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "sale",
+      "theme": "dark",
+      "width": 1024,
+      "ok": true,
+      "actual": "dark",
+      "scroll": 1024,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "sale",
+      "theme": "dark",
+      "width": 1280,
+      "ok": true,
+      "actual": "dark",
+      "scroll": 1280,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "sale",
+      "theme": "dark",
+      "width": 1440,
+      "ok": true,
+      "actual": "dark",
+      "scroll": 1440,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "sale",
+      "theme": "dark",
+      "width": 1920,
+      "ok": true,
+      "actual": "dark",
+      "scroll": 1920,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "receipt",
+      "theme": "light",
+      "width": 320,
+      "ok": true,
+      "actual": "light",
+      "scroll": 320,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "receipt",
+      "theme": "light",
+      "width": 375,
+      "ok": true,
+      "actual": "light",
+      "scroll": 375,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "receipt",
+      "theme": "light",
+      "width": 390,
+      "ok": true,
+      "actual": "light",
+      "scroll": 390,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "receipt",
+      "theme": "light",
+      "width": 768,
+      "ok": true,
+      "actual": "light",
+      "scroll": 768,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "receipt",
+      "theme": "light",
+      "width": 1024,
+      "ok": true,
+      "actual": "light",
+      "scroll": 1024,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "receipt",
+      "theme": "light",
+      "width": 1280,
+      "ok": true,
+      "actual": "light",
+      "scroll": 1280,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "receipt",
+      "theme": "light",
+      "width": 1440,
+      "ok": true,
+      "actual": "light",
+      "scroll": 1440,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "receipt",
+      "theme": "light",
+      "width": 1920,
+      "ok": true,
+      "actual": "light",
+      "scroll": 1920,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "receipt",
+      "theme": "dark",
+      "width": 320,
+      "ok": true,
+      "actual": "light",
+      "scroll": 320,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "receipt",
+      "theme": "dark",
+      "width": 375,
+      "ok": true,
+      "actual": "light",
+      "scroll": 375,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "receipt",
+      "theme": "dark",
+      "width": 390,
+      "ok": true,
+      "actual": "light",
+      "scroll": 390,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "receipt",
+      "theme": "dark",
+      "width": 768,
+      "ok": true,
+      "actual": "light",
+      "scroll": 768,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "receipt",
+      "theme": "dark",
+      "width": 1024,
+      "ok": true,
+      "actual": "light",
+      "scroll": 1024,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "receipt",
+      "theme": "dark",
+      "width": 1280,
+      "ok": true,
+      "actual": "light",
+      "scroll": 1280,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "receipt",
+      "theme": "dark",
+      "width": 1440,
+      "ok": true,
+      "actual": "light",
+      "scroll": 1440,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "receipt",
+      "theme": "dark",
+      "width": 1920,
+      "ok": true,
+      "actual": "light",
+      "scroll": 1920,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    }
+  ]
+}

@@ -71,7 +71,7 @@ const navLabels = (page) => page.locator('.ub-sidebar__nav .ub-sidebar__label').
     await page.goto(BASE + '/');
     const labels = await navLabels(page);
     check('owner navigation has 16 items incl. administration', labels.length === 16 && labels.includes('Users'), labels.join(', '));
-    check('unbuilt modules are disabled "Soon" items', await page.locator('.ub-sidebar__link--soon[aria-disabled="true"]').count() === 15);
+    check('unbuilt modules are disabled "Soon" items (F2a built POS and Sales)', await page.locator('.ub-sidebar__link--soon[aria-disabled="true"]').count() === 13);
     check('organization name in the top bar', await page.getByText('Akagera Lounge (test)').first().isVisible());
 
     // Profile edit through PUT auth/profile.

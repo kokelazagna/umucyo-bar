@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\RenderWebPageErrors;
+use App\Models\Sale;
 use App\Support\View\Shell;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -27,6 +28,18 @@ Route::middleware('guest')->group(function () {
 Route::middleware(['auth', RenderWebPageErrors::class, 'tenant'])->group(function () {
     Route::view('/', 'home')->name('home');
     Route::view('/profile', 'account.profile')->name('profile');
+
+    // F2a (D-067/D-068): point of sale and sales. The page checks the ability; the API checks every call again.
+    // Module pages are named web.* so they never collide with the unprefixed /api/v1 route names.
+    Route::view('/pos', 'pos.index')->middleware('can:pos.sell')->name('web.pos');
+    Route::middleware('can:sales.view')->group(function () {
+        Route::view('/sales', 'sales.index')->name('web.sales.index');
+        // The sale is looked up through the tenant-scoped model: another organization's id is a 404 page.
+        Route::get('/sales/{sale}', fn (int $sale) => view('sales.show', ['sale' => Sale::query()->findOrFail($sale)]))
+            ->whereNumber('sale')->name('web.sales.show');
+        Route::get('/sales/{sale}/receipt', fn (int $sale) => view('sales.receipt', ['sale' => Sale::query()->findOrFail($sale)]))
+            ->whereNumber('sale')->name('web.sales.receipt');
+    });
 });
 
 // F0: the component gallery and the design reference (P-073) are developer tools.

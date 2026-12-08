@@ -21,7 +21,7 @@ export function initControls() {
         if (!input || !clear) return;
         const sync = () => { clear.hidden = input.value === ''; };
         input.addEventListener('input', sync);
-        clear.addEventListener('click', () => { input.value = ''; sync(); input.focus(); });
+        clear.addEventListener('click', () => { input.value = ''; sync(); input.dispatchEvent(new Event('input', { bubbles: true })); input.focus(); });
         sync();
     });
 

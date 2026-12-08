@@ -1,0 +1,34 @@
+// Display formatting for page scripts, the same output as App\Support\View\Format (legacy rwf()).
+// Display only: amounts that are saved are always computed again by the server.
+
+const whole = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
+const dateTime = new Intl.DateTimeFormat('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
+
+/** "1,500 RWF" from a number or a decimal string such as "1500.00". */
+export function money(value) {
+    return `${whole.format(Number(value) || 0)} RWF`;
+}
+
+export function number(value) {
+    return whole.format(Number(value) || 0);
+}
+
+/** Decimal string → integer cents (no floating-point drift in previews). */
+export function cents(value) {
+    const n = Number(String(value ?? '').replace(/,/g, '').trim());
+    return Number.isFinite(n) ? Math.round(n * 100) : NaN;
+}
+
+export function fromCents(c) {
+    return c / 100;
+}
+
+/** "2026-12-08 14:05:00" (server, Africa/Kigali) → "08 Dec 2026, 14:05", without a timezone shift. */
+export function dateTimeText(value) {
+    if (!value) return '';
+    const m = String(value).match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/);
+    if (!m) return String(value);
+    return dateTime.format(new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4]), Number(m[5])));
+}
+
+export const METHOD_LABELS = { cash: 'Cash', mobile_money: 'Mobile Money', bank: 'Bank', card: 'Card' };

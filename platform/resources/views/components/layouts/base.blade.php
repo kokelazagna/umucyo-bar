@@ -1,11 +1,11 @@
-@props(['title' => null, 'theme' => 'system', 'serverTheme' => null, 'bodyClass' => null])
+@props(['title' => null, 'theme' => 'system', 'serverTheme' => null, 'bodyClass' => null, 'fixedTheme' => false])
 {{--
     Document shell for every page. The inline script runs before the first paint, so there is no theme flash:
     signed in: the saved preference ($serverTheme, /auth/preferences) wins and refreshes the local cache;
     otherwise the stored choice (localStorage "ub-theme") → $theme → prefers-color-scheme.
 --}}
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-theme="light" data-theme-pref="{{ $theme }}" @if ($serverTheme) data-theme-server="{{ $serverTheme }}" @endif>
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-theme="light" data-theme-pref="{{ $theme }}" @if ($fixedTheme) data-theme-fixed @endif @if ($serverTheme) data-theme-server="{{ $serverTheme }}" @endif>
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -16,6 +16,7 @@
     <script nonce="{{ Vite::cspNonce() }}">
         (function () {
             var root = document.documentElement, server = root.getAttribute('data-theme-server'), pref = root.getAttribute('data-theme-pref') || 'system';
+            if (root.hasAttribute('data-theme-fixed')) { root.setAttribute('data-theme', pref); return; } // print pages: always this theme
             try {
                 if (server) { localStorage.setItem('ub-theme', server); pref = server; } else { pref = localStorage.getItem('ub-theme') || pref; }
             } catch (e) { pref = server || pref; }

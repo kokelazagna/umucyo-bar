@@ -10,7 +10,7 @@ not checked.
 
 Roles come from `partials/sidebar.php` (the owner always has access).
 
-## Laravel frontend (`platform/`, F0–F1 2026-12-08)
+## Laravel frontend (`platform/`, F0–F2a 2026-12-08)
 
 | View | Purpose | Design | Gates | Notes |
 |---|---|---|---|---|
@@ -23,6 +23,9 @@ Roles come from `partials/sidebar.php` (the owner always has access).
 | `home` (`/`) | Signed-in home: modules by role, account | built | 12/12 | placeholder until the F5 dashboard |
 | `account/profile` | Profile, password, appearance | built | 12/12 | |
 | `errors/*`, `layouts/error` | 401, 403, 404, 419, 429, 500, 503 | built | 12/12 | 403 offers sign-out |
+| `pos/index` (`/pos`) | Point of sale (F2a) | built | 12/12 (F2a report §5) | online only until F7; opens a cash session |
+| `sales/index`, `sales/show` | Sales history, sale detail and cancel (F2a) | built | 12/12 | no cost figures |
+| `sales/receipt` | Receipt print (80 mm / A4) (F2a) | built | 12/12 | always light |
 
 The legacy rows below describe `app/Views` (set aside, D-055).
 

@@ -48,7 +48,6 @@ final class Shell
     /** @return list<array{label: string, items: list<array<string, mixed>>}> */
     public static function navigation(?Request $request = null): array
     {
-        $current = $request?->route()?->getName();
         $groups = [];
         foreach ((array) config('navigation') as $group) {
             $items = [];
@@ -62,7 +61,7 @@ final class Shell
                     'label' => $item['label'],
                     'icon' => $item['icon'],
                     'href' => $ready ? route($route) : null,
-                    'current' => $ready && $current === $route,
+                    'current' => $ready && $request !== null && $request->routeIs($item['match'] ?? $route),
                     'phase' => $ready ? null : ($item['phase'] ?? null),
                 ];
             }

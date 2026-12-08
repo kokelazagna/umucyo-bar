@@ -22,7 +22,10 @@ references only (P-072, P-073). New npm packages need owner approval.
 | API client | `resources/js/api.js` (`window.ub.api`) |
 | Display formatting | `@money($x)`, `@date($d)`, `@datetime($d)`, `App\Support\View\Format` |
 | Shell data and navigation | `App\Support\View\Shell::for($request)` (shared as `$shell`), items in `config/navigation.php` with their abilities; an item without a built route shows as "Soon" |
-| API forms | `data-ub-api="PUT auth/profile"` + `data-ub-success="redirect|reload|swap|toast"` (`ui/api-form.js`); 422 errors land on their fields |
+| API forms | `data-ub-api="PUT auth/profile"` + `data-ub-success="redirect|reload|swap|toast|event"` (`ui/api-form.js`); 422 errors land on their fields; `event` dispatches `ub:api-success` (detail = response) on the form for page scripts |
+| Module pages (F2a) | Route names `web.<module>.*` (the `/api/v1` names are unprefixed; `F2aPosSalesTest` guards collisions); a navigation item may add `match` (e.g. `web.sales.*`) to mark sub-pages current |
+| Page scripts | `resources/js/pages/<page>.js` (Vite entry), loaded with `<x-slot:head>@vite('resources/js/pages/<page>.js')</x-slot:head>`; helpers in `resources/js/lib/{format,dom}.js`; dynamic rows come from `<template>` elements filled through `data-field` |
+| Layout options | `<x-layouts.app :wide="true">` for full-width work screens (POS); `x-layouts.print` is always light (`fixedTheme`) |
 | Galleries (local only) | `/_ui` (components), `/_ui/reference` (patterns) |
 
 ## Rules

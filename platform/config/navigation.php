@@ -5,7 +5,8 @@
 |
 | Each item names the ability (App\Support\Auth\Abilities) that may see it; the owner sees
 | everything. `route` is the named web route once the page exists; until then `phase` says
-| which frontend phase builds it and the item is shown disabled with a "Soon" badge.
+| which frontend phase builds it and the item is shown disabled with a "Soon" badge. `match`
+| (optional) is the route-name pattern that marks the item current (e.g. `sales.*` for list and detail).
 | Showing an item is never authorization: every page and API call checks again on the server.
 */
 
@@ -14,9 +15,9 @@ return [
         ['label' => 'Home', 'icon' => 'layout-dashboard', 'route' => 'home', 'abilities' => ['dashboard.view']],
     ]],
     ['label' => 'Sell', 'items' => [
-        ['label' => 'Point of sale', 'icon' => 'shopping-cart', 'phase' => 'F2', 'abilities' => ['pos.sell']],
+        ['label' => 'Point of sale', 'icon' => 'shopping-cart', 'route' => 'web.pos', 'abilities' => ['pos.sell']],
         ['label' => 'Tables and tabs', 'icon' => 'utensils-crossed', 'phase' => 'F2', 'abilities' => ['tables.serve']],
-        ['label' => 'Sales', 'icon' => 'receipt', 'phase' => 'F2', 'abilities' => ['sales.view']],
+        ['label' => 'Sales', 'icon' => 'receipt', 'route' => 'web.sales.index', 'match' => 'web.sales.*', 'abilities' => ['sales.view']],
     ]],
     ['label' => 'Stock', 'items' => [
         ['label' => 'Products', 'icon' => 'package', 'phase' => 'F4', 'abilities' => ['catalog.manage']],

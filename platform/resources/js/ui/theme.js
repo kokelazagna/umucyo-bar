@@ -42,6 +42,7 @@ export async function setTheme(pref) {
 }
 
 export function initTheme() {
+    if (root.hasAttribute('data-theme-fixed')) return; // print pages keep their theme (always light)
     apply(preference());
     media.addEventListener('change', () => apply(preference()));
     document.addEventListener('click', (event) => {
