@@ -3113,3 +3113,131 @@ button.ub-table-tile {
     color: var(--ub-text-muted);
     text-align: center;
 }
+
+/* F3 dashboard: period figures, the secondary figures list, short lists (low stock, categories). */
+.ub-dash__range {
+    margin: 0;
+}
+
+.ub-dash__figures {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+/* Two by two from 480 px, four in a row on wide screens (never three and one). */
+@media (min-width: 480px) {
+    .ub-dash__figures {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (min-width: 1280px) {
+    .ub-dash__figures {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
+/* Roles without the chart: the cash session and open tabs share the row (one card takes it all). */
+.ub-dash__pair {
+    display: grid;
+    gap: var(--ub-space-4);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+}
+
+.ub-dash__pair > .ub-dash__side {
+    display: contents;
+}
+
+.ub-dash__note {
+    margin: 0;
+    font-size: var(--ub-text-sm);
+}
+
+.ub-dash__figure--loss .ub-stat__value {
+    color: var(--ub-danger-text);
+}
+
+.ub-dash__more {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+    gap: var(--ub-space-4);
+    margin: 0;
+}
+
+.ub-dash__more dt {
+    color: var(--ub-text-muted);
+    font-weight: var(--ub-weight-medium);
+}
+
+.ub-dash__more dd {
+    margin: 0;
+}
+
+.ub-dash__more dd.ub-num {
+    font-size: var(--ub-text-xl);
+    font-weight: var(--ub-weight-semibold);
+}
+
+.ub-dash__more--compact {
+    margin-bottom: var(--ub-space-5);
+}
+
+.ub-dash__big {
+    margin: 0;
+    font-size: var(--ub-text-3xl);
+    line-height: var(--ub-leading-3xl);
+    font-weight: var(--ub-weight-semibold);
+}
+
+.ub-dash__subtitle {
+    margin: 0 0 var(--ub-space-2);
+    font-size: var(--ub-text-md);
+    font-weight: var(--ub-weight-semibold);
+}
+
+.ub-dash__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.ub-dash__item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ub-space-3);
+    padding: var(--ub-space-2) 0;
+    border-top: 1px solid var(--ub-border);
+}
+
+.ub-dash__item:first-child {
+    border-top: 0;
+}
+
+.ub-dash__item-main {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.ub-dash__item-value {
+    flex: none;
+    font-weight: var(--ub-weight-medium);
+}
+
+.ub-dash__item--out .ub-dash__item-value {
+    color: var(--ub-danger-text);
+}
+
+.ub-dash__empty {
+    margin: 0;
+}
+
+.ub-card__body--flush > .ub-dash__empty {
+    padding: var(--ub-space-4) var(--ub-space-6);
+}
+
+.ub-dash__updated {
+    margin: 0;
+    font-size: var(--ub-text-sm);
+}

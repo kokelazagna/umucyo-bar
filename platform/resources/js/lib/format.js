@@ -13,6 +13,15 @@ export function number(value) {
     return whole.format(Number(value) || 0);
 }
 
+/** Axis labels: "1.5M", "250k" (App\Support\View\Format::compact). */
+export function compact(value) {
+    const n = Number(value) || 0;
+    for (const [size, suffix] of [[1e9, 'B'], [1e6, 'M'], [1e3, 'k']]) {
+        if (Math.abs(n) >= size) return `${(n / size).toFixed(1).replace(/\.0$/, '')}${suffix}`;
+    }
+    return whole.format(n);
+}
+
 /** Decimal string → integer cents (no floating-point drift in previews). */
 export function cents(value) {
     const n = Number(String(value ?? '').replace(/,/g, '').trim());

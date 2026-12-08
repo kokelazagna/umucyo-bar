@@ -27,7 +27,7 @@ Route::middleware('guest')->group(function () {
 
 // F1: pages of the signed-in member. Same session guard and tenant checks as the API.
 Route::middleware(['auth', RenderWebPageErrors::class, 'tenant'])->group(function () {
-    Route::view('/', 'home')->name('home');
+    Route::view('/', 'dashboard.index')->middleware('can:dashboard.view')->name('home');
     Route::view('/profile', 'account.profile')->name('profile');
 
     // F2a (D-067/D-068): point of sale and sales. The page checks the ability; the API checks every call again.

@@ -10,7 +10,7 @@ not checked.
 
 Roles come from `partials/sidebar.php` (the owner always has access).
 
-## Laravel frontend (`platform/`, F0–F2b 2026-12-08)
+## Laravel frontend (`platform/`, F0–F3 2026-12-08)
 
 | View | Purpose | Design | Gates | Notes |
 |---|---|---|---|---|
@@ -20,7 +20,7 @@ Roles come from `partials/sidebar.php` (the owner always has access).
 | `dev/ui-gallery` (`/_ui`) | Every component and state | built | 12/12 | local only |
 | `dev/ui-reference` (`/_ui/reference`) | Dashboard, inventory, POS, table floor, cash patterns (P-073) | built | 12/12 | local only, sample figures |
 | `auth/login`, `forgot-password`, `reset-password` | Sign in, password recovery (F1) | built | 12/12 (F1 report §5) | guest only |
-| `home` (`/`) | Signed-in home: modules by role, account | built | 12/12 | placeholder until the F5 dashboard |
+| `dashboard/index` (`/`, route `home`) | Dashboard per role: period figures, 7-day chart, cash session, open tabs, recent sales, low stock, stock (F3) | built | 12/12 (F3 report §5) | replaces the F1 home placeholder; figures only from `GET dashboard` |
 | `account/profile` | Profile, password, appearance | built | 12/12 | |
 | `errors/*`, `layouts/error` | 401, 403, 404, 419, 429, 500, 503 | built | 12/12 | 403 offers sign-out |
 | `pos/index` (`/pos`) | Point of sale (F2a) | built | 12/12 (F2a report §5) | online only until F7; opens a cash session; built from `pos/partials/*` (F2b) |
@@ -49,7 +49,7 @@ The legacy rows below describe `app/Views` (set aside, D-055).
 | View | Module / roles | Priority | Design | Gates | Notes |
 |---|---|---|---|---|---|
 | `auth/login.php` | Sign in / all | P1 | legacy | – | 2.8 MB background video |
-| `dashboard/index.php` | Dashboard / all roles | P0 | legacy | – | Stat cards, 7-day bar chart, recent sales, low stock |
+| `dashboard/index.php` | Dashboard / all roles | P0 | legacy (Laravel `dashboard/index` built, F3) | – | Stat cards, 7-day bar chart, recent sales, low stock |
 | `pos/index.php` | POS / manager, cashier | **P0 – highest** | legacy | – | `pos.js`, offline selling |
 | `tables/index.php` | Floor & tables / manager, cashier | P0 | legacy (Laravel `tables/index` built, F2b) | – | `draft_round.js` |
 | `tables/session.php` | Table tab / manager, cashier | P0 | legacy (Laravel `tables/tab` built, F2b) | – | Rounds, tab payment (offline capable) |

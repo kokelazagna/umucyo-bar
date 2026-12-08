@@ -1,0 +1,794 @@
+{
+  "checks": [
+    {
+      "name": "owner: the dashboard replaces the F1 home (no workspace table)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "owner: the Home navigation item is current",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "owner: today's figures equal the API answer",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "owner: today has the seeded completed sale",
+      "ok": true,
+      "detail": "91"
+    },
+    {
+      "name": "owner: the period dates are written out",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "owner: this_week figures equal the API answer",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "owner: this_week is kept in the URL",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "owner: this_month figures equal the API answer",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "owner: this_month is kept in the URL",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "owner: yesterday figures equal the API answer",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "owner: yesterday is kept in the URL",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "owner: a reload keeps the period from the URL",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "owner: Today removes the period from the URL",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "owner: the chart shows the API's 7 days",
+      "ok": true,
+      "detail": "0.00,0.00,0.00,0.00,0.00,0.00,112500.00 vs 0.00,0.00,0.00,0.00,0.00,0.00,112500.00"
+    },
+    {
+      "name": "owner: the chart has an accessible table with 7 rows in RWF",
+      "ok": true,
+      "detail": "Wed, 2 Dec 20260 RWF | Thu, 3 Dec 20260 RWF | Fri, 4 Dec 20260 RWF | Sat, 5 Dec 20260 RWF | Sun, 6 Dec 20260 RWF | Mon, 7 Dec 20260 RWF | Tue, 8 Dec 2026112,500 RWF"
+    },
+    {
+      "name": "owner: 7 bars, starting at zero",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "owner: recent sales match the API (count and first receipt)",
+      "ok": true,
+      "detail": "6 vs 6"
+    },
+    {
+      "name": "owner: every recent sale has a status in words",
+      "ok": true,
+      "detail": "Completed,Completed,Open tab,Cancelled,Open tab,On credit"
+    },
+    {
+      "name": "owner: low stock count matches the API",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "owner: low stock lists the API items",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "owner: stock value, products and units match the API",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "owner: categories match the API",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "owner: open tabs equal the floor",
+      "ok": true,
+      "detail": "2 vs 2"
+    },
+    {
+      "name": "owner: a recent sale opens its detail",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "owner: Refresh reloads the figures",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "owner: a failed load shows the error state, not empty figures",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "owner: Try again loads the dashboard",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "owner: offline keeps the last figures and says from when",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "owner: offline disables Refresh",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "owner: back online hides the offline message",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "owner: no console errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "cashier: no open session is said in words",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "cashier: the dialog suggests the last closing amount",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "cashier: opening a session from the dashboard shows it open",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "cashier: the session is really open on the server",
+      "ok": true,
+      "detail": "{\"id\":12,\"opened_by\":3,\"closed_by\":null,\"opened_at\":\"2026-12-08 14:33:18\",\"closed_at\":null,\"opening_balance\":\"15000.00\",\"expected_closing\":null,\"counted_closing\":null,\"variance\":null,\"status\":\"open\",\"notes\":null,\"opened_name\":\"Grace Iradukunda\",\"closed_name\":null}"
+    },
+    {
+      "name": "cashier: no money figures, period chips or chart",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "cashier: no stock value",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "cashier: recent sales and open tabs are shown",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "cashier: New sale and Tables actions",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "cashier: the API sends no money figures either",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "cashier: no console errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "manager: figures equal the API answer",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "manager: stock value and open tabs shown",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "stock manager: stock value, low stock and categories shown",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "stock manager: no money, sales, tabs, New sale or open-session button",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "stock manager: stock value equals the API",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "stock manager: the cash session status is shown in words",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "stock manager: no console errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "kbd: the period chip takes focus with a visible ring",
+      "ok": true,
+      "detail": "{\"period\":\"today\",\"text\":\"Today\",\"ring\":true}"
+    },
+    {
+      "name": "kbd: Tab moves to the next period",
+      "ok": true,
+      "detail": "{\"period\":\"yesterday\",\"text\":\"Yesterday\",\"ring\":true}"
+    },
+    {
+      "name": "kbd: Enter on \"This week\" selects it",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "kbd: \"View all\" sales is reachable by Tab",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "matrix": [
+    {
+      "name": "owner",
+      "theme": "light",
+      "width": 320,
+      "ok": true,
+      "actual": "light",
+      "scroll": 320,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "owner",
+      "theme": "light",
+      "width": 375,
+      "ok": true,
+      "actual": "light",
+      "scroll": 375,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "owner",
+      "theme": "light",
+      "width": 390,
+      "ok": true,
+      "actual": "light",
+      "scroll": 390,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "owner",
+      "theme": "light",
+      "width": 768,
+      "ok": true,
+      "actual": "light",
+      "scroll": 768,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "owner",
+      "theme": "light",
+      "width": 1024,
+      "ok": true,
+      "actual": "light",
+      "scroll": 1024,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "owner",
+      "theme": "light",
+      "width": 1280,
+      "ok": true,
+      "actual": "light",
+      "scroll": 1280,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "owner",
+      "theme": "light",
+      "width": 1440,
+      "ok": true,
+      "actual": "light",
+      "scroll": 1440,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "owner",
+      "theme": "light",
+      "width": 1920,
+      "ok": true,
+      "actual": "light",
+      "scroll": 1920,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "owner",
+      "theme": "dark",
+      "width": 320,
+      "ok": true,
+      "actual": "dark",
+      "scroll": 320,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "owner",
+      "theme": "dark",
+      "width": 375,
+      "ok": true,
+      "actual": "dark",
+      "scroll": 375,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "owner",
+      "theme": "dark",
+      "width": 390,
+      "ok": true,
+      "actual": "dark",
+      "scroll": 390,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "owner",
+      "theme": "dark",
+      "width": 768,
+      "ok": true,
+      "actual": "dark",
+      "scroll": 768,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "owner",
+      "theme": "dark",
+      "width": 1024,
+      "ok": true,
+      "actual": "dark",
+      "scroll": 1024,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "owner",
+      "theme": "dark",
+      "width": 1280,
+      "ok": true,
+      "actual": "dark",
+      "scroll": 1280,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "owner",
+      "theme": "dark",
+      "width": 1440,
+      "ok": true,
+      "actual": "dark",
+      "scroll": 1440,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "owner",
+      "theme": "dark",
+      "width": 1920,
+      "ok": true,
+      "actual": "dark",
+      "scroll": 1920,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "cashier",
+      "theme": "light",
+      "width": 320,
+      "ok": true,
+      "actual": "light",
+      "scroll": 320,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "cashier",
+      "theme": "light",
+      "width": 375,
+      "ok": true,
+      "actual": "light",
+      "scroll": 375,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "cashier",
+      "theme": "light",
+      "width": 390,
+      "ok": true,
+      "actual": "light",
+      "scroll": 390,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "cashier",
+      "theme": "light",
+      "width": 768,
+      "ok": true,
+      "actual": "light",
+      "scroll": 768,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "cashier",
+      "theme": "light",
+      "width": 1024,
+      "ok": true,
+      "actual": "light",
+      "scroll": 1024,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "cashier",
+      "theme": "light",
+      "width": 1280,
+      "ok": true,
+      "actual": "light",
+      "scroll": 1280,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "cashier",
+      "theme": "light",
+      "width": 1440,
+      "ok": true,
+      "actual": "light",
+      "scroll": 1440,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "cashier",
+      "theme": "light",
+      "width": 1920,
+      "ok": true,
+      "actual": "light",
+      "scroll": 1920,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "cashier",
+      "theme": "dark",
+      "width": 320,
+      "ok": true,
+      "actual": "dark",
+      "scroll": 320,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "cashier",
+      "theme": "dark",
+      "width": 375,
+      "ok": true,
+      "actual": "dark",
+      "scroll": 375,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "cashier",
+      "theme": "dark",
+      "width": 390,
+      "ok": true,
+      "actual": "dark",
+      "scroll": 390,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "cashier",
+      "theme": "dark",
+      "width": 768,
+      "ok": true,
+      "actual": "dark",
+      "scroll": 768,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "cashier",
+      "theme": "dark",
+      "width": 1024,
+      "ok": true,
+      "actual": "dark",
+      "scroll": 1024,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "cashier",
+      "theme": "dark",
+      "width": 1280,
+      "ok": true,
+      "actual": "dark",
+      "scroll": 1280,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "cashier",
+      "theme": "dark",
+      "width": 1440,
+      "ok": true,
+      "actual": "dark",
+      "scroll": 1440,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "cashier",
+      "theme": "dark",
+      "width": 1920,
+      "ok": true,
+      "actual": "dark",
+      "scroll": 1920,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "stock",
+      "theme": "light",
+      "width": 320,
+      "ok": true,
+      "actual": "light",
+      "scroll": 320,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "stock",
+      "theme": "light",
+      "width": 375,
+      "ok": true,
+      "actual": "light",
+      "scroll": 375,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "stock",
+      "theme": "light",
+      "width": 390,
+      "ok": true,
+      "actual": "light",
+      "scroll": 390,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "stock",
+      "theme": "light",
+      "width": 768,
+      "ok": true,
+      "actual": "light",
+      "scroll": 768,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "stock",
+      "theme": "light",
+      "width": 1024,
+      "ok": true,
+      "actual": "light",
+      "scroll": 1024,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "stock",
+      "theme": "light",
+      "width": 1280,
+      "ok": true,
+      "actual": "light",
+      "scroll": 1280,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "stock",
+      "theme": "light",
+      "width": 1440,
+      "ok": true,
+      "actual": "light",
+      "scroll": 1440,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "stock",
+      "theme": "light",
+      "width": 1920,
+      "ok": true,
+      "actual": "light",
+      "scroll": 1920,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "stock",
+      "theme": "dark",
+      "width": 320,
+      "ok": true,
+      "actual": "dark",
+      "scroll": 320,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "stock",
+      "theme": "dark",
+      "width": 375,
+      "ok": true,
+      "actual": "dark",
+      "scroll": 375,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "stock",
+      "theme": "dark",
+      "width": 390,
+      "ok": true,
+      "actual": "dark",
+      "scroll": 390,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "stock",
+      "theme": "dark",
+      "width": 768,
+      "ok": true,
+      "actual": "dark",
+      "scroll": 768,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "stock",
+      "theme": "dark",
+      "width": 1024,
+      "ok": true,
+      "actual": "dark",
+      "scroll": 1024,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "stock",
+      "theme": "dark",
+      "width": 1280,
+      "ok": true,
+      "actual": "dark",
+      "scroll": 1280,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "stock",
+      "theme": "dark",
+      "width": 1440,
+      "ok": true,
+      "actual": "dark",
+      "scroll": 1440,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    },
+    {
+      "name": "stock",
+      "theme": "dark",
+      "width": 1920,
+      "ok": true,
+      "actual": "dark",
+      "scroll": 1920,
+      "offenders": [],
+      "axe": [],
+      "errors": []
+    }
+  ]
+}
