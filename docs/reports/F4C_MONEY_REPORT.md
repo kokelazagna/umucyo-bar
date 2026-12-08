@@ -1,6 +1,6 @@
 # F4c – Cash sessions, expenses, customers and debts (built 2026-12-08, D-090)
 
-Status: **built 2026-12-08, accepted by the owner on 2026-12-08 (D-091). Not committed.**
+Status: **built 2026-12-08, accepted by the owner on 2026-12-08 (D-091). Committed `381406c`, pushed (D-092).**
 Scope approved in D-079: F4 is delivered as F4a, F4b and F4c. That approval also fixed four points:
 - expense categories are read-only;
 - closing the cash shows a counted / expected / difference confirmation step;

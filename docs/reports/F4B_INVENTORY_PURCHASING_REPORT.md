@@ -1,6 +1,6 @@
 # F4b – Inventory and purchases (built 2026-12-08, D-083)
 
-Status: **accepted by the owner on 2026-12-08 (D-089). Committed with F4a in `d6afd89` (D-087), not pushed.**
+Status: **accepted by the owner on 2026-12-08 (D-089). Committed with F4a in `d6afd89` (D-087), pushed (D-092).**
 Scope approved in D-079 (F4 delivered as F4a, F4b, F4c). Requested again on 2026-12-08:
 "purchases and inventory are still showing 'soon' update it". Row actions added at the same time:
 "on product list add column of actions where there is view, edit and delete … professional icons …

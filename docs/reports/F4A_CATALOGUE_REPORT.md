@@ -1,7 +1,7 @@
 # F4a – Products, categories and suppliers: build report
 
 **Date:** 2026-12-08 · **Branch:** `phase-4-b1-laravel-foundation` · **Status:** built (D-080),
-**accepted by the owner (D-081)**. Not committed.
+**accepted by the owner (D-081)**. Committed with F4b in `d6afd89` (D-087), pushed (D-092).
 **Approved scope:** `F4_OPERATIONS_PROPOSAL.md` (D-078), approved as recommended (D-079). F4a is
 the first of three deliveries (F4a catalogue, F4b inventory and purchases, F4c money).
 **Owner requests during the build (2026-12-08):** pagination with rows per page on every list,
