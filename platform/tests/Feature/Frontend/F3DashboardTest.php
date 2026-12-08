@@ -70,13 +70,13 @@ class F3DashboardTest extends TestCase
     {
         $this->actingMember('manager');
         $html = $this->page()->assertOk()->getContent();
-        $this->assertMarkup($html, ['data-period="custom"', 'data-dash-custom', 'id="dash-from" name="from"', 'id="dash-to" name="to"', 'data-dash-custom-error', '(empty: one day)'], true, 'manager');
+        $this->assertMarkup($html, ['data-period="last_month"', 'data-period="this_year"', 'data-dash-custom', 'id="dash-from" name="from"', 'id="dash-to" name="to"', 'data-dash-custom-error', 'ub-period-bar', 'data-dash-flow'], true, 'manager');
         $this->assertStringNotContainsString('<th>Customer</th>', $html, 'recent sales show a customer only on credit');
 
         $this->nextRequest()->post('/api/v1/auth/logout', [], ['Accept' => 'application/json', 'Referer' => 'http://localhost/']);
         $this->nextRequest();
         $this->actingMember('cashier');
-        $this->assertMarkup($this->page()->assertOk()->getContent(), ['data-dash-custom', 'data-period="custom"'], false, 'cashier');
+        $this->assertMarkup($this->page()->assertOk()->getContent(), ['data-dash-custom', 'data-period="last_month"', 'data-dash-flow'], false, 'cashier');
     }
 
     public function test_the_f1_placeholder_is_replaced(): void

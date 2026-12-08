@@ -162,7 +162,7 @@ const owner = await session('f1_owner');
     const hidden = await page.locator('[data-dash-chart] table tbody tr').allTextContents();
     check('owner: the chart has an accessible table with 7 rows in RWF', hidden.length === 7 && hidden.every((r) => r.includes('RWF')), hidden.join(' | '));
     const bars = await page.locator('[data-dash-chart] rect.ub-chart__bar').count();
-    check('owner: 7 bars, starting at zero', bars === 7 && (await text(page.locator('.ub-chart__axis--zero'))) === '0');
+    check('owner: 7 bars, starting at zero', bars === 7 && (await text(page.locator('[data-dash-chart] .ub-chart__axis--zero'))) === '0');
 
     const rows = page.locator('[data-dash-recent] tr');
     check('owner: recent sales match the API (count and first receipt)', await rows.count() === api.recent_sales.length
@@ -174,7 +174,13 @@ const owner = await session('f1_owner');
         && (api.low_stock.items.length === 0 || (await text(page.locator('[data-dash-low] .ub-dash__item').first())).includes(api.low_stock.items[0].name)));
     check('owner: stock value, products and units match the API', (await text(page.locator('[data-dash-stock="value"]'))) === rwf(api.stock.value)
         && (await text(page.locator('[data-dash-stock="products"]'))) === num(api.stock.products) && (await text(page.locator('[data-dash-stock="units"]'))) === num(api.stock.units));
-    check('owner: categories match the API', (await page.locator('[data-dash-categories] .ub-dash__item').count()) === api.categories.length);
+    // Money in the period: four coloured columns and a legend with each name and API value as text.
+    const legend = (await page.locator('[data-dash-flow] .ub-chart__legend li').allTextContents()).map((t) => t.replace(/\s+/g, ' ').trim());
+    const wanted = [['Sales', api.figures.sales], ['Cash received', api.figures.cash], ['Purchases', api.figures.purchases], ['Expenses', api.figures.expenses]].map(([n, v]) => `${n}${rwf(v)}`);
+    check('owner: money chart has 4 coloured columns and a legend matching the API', (await page.locator('[data-dash-flow] rect.ub-chart__bar--1, [data-dash-flow] rect.ub-chart__bar--4').count()) === 2
+        && legend.length === 4 && legend.every((t, i) => t.replace(/ /g, '') === wanted[i].replace(/ /g, '')), legend.join(' | '));
+    // Products per category: a donut (at most five slices) or bars, one per category with products.
+    check('owner: categories match the API', (await page.locator('[data-dash-categories] .ub-donut__item, [data-dash-categories] .ub-chart__bar').count()) === Math.min(10, api.categories.filter((c) => Number(c.total) > 0).length));
 
     const tables = (await call(page, 'tables')).body.data.filter((t) => t.session_id);
     check('owner: open tabs equal the floor', (await text(page.locator('[data-dash-tabs]'))) === num(tables.length), `${await text(page.locator('[data-dash-tabs]'))} vs ${tables.length}`);

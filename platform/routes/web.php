@@ -8,8 +8,10 @@ use App\Models\Purchase;
 use App\Models\Sale;
 use App\Models\Supplier;
 use App\Models\TableSession;
+use App\Reports\ReportCatalog;
 use App\Support\View\Shell;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -93,6 +95,33 @@ Route::middleware(['auth', RenderWebPageErrors::class, 'tenant'])->group(functio
         Route::get('/customers/{customer}/statement', fn (int $customer) => view('customers.statement', ['customer' => Customer::query()->findOrFail($customer)]))
             ->whereNumber('customer')->name('web.customers.statement');
     });
+
+    // F5 (D-093/D-094): reports over the accepted B9 API. The library lists the catalogue entries the
+    // role may open (static metadata, no tenant data); a report page checks the report's own ability, so
+    // an unknown slug is a 404 page and a report of the other ability a 403 page. Every figure is then
+    // loaded from GET reports/{slug}, which checks the role, slug and ability again (P-038).
+    $report = function (string $slug): array {
+        abort_unless(ReportCatalog::has($slug), 404);
+        $info = ReportCatalog::get($slug);
+        Gate::authorize($info['ability']);
+
+        return ['slug' => $slug] + $info;
+    };
+    Route::get('/reports', function () {
+        abort_unless(Gate::any([ReportCatalog::SALES_MONEY, ReportCatalog::STOCK]), 403);
+        $groups = [];
+        foreach (ReportCatalog::REPORTS as $slug => $info) {
+            if (Gate::allows($info['ability'])) {
+                $groups[$info['group']][] = ['slug' => $slug] + $info;
+            }
+        }
+
+        return view('reports.index', ['groups' => $groups]);
+    })->name('web.reports.index');
+    Route::get('/reports/{slug}', fn (string $slug) => view('reports.show', ['report' => $report($slug)]))
+        ->where('slug', '[a-z_]+')->name('web.reports.show');
+    Route::get('/reports/{slug}/print', fn (string $slug) => view('reports.print', ['report' => $report($slug)]))
+        ->where('slug', '[a-z_]+')->name('web.reports.print');
 });
 
 // F0: the component gallery and the design reference (P-073) are developer tools.

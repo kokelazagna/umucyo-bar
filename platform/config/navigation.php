@@ -31,7 +31,7 @@ return [
         ['label' => 'Customers and debts', 'icon' => 'hand-coins', 'route' => 'web.customers.index', 'match' => 'web.customers.*', 'abilities' => ['customers.manage']],
     ]],
     ['label' => 'Insights', 'items' => [
-        ['label' => 'Reports', 'icon' => 'chart-column', 'phase' => 'F5', 'abilities' => ['reports.sales_money', 'reports.stock']],
+        ['label' => 'Reports', 'icon' => 'chart-column', 'route' => 'web.reports.index', 'match' => 'web.reports.*', 'abilities' => ['reports.sales_money', 'reports.stock']],
     ]],
     ['label' => 'Administration', 'items' => [
         ['label' => 'Users', 'icon' => 'user-cog', 'phase' => 'F6', 'abilities' => ['users.manage']],

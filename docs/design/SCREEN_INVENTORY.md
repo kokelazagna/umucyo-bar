@@ -10,7 +10,7 @@ not checked.
 
 Roles come from `partials/sidebar.php` (the owner always has access).
 
-## Laravel frontend (`platform/`, F0–F4c 2026-12-08)
+## Laravel frontend (`platform/`, F0–F5 2026-12-08)
 
 | View | Purpose | Design | Gates | Notes |
 |---|---|---|---|---|
@@ -20,7 +20,7 @@ Roles come from `partials/sidebar.php` (the owner always has access).
 | `dev/ui-gallery` (`/_ui`) | Every component and state | built | 12/12 | local only |
 | `dev/ui-reference` (`/_ui/reference`) | Dashboard, inventory, POS, table floor, cash patterns (P-073) | built | 12/12 | local only, sample figures |
 | `auth/login`, `forgot-password`, `reset-password` | Sign in, password recovery (F1) | built | 12/12 (F1 report §5) | guest only |
-| `dashboard/index` (`/`, route `home`) | Dashboard per role: period figures, 7-day chart, cash session, open tabs, recent sales, low stock, stock (F3) | built | 12/12 (F3 report §5) | replaces the F1 home placeholder; figures only from `GET dashboard`; one day or date range (D-085) |
+| `dashboard/index` (`/`, route `home`) | Dashboard per role: period figures, 7-day chart, cash session, open tabs, recent sales, low stock, stock (F3) | built | 12/12 (F3 report §5) | replaces the F1 home placeholder; figures only from `GET dashboard`; one day or date range (D-085); F5: the reports' period bar (Last month, This year, dates always shown), money-in-the-period and products-per-category bar charts |
 | `products/index` (`/products`) | Products list: search, category, status, low stock; rows per page; bulk deactivate/activate (F4a) | built | 12/12 (F4a report §5) | manager, stock_manager, owner (`catalog.manage`) |
 | `products/form` (`/products/new`, `/products/{id}`) | Product details, prices, selling units; for `settings.manage`: conversion change and history (F4a) | built | 12/12 (F4a report §5) | two fields per row from 768 px |
 | `products/categories` (`/products/categories`) | Categories: add, edit, deactivate; rows per page; bulk (F4a) | built | 12/12 (F4a report §5) | |
@@ -32,6 +32,9 @@ Roles come from `partials/sidebar.php` (the owner always has access).
 | `expenses/index` (`/expenses`) | Expenses: category and date filters, page total, new expense (category or "Other", cash drawer note) (F4c) | built | F4c report §4 | owner, manager (`expenses.manage`) |
 | `customers/index`, `customers/show` | Customers list (search, status, owing only; bulk only for `customers.toggle`) and customer page (figures, debts, payments, record payment, details; credit fields only for `customers.credit`) (F4c) | built | F4c report §4 | owner, manager, cashier (`customers.manage`) |
 | `customers/statement` (`/customers/{id}/statement`) | Printable statement: period, opening balance, ledger with running balance, closing balance, owed today (F4c) | built | F4c report §4 | `x-layouts.print` |
+| `reports/index` (`/reports`) | Report library: the reports the role may open, grouped Sales, Purchases and stock, Money; search (F5) | built | F5 report §4 | owner, manager (15); stock manager (6) |
+| `reports/show` (`/reports/{slug}`) | One report: period presets and dates (range reports), summary figures, charts (daily/weekly/monthly sales, gross profit; top 10 for product sales, stock balance, customer debt, supplier balance; expenses by category), paged table with the server's totals, notes, Excel/CSV, print (F5) | built | F5 report §4 | figures only from `GET reports/{slug}` |
+| `reports/print` (`/reports/{slug}/print`) | Print view, A4 landscape: every row of the period up to 5,000, summary, totals, notes (F5) | built | F5 report §4 | `x-layouts.print` |
 | `purchases/index`, `purchases/form`, `purchases/show` | Purchases list (reference, supplier, status, dates), new purchase with lines and preview total, purchase page with confirm, record payment, cancel, print (F4b) | built | F4b report §5 | manager, stock_manager, owner (`purchases.manage`) |
 | `account/profile` | Profile, password, appearance | built | 12/12 | |
 | `errors/*`, `layouts/error` | 401, 403, 404, 419, 429, 500, 503 | built | 12/12 | 403 offers sign-out |
@@ -86,8 +89,8 @@ The legacy rows below describe `app/Views` (set aside, D-055).
 | `stock/adjustments.php` | Adjustment history | P2 | legacy | – | |
 | `expenses/index.php` | Expenses / manager | P1 | legacy (Laravel `expenses/index` built, F4c) | – | |
 | `expenses/create.php` | New expense | P1 | legacy | – | Offline capable |
-| `reports/index.php` | Reports list / manager, stock_manager | P1 | legacy | – | `reports.css` |
-| `reports/show.php` | Report detail + export | P1 | legacy | – | Excel export; print styles |
+| `reports/index.php` | Reports list / manager, stock_manager | P1 | legacy (Laravel `reports/index` built, F5) | – | `reports.css` |
+| `reports/show.php` | Report detail + export | P1 | legacy (Laravel `reports/show`, `reports/print` built, F5) | – | Excel export; print styles |
 | `settings/index.php` | Settings / manager | P2 | legacy | – | Organization details source |
 | `users/index.php` | Users / owner | P3 | legacy | – | |
 | `users/form.php` | User form / owner | P3 | legacy | – | |

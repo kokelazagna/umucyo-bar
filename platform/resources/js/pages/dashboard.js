@@ -5,10 +5,14 @@
 // and every 2 minutes while visible (D-075). Offline: the last figures stay, marked with their time.
 import { api } from '../api';
 import { toast } from '../ui/toast';
-import { money, number, cents, compact } from '../lib/format';
+import { money, number, cents, todayKigali } from '../lib/format';
+import { renderBarChart, renderShares } from '../lib/bar-chart';
+import { presetRange, markPreset } from '../lib/periods';
 import { fromTemplate, fill } from '../lib/dom';
 
-const PERIODS = ['today', 'yesterday', 'this_week', 'this_month'];
+const PERIODS = ['today', 'yesterday', 'this_week', 'this_month']; // the API's own periods
+// Every chip's dates (lib/periods.js); last month and this year are sent as the D-085 custom range.
+const CHIP_RANGE = { today: 'today', yesterday: 'yesterday', this_week: 'week', this_month: 'month', last_month: 'last_month', this_year: 'year' };
 const STATUS = { completed: ['success', 'Completed'], cancelled: ['danger', 'Cancelled'], open: ['primary', 'Open tab'] };
 const REFRESH_MS = 120000;
 const amount = (value) => number(value); // stat values: the unit "RWF" is printed beside them
@@ -24,7 +28,7 @@ function initDashboard(page) {
     const qa = (selector) => [...document.querySelectorAll(selector)];
     const el = {
         body: q('[data-dash-body]'), error: q('[data-dash-error]'), offline: q('[data-dash-offline]'), offlineTime: q('[data-dash-offline-time]'),
-        updated: q('[data-dash-updated]'), periods: q('[data-dash-periods]'), range: q('[data-dash-range]'), chart: q('[data-dash-chart]'),
+        updated: q('[data-dash-updated]'), periods: q('[data-dash-periods]'), range: q('[data-dash-range]'), chart: q('[data-dash-chart]'), flow: q('[data-dash-flow]'),
         cashText: q('[data-dash-cash-text]'), cashOpen: q('[data-dash-cash-open]'), tabs: q('[data-dash-tabs]'), tabsNote: q('[data-dash-tabs-note]'),
         recent: q('[data-dash-recent]'), recentEmpty: q('[data-dash-recent-empty]'), low: q('[data-dash-low]'), lowEmpty: q('[data-dash-low-empty]'),
         lowCount: q('[data-dash-low-count]'), categories: q('[data-dash-categories]'), categoriesEmpty: q('[data-dash-categories-empty]'),
@@ -36,6 +40,9 @@ function initDashboard(page) {
         from: params.get('from') || '', to: params.get('to') || '',
         loaded: false, loading: false, updatedAt: null, timer: null,
     };
+
+    const custom = q('[data-dash-custom]');
+    const customErrorText = q('[data-dash-custom-error]');
 
     async function load() {
         if (state.loading) return;
@@ -90,7 +97,15 @@ function initDashboard(page) {
     function renderFigures(data) {
         const f = data.figures || {};
         const p = data.period || {};
-        el.periods.querySelectorAll('[data-period]').forEach((chip) => chip.setAttribute('aria-pressed', String(chip.dataset.period === state.period)));
+        markPreset([...el.periods.querySelectorAll('[data-period]')], p.from, p.to, (chip) => presetRange(CHIP_RANGE[chip.dataset.period]));
+        if (custom) { custom.elements.from.value = p.from || ''; custom.elements.to.value = p.to || ''; }
+        if (el.flow) {
+            // Each bar is one figure of the answer, drawn from zero.
+            renderBarChart(el.flow, [
+                { label: 'Sales', name: 'Sales', value: f.sales }, { label: 'Cash received', name: 'Cash received', value: f.cash },
+                { label: 'Purchases', name: 'Purchases', value: f.purchases }, { label: 'Expenses', name: 'Expenses', value: f.expenses },
+            ], { caption: 'Money in the period', valueText: money, colored: true, legend: true, barRatio: 0.4 });
+        }
         el.range.textContent = p.from === p.to ? dateText(p.from) : `${dateText(p.from)} – ${dateText(p.to)}`;
         const notes = {
             sales: Number(f.sales_n) ? `${number(f.sales_n)} completed ${Number(f.sales_n) === 1 ? 'sale' : 'sales'}` : 'No completed sales in this period',
@@ -106,64 +121,10 @@ function initDashboard(page) {
         page.querySelectorAll('[data-dash-more]').forEach((dd) => { dd.textContent = money(f[dd.dataset.dashMore]); });
     }
 
-    // Same markup, scale and accessible table as x-ui.chart-bar (bars start at zero, "nice" top of scale).
+    // Same markup, scale and accessible table as x-ui.chart-bar (lib/bar-chart.js, shared with the reports).
     function renderChart(bars) {
-        const values = bars.map((b) => Number(b.value) || 0);
-        const peak = Math.max(0, ...values) || 1;
-        const magnitude = 10 ** Math.floor(Math.log10(peak));
-        const top = magnitude * [1, 2, 2.5, 5, 10].find((step) => step * magnitude >= peak);
-        const slot = 100 / Math.max(values.length, 1);
-        const gap = Math.min(2.5, slot * 0.25);
-        const caption = 'Completed sales per day, last 7 days';
-        const svgNS = 'http://www.w3.org/2000/svg';
-        const make = (tag, attrs = {}, text = null) => {
-            const node = document.createElementNS(svgNS, tag);
-            Object.entries(attrs).forEach(([k, v]) => node.setAttribute(k, String(v)));
-            if (text !== null) node.textContent = text;
-            return node;
-        };
-        const html = (tag, className, text) => {
-            const node = document.createElement(tag);
-            if (className) node.className = className;
-            if (text !== undefined) node.textContent = text;
-            return node;
-        };
-
-        const figure = html('figure', 'ub-chart ub-chart--md');
-        figure.append(html('figcaption', 'ub-visually-hidden', caption));
-        const plot = html('div', 'ub-chart__plot');
-        plot.setAttribute('aria-hidden', 'true');
-        const svg = make('svg', { class: 'ub-chart__svg', viewBox: '0 0 100 100', preserveAspectRatio: 'none', focusable: 'false' });
-        [[0.5, 'ub-chart__grid'], [50, 'ub-chart__grid'], [99.5, 'ub-chart__base']].forEach(([y, cls]) => {
-            svg.append(make('line', { class: cls, x1: 0, x2: 100, y1: y, y2: y, 'vector-effect': 'non-scaling-stroke' }));
-        });
-        bars.forEach((bar, i) => {
-            const h = (values[i] / top) * 100;
-            const rect = make('rect', {
-                class: 'ub-chart__bar', x: (i * slot + gap / 2).toFixed(3), y: (100 - h).toFixed(3), width: (slot - gap).toFixed(3), height: h.toFixed(3),
-            });
-            rect.append(make('title', {}, `${dateText(bar.date)}: ${money(bar.value)}`));
-            svg.append(rect);
-        });
-        plot.append(html('span', 'ub-chart__axis ub-chart__axis--max ub-num', compact(top)),
-            html('span', 'ub-chart__axis ub-chart__axis--mid ub-num', compact(top / 2)), svg,
-            html('span', 'ub-chart__axis ub-chart__axis--zero ub-num', '0'));
-        const labels = html('ol', 'ub-chart__labels');
-        labels.setAttribute('aria-hidden', 'true');
-        bars.forEach((bar) => labels.append(html('li', '', bar.label)));
-        const table = html('table', 'ub-visually-hidden');
-        table.append(html('caption', '', caption));
-        const tbody = html('tbody');
-        bars.forEach((bar) => {
-            const row = html('tr');
-            const th = html('th', '', dateText(bar.date));
-            th.scope = 'row';
-            row.append(th, html('td', '', money(bar.value)));
-            tbody.append(row);
-        });
-        table.append(tbody);
-        figure.append(plot, labels, table);
-        el.chart.replaceChildren(figure);
+        renderBarChart(el.chart, bars.map((b) => ({ label: b.label, name: dateText(b.date), value: b.value })),
+            { caption: 'Completed sales per day, last 7 days', valueText: money });
         el.chart.dataset.values = bars.map((b) => b.value).join(',');
     }
 
@@ -225,8 +186,9 @@ function initDashboard(page) {
             const key = dd.dataset.dashStock;
             dd.textContent = key === 'value' ? money(stock.value) : number(stock[key]);
         });
-        el.categories.replaceChildren(...categories.map((c) => listItem(c.name, '', `${number(c.total)} ${Number(c.total) === 1 ? 'product' : 'products'}`)));
-        el.categoriesEmpty.hidden = categories.length > 0;
+        renderShares(el.categories, categories.map((c) => ({ label: c.name, value: c.total })),
+            { caption: 'Products per category', valueText: (v) => `${number(v)} ${Number(v) === 1 ? 'product' : 'products'}` });
+        el.categoriesEmpty.hidden = categories.some((c) => Number(c.total) > 0);
     }
 
     function renderUpdated() {
@@ -246,69 +208,48 @@ function initDashboard(page) {
         state.timer = setInterval(() => { if (document.visibilityState === 'visible') load(); }, REFRESH_MS);
     }
 
-    // D-085: chosen dates (one day or a range). The server checks them again.
-    const custom = q('[data-dash-custom]');
-    const customErrorText = q('[data-dash-custom-error]');
+    // D-085: chosen dates (one day or a range), as on the reports: changing a date shows that range.
+    // The server checks them again (from <= to, not after today, at most 366 days).
     function customError(message) {
         if (!customErrorText) return;
         customErrorText.textContent = message || '';
         customErrorText.hidden = !message;
     }
-    function today() {
-        const now = new Date();
-        return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    function show(period, from = '', to = '') {
+        state.period = period;
+        state.from = from;
+        state.to = to;
+        const url = new URL(window.location.href);
+        ['period', 'from', 'to'].forEach((name) => url.searchParams.delete(name));
+        if (period === 'custom') { url.searchParams.set('period', 'custom'); url.searchParams.set('from', from); url.searchParams.set('to', to); }
+        else if (period !== 'today') url.searchParams.set('period', period);
+        window.history.replaceState(null, '', url);
+        load();
+        schedule();
     }
     if (custom) {
-        custom.elements.from.max = today();
-        custom.elements.to.max = today();
-        custom.elements.from.value = state.from;
-        custom.elements.to.value = state.to;
-        custom.hidden = state.period !== 'custom';
-        el.periods?.querySelectorAll('[data-period]').forEach((chip) => chip.setAttribute('aria-pressed', String(chip.dataset.period === state.period)));
-        custom.elements.from.addEventListener('change', () => { custom.elements.to.min = custom.elements.from.value; });
-        custom.addEventListener('submit', (event) => {
-            event.preventDefault();
+        const today = todayKigali();
+        custom.elements.from.max = today;
+        custom.elements.to.max = today;
+        custom.addEventListener('submit', (event) => event.preventDefault());
+        custom.addEventListener('change', () => {
             const from = custom.elements.from.value;
             const to = custom.elements.to.value || from;
-            if (!from) { customError('Choose the first day.'); custom.elements.from.focus(); return; }
-            if (to < from) { customError('The end date must be on or after the start date.'); custom.elements.to.focus(); return; }
+            custom.elements.to.min = from;
+            if (!from) { customError('Choose the first day.'); return; }
+            if (to < from) { customError('The end date must be on or after the start date.'); return; }
             customError('');
-            state.period = 'custom';
-            state.from = from;
-            state.to = to;
-            const url = new URL(window.location.href);
-            url.searchParams.set('period', 'custom');
-            url.searchParams.set('from', from);
-            url.searchParams.set('to', to);
-            window.history.replaceState(null, '', url);
-            load();
-            schedule();
+            show('custom', from, to);
         });
     }
 
     el.periods?.addEventListener('click', (event) => {
         const chip = event.target.closest('[data-period]');
         if (!chip) return;
-        if (chip.dataset.period === 'custom') {
-            // Shows the date fields; the figures change once "Show" is pressed.
-            custom.hidden = false;
-            el.periods.querySelectorAll('[data-period]').forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
-            custom.elements.from.focus();
-            return;
-        }
-        if (chip.dataset.period === state.period) return;
-        if (custom) { custom.hidden = true; customError(''); }
-        const url0 = new URL(window.location.href);
-        url0.searchParams.delete('from');
-        url0.searchParams.delete('to');
-        window.history.replaceState(null, '', url0);
-        state.period = chip.dataset.period;
-        el.periods.querySelectorAll('[data-period]').forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
-        const url = new URL(window.location.href);
-        if (state.period === 'today') url.searchParams.delete('period'); else url.searchParams.set('period', state.period);
-        window.history.replaceState(null, '', url);
-        load();
-        schedule();
+        customError('');
+        if (PERIODS.includes(chip.dataset.period)) { show(chip.dataset.period); return; }
+        const [from, to] = presetRange(CHIP_RANGE[chip.dataset.period]);
+        show('custom', from, to);
     });
     qa('[data-dash-refresh]').forEach((button) => button.addEventListener('click', () => { load(); schedule(); }));
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && state.loaded) load(); });

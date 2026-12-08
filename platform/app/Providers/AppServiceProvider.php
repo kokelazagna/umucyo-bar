@@ -131,7 +131,7 @@ class AppServiceProvider extends ServiceProvider
 
         // F1: the signed-in member's shell data (user, organization, role, navigation) for the
         // app layout and the member pages; null for guests and the local galleries.
-        View::composer(['components.layouts.app', 'components.layouts.print', 'dashboard.*', 'account.*', 'pos.*', 'sales.*', 'tables.*', 'products.*', 'suppliers.*', 'inventory.*', 'purchases.*', 'cash.*', 'expenses.*', 'customers.*'], fn ($view) => $view->with('shell', Shell::for(request())));
+        View::composer(['components.layouts.app', 'components.layouts.print', 'dashboard.*', 'account.*', 'pos.*', 'sales.*', 'tables.*', 'products.*', 'suppliers.*', 'inventory.*', 'purchases.*', 'cash.*', 'expenses.*', 'customers.*', 'reports.*'], fn ($view) => $view->with('shell', Shell::for(request())));
 
         // /api/v1 rate limit (SECURITY_ARCHITECTURE §2): per user, else per IP.
         // D-020: cookie sessions only. Bearer tokens are not issued (no

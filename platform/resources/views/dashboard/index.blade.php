@@ -10,7 +10,9 @@
     $hour = (int) now()->format('G');
     $greeting = $hour < 12 ? 'Good morning' : ($hour < 18 ? 'Good afternoon' : 'Good evening');
     $first = \Illuminate\Support\Str::before(trim((string) $shell['user']['full_name']), ' ') ?: $shell['user']['username'];
-    $periods = ['today' => 'Today', 'yesterday' => 'Yesterday', 'this_week' => 'This week', 'this_month' => 'This month'];
+    // Same period bar as the reports (owner, 2026-12-08). The first four are the API's periods; last month
+    // and this year are sent as the D-085 custom range.
+    $periods = ['today' => 'Today', 'yesterday' => 'Yesterday', 'this_week' => 'This week', 'this_month' => 'This month', 'last_month' => 'Last month', 'this_year' => 'This year'];
 @endphp
 <x-layouts.app title="Home" :wide="true">
     <x-slot:head>@vite('resources/js/pages/dashboard.js')</x-slot:head>
@@ -35,28 +37,26 @@
             @can('reports.sales_money')
                 <section class="ub-stack ub-stack--sm" aria-labelledby="dash-period-title">
                     <h2 class="ub-visually-hidden" id="dash-period-title">Figures for the period</h2>
-                    <x-ui.filter-bar>
+                    <div class="ub-card ub-period-bar">
                         <div class="ub-chips" role="group" aria-label="Period" data-dash-periods>
                             @foreach ($periods as $key => $label)
                                 <button type="button" class="ub-chip" data-period="{{ $key }}" aria-pressed="{{ $key === 'today' ? 'true' : 'false' }}">{{ $label }}</button>
                             @endforeach
-                            <button type="button" class="ub-chip" data-period="custom" aria-pressed="false" aria-controls="dash-custom"><x-ui.icon name="calendar" size="sm" />Choose dates</button>
                         </div>
-                        {{-- D-085: one day (leave "To" empty) or a range of at most a year, not after today. --}}
-                        <form class="ub-dash-custom" id="dash-custom" data-dash-custom novalidate hidden aria-label="Choose dates">
+                        {{-- D-085: one day (the same date twice) or a range of at most a year, not after today. --}}
+                        <form class="ub-period-bar__dates" id="dash-custom" data-dash-custom novalidate aria-label="Choose dates">
                             <div class="ub-field">
                                 <label for="dash-from" class="ub-field__label">From</label>
                                 <input type="date" id="dash-from" name="from" class="ub-input" required>
                             </div>
                             <div class="ub-field">
-                                <label for="dash-to" class="ub-field__label">To <span class="ub-muted">(empty: one day)</span></label>
+                                <label for="dash-to" class="ub-field__label">To</label>
                                 <input type="date" id="dash-to" name="to" class="ub-input">
                             </div>
-                            <x-ui.button type="submit" variant="primary">Show</x-ui.button>
-                            <p class="ub-field__error ub-dash-custom__error" role="alert" data-dash-custom-error hidden></p>
                         </form>
-                        <x-slot:actions><p class="ub-muted ub-dash__range" data-dash-range></p></x-slot:actions>
-                    </x-ui.filter-bar>
+                        <p class="ub-field__error ub-period-bar__error" role="alert" data-dash-custom-error hidden></p>
+                    </div>
+                    <p class="ub-period-label" aria-live="polite"><x-ui.icon name="calendar" size="sm" /><span data-dash-range></span></p>
 
                     {{-- Markup of x-ui.stat-card, filled by the page script. --}}
                     <div class="ub-grid ub-dash__figures">
@@ -68,6 +68,10 @@
                             </div>
                         @endforeach
                     </div>
+                    <div class="ub-grid ub-grid--wide">
+                    <x-ui.card title="Money in the period" description="Sales, cash received, purchases and expenses, in RWF.">
+                        <div data-dash-flow><span class="ub-skeleton ub-skeleton--block" aria-hidden="true"></span></div>
+                    </x-ui.card>
                     <x-ui.card>
                         <dl class="ub-dash__more">
                             <div><dt>Cash received</dt><dd class="ub-num" data-dash-more="cash"></dd><dd class="ub-muted ub-dash__note">Cash sales and cash debt payments in the period</dd></div>
@@ -75,6 +79,7 @@
                             <div><dt>Customer debts</dt><dd class="ub-num" data-dash-more="debts"></dd><dd class="ub-muted ub-dash__note">Owed now by all customers, not a period figure</dd></div>
                         </dl>
                     </x-ui.card>
+                    </div>
                 </section>
             @endcan
 
@@ -128,8 +133,8 @@
                         <div><dt>Units in stock</dt><dd class="ub-num" data-dash-stock="units"></dd></div>
                     </dl>
                     <h3 class="ub-dash__subtitle">Products per category</h3>
-                    <ul class="ub-dash__list" data-dash-categories></ul>
-                    <p class="ub-muted ub-dash__empty" data-dash-categories-empty hidden>No categories yet.</p>
+                    <div data-dash-categories></div>
+                    <p class="ub-muted ub-dash__empty" data-dash-categories-empty hidden>No products in any category yet.</p>
                 </x-ui.card>
             </div>
         </div>
