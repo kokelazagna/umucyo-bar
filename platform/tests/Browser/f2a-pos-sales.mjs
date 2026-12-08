@@ -305,8 +305,7 @@ const manager = await session('f1_manager');
     await page.waitForFunction(() => document.querySelector('[data-sales-table] tbody')?.textContent.includes('REC-'));
     const firstRow = await page.locator('[data-sales-table] tbody tr').first().textContent();
     check('sales list shows the newest sale first', firstRow.includes(sale.receipt), `${sale.receipt} vs ${firstRow}`);
-    await page.locator('#sales-q').fill(sale.receipt);
-    await page.locator('[data-sales-filters] button[type="submit"]').click();
+    await page.locator('#sales-q').fill(sale.receipt); // live search: no Apply button (F4a)
     await page.waitForFunction((r) => document.querySelectorAll('[data-sales-table] tbody tr').length === 1 && document.querySelector('[data-sales-table] tbody').textContent.includes(r), sale.receipt);
     check('receipt search keeps the filter in the URL', page.url().includes(`q=${encodeURIComponent(sale.receipt)}`));
 

@@ -116,6 +116,19 @@ class F2aPosSalesTest extends TestCase
         $this->page("/sales/{$id}")->assertOk()->assertSee($receipt)->assertDontSee('/cancel"', false);
     }
 
+    public function test_the_customer_is_shown_only_for_sales_on_credit(): void
+    {
+        $this->actingMember('manager');
+        $list = $this->page('/sales')->assertOk()->getContent();
+        $this->assertStringContainsString('On credit', $list);
+        $this->assertDoesNotMatchRegularExpression('/<th[^>]*>\s*Customer\s*<\/th>/', $list, 'D-071: no customer column for walk-in sales');
+
+        [$id] = $this->sale();
+        $this->page('/sales/'.$id)->assertOk()
+            ->assertSee('<dt data-sale-customer>Customer (on credit)</dt>', false)
+            ->assertSee('data-field="customer" data-sale-customer', false);
+    }
+
     public function test_a_cancelled_sale_offers_no_cancel_action(): void
     {
         $this->actingMember('manager');

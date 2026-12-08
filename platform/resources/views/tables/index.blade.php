@@ -1,23 +1,44 @@
 {{--
-    F2b table floor (D-067/D-068). Every table by area with its state in words: free, open tab
-    (amount due, since, waiter) or rounds waiting to be served. Data from GET tables (the legacy
+    F2b table floor (D-067/D-068), redesigned 2026-12-08 (owner: "this page is not designed well"): figures
+    of the floor, area filter with a legend, one card per area and tiles with their state in words and a
+    clear action: free (open a tab), open tab (amount due, since, waiter) or a round waiting to be served. Data from GET tables (the legacy
     floor query); opening a tab is POST table-sessions. Floor setup (areas, tables) is F6.
 --}}
 <x-layouts.app title="Tables and tabs" :wide="true">
     <x-slot:head>@vite('resources/js/pages/tables.js')</x-slot:head>
 
     <div class="ub-stack" data-ub-floor>
-        <x-ui.page-header title="Tables and tabs" description="Open a tab on a free table, or continue an open one.">
-            <x-slot:actions><x-ui.button icon="refresh-cw" data-floor-refresh>Refresh</x-ui.button></x-slot:actions>
+        <x-ui.page-header title="Tables and tabs" description="The floor at a glance: open a tab on a free table, or continue an open one.">
+            <x-slot:actions>
+                @can('pos.sell')<x-ui.button icon="shopping-cart" href="{{ route('web.pos') }}">Counter sale</x-ui.button>@endcan
+                <x-ui.button icon="refresh-cw" data-floor-refresh>Refresh</x-ui.button>
+            </x-slot:actions>
         </x-ui.page-header>
 
-        <x-ui.filter-bar>
+        {{-- Figures of the floor, worked out in the page from GET tables (no other source). --}}
+        <div class="ub-floor-stats" aria-label="Floor summary">
+            @foreach (['open' => ['Open tabs', 'utensils-crossed'], 'due' => ['Amount due', 'banknote'], 'drafts' => ['Rounds to serve', 'concierge-bell'], 'free' => ['Free tables', 'check']] as $key => [$label, $icon])
+                <div class="ub-card ub-floor-stat ub-floor-stat--{{ $key }}">
+                    <span class="ub-floor-stat__icon"><x-ui.icon :name="$icon" /></span>
+                    <div>
+                        <p class="ub-floor-stat__label">{{ $label }}</p>
+                        <p class="ub-floor-stat__value ub-num" data-floor-stat="{{ $key }}"><span class="ub-skeleton ub-skeleton--value" aria-hidden="true"></span></p>
+                    </div>
+                </div>
+            @endforeach
+        </div>
+        <p class="ub-visually-hidden" role="status" data-floor-summary></p>
+
+        <div class="ub-floor-toolbar">
             <div class="ub-chips" role="group" aria-label="Areas" data-floor-areas></div>
-            <x-slot:actions>
-                <x-ui.switch name="floor_open_only" id="floor-open-only" label="Open tabs only" data-floor-open-only />
-            </x-slot:actions>
-        </x-ui.filter-bar>
-        <p class="ub-muted" role="status" data-floor-summary></p>
+            <ul class="ub-floor-legend" aria-label="Legend">
+                <li><span class="ub-floor-legend__dot ub-floor-legend__dot--free" aria-hidden="true"></span>Free</li>
+                <li><span class="ub-floor-legend__dot ub-floor-legend__dot--open" aria-hidden="true"></span>Open tab</li>
+                <li><span class="ub-floor-legend__dot ub-floor-legend__dot--drafts" aria-hidden="true"></span>Round to serve</li>
+                <li><span class="ub-floor-legend__dot ub-floor-legend__dot--out" aria-hidden="true"></span>Out of service</li>
+            </ul>
+            <x-ui.switch name="floor_open_only" id="floor-open-only" label="Open tabs only" data-floor-open-only />
+        </div>
 
         <div class="ub-stack" data-floor-body aria-busy="true">
             <div class="ub-floor">
@@ -32,29 +53,34 @@
     </div>
 
     <template id="floor-area">
-        <section class="ub-stack ub-stack--sm">
-            <h2 class="ub-floor-area__title"><span data-field="name"></span> <span class="ub-muted ub-num" data-field="meta"></span></h2>
+        <section class="ub-card ub-floor-area">
+            <header class="ub-floor-area__head">
+                <h2 class="ub-floor-area__title" data-field="name"></h2>
+                <p class="ub-muted ub-num ub-floor-area__meta" data-field="meta"></p>
+            </header>
             <div class="ub-floor" data-floor-tables></div>
         </section>
     </template>
-    {{-- Markup of x-ui.table-tile: a free table is a button (opens a tab), an open one a link to its tab. --}}
+    {{-- A free table is a button (opens a tab), an open one a link to its tab. --}}
     <template id="floor-free">
         <button type="button" class="ub-table-tile ub-table-tile--free">
             <span class="ub-table-tile__head">
                 <span class="ub-table-tile__name" data-field="code"></span>
-                <span class="ub-badge ub-badge--neutral" data-field="state">Free</span>
+                <span class="ub-table-tile__state"><span class="ub-table-tile__dot" aria-hidden="true"></span><span data-field="state">Free</span></span>
             </span>
-            <span class="ub-table-tile__meta" data-field="meta"></span>
+            <span class="ub-table-tile__meta"><x-ui.icon name="users" size="sm" /><span data-field="meta"></span></span>
+            <span class="ub-table-tile__cta"><x-ui.icon name="plus" size="sm" />Open a tab</span>
         </button>
     </template>
     <template id="floor-open">
         <a class="ub-table-tile ub-table-tile--open">
             <span class="ub-table-tile__head">
                 <span class="ub-table-tile__name" data-field="code"></span>
-                <span class="ub-badge ub-badge--primary" data-slot="state"><span class="ub-badge__dot" aria-hidden="true"></span><span data-field="state"></span></span>
+                <span class="ub-table-tile__state" data-slot="state"><span class="ub-table-tile__dot" aria-hidden="true"></span><span data-field="state"></span></span>
             </span>
             <span class="ub-table-tile__total ub-num" data-field="total"></span>
-            <span class="ub-table-tile__meta" data-field="meta"></span>
+            <span class="ub-table-tile__meta"><x-ui.icon name="calendar" size="sm" /><span data-field="meta"></span></span>
+            <span class="ub-table-tile__cta">View tab<x-ui.icon name="chevron-right" size="sm" /></span>
         </a>
     </template>
 

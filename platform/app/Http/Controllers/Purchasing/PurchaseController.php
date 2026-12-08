@@ -18,6 +18,7 @@ use App\Support\Tenancy\TenantContext;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
 
 /**
@@ -55,7 +56,10 @@ class PurchaseController extends Controller
             }
         }
 
-        return RowResource::collection($query->paginate(PerPage::from($request)));
+        $page = $query->paginate(PerPage::from($request));
+        $this->attachItems($page->getCollection());
+
+        return RowResource::collection($page);
     }
 
     public function show(int $purchase): RowResource
@@ -100,6 +104,28 @@ class PurchaseController extends Controller
     }
 
     /** Legacy find_purchase + get_purchase_items. */
+    /**
+     * D-084 (owner, 2026-12-08: quantity and buying price on the purchases list): the lines of the
+     * listed purchases, in one query for the whole page (no N+1). The ids come from the tenant-scoped
+     * page above, so no other organization's lines can appear. Read only; nothing is recalculated.
+     *
+     * @param  Collection<int, Purchase>  $purchases
+     */
+    private function attachItems($purchases): void
+    {
+        $ids = $purchases->pluck('id')->all();
+        $items = $ids === [] ? collect() : PurchaseItem::query()
+            ->select('purchase_items.purchase_id', 'purchase_items.product_id', 'purchase_items.quantity', 'purchase_items.base_quantity',
+                'purchase_items.unit_cost', 'purchase_items.total_cost', 'products.name as product_name', 'products.base_unit', 'product_units.unit_name')
+            ->join('products', 'products.id', '=', 'purchase_items.product_id')
+            ->join('product_units', 'product_units.id', '=', 'purchase_items.unit_id')
+            ->whereIn('purchase_items.purchase_id', $ids)
+            ->orderBy('purchase_items.id')
+            ->get()
+            ->groupBy('purchase_id');
+        $purchases->each(fn (Purchase $purchase) => $purchase->setRelation('items', $items->get($purchase->id, collect())->values()));
+    }
+
     private function detail(int $id): Purchase
     {
         $purchase = Purchase::query()

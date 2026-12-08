@@ -40,7 +40,21 @@
                             @foreach ($periods as $key => $label)
                                 <button type="button" class="ub-chip" data-period="{{ $key }}" aria-pressed="{{ $key === 'today' ? 'true' : 'false' }}">{{ $label }}</button>
                             @endforeach
+                            <button type="button" class="ub-chip" data-period="custom" aria-pressed="false" aria-controls="dash-custom"><x-ui.icon name="calendar" size="sm" />Choose dates</button>
                         </div>
+                        {{-- D-085: one day (leave "To" empty) or a range of at most a year, not after today. --}}
+                        <form class="ub-dash-custom" id="dash-custom" data-dash-custom novalidate hidden aria-label="Choose dates">
+                            <div class="ub-field">
+                                <label for="dash-from" class="ub-field__label">From</label>
+                                <input type="date" id="dash-from" name="from" class="ub-input" required>
+                            </div>
+                            <div class="ub-field">
+                                <label for="dash-to" class="ub-field__label">To <span class="ub-muted">(empty: one day)</span></label>
+                                <input type="date" id="dash-to" name="to" class="ub-input">
+                            </div>
+                            <x-ui.button type="submit" variant="primary">Show</x-ui.button>
+                            <p class="ub-field__error ub-dash-custom__error" role="alert" data-dash-custom-error hidden></p>
+                        </form>
                         <x-slot:actions><p class="ub-muted ub-dash__range" data-dash-range></p></x-slot:actions>
                     </x-ui.filter-bar>
 
@@ -92,9 +106,8 @@
             @can('sales.view')
                 <x-ui.card title="Recent sales" :flush="true">
                     <x-slot:actions><x-ui.link href="{{ route('web.sales.index') }}">View all</x-ui.link></x-slot:actions>
-                    <x-ui.table caption="Recent sales" :caption-hidden="true">
-                        <x-slot:head><x-ui.th>Receipt</x-ui.th><x-ui.th class="ub-hide-narrow">Time</x-ui.th><x-ui.th class="ub-hide-narrow">Customer</x-ui.th><x-ui.th :numeric="true">Total</x-ui.th><x-ui.th>Status</x-ui.th></x-slot:head>
-                        <tbody data-dash-recent></tbody>
+                    <x-ui.table caption="Recent sales" :caption-hidden="true" body="data-dash-recent">
+                        <x-slot:head><x-ui.th>Receipt</x-ui.th><x-ui.th class="ub-hide-narrow">Time</x-ui.th><x-ui.th :numeric="true" class="ub-hide-narrow">On credit</x-ui.th><x-ui.th :numeric="true">Total</x-ui.th><x-ui.th>Status</x-ui.th></x-slot:head>
                     </x-ui.table>
                     <p class="ub-muted ub-dash__empty" data-dash-recent-empty hidden>No sales yet. Sales appear here as soon as they are recorded.</p>
                 </x-ui.card>
@@ -127,7 +140,7 @@
         <tr>
             <td><a class="ub-link ub-num" data-field="receipt"></a></td>
             <td class="ub-hide-narrow" data-field="time"></td>
-            <td class="ub-hide-narrow" data-field="customer"></td>
+            <td class="ub-num ub-hide-narrow"><span data-field="credit"></span><span class="ub-muted ub-cell-sub" data-field="customer"></span></td>
             <td class="ub-num" data-field="total"></td>
             <td data-slot="status"></td>
         </tr>

@@ -40,4 +40,17 @@ export function dateTimeText(value) {
     return dateTime.format(new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4]), Number(m[5])));
 }
 
+const day = new Intl.DateTimeFormat('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+
+/** "2026-12-08" (a stored date) → "08 Dec 2026", without a timezone shift. */
+export function dateText(value) {
+    const m = String(value || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+    return m ? day.format(new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]))) : '';
+}
+
+/** Today in Africa/Kigali as YYYY-MM-DD (default purchase date). */
+export function todayKigali() {
+    return new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Kigali', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+}
+
 export const METHOD_LABELS = { cash: 'Cash', mobile_money: 'Mobile Money', bank: 'Bank', card: 'Card' };

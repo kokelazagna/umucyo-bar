@@ -1,7 +1,10 @@
 <?php
 
 use App\Http\Middleware\RenderWebPageErrors;
+use App\Models\Product;
+use App\Models\Purchase;
 use App\Models\Sale;
+use App\Models\Supplier;
 use App\Models\TableSession;
 use App\Support\View\Shell;
 use Illuminate\Http\Request;
@@ -44,6 +47,33 @@ Route::middleware(['auth', RenderWebPageErrors::class, 'tenant'])->group(functio
             ->whereNumber('sale')->name('web.sales.show');
         Route::get('/sales/{sale}/receipt', fn (int $sale) => view('sales.receipt', ['sale' => Sale::query()->findOrFail($sale)]))
             ->whereNumber('sale')->name('web.sales.receipt');
+    });
+
+    // F4a (D-078/D-079): products, categories and suppliers (catalog.manage: manager, stock manager).
+    Route::middleware('can:catalog.manage')->group(function () {
+        Route::view('/products', 'products.index')->name('web.products.index');
+        Route::view('/products/new', 'products.form', ['product' => null])->name('web.products.create');
+        Route::view('/products/categories', 'products.categories')->name('web.products.categories');
+        Route::get('/products/{product}', fn (int $product) => view('products.form', ['product' => Product::query()->findOrFail($product)]))
+            ->whereNumber('product')->name('web.products.show');
+        Route::view('/suppliers', 'suppliers.index')->name('web.suppliers.index');
+        Route::get('/suppliers/{supplier}', fn (int $supplier) => view('suppliers.show', ['supplier' => Supplier::query()->findOrFail($supplier)]))
+            ->whereNumber('supplier')->name('web.suppliers.show');
+    });
+
+    // F4b (D-078/D-079): inventory (stock.manage) and purchases (purchases.manage): manager, stock manager.
+    Route::middleware('can:stock.manage')->group(function () {
+        Route::view('/inventory', 'inventory.index')->name('web.inventory.index');
+        Route::view('/inventory/movements', 'inventory.movements')->name('web.inventory.movements');
+        Route::view('/inventory/adjustments', 'inventory.adjustments')->name('web.inventory.adjustments');
+    });
+    Route::middleware('can:purchases.manage')->group(function () {
+        Route::view('/purchases', 'purchases.index')->name('web.purchases.index');
+        Route::view('/purchases/new', 'purchases.form')->name('web.purchases.create');
+        Route::get('/purchases/{purchase}', fn (int $purchase) => view('purchases.show', ['purchase' => Purchase::query()->findOrFail($purchase)]))
+            ->whereNumber('purchase')->name('web.purchases.show');
+        Route::get('/purchases/{purchase}/invoice', fn (int $purchase) => view('purchases.invoice', ['purchase' => Purchase::query()->findOrFail($purchase)]))
+            ->whereNumber('purchase')->name('web.purchases.invoice');
     });
 });
 

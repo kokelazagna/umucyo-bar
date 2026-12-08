@@ -161,6 +161,32 @@ class InventoryPurchasingApiTest extends TestCase
         $this->assertCount(0, $this->nextRequest()->spa()->getJson('/api/v1/purchases?from='.now()->addDay()->format('Y-m-d'))->json('data'));
     }
 
+    /** D-084 (2026-12-08): every listed purchase carries its lines (quantity, buying price), in one query for the page. */
+    public function test_the_purchase_list_carries_each_purchase_lines(): void
+    {
+        $this->actingMember('manager');
+        $supplier = $this->newSupplier();
+        [$product, $units] = $this->stockProduct();
+        [$other, $otherUnits] = $this->stockProduct();
+        $two = $this->newPurchase($supplier, [[$product, $units['crate'], 2, '9600'], [$other, $otherUnits['bottle'], 24, '400']]);
+        $one = $this->newPurchase($supplier, [[$other, $otherUnits['bottle'], 6, '410.5']]);
+
+        DB::enableQueryLog();
+        $rows = collect($this->nextRequest()->spa()->getJson('/api/v1/purchases?supplier='.$supplier)->assertOk()->json('data'))->keyBy('id');
+        $itemQueries = collect(DB::getQueryLog())->filter(fn ($q) => str_contains($q['query'], 'purchase_items'))->count();
+        DB::disableQueryLog();
+        $this->assertSame(1, $itemQueries, 'one query for the lines of the whole page');
+
+        $lines = $rows[$two]['items'];
+        $this->assertCount(2, $lines);
+        $this->assertSame([$product, 'crate', 2, 48, '9600.00', '19200.00'],
+            [$lines[0]['product_id'], $lines[0]['unit_name'], (int) $lines[0]['quantity'], (int) $lines[0]['base_quantity'], (string) $lines[0]['unit_cost'], (string) $lines[0]['total_cost']]);
+        $this->assertSame(['bottle', 24, '400.00'], [$lines[1]['unit_name'], (int) $lines[1]['quantity'], (string) $lines[1]['unit_cost']]);
+        $this->assertArrayHasKey('product_name', $lines[0]);
+        $this->assertCount(1, $rows[$one]['items']);
+        $this->assertSame('410.50', (string) $rows[$one]['items'][0]['unit_cost']);
+    }
+
     public function test_stock_movements_and_adjustments_stay_append_only(): void
     {
         $this->actingMember('manager');

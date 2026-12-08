@@ -66,6 +66,19 @@ class F3DashboardTest extends TestCase
         }
     }
 
+    public function test_the_period_chips_offer_one_day_or_a_date_range(): void
+    {
+        $this->actingMember('manager');
+        $html = $this->page()->assertOk()->getContent();
+        $this->assertMarkup($html, ['data-period="custom"', 'data-dash-custom', 'id="dash-from" name="from"', 'id="dash-to" name="to"', 'data-dash-custom-error', '(empty: one day)'], true, 'manager');
+        $this->assertStringNotContainsString('<th>Customer</th>', $html, 'recent sales show a customer only on credit');
+
+        $this->nextRequest()->post('/api/v1/auth/logout', [], ['Accept' => 'application/json', 'Referer' => 'http://localhost/']);
+        $this->nextRequest();
+        $this->actingMember('cashier');
+        $this->assertMarkup($this->page()->assertOk()->getContent(), ['data-dash-custom', 'data-period="custom"'], false, 'cashier');
+    }
+
     public function test_the_f1_placeholder_is_replaced(): void
     {
         [$user] = $this->actingMember('manager');

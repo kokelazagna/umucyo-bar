@@ -71,6 +71,9 @@ function initFloor(root) {
         const open = state.tables.filter((t) => t.session_id);
         const due = open.reduce((sum, t) => sum + Math.max(0, cents(t.sale_total || 0) - cents(t.sale_paid || 0)), 0);
         const usable = state.tables.filter((t) => !t.session_id && Number(t.active) === 1 && t.status !== 'out_of_service');
+        const drafts = open.filter((t) => Number(t.draft_orders) > 0).length;
+        const stats = { open: number(open.length), due: money(due / 100), drafts: number(drafts), free: number(usable.length) };
+        Object.entries(stats).forEach(([key, value]) => { const target = root.querySelector(`[data-floor-stat="${key}"]`); if (target) target.textContent = value; });
         el.summary.textContent = state.tables.length
             ? `${number(open.length)} open ${open.length === 1 ? 'tab' : 'tabs'} · ${money(due / 100)} due · ${number(usable.length)} free ${usable.length === 1 ? 'table' : 'tables'}`
             : '';
@@ -110,13 +113,13 @@ function initFloor(root) {
             node.href = `/tables/tabs/${table.session_id}`;
             node.classList.toggle('ub-table-tile--drafts', drafts);
             node.classList.toggle('ub-table-tile--open', !drafts);
-            node.querySelector('[data-slot="state"]').className = `ub-badge ub-badge--${drafts ? 'warning' : 'primary'}`;
             node.dataset.table = table.code;
             return node;
         }
         const node = fromTemplate('floor-free');
         const out = Number(table.active) !== 1 || table.status === 'out_of_service';
-        fill(node, { code: table.code, state: out ? 'Out of service' : 'Free', meta: table.capacity ? `${number(table.capacity)} seats` : '' });
+        fill(node, { code: table.code, state: out ? 'Out of service' : 'Free', meta: table.capacity ? `${number(table.capacity)} seats` : 'Seats not set' });
+        node.querySelector('.ub-table-tile__cta').hidden = out;
         node.disabled = out;
         node.classList.toggle('ub-table-tile--out', out);
         node.dataset.tableId = String(table.id);

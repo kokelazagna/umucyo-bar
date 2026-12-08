@@ -50,6 +50,22 @@ class InventoryPurchasingTenancyTest extends TestCase
         }
     }
 
+    /** D-084: the lines in the purchase list come only from the listed (own) purchases. */
+    public function test_the_purchase_list_lines_never_include_organization_b(): void
+    {
+        $b = $this->organizationB();
+        $this->actingMember('owner');
+        $supplier = $this->newSupplier();
+        [$product, $units] = $this->stockProduct();
+        $own = $this->newPurchase($supplier, [[$product, $units['bottle'], 3, '1000']]);
+
+        $rows = $this->nextRequest()->spa()->getJson('/api/v1/purchases?per_page=100')->assertOk()->json('data');
+        $this->assertSame([$own], array_column($rows, 'id'));
+        $productIds = collect($rows)->flatMap(fn ($row) => array_column($row['items'], 'product_id'))->unique()->values()->all();
+        $this->assertSame([$product], $productIds);
+        $this->assertNotContains($b['product'], $productIds);
+    }
+
     public function test_organization_a_cannot_adjust_or_buy_organization_b_products_or_use_b_suppliers(): void
     {
         $b = $this->organizationB();

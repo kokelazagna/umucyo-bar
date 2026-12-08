@@ -2304,7 +2304,7 @@
                 ],
                 "summary": "Dashboard",
                 "operationId": "dashboard",
-                "description": "Blocks per role (stock, sales and money, recent sales). `period` adds `period` {key, from, to} and `figures` (the `today` formulas over the period); `today` is unchanged. Unknown period: 422.",
+                "description": "Blocks per role (stock, sales and money, recent sales). `period` adds `period` {key, from, to} and `figures` (the `today` formulas over the period); `today` is unchanged. D-085: `period=custom` with `from` (and optional `to`, default `from`) as YYYY-MM-DD gives one day or a range; from ≤ to, not after today, at most one year. Unknown period or invalid range: 422.",
                 "parameters": [
                     {
                         "name": "period",
@@ -2316,8 +2316,27 @@
                                 "today",
                                 "yesterday",
                                 "this_week",
-                                "this_month"
+                                "this_month",
+                                "custom"
                             ]
+                        }
+                    },
+                    {
+                        "name": "from",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "format": "date",
+                            "description": "With `period=custom`: first day (YYYY-MM-DD)"
+                        }
+                    },
+                    {
+                        "name": "to",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "format": "date",
+                            "description": "With `period=custom`: last day (YYYY-MM-DD); empty means one day"
                         }
                     }
                 ],
@@ -4436,6 +4455,7 @@
                     "Purchasing"
                 ],
                 "summary": "List purchases",
+                "description": "Each row also carries `items` (D-084, 2026-12-08): the purchase lines with `product_id`, `product_name`, `unit_name`, `base_unit`, `quantity`, `base_quantity`, `unit_cost` (buying price per purchased unit) and `total_cost`, loaded in one query for the page.",
                 "operationId": "purchases.index",
                 "parameters": [
                     {

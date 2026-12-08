@@ -10,7 +10,7 @@ not checked.
 
 Roles come from `partials/sidebar.php` (the owner always has access).
 
-## Laravel frontend (`platform/`, F0–F3 2026-12-08)
+## Laravel frontend (`platform/`, F0–F4b 2026-12-08)
 
 | View | Purpose | Design | Gates | Notes |
 |---|---|---|---|---|
@@ -20,11 +20,18 @@ Roles come from `partials/sidebar.php` (the owner always has access).
 | `dev/ui-gallery` (`/_ui`) | Every component and state | built | 12/12 | local only |
 | `dev/ui-reference` (`/_ui/reference`) | Dashboard, inventory, POS, table floor, cash patterns (P-073) | built | 12/12 | local only, sample figures |
 | `auth/login`, `forgot-password`, `reset-password` | Sign in, password recovery (F1) | built | 12/12 (F1 report §5) | guest only |
-| `dashboard/index` (`/`, route `home`) | Dashboard per role: period figures, 7-day chart, cash session, open tabs, recent sales, low stock, stock (F3) | built | 12/12 (F3 report §5) | replaces the F1 home placeholder; figures only from `GET dashboard` |
+| `dashboard/index` (`/`, route `home`) | Dashboard per role: period figures, 7-day chart, cash session, open tabs, recent sales, low stock, stock (F3) | built | 12/12 (F3 report §5) | replaces the F1 home placeholder; figures only from `GET dashboard`; one day or date range (D-085) |
+| `products/index` (`/products`) | Products list: search, category, status, low stock; rows per page; bulk deactivate/activate (F4a) | built | 12/12 (F4a report §5) | manager, stock_manager, owner (`catalog.manage`) |
+| `products/form` (`/products/new`, `/products/{id}`) | Product details, prices, selling units; for `settings.manage`: conversion change and history (F4a) | built | 12/12 (F4a report §5) | two fields per row from 768 px |
+| `products/categories` (`/products/categories`) | Categories: add, edit, deactivate; rows per page; bulk (F4a) | built | 12/12 (F4a report §5) | |
+| `suppliers/index`, `suppliers/show` | Suppliers list (rows per page, bulk) and supplier page (details, totals, purchases) (F4a) | built | 12/12 (F4a report §5) | totals from `GET suppliers/{id}/history` |
+| `inventory/index` (`/inventory`) | Stock: search, status, low stock; adjust dialog with before/after preview; actions view movements, adjust (F4b) | built | F4b report §5 | manager, stock_manager, owner (`stock.manage`) |
+| `inventory/movements`, `inventory/adjustments` | Stock movements (product, type, dates; links to purchases and sales) and adjustments (F4b) | built | F4b report §5 | sub-navigation as tabs |
+| `purchases/index`, `purchases/form`, `purchases/show` | Purchases list (reference, supplier, status, dates), new purchase with lines and preview total, purchase page with confirm, record payment, cancel, print (F4b) | built | F4b report §5 | manager, stock_manager, owner (`purchases.manage`) |
 | `account/profile` | Profile, password, appearance | built | 12/12 | |
 | `errors/*`, `layouts/error` | 401, 403, 404, 419, 429, 500, 503 | built | 12/12 | 403 offers sign-out |
 | `pos/index` (`/pos`) | Point of sale (F2a) | built | 12/12 (F2a report §5) | online only until F7; opens a cash session; built from `pos/partials/*` (F2b) |
-| `tables/index` (`/tables`) | Floor: tables by area, open a tab (F2b) | built | 12/12 (F2b report §5) | refreshes every 30 s; floor setup is F6 |
+| `tables/index` (`/tables`) | Floor: figures strip, legend, tables by area, open or view a tab (F2b, redesigned D-086) | built | 12/12 (F2b report §5; F4b report §2c) | refreshes every 30 s; floor setup is F6 |
 | `tables/tab` (`/tables/tabs/{id}`) | Table tab: rounds, serve, settle, close; manager void, move, merge (F2b) | built | 12/12 | shares the POS catalogue and payment panel |
 | `sales/index`, `sales/show` | Sales history, sale detail and cancel (F2a) | built | 12/12 | no cost figures |
 | `sales/receipt` | Receipt print (80 mm / A4) (F2a) | built | 12/12 | always light |
@@ -60,12 +67,12 @@ The legacy rows below describe `app/Views` (set aside, D-055).
 | `customers/index.php` | Customers & debts / manager, cashier | P1 | legacy | – | |
 | `customers/form.php` | Customer form | P2 | legacy | – | |
 | `customers/statement.php` | Customer statement / debt payments | P1 | legacy | – | Print/export |
-| `products/index.php` | Products / manager, stock_manager | P1 | legacy | – | `products.js` |
-| `products/form.php` | Product + units form | P1 | legacy | – | Unit conversion rows |
-| `categories/index.php` | Categories | P2 | legacy | – | |
-| `suppliers/index.php` | Suppliers | P2 | legacy | – | |
-| `suppliers/form.php` | Supplier form | P2 | legacy | – | |
-| `suppliers/history.php` | Supplier purchase history | P2 | legacy | – | |
+| `products/index.php` | Products / manager, stock_manager | P1 | legacy (Laravel `products/index` built, F4a) | – | `products.js` |
+| `products/form.php` | Product + units form | P1 | legacy (Laravel `products/form` built, F4a) | – | Unit conversion rows |
+| `categories/index.php` | Categories | P2 | legacy (Laravel `products/categories` built, F4a) | – | |
+| `suppliers/index.php` | Suppliers | P2 | legacy (Laravel `suppliers/index` built, F4a) | – | |
+| `suppliers/form.php` | Supplier form | P2 | legacy (Laravel dialog + `suppliers/show`, F4a) | – | |
+| `suppliers/history.php` | Supplier purchase history | P2 | legacy (Laravel `suppliers/show`, F4a) | – | |
 | `purchases/index.php` | Purchases / manager, stock_manager | P1 | legacy | – | |
 | `purchases/create.php` | New purchase | P1 | legacy | – | `purchases.js` |
 | `purchases/show.php` | Purchase detail, confirm/cancel/pay | P1 | legacy | – | Destructive actions |

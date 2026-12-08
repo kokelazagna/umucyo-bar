@@ -32,7 +32,8 @@ function initDashboard(page) {
     };
     const params = new URLSearchParams(window.location.search);
     const state = {
-        period: el.periods && PERIODS.includes(params.get('period')) ? params.get('period') : 'today',
+        period: el.periods && (PERIODS.includes(params.get('period')) || params.get('period') === 'custom') ? params.get('period') : 'today',
+        from: params.get('from') || '', to: params.get('to') || '',
         loaded: false, loading: false, updatedAt: null, timer: null,
     };
 
@@ -42,7 +43,7 @@ function initDashboard(page) {
         state.loading = true;
         el.body.setAttribute('aria-busy', 'true');
         try {
-            const query = el.periods ? { period: state.period } : {};
+            const query = !el.periods ? {} : (state.period === 'custom' ? { period: 'custom', from: state.from, to: state.to || state.from } : { period: state.period });
             const [dash, tables] = await Promise.all([
                 api('dashboard', { query }),
                 el.tabs ? api('tables').catch((error) => (error?.isSessionExpired ? Promise.reject(error) : null)) : Promise.resolve(null),
@@ -54,6 +55,19 @@ function initDashboard(page) {
             el.body.hidden = false;
         } catch (error) {
             if (error?.isSessionExpired) return;
+            if (error?.isValidation && state.period === 'custom') {
+                // D-085: a refused range is explained beside the dates; the figures shown stay.
+                // On a first load (a bad range in the URL) the page falls back to today.
+                customError(error.message);
+                if (!state.loaded) {
+                    state.period = 'today';
+                    const url = new URL(window.location.href);
+                    ['period', 'from', 'to'].forEach((name) => url.searchParams.delete(name));
+                    window.history.replaceState(null, '', url);
+                    window.setTimeout(load, 0);
+                }
+                return;
+            }
             if (!state.loaded) { el.body.hidden = true; el.error.hidden = false; }
             else toast('The dashboard could not be refreshed. The figures shown are from the last update.', { variant: 'warning' });
         } finally {
@@ -174,7 +188,8 @@ function initDashboard(page) {
             const row = fromTemplate('dash-recent-row');
             fill(row, {
                 receipt: sale.receipt_no, time: `${dateText(sale.sale_date)}, ${hhmm(sale.sale_date)}`,
-                customer: sale.customer || 'Walk-in', total: money(sale.total_amount),
+                credit: cents(sale.credit_amount) > 0 ? money(sale.credit_amount) : '–',
+                customer: cents(sale.credit_amount) > 0 && sale.customer !== 'Walk-in' ? sale.customer : '', total: money(sale.total_amount),
             });
             row.querySelector('[data-field="receipt"]').href = `/sales/${sale.id}`;
             const [variant, label] = sale.status === 'completed' && cents(sale.credit_amount) > 0 ? ['warning', 'On credit'] : (STATUS[sale.status] || ['neutral', sale.status]);
@@ -231,9 +246,62 @@ function initDashboard(page) {
         state.timer = setInterval(() => { if (document.visibilityState === 'visible') load(); }, REFRESH_MS);
     }
 
+    // D-085: chosen dates (one day or a range). The server checks them again.
+    const custom = q('[data-dash-custom]');
+    const customErrorText = q('[data-dash-custom-error]');
+    function customError(message) {
+        if (!customErrorText) return;
+        customErrorText.textContent = message || '';
+        customErrorText.hidden = !message;
+    }
+    function today() {
+        const now = new Date();
+        return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    }
+    if (custom) {
+        custom.elements.from.max = today();
+        custom.elements.to.max = today();
+        custom.elements.from.value = state.from;
+        custom.elements.to.value = state.to;
+        custom.hidden = state.period !== 'custom';
+        el.periods?.querySelectorAll('[data-period]').forEach((chip) => chip.setAttribute('aria-pressed', String(chip.dataset.period === state.period)));
+        custom.elements.from.addEventListener('change', () => { custom.elements.to.min = custom.elements.from.value; });
+        custom.addEventListener('submit', (event) => {
+            event.preventDefault();
+            const from = custom.elements.from.value;
+            const to = custom.elements.to.value || from;
+            if (!from) { customError('Choose the first day.'); custom.elements.from.focus(); return; }
+            if (to < from) { customError('The end date must be on or after the start date.'); custom.elements.to.focus(); return; }
+            customError('');
+            state.period = 'custom';
+            state.from = from;
+            state.to = to;
+            const url = new URL(window.location.href);
+            url.searchParams.set('period', 'custom');
+            url.searchParams.set('from', from);
+            url.searchParams.set('to', to);
+            window.history.replaceState(null, '', url);
+            load();
+            schedule();
+        });
+    }
+
     el.periods?.addEventListener('click', (event) => {
         const chip = event.target.closest('[data-period]');
-        if (!chip || chip.dataset.period === state.period) return;
+        if (!chip) return;
+        if (chip.dataset.period === 'custom') {
+            // Shows the date fields; the figures change once "Show" is pressed.
+            custom.hidden = false;
+            el.periods.querySelectorAll('[data-period]').forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
+            custom.elements.from.focus();
+            return;
+        }
+        if (chip.dataset.period === state.period) return;
+        if (custom) { custom.hidden = true; customError(''); }
+        const url0 = new URL(window.location.href);
+        url0.searchParams.delete('from');
+        url0.searchParams.delete('to');
+        window.history.replaceState(null, '', url0);
         state.period = chip.dataset.period;
         el.periods.querySelectorAll('[data-period]').forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
         const url = new URL(window.location.href);

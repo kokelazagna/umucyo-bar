@@ -49,5 +49,6 @@ export function fieldError(input, message) {
 
 export function clearFieldErrors(root) {
     root.querySelectorAll('[aria-invalid="true"]').forEach((el) => { el.removeAttribute('aria-invalid'); el.removeAttribute('aria-describedby'); });
-    root.querySelectorAll('.ub-field__error').forEach((el) => el.remove());
+    // Generated messages are removed; a static one ([data-static], part of the page) is only hidden.
+    root.querySelectorAll('.ub-field__error').forEach((el) => { if (el.hasAttribute('data-static')) el.hidden = true; else el.remove(); });
 }

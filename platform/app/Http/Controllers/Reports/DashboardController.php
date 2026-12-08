@@ -21,13 +21,24 @@ use Illuminate\Support\Facades\Gate;
  * B13 G4 (D-056): `?period=today|yesterday|this_week|this_month` adds `period`
  * and `figures` (the same formulas over the period). `today` is unchanged.
  * An unknown period answers 422.
+ *
+ * D-085 (owner, 2026-12-08: "show also range of dates or specific date"):
+ * `?period=custom&from=YYYY-MM-DD&to=YYYY-MM-DD` (one day: from = to, or no `to`) uses the
+ * same formulas over that range. From ≤ to, not after today (database clock),
+ * at most 366 days; anything else answers 422.
  */
 class DashboardController extends Controller
 {
     public function __invoke(Request $request): JsonResponse
     {
         $key = (string) $request->query('period', 'today');
-        if (! in_array($key, DashboardData::PERIODS, true)) {
+        if ($key === 'custom') {
+            $to = $request->query('to');
+            $custom = DashboardData::customPeriod($request->query('from'), $to === null || $to === '' ? $request->query('from') : $to);
+            if (is_string($custom)) {
+                return response()->json(['message' => $custom, 'errors' => ['from' => [$custom]]], 422);
+            }
+        } elseif (! in_array($key, DashboardData::PERIODS, true)) {
             return response()->json(['message' => 'Choose a valid period.', 'errors' => ['period' => ['Choose a valid period.']]], 422);
         }
         $data = new DashboardData(TenantContext::current()->require());
@@ -36,7 +47,7 @@ class DashboardController extends Controller
             $stock['value'] = $data->stockValue();
         }
         $money = Gate::allows('reports.sales_money');
-        $period = DashboardData::period($key);
+        $period = $key === 'custom' ? $custom : DashboardData::period($key);
         $today = $money ? $data->today() : null;
 
         return response()->json(['data' => [

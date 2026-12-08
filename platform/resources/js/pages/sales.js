@@ -3,6 +3,7 @@
 import { api } from '../api';
 import { money, number, dateTimeText, METHOD_LABELS } from '../lib/format';
 import { fromTemplate, fill } from '../lib/dom';
+import { createListPage, rowActions } from '../lib/list-page';
 
 const STATUS = { completed: ['success', 'Completed'], cancelled: ['danger', 'Cancelled'], open: ['warning', 'Open tab'] };
 
@@ -19,71 +20,28 @@ const list = document.querySelector('[data-ub-sales]');
 if (list) initList(list);
 
 function initList(root) {
-    const form = root.querySelector('[data-sales-filters]');
-    const body = root.querySelector('[data-sales-table] tbody');
-    const empty = root.querySelector('[data-sales-empty]');
-    const error = root.querySelector('[data-sales-error]');
-    const pager = root.querySelector('[data-sales-pager]');
-    const pageText = root.querySelector('[data-sales-page]');
-    const prev = root.querySelector('[data-sales-prev]');
-    const next = root.querySelector('[data-sales-next]');
-    const FIELDS = ['q', 'status', 'from', 'to'];
-    let page = 1;
-    let request = null;
-
-    const params = new URLSearchParams(window.location.search);
-    FIELDS.forEach((name) => { if (params.has(name)) form.elements[name].value = params.get(name); });
-    page = Math.max(1, Number(params.get('page')) || 1);
-
-    async function load() {
-        request?.abort();
-        request = new AbortController();
-        const query = { page, per_page: 25 };
-        FIELDS.forEach((name) => { query[name] = form.elements[name].value.trim(); });
-        const url = new URLSearchParams(Object.entries(query).filter(([k, v]) => v !== '' && !(k === 'page' && v === 1) && k !== 'per_page'));
-        window.history.replaceState(null, '', url.toString() ? `?${url}` : window.location.pathname);
-        error.hidden = true;
-        body.closest('table').setAttribute('aria-busy', 'true');
-        try {
-            const response = await api('sales', { query, signal: request.signal });
-            body.replaceChildren(...response.data.map(row));
-            empty.hidden = response.data.length > 0;
-            const { current_page: current, last_page: last, total } = response.meta;
-            pager.hidden = last <= 1;
-            pageText.textContent = `Page ${number(current)} of ${number(last)} · ${number(total)} sales`;
-            prev.disabled = current <= 1;
-            next.disabled = current >= last;
-        } catch (e) {
-            if (e?.name === 'AbortError' || e?.isSessionExpired) return;
-            body.replaceChildren();
-            error.hidden = false;
-        } finally {
-            body.closest('table').removeAttribute('aria-busy');
-        }
-    }
+    // Filters (receipt number while typing, status, dates), page and rows per page live in the URL.
+    createListPage({ root, endpoint: 'sales', noun: ['sale', 'sales'], render: row }).load();
 
     function row(sale) {
         const node = fromTemplate('sales-row');
         fill(node, {
             receipt: sale.receipt_no,
             date: dateTimeText(sale.sale_date),
-            customer: sale.customer_name || 'Walk-in',
+            // D-071: a customer only matters while the sale is (partly) on credit.
+            customer: Number(sale.credit_amount) > 0 ? (sale.customer_name || '') : '',
             seller: sale.seller_name || '',
             total: money(sale.total_amount),
             credit: Number(sale.credit_amount) > 0 ? money(sale.credit_amount) : '–',
         });
         node.querySelector('a').href = `/sales/${sale.id}`;
         node.querySelector('[data-slot="status"]').append(statusBadge(sale.status));
+        rowActions(node, { name: `sale ${sale.receipt_no}`, view: `/sales/${sale.id}` });
+        const receipt = node.querySelector('[data-row-receipt]');
+        receipt.href = `/sales/${sale.id}/receipt`;
+        receipt.setAttribute('aria-label', `Receipt of sale ${sale.receipt_no}`);
         return node;
     }
-
-    form.addEventListener('submit', (event) => { event.preventDefault(); page = 1; load(); });
-    form.addEventListener('reset', () => { setTimeout(() => { page = 1; load(); }); });
-    form.elements.status.addEventListener('change', () => { page = 1; load(); });
-    prev.addEventListener('click', () => { page = Math.max(1, page - 1); load(); });
-    next.addEventListener('click', () => { page += 1; load(); });
-    root.querySelector('[data-sales-retry]').addEventListener('click', load);
-    load();
 }
 
 // ------------------------------------------------------------------ detail
@@ -119,9 +77,11 @@ function initDetail(root) {
             credit: money(sale.credit_amount),
             date: dateTimeText(sale.sale_date),
             seller: sale.seller_name || '',
-            customer: sale.customer_name ? `${sale.customer_name}${sale.customer_phone ? ` · ${sale.customer_phone}` : ''}` : 'Walk-in',
+            customer: sale.customer_name ? `${sale.customer_name}${sale.customer_phone ? ` · ${sale.customer_phone}` : ''}` : '',
         });
         content.querySelector('[data-slot="status"]').replaceChildren(statusBadge(sale.status));
+        // D-071: the customer (debtor) shows only when part of the sale is on credit.
+        content.querySelectorAll('[data-sale-customer]').forEach((el) => { el.hidden = !(Number(sale.credit_amount) > 0 && sale.customer_name); });
         const cancelled = content.querySelector('[data-sale-cancelled]');
         cancelled.hidden = sale.status !== 'cancelled';
         if (sale.status === 'cancelled') {
@@ -169,7 +129,7 @@ async function initReceipt(root) {
             paid: money(sale.amount_paid),
             credit: money(sale.credit_amount),
         });
-        show('[data-receipt-customer]', !!sale.customer_name);
+        show('[data-receipt-customer]', !!sale.customer_name && Number(sale.credit_amount) > 0);
         show('[data-receipt-discount]', Number(sale.discount) > 0);
         show('[data-receipt-credit]', Number(sale.credit_amount) > 0);
         show('[data-receipt-cancelled]', sale.status === 'cancelled');

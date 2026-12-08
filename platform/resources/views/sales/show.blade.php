@@ -65,7 +65,7 @@
                         <dt>Status</dt><dd data-slot="status"></dd>
                         <dt>Date</dt><dd class="ub-num" data-field="date"></dd>
                         <dt>Seller</dt><dd data-field="seller"></dd>
-                        <dt>Customer</dt><dd data-field="customer"></dd>
+                        <dt data-sale-customer>Customer (on credit)</dt><dd data-field="customer" data-sale-customer></dd>
                     </dl>
                 </x-ui.card>
             </div>

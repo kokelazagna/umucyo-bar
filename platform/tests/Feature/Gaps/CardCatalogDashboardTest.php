@@ -152,6 +152,68 @@ class CardCatalogDashboardTest extends TestCase
         $this->nextRequest()->spa()->getJson('/api/v1/dashboard?period=last_year')->assertStatus(422)->assertJsonValidationErrors('period');
     }
 
+    // ---- D-085 custom period (one day or a date range) --------------------
+
+    public function test_a_custom_dashboard_period_covers_one_day_or_a_range_with_the_same_formulas(): void
+    {
+        [, $organization] = $this->actingMember('manager');
+        $this->openSession('10000');
+        [$product, $units] = $this->stockedProduct(48, '800');
+        $first = (int) $this->checkout($this->checkoutPayload([[$product, $units['bottle'], 2]], [['cash', '2400']]))->assertCreated()->json('data.id');
+        $this->checkout($this->checkoutPayload([[$product, $units['bottle'], 1]], [['cash', '1200']]))->assertCreated();
+
+        $today = Carbon::parse((string) DB::scalar('SELECT CURDATE()'));
+        $earlier = $today->copy()->subDays(3);
+        DB::table('sales')->where('id', $first)->update(['sale_date' => $earlier->format('Y-m-d').' 10:00:00']);
+        DB::table('payments')->where('sale_id', $first)->update(['paid_at' => $earlier->format('Y-m-d').' 10:00:00']);
+        $url = fn (string $from, string $to = '') => '/api/v1/dashboard?period=custom&from='.$from.($to === '' ? '' : '&to='.$to);
+
+        $day = $this->nextRequest()->spa()->getJson($url($earlier->format('Y-m-d'), $earlier->format('Y-m-d')))->assertOk()->json('data');
+        $this->assertSame(['key' => 'custom', 'from' => $earlier->format('Y-m-d'), 'to' => $earlier->format('Y-m-d')], $day['period']);
+        $this->assertSame([1, '2400.00'], [$day['figures']['sales_n'], $day['figures']['sales']]);
+
+        $range = $this->nextRequest()->spa()->getJson($url($earlier->format('Y-m-d'), $today->format('Y-m-d')))->assertOk()->json('data');
+        $this->assertSame([2, '3600.00'], [$range['figures']['sales_n'], $range['figures']['sales']]);
+        $this->assertEquals((new DashboardData($organization->id))->figures($earlier->format('Y-m-d'), $today->format('Y-m-d')), $range['figures']);
+        $this->assertSame($range['today'], $this->nextRequest()->spa()->getJson('/api/v1/dashboard')->assertOk()->json('data.today'), '`today` never changes with the period');
+
+        $todayOnly = $this->nextRequest()->spa()->getJson($url($today->format('Y-m-d')))->assertOk()->json('data');
+        $this->assertSame([$today->format('Y-m-d'), $today->format('Y-m-d')], [$todayOnly['period']['from'], $todayOnly['period']['to']], 'no end date means one day');
+        $this->assertSame([1, '1200.00'], [$todayOnly['figures']['sales_n'], $todayOnly['figures']['sales']]);
+    }
+
+    public function test_a_custom_dashboard_period_refuses_bad_future_reversed_and_long_ranges(): void
+    {
+        $this->actingMember('manager');
+        $today = Carbon::parse((string) DB::scalar('SELECT CURDATE()'));
+        $cases = [
+            ['from=bad', 'Choose a valid start and end date.'],
+            ['from=2026-02-30&to=2026-03-01', 'Choose a valid start and end date.'],
+            ['from='.$today->copy()->addDay()->format('Y-m-d'), 'The end date cannot be after today.'],
+            ['from='.$today->format('Y-m-d').'&to='.$today->copy()->subDay()->format('Y-m-d'), 'The start date must be on or before the end date.'],
+            ['from='.$today->copy()->subDays(366)->format('Y-m-d').'&to='.$today->format('Y-m-d'), 'Choose at most one year.'],
+        ];
+        foreach ($cases as [$query, $message]) {
+            $this->nextRequest()->spa()->getJson('/api/v1/dashboard?period=custom&'.$query)
+                ->assertStatus(422)->assertJsonPath('errors.from.0', $message);
+        }
+        $this->nextRequest()->spa()->getJson('/api/v1/dashboard?period=custom&from='.$today->copy()->subDays(365)->format('Y-m-d').'&to='.$today->format('Y-m-d'))->assertOk();
+    }
+
+    public function test_a_custom_dashboard_period_only_counts_the_session_organization(): void
+    {
+        [$managerB] = $this->actingMember('manager');
+        $this->openSession('10000');
+        [$product, $units] = $this->stockedProduct(48, '800');
+        $this->checkout($this->checkoutPayload([[$product, $units['bottle'], 2]], [['cash', '2400']]))->assertCreated();
+        $today = Carbon::parse((string) DB::scalar('SELECT CURDATE()'))->format('Y-m-d');
+        $orgB = (int) $managerB->organization_id;
+
+        $this->actingMember('manager');
+        $figures = $this->nextRequest()->spa()->getJson('/api/v1/dashboard?period=custom&from='.$today.'&to='.$today.'&organization_id='.$orgB)->assertOk()->json('data.figures');
+        $this->assertSame([0, '0.00', '0.00'], [$figures['sales_n'], $figures['sales'], $figures['cash']]);
+    }
+
     public function test_dashboard_period_figures_follow_the_money_role(): void
     {
         [$manager] = $this->actingMember('manager');

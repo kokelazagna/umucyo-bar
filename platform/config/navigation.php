@@ -20,10 +20,10 @@ return [
         ['label' => 'Sales', 'icon' => 'receipt', 'route' => 'web.sales.index', 'match' => 'web.sales.*', 'abilities' => ['sales.view']],
     ]],
     ['label' => 'Stock', 'items' => [
-        ['label' => 'Products', 'icon' => 'package', 'phase' => 'F4', 'abilities' => ['catalog.manage']],
-        ['label' => 'Inventory', 'icon' => 'boxes', 'phase' => 'F4', 'abilities' => ['stock.manage']],
-        ['label' => 'Purchases', 'icon' => 'truck', 'phase' => 'F4', 'abilities' => ['purchases.manage']],
-        ['label' => 'Suppliers', 'icon' => 'building-2', 'phase' => 'F4', 'abilities' => ['catalog.manage']],
+        ['label' => 'Products', 'icon' => 'package', 'route' => 'web.products.index', 'match' => 'web.products.*', 'abilities' => ['catalog.manage']],
+        ['label' => 'Inventory', 'icon' => 'boxes', 'route' => 'web.inventory.index', 'match' => 'web.inventory.*', 'abilities' => ['stock.manage']],
+        ['label' => 'Purchases', 'icon' => 'truck', 'route' => 'web.purchases.index', 'match' => 'web.purchases.*', 'abilities' => ['purchases.manage']],
+        ['label' => 'Suppliers', 'icon' => 'building-2', 'route' => 'web.suppliers.index', 'match' => 'web.suppliers.*', 'abilities' => ['catalog.manage']],
     ]],
     ['label' => 'Money', 'items' => [
         ['label' => 'Cash sessions', 'icon' => 'wallet', 'phase' => 'F4', 'abilities' => ['cash.operate']],

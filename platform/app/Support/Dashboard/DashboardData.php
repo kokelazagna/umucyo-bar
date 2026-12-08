@@ -64,6 +64,35 @@ final class DashboardData
     }
 
     /**
+     * D-085: a chosen range (one day when from = to). Returns the period, or the
+     * message to answer with 422.
+     *
+     * @return array{key: string, from: string, to: string}|string
+     */
+    public static function customPeriod(mixed $from, mixed $to): array|string
+    {
+        $valid = fn ($v) => is_string($v) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $v) === 1 && Carbon::canBeCreatedFromFormat($v, 'Y-m-d')
+            && Carbon::createFromFormat('Y-m-d', $v)->format('Y-m-d') === $v;
+        if (! $valid($from) || ! $valid($to)) {
+            return 'Choose a valid start and end date.';
+        }
+        $start = Carbon::createFromFormat('Y-m-d', $from)->startOfDay();
+        $end = Carbon::createFromFormat('Y-m-d', $to)->startOfDay();
+        $today = Carbon::parse((string) DB::scalar('SELECT CURDATE()'))->startOfDay();
+        if ($start->gt($end)) {
+            return 'The start date must be on or before the end date.';
+        }
+        if ($end->gt($today)) {
+            return 'The end date cannot be after today.';
+        }
+        if ($start->diffInDays($end) > 365) {
+            return 'Choose at most one year.';
+        }
+
+        return ['key' => 'custom', 'from' => $from, 'to' => $to];
+    }
+
+    /**
      * The figures of get_today_figures over the dates $from…$to (inclusive). The
      * formulas are unchanged; only the date condition is a range. `debts` is the
      * current customer balance (not a period figure).
