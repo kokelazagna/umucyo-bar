@@ -2,7 +2,7 @@
     "about": "Legacy reference for B9 reports and dashboard parity (tests/legacy_reports_dashboard_reference.php). Compared by platform/tests/Feature/Reports/ReportsDashboardParityTest.php.",
     "generated": "2026-12-07T14:18:02+02:00",
     "php": "8.2.12",
-    "fixture_sha1": "d0044a662c0f0053ee4b9e1851d9777d208bb43d",
+    "fixture_sha1": "fae30dd74ecd432a5b785dcc39250e16cd201f56",
     "reports": [
         {
             "request": [

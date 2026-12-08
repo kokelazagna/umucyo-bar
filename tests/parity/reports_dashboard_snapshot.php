@@ -23,6 +23,25 @@
 const REPORTS_DASHBOARD_RANGE = ['2026-10-01', '2026-11-30'];
 
 /**
+ * The day the legacy reference was recorded (its `generated` field). The fixed
+ * fixture dates below are labelled against it, never against the day the test
+ * runs: otherwise the range end ("2026-11-30") silently changes label as the
+ * clock moves past it, and the parity test fails every day. The Laravel test
+ * asserts this constant still matches the fingerprint.
+ */
+const REPORTS_DASHBOARD_REFERENCE_DAY = '2026-12-07';
+
+/**
+ * Dates the two sides build from the run day: the dashboard's 7-day chart
+ * (today − 6 … today) and the fixture's "today" rows ($t() in
+ * reports_dashboard_fixture(): expiry, stock, cash, sales, expenses).
+ */
+const REPORTS_DASHBOARD_TODAY_OFFSETS = [-6, -5, -4, -3, -2, -1, 0, 10, 40];
+
+/** The fixture's fixed dates (October–November 2026); one of them is never read as a "today" row. */
+const REPORTS_DASHBOARD_FIXED_DATES = ['2026-10-01', '2026-10-06', '2026-11-03', '2026-11-04', '2026-11-10', '2026-11-30'];
+
+/**
  * @param callable(string, array): int   $insert  insert one row, return its id
  * @param callable(string, array): array $rows    run a SELECT
  * @param array<string, int> $roleIds role name => roles.id ('cashier', 'stock_manager')
@@ -226,12 +245,30 @@ function reports_dashboard_norm_cell($value, string $type, string $run, string $
     return reports_dashboard_norm_text((string)$value, $run, $today);
 }
 
-/** The run token → {RUN}; a date within [today − 8, today + 40] → T±n (the rest of a datetime is kept). */
+/**
+ * The run token → {RUN}; the fixture's "today" rows → T±n against the run day
+ * (they move with it, because the default periods use the server's clock); every
+ * other date → T±n against REPORTS_DASHBOARD_REFERENCE_DAY, so the fixed
+ * October–November dates keep the labels they were recorded with. A date within
+ * [reference − 8, reference + 40] → T±n, the rest is kept as it is (only the date
+ * part of a datetime is replaced).
+ */
 function reports_dashboard_norm_text(string $text, string $run, string $today): string
 {
     $text = str_replace($run, '{RUN}', $text);
-    return preg_replace_callback('/\b(\d{4}-\d{2}-\d{2})\b/', function ($m) use ($today) {
-        $days = (int)round((strtotime($m[1]) - strtotime($today)) / 86400);
+    static $movedByDay = [];
+    if (!isset($movedByDay[$today])) {
+        $movedByDay[$today] = [];
+        foreach (REPORTS_DASHBOARD_TODAY_OFFSETS as $days) {
+            $date = date('Y-m-d', strtotime($today . ' ' . ($days >= 0 ? '+' : '') . $days . ' day'));
+            if (!in_array($date, REPORTS_DASHBOARD_FIXED_DATES, true)) {
+                $movedByDay[$today][$date] = 'T' . ($days >= 0 ? '+' : '') . $days;
+            }
+        }
+    }
+    $text = strtr($text, $movedByDay[$today]);
+    return preg_replace_callback('/\b(\d{4}-\d{2}-\d{2})\b/', function ($m) {
+        $days = (int)round((strtotime($m[1]) - strtotime(REPORTS_DASHBOARD_REFERENCE_DAY)) / 86400);
         return ($days >= -8 && $days <= 40) ? 'T' . ($days >= 0 ? '+' : '') . $days : $m[1];
     }, $text);
 }

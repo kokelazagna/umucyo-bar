@@ -40,6 +40,10 @@ class ReportsDashboardParityTest extends TestCase
     {
         $fingerprint = json_decode((string) file_get_contents(self::repo(self::FINGERPRINT)), true);
         $this->assertSame(sha1_file(self::repo(self::FIXTURE)), $fingerprint['fixture_sha1'], 'fixture changed: regenerate the legacy reference');
+        // The fixed fixture dates are labelled against the day the reference was recorded
+        // (reports_dashboard_norm_text), so the constant must not drift away from it.
+        $this->assertSame(REPORTS_DASHBOARD_REFERENCE_DAY, substr((string) $fingerprint['generated'], 0, 10),
+            'REPORTS_DASHBOARD_REFERENCE_DAY must be the day the legacy reference was recorded');
 
         [$owner, $organization] = $this->actingMember('owner');
         $org = (int) $organization->id;
