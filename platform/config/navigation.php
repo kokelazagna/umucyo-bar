@@ -16,7 +16,7 @@ return [
     ]],
     ['label' => 'Sell', 'items' => [
         ['label' => 'Point of sale', 'icon' => 'shopping-cart', 'route' => 'web.pos', 'abilities' => ['pos.sell']],
-        ['label' => 'Tables and tabs', 'icon' => 'utensils-crossed', 'phase' => 'F2', 'abilities' => ['tables.serve']],
+        ['label' => 'Tables and tabs', 'icon' => 'utensils-crossed', 'route' => 'web.tables.index', 'match' => 'web.tables.*', 'abilities' => ['tables.serve']],
         ['label' => 'Sales', 'icon' => 'receipt', 'route' => 'web.sales.index', 'match' => 'web.sales.*', 'abilities' => ['sales.view']],
     ]],
     ['label' => 'Stock', 'items' => [

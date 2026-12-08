@@ -92,7 +92,7 @@ class F2aPosSalesTest extends TestCase
         $this->assertContains(url('/sales'), $links[1]);
         preg_match('~<a href="'.preg_quote(url('/sales'), '~').'"[^>]*>~', $html, $sales);
         $this->assertStringContainsString('aria-current="page"', $sales[0] ?? '');
-        $this->assertStringContainsString('ub-sidebar__link--soon', $html); // Tables stays "Soon" until F2b
+        $this->assertStringContainsString('ub-sidebar__link--soon', $html); // later modules (Cash sessions, …) stay "Soon"
     }
 
     public function test_sale_pages_render_for_the_own_organization_and_404_for_another(): void

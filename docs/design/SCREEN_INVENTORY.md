@@ -10,7 +10,7 @@ not checked.
 
 Roles come from `partials/sidebar.php` (the owner always has access).
 
-## Laravel frontend (`platform/`, F0–F2a 2026-12-08)
+## Laravel frontend (`platform/`, F0–F2b 2026-12-08)
 
 | View | Purpose | Design | Gates | Notes |
 |---|---|---|---|---|
@@ -23,7 +23,9 @@ Roles come from `partials/sidebar.php` (the owner always has access).
 | `home` (`/`) | Signed-in home: modules by role, account | built | 12/12 | placeholder until the F5 dashboard |
 | `account/profile` | Profile, password, appearance | built | 12/12 | |
 | `errors/*`, `layouts/error` | 401, 403, 404, 419, 429, 500, 503 | built | 12/12 | 403 offers sign-out |
-| `pos/index` (`/pos`) | Point of sale (F2a) | built | 12/12 (F2a report §5) | online only until F7; opens a cash session |
+| `pos/index` (`/pos`) | Point of sale (F2a) | built | 12/12 (F2a report §5) | online only until F7; opens a cash session; built from `pos/partials/*` (F2b) |
+| `tables/index` (`/tables`) | Floor: tables by area, open a tab (F2b) | built | 12/12 (F2b report §5) | refreshes every 30 s; floor setup is F6 |
+| `tables/tab` (`/tables/tabs/{id}`) | Table tab: rounds, serve, settle, close; manager void, move, merge (F2b) | built | 12/12 | shares the POS catalogue and payment panel |
 | `sales/index`, `sales/show` | Sales history, sale detail and cancel (F2a) | built | 12/12 | no cost figures |
 | `sales/receipt` | Receipt print (80 mm / A4) (F2a) | built | 12/12 | always light |
 
@@ -49,8 +51,8 @@ The legacy rows below describe `app/Views` (set aside, D-055).
 | `auth/login.php` | Sign in / all | P1 | legacy | – | 2.8 MB background video |
 | `dashboard/index.php` | Dashboard / all roles | P0 | legacy | – | Stat cards, 7-day bar chart, recent sales, low stock |
 | `pos/index.php` | POS / manager, cashier | **P0 – highest** | legacy | – | `pos.js`, offline selling |
-| `tables/index.php` | Floor & tables / manager, cashier | P0 | legacy | – | `draft_round.js` |
-| `tables/session.php` | Table tab / manager, cashier | P0 | legacy | – | Rounds, tab payment (offline capable) |
+| `tables/index.php` | Floor & tables / manager, cashier | P0 | legacy (Laravel `tables/index` built, F2b) | – | `draft_round.js` |
+| `tables/session.php` | Table tab / manager, cashier | P0 | legacy (Laravel `tables/tab` built, F2b) | – | Rounds, tab payment (offline capable) |
 | `sales/index.php` | Sales history / manager, cashier | P1 | legacy | – | |
 | `sales/receipt.php` | Receipt / manager, cashier | P0 | legacy | – | Print layout |
 | `cash/index.php` | Cash sessions / manager, cashier | P0 | legacy | – | |

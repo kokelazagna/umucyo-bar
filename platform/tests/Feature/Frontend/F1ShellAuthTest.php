@@ -98,8 +98,8 @@ class F1ShellAuthTest extends TestCase
             $html = $this->get('/')->assertOk()->getContent();
             $this->assertSame($labels, $this->navLabels($html), $role);
 
-            // Built pages are links (Home is current); every other item is a disabled "Soon" entry (F2a adds POS and Sales).
-            $built = array_intersect($labels, ['Home', 'Point of sale', 'Sales']);
+            // Built pages are links (Home is current); every other item is a disabled "Soon" entry (F2a: POS, Sales; F2b: Tables).
+            $built = array_intersect($labels, ['Home', 'Point of sale', 'Tables and tabs', 'Sales']);
             $this->assertSame(1, substr_count($html, 'aria-current="page"'), $role);
             $this->assertSame(count($labels) - count($built), substr_count($html, 'ub-sidebar__link--soon'), $role);
             $this->post('/api/v1/auth/logout', [], ['Accept' => 'application/json', 'Referer' => 'http://localhost/']);

@@ -2411,8 +2411,8 @@
         position: sticky;
         top: calc(var(--ub-topbar-h) + var(--ub-space-4));
         /* Fits below the page header before any scroll, so Charge is always on screen. */
-        max-height: calc(100vh - var(--ub-topbar-h) - 6rem);
-        max-height: calc(100dvh - var(--ub-topbar-h) - 6rem);
+        max-height: calc(100vh - var(--ub-topbar-h) - var(--ub-order-offset, 6rem));
+        max-height: calc(100dvh - var(--ub-topbar-h) - var(--ub-order-offset, 6rem));
         overflow-y: auto;
         overscroll-behavior: contain;
     }
@@ -2593,6 +2593,63 @@
 .ub-table-tile__meta {
     color: var(--ub-text-muted);
     font-size: var(--ub-text-sm);
+}
+
+/* Table floor page (F2b): free tables are buttons, open ones links. */
+button.ub-table-tile {
+    width: 100%;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+/* Free tiles drop their shadow; the focus ring must still show. */
+.ub-table-tile:focus-visible {
+    box-shadow: var(--ub-focus-ring);
+}
+
+.ub-table-tile--out {
+    color: var(--ub-text-muted);
+    cursor: not-allowed;
+}
+
+.ub-table-tile--out:hover {
+    border-color: var(--ub-border);
+}
+
+.ub-floor-area__title {
+    margin: 0;
+    font-size: var(--ub-text-md);
+    font-weight: var(--ub-weight-semibold);
+}
+
+/* Tab bill: served lines (F2b) */
+.ub-bill {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.ub-bill__line {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: var(--ub-space-2);
+    padding: var(--ub-space-2) 0;
+    border-bottom: var(--ub-border-width) solid var(--ub-border);
+}
+
+.ub-bill__line > * {
+    grid-area: auto;
+}
+
+/* The tab page header is taller (breadcrumbs, table meta): keep its pay button on screen. */
+.ub-pos-page--tab {
+    --ub-order-offset: 10rem;
+}
+
+.ub-bill__line:last-child {
+    border-bottom: 0;
 }
 
 /* Reference notes (design reference gallery) */

@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\RenderWebPageErrors;
 use App\Models\Sale;
+use App\Models\TableSession;
 use App\Support\View\Shell;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -32,6 +33,10 @@ Route::middleware(['auth', RenderWebPageErrors::class, 'tenant'])->group(functio
     // F2a (D-067/D-068): point of sale and sales. The page checks the ability; the API checks every call again.
     // Module pages are named web.* so they never collide with the unprefixed /api/v1 route names.
     Route::view('/pos', 'pos.index')->middleware('can:pos.sell')->name('web.pos');
+    Route::middleware('can:tables.serve')->group(function () {
+        Route::view('/tables', 'tables.index')->name('web.tables.index');
+        Route::get('/tables/tabs/{tab}', fn (int $tab) => view('tables.tab', ['tab' => TableSession::query()->findOrFail($tab)]))->whereNumber('tab')->name('web.tables.tab');
+    });
     Route::middleware('can:sales.view')->group(function () {
         Route::view('/sales', 'sales.index')->name('web.sales.index');
         // The sale is looked up through the tenant-scoped model: another organization's id is a 404 page.
