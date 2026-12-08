@@ -92,7 +92,7 @@ class F2aPosSalesTest extends TestCase
         $this->assertContains(url('/sales'), $links[1]);
         preg_match('~<a href="'.preg_quote(url('/sales'), '~').'"[^>]*>~', $html, $sales);
         $this->assertStringContainsString('aria-current="page"', $sales[0] ?? '');
-        $this->assertStringContainsString('ub-sidebar__link--soon', $html); // later modules (Cash sessions, …) stay "Soon"
+        $this->assertStringNotContainsString('ub-sidebar__link--soon', $html); // since F4c every module a cashier may open is built
     }
 
     public function test_sale_pages_render_for_the_own_organization_and_404_for_another(): void

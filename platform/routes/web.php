@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Middleware\RenderWebPageErrors;
+use App\Models\CashSession;
+use App\Models\Customer;
 use App\Models\Product;
 use App\Models\Purchase;
 use App\Models\Sale;
@@ -74,6 +76,22 @@ Route::middleware(['auth', RenderWebPageErrors::class, 'tenant'])->group(functio
             ->whereNumber('purchase')->name('web.purchases.show');
         Route::get('/purchases/{purchase}/invoice', fn (int $purchase) => view('purchases.invoice', ['purchase' => Purchase::query()->findOrFail($purchase)]))
             ->whereNumber('purchase')->name('web.purchases.invoice');
+    });
+
+    // F4c (D-078/D-079): cash sessions (cash.operate: manager, cashier), expenses (expenses.manage:
+    // manager), customers and debts (customers.manage: manager, cashier). Owner always.
+    Route::middleware('can:cash.operate')->group(function () {
+        Route::view('/cash', 'cash.index')->name('web.cash.index');
+        Route::get('/cash/sessions/{session}', fn (int $session) => view('cash.show', ['session' => CashSession::query()->findOrFail($session)]))
+            ->whereNumber('session')->name('web.cash.show');
+    });
+    Route::view('/expenses', 'expenses.index')->middleware('can:expenses.manage')->name('web.expenses.index');
+    Route::middleware('can:customers.manage')->group(function () {
+        Route::view('/customers', 'customers.index')->name('web.customers.index');
+        Route::get('/customers/{customer}', fn (int $customer) => view('customers.show', ['customer' => Customer::query()->findOrFail($customer)]))
+            ->whereNumber('customer')->name('web.customers.show');
+        Route::get('/customers/{customer}/statement', fn (int $customer) => view('customers.statement', ['customer' => Customer::query()->findOrFail($customer)]))
+            ->whereNumber('customer')->name('web.customers.statement');
     });
 });
 

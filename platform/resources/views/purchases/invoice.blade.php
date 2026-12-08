@@ -34,19 +34,21 @@
                 </dl>
             </div>
 
-            <table class="ub-invoice__items">
-                <caption class="ub-visually-hidden">Items</caption>
-                <thead>
-                    <tr>
-                        <th scope="col" class="ub-invoice__no">#</th>
-                        <th scope="col">Description</th>
-                        <th scope="col" class="ub-num">Quantity</th>
-                        <th scope="col" class="ub-num">Unit cost</th>
-                        <th scope="col" class="ub-num">Amount</th>
-                    </tr>
-                </thead>
-                <tbody data-invoice-lines></tbody>
-            </table>
+            <div class="ub-invoice__scroll" role="region" aria-label="Invoice items" tabindex="0">
+                <table class="ub-invoice__items">
+                    <caption class="ub-visually-hidden">Items</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col" class="ub-invoice__no">#</th>
+                            <th scope="col">Description</th>
+                            <th scope="col" class="ub-num">Quantity</th>
+                            <th scope="col" class="ub-num">Unit cost</th>
+                            <th scope="col" class="ub-num">Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody data-invoice-lines></tbody>
+                </table>
+            </div>
 
             <div class="ub-invoice__bottom">
                 <div class="ub-invoice__notes">

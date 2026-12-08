@@ -4211,3 +4211,278 @@ button.ub-table-tile {
 .ub-chip .ub-icon {
     margin-right: var(--ub-space-1);
 }
+
+/* ---------------------------------------------------------------- F4c cash, expenses, customers */
+/* Current cash session: a header with the actions, four figures (expected cash stands out) and the
+   cash in and out by kind. Figures wrap 2 × 2 on phones and tablets, one row from 1024 px. */
+.ub-cash-current {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ub-space-5);
+    padding: var(--ub-space-6);
+}
+
+.ub-cash-current__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--ub-space-4);
+}
+
+.ub-cash-current__head .ub-card__title {
+    display: flex;
+    align-items: center;
+    gap: var(--ub-space-2);
+    margin: 0 0 var(--ub-space-1);
+}
+
+.ub-cash-current__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ub-space-2);
+}
+
+.ub-cash-figures {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--ub-space-3);
+}
+
+.ub-cash-figures.ub-card {
+    padding: var(--ub-space-4);
+}
+
+@media (min-width: 1100px) {
+    .ub-cash-figures {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .ub-cash-figures--six {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+.ub-cash-figure {
+    min-width: 0;
+    padding: var(--ub-space-4);
+    border: var(--ub-border-width) solid var(--ub-border);
+    border-radius: var(--ub-radius-lg);
+    background: var(--ub-surface);
+}
+
+.ub-cash-figure--key {
+    border-color: var(--ub-violet-300);
+    background: var(--ub-primary-soft);
+}
+
+.ub-cash-figure__label {
+    margin: 0 0 var(--ub-space-1);
+    color: var(--ub-text-muted);
+    font-size: var(--ub-text-sm);
+    font-weight: var(--ub-weight-medium);
+}
+
+.ub-cash-figure__value {
+    margin: 0;
+    font-size: var(--ub-text-xl);
+    line-height: var(--ub-leading-xl);
+    font-weight: var(--ub-weight-semibold);
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+
+.ub-cash-breakdown {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ub-space-2) var(--ub-space-6);
+    margin: 0;
+    padding-top: var(--ub-space-4);
+    border-top: var(--ub-border-width) solid var(--ub-border);
+}
+
+.ub-cash-breakdown--side {
+    flex-direction: column;
+    gap: var(--ub-space-2);
+    padding-top: 0;
+    border-top: 0;
+}
+
+.ub-cash-breakdown__row {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--ub-space-3);
+    font-size: var(--ub-text-sm);
+}
+
+.ub-cash-breakdown__row dt {
+    color: var(--ub-text-muted);
+}
+
+.ub-cash-breakdown__row dd {
+    margin: 0;
+    font-weight: var(--ub-weight-semibold);
+    font-variant-numeric: tabular-nums;
+}
+
+.ub-cash-breakdown__row--in dd,
+.ub-amount--in {
+    color: var(--ub-success-text);
+}
+
+.ub-cash-breakdown__row--out dd,
+.ub-amount--out {
+    color: var(--ub-danger-text);
+}
+
+.ub-amount--owed {
+    font-weight: var(--ub-weight-semibold);
+}
+
+.ub-cash-none__hint {
+    margin: 0;
+    text-align: center;
+}
+
+/* The counted close: expected, counted and the difference in words before saving (D-079 item 4). */
+.ub-cash-check {
+    padding: var(--ub-space-3) var(--ub-space-4);
+    border: var(--ub-border-width) solid var(--ub-border);
+    border-radius: var(--ub-radius-md);
+    background: var(--ub-surface-sunken);
+}
+
+.ub-cash-check__rows {
+    display: grid;
+    gap: var(--ub-space-1);
+    margin: 0;
+}
+
+.ub-cash-check__rows > div {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--ub-space-3);
+}
+
+.ub-cash-check__rows dt {
+    color: var(--ub-text-muted);
+}
+
+.ub-cash-check__rows dd {
+    margin: 0;
+    font-variant-numeric: tabular-nums;
+}
+
+.ub-cash-check__diff {
+    margin-top: var(--ub-space-1);
+    padding-top: var(--ub-space-2);
+    border-top: var(--ub-border-width) solid var(--ub-border);
+    font-weight: var(--ub-weight-semibold);
+}
+
+.ub-cash-check__diff dt {
+    color: var(--ub-text);
+}
+
+.ub-cash-check__note {
+    margin: var(--ub-space-2) 0 0;
+    font-size: var(--ub-text-sm);
+}
+
+.ub-cash-check--match {
+    border-color: var(--ub-success);
+    background: var(--ub-success-soft);
+}
+
+.ub-cash-check--over {
+    border-color: var(--ub-warning);
+    background: var(--ub-warning-soft);
+}
+
+.ub-cash-check--short {
+    border-color: var(--ub-danger);
+    background: var(--ub-danger-soft);
+}
+
+.ub-cash-check--match .ub-cash-check__note { color: var(--ub-success-text); }
+.ub-cash-check--over .ub-cash-check__note { color: var(--ub-warning-text); }
+.ub-cash-check--short .ub-cash-check__note { color: var(--ub-danger-text); }
+
+.ub-cash-check__fine {
+    margin: 0;
+    font-size: var(--ub-text-xs);
+}
+
+/* The sum of the listed rows under a table (expenses page_total). */
+.ub-list-total {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--ub-space-3);
+    margin: 0;
+    padding: var(--ub-space-3) var(--ub-space-4);
+    border-top: var(--ub-border-width) solid var(--ub-border);
+    background: var(--ub-surface-sunken);
+    font-size: var(--ub-text-sm);
+}
+
+.ub-list-total span {
+    color: var(--ub-text-muted);
+}
+
+/* Customer statement: the period form above the printable page. */
+.ub-statement-period {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--ub-space-3);
+    margin-bottom: var(--ub-space-5);
+}
+
+.ub-statement td:last-child {
+    font-weight: var(--ub-weight-semibold);
+}
+
+/* A form in the narrow side column of a detail page stacks its fields (customer details). */
+.ub-detail__side .ub-form-grid--2 {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+/* Customer credit figures: one column on phones, three side by side from 600 px. */
+.ub-customer-figures {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--ub-space-4);
+}
+
+@media (min-width: 600px) {
+    .ub-customer-figures {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+/* Invoice and statement lines scroll in their own container on narrow screens; on paper they fit A4. */
+.ub-invoice__scroll {
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+.ub-invoice__scroll > table {
+    min-width: 32rem;
+}
+
+@media print {
+    .ub-invoice__scroll {
+        overflow: visible;
+    }
+
+    .ub-invoice__scroll > table {
+        min-width: 0;
+    }
+}
+
+/* Purchase totals: one column on phones (large amounts never push the page wider). */
+@media (max-width: 599px) {
+    .ub-purchase-figures {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

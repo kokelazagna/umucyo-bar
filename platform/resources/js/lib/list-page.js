@@ -31,10 +31,11 @@ const fold = (text) => String(text ?? '').toLocaleLowerCase().normalize('NFD').r
  * @param {{ root: Element, endpoint: string, render: (row: object) => Node, noun?: [string, string],
  *           perPage?: number, query?: () => object, onLoaded?: (response: object) => void,
  *           bulk?: { label: (row: object) => string, toggle: (row: object) => string },
- *           rows?: (response: object) => object[], onError?: () => void,
+ *           rows?: (response: object) => object[], meta?: (response: object) => object, onError?: () => void,
+ *           urlState?: boolean,
  *           local?: { search: (row: object) => string, match?: (row: object, filters: object) => boolean } }} options
  */
-export function createListPage({ root, endpoint, render, noun = ['item', 'items'], perPage: defaultPerPage = 25, query: extra, onLoaded, onError, bulk, rows: rowsOf = (r) => r.data, local }) {
+export function createListPage({ root, endpoint, render, noun = ['item', 'items'], perPage: defaultPerPage = 25, query: extra, onLoaded, onError, bulk, rows: rowsOf = (r) => r.data, meta: metaOf = (r) => r.meta, local, urlState = true }) {
     const q = (selector) => root.querySelector(selector);
     const form = q('[data-list-form]');
     const body = q('[data-list-body]');
@@ -52,7 +53,9 @@ export function createListPage({ root, endpoint, render, noun = ['item', 'items'
     let request = null;
 
     const value = (el) => (el.type === 'checkbox' ? (el.checked ? '1' : '') : el.value.trim());
-    const params = new URLSearchParams(window.location.search);
+    // urlState false: a secondary list on a page with several (a customer's debts and payments) keeps its
+    // filters and page to itself, so the lists never overwrite each other in the URL.
+    const params = new URLSearchParams(urlState ? window.location.search : '');
     fields.forEach((el) => {
         if (!params.has(el.name)) return;
         if (el.type === 'checkbox') el.checked = params.get(el.name) === '1';
@@ -106,7 +109,7 @@ export function createListPage({ root, endpoint, render, noun = ['item', 'items'
             ...(page > 1 ? { page: String(page) } : {}),
             ...(perPage !== defaultPerPage ? { per_page: String(perPage) } : {}),
         });
-        window.history.replaceState(null, '', url.toString() ? `?${url}` : window.location.pathname);
+        if (urlState) window.history.replaceState(null, '', url.toString() ? `?${url}` : window.location.pathname);
         error.hidden = true;
         body.closest('table')?.setAttribute('aria-busy', 'true');
         try {
@@ -118,8 +121,9 @@ export function createListPage({ root, endpoint, render, noun = ['item', 'items'
                 response = await api(endpoint, { query: { ...filters, ...(extra ? extra() : {}), page, per_page: perPage }, signal: request.signal });
             }
             const list = local ? response.data : rowsOf(response);
-            const { current_page: current, total } = response.meta;
-            const last = response.meta.last_page ?? Math.max(1, Math.ceil(total / (response.meta.per_page || perPage)));
+            const meta = local ? response.meta : metaOf(response);
+            const { current_page: current, total } = meta;
+            const last = meta.last_page ?? Math.max(1, Math.ceil(total / (meta.per_page || perPage)));
             if (current > last && last >= 1) { page = last; load({ fresh: false }); return; }
             selection?.clear();
             body.replaceChildren(...list.map((row) => (selection ? selection.wrap(row, render(row)) : render(row))));

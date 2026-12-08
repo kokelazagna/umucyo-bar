@@ -10,7 +10,7 @@ not checked.
 
 Roles come from `partials/sidebar.php` (the owner always has access).
 
-## Laravel frontend (`platform/`, F0–F4b 2026-12-08)
+## Laravel frontend (`platform/`, F0–F4c 2026-12-08)
 
 | View | Purpose | Design | Gates | Notes |
 |---|---|---|---|---|
@@ -27,6 +27,11 @@ Roles come from `partials/sidebar.php` (the owner always has access).
 | `suppliers/index`, `suppliers/show` | Suppliers list (rows per page, bulk) and supplier page (details, totals, purchases) (F4a) | built | 12/12 (F4a report §5) | totals from `GET suppliers/{id}/history` |
 | `inventory/index` (`/inventory`) | Stock: search, status, low stock; adjust dialog with before/after preview; actions view movements, adjust (F4b) | built | F4b report §5 | manager, stock_manager, owner (`stock.manage`) |
 | `inventory/movements`, `inventory/adjustments` | Stock movements (product, type, dates; links to purchases and sales) and adjustments (F4b) | built | F4b report §5 | sub-navigation as tabs |
+| `cash/index` (`/cash`) | Current cash session (figures, breakdown by kind), open with suggested amount, deposit/withdrawal (`cash.deposit_withdraw`), close with counted/expected/difference preview, session history (F4c) | built | F4c report §4 | owner, manager, cashier (`cash.operate`) |
+| `cash/show` (`/cash/sessions/{id}`) | One session: six figures, difference alert, movements, totals by kind; actions while open (F4c) | built | F4c report §4 | |
+| `expenses/index` (`/expenses`) | Expenses: category and date filters, page total, new expense (category or "Other", cash drawer note) (F4c) | built | F4c report §4 | owner, manager (`expenses.manage`) |
+| `customers/index`, `customers/show` | Customers list (search, status, owing only; bulk only for `customers.toggle`) and customer page (figures, debts, payments, record payment, details; credit fields only for `customers.credit`) (F4c) | built | F4c report §4 | owner, manager, cashier (`customers.manage`) |
+| `customers/statement` (`/customers/{id}/statement`) | Printable statement: period, opening balance, ledger with running balance, closing balance, owed today (F4c) | built | F4c report §4 | `x-layouts.print` |
 | `purchases/index`, `purchases/form`, `purchases/show` | Purchases list (reference, supplier, status, dates), new purchase with lines and preview total, purchase page with confirm, record payment, cancel, print (F4b) | built | F4b report §5 | manager, stock_manager, owner (`purchases.manage`) |
 | `account/profile` | Profile, password, appearance | built | 12/12 | |
 | `errors/*`, `layouts/error` | 401, 403, 404, 419, 429, 500, 503 | built | 12/12 | 403 offers sign-out |
@@ -62,11 +67,11 @@ The legacy rows below describe `app/Views` (set aside, D-055).
 | `tables/session.php` | Table tab / manager, cashier | P0 | legacy (Laravel `tables/tab` built, F2b) | – | Rounds, tab payment (offline capable) |
 | `sales/index.php` | Sales history / manager, cashier | P1 | legacy | – | |
 | `sales/receipt.php` | Receipt / manager, cashier | P0 | legacy | – | Print layout |
-| `cash/index.php` | Cash sessions / manager, cashier | P0 | legacy | – | |
-| `cash/session.php` | Cash session detail / manager, cashier | P0 | legacy | – | Close + reconciliation |
-| `customers/index.php` | Customers & debts / manager, cashier | P1 | legacy | – | |
-| `customers/form.php` | Customer form | P2 | legacy | – | |
-| `customers/statement.php` | Customer statement / debt payments | P1 | legacy | – | Print/export |
+| `cash/index.php` | Cash sessions / manager, cashier | P0 | legacy (Laravel `cash/index` built, F4c) | – | |
+| `cash/session.php` | Cash session detail / manager, cashier | P0 | legacy (Laravel `cash/show` built, F4c) | – | Close + reconciliation |
+| `customers/index.php` | Customers & debts / manager, cashier | P1 | legacy (Laravel `customers/index`, `customers/show` built, F4c) | – | |
+| `customers/form.php` | Customer form | P2 | legacy (Laravel dialog + details form, F4c) | – | |
+| `customers/statement.php` | Customer statement / debt payments | P1 | legacy (Laravel `customers/statement` built, F4c) | – | Print/export |
 | `products/index.php` | Products / manager, stock_manager | P1 | legacy (Laravel `products/index` built, F4a) | – | `products.js` |
 | `products/form.php` | Product + units form | P1 | legacy (Laravel `products/form` built, F4a) | – | Unit conversion rows |
 | `categories/index.php` | Categories | P2 | legacy (Laravel `products/categories` built, F4a) | – | |
@@ -79,7 +84,7 @@ The legacy rows below describe `app/Views` (set aside, D-055).
 | `stock/index.php` | Stock control | P1 | legacy | – | |
 | `stock/adjust.php` | Stock adjustment | P1 | legacy | – | `adjust.js` |
 | `stock/adjustments.php` | Adjustment history | P2 | legacy | – | |
-| `expenses/index.php` | Expenses / manager | P1 | legacy | – | |
+| `expenses/index.php` | Expenses / manager | P1 | legacy (Laravel `expenses/index` built, F4c) | – | |
 | `expenses/create.php` | New expense | P1 | legacy | – | Offline capable |
 | `reports/index.php` | Reports list / manager, stock_manager | P1 | legacy | – | `reports.css` |
 | `reports/show.php` | Report detail + export | P1 | legacy | – | Excel export; print styles |

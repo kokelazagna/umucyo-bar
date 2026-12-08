@@ -26,9 +26,9 @@ return [
         ['label' => 'Suppliers', 'icon' => 'building-2', 'route' => 'web.suppliers.index', 'match' => 'web.suppliers.*', 'abilities' => ['catalog.manage']],
     ]],
     ['label' => 'Money', 'items' => [
-        ['label' => 'Cash sessions', 'icon' => 'wallet', 'phase' => 'F4', 'abilities' => ['cash.operate']],
-        ['label' => 'Expenses', 'icon' => 'banknote', 'phase' => 'F4', 'abilities' => ['expenses.manage']],
-        ['label' => 'Customers and debts', 'icon' => 'hand-coins', 'phase' => 'F4', 'abilities' => ['customers.manage']],
+        ['label' => 'Cash sessions', 'icon' => 'wallet', 'route' => 'web.cash.index', 'match' => 'web.cash.*', 'abilities' => ['cash.operate']],
+        ['label' => 'Expenses', 'icon' => 'banknote', 'route' => 'web.expenses.index', 'match' => 'web.expenses.*', 'abilities' => ['expenses.manage']],
+        ['label' => 'Customers and debts', 'icon' => 'hand-coins', 'route' => 'web.customers.index', 'match' => 'web.customers.*', 'abilities' => ['customers.manage']],
     ]],
     ['label' => 'Insights', 'items' => [
         ['label' => 'Reports', 'icon' => 'chart-column', 'phase' => 'F5', 'abilities' => ['reports.sales_money', 'reports.stock']],
