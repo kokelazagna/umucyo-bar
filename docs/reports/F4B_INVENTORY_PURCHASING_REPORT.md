@@ -129,6 +129,9 @@ All checks passed:
 - **Products:** the quick view, and a single-row deactivate with its confirmation and toast.
 - **Widths** in §2.
 
+Screenshots: 390 / 768 / 1024 / 1440 px in both themes, per screen and dialog:
+`docs/reports/f4b-screens/`.
+
 ## 6. Tests
 
 See §6.1 for the results (real runs only).
