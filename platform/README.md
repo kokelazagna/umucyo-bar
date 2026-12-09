@@ -40,6 +40,20 @@ The databases are copies, never the real DB:
 $env:PATH = "C:\xamp84\mysql\bin;$env:PATH"; C:\xamp84\php\php.exe artisan test
 ```
 
+## Run it locally
+
+```powershell
+cd C:\xampp\htdocs\umucyo-bar\platform
+C:\xamp84\php\php.exe artisan serve --port=8000
+```
+
+Open `http://127.0.0.1:8000` (use the IP: `artisan serve` listens on 127.0.0.1, while
+`localhost` may resolve to IPv6 `::1` on Windows and be refused). `/` redirects to `/login`.
+
+Requirements: PHP 8.4 (`C:\xamp84`), the `platform/.env` pointing at `umucyo_dev` on
+MariaDB **10.11, port 3307**, and MariaDB running (`C:\xamp84\xampp-control.exe`). Starting
+a server from the repository root (`dev_router.php`) serves the **legacy** app, not this one.
+
 ## Baseline
 
 `database/migrations/0001_01_01_000000_adopt_existing_schema.php` adopts the 31 legacy tables

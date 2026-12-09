@@ -38,6 +38,8 @@
     --ub-border-input: #85839a;
     --ub-text: #1f1d2b;
     --ub-text-muted: #6b6a80;
+    /* Muted copy on a soft tint: the base muted reaches only 4.49:1 on --ub-primary-soft. */
+    --ub-text-muted-on-soft: #63617a;
     --ub-text-placeholder: #9a9aaf;
     --ub-primary: #6a4ae6;
     --ub-primary-hover: #5b3fd6;
@@ -183,6 +185,7 @@
     --ub-border-input: #6e6b85;
     --ub-text: #e7e5f0;
     --ub-text-muted: #9d9bb0;
+    --ub-text-muted-on-soft: #9d9bb0;
     --ub-text-placeholder: #77748c;
     --ub-primary: #a78bfa;
     --ub-primary-hover: #c4b5fd;

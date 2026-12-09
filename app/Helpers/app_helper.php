@@ -13,7 +13,9 @@ function base_url(): string
         // e.g. the PHP built-in server reports the request path instead of route.php
         $script = '/route.php';
     }
-    return rtrim(dirname($script), '/');
+    // dirname() gives a backslash on Windows when the app is at the document
+    // root (/route.php), which would produce broken links like \/auth/login.
+    return rtrim(str_replace('\\', '/', dirname($script)), '/');
 }
 
 // url('product/store') -> /bssbms3mod/product/store

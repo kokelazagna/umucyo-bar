@@ -67,6 +67,7 @@ will be mapped to the new ones, then removed screen by screen.
 | `--ub-border` | `--ub-ink-200` | `#2c2940` |
 | `--ub-text` | `--ub-ink-900` | `#e7e5f0` |
 | `--ub-text-muted` | `--ub-ink-600` | `#9d9bb0` |
+| `--ub-text-muted-on-soft` | `#63617a` | `#9d9bb0` |
 | `--ub-primary` | `--ub-violet-600` | `#a78bfa` |
 | `--ub-primary-hover` | `--ub-violet-700` | `#c4b5fd` |
 | `--ub-on-primary` | `#ffffff` | `#15131f` |
@@ -78,6 +79,10 @@ will be mapped to the new ones, then removed screen by screen.
 
 The ratios were measured on 2026-11-27. On white, success/warning/danger/info are each
 ≥ 5:1. In dark mode, each is ≥ 6.6:1 on `#15131f`. Re-measure whenever a value changes.
+
+`--ub-text-muted-on-soft` (2026-12-09) exists because the base muted text reaches only
+4.49:1 on `--ub-primary-soft` and 4.23:1 on `--ub-selected`; the -on-soft value is ≥ 4.8:1
+on every soft tint in light mode and unchanged in dark mode (≥ 4.6:1).
 
 ### 3.3 Typography
 

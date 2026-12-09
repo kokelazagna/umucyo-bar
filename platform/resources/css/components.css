@@ -2939,6 +2939,10 @@ button.ub-table-tile {
     margin: 0;
 }
 
+.ub-picked .ub-muted {
+    color: var(--ub-text-muted-on-soft);
+}
+
 .ub-picked__name {
     font-weight: var(--ub-weight-semibold);
 }
@@ -4299,6 +4303,11 @@ button.ub-table-tile {
 .ub-cash-figure--key {
     border-color: var(--ub-violet-300);
     background: var(--ub-primary-soft);
+}
+
+/* Use the accent colour on the accent tint (muted grey reaches only 4.49:1 there). */
+.ub-cash-figure--key .ub-cash-figure__label {
+    color: var(--ub-primary);
 }
 
 .ub-cash-figure__label {

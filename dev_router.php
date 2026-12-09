@@ -6,10 +6,10 @@ $hasUrlParam = !empty($_GET['url']);
 if ($uri !== '/' && $uri !== '' && file_exists(__DIR__ . $uri) && !is_dir(__DIR__ . $uri)) {
     return false;
 }
-// Barrier: /route.php itself must also be routed through route.php when a
-// ?url= query is present (the built-in server does not read .htaccess).
-if ($hasUrlParam) {
-    require __DIR__ . '/route.php';
-    exit;
+// The built-in server does not read .htaccess, so apply the same rewrite here:
+// /auth/login -> route.php?url=auth/login. Without it every page falls back to
+// the dashboard and the login redirect loops.
+if (!$hasUrlParam) {
+    $_GET['url'] = ltrim($uri, '/');
 }
 require __DIR__ . '/route.php';

@@ -1,11 +1,40 @@
 # Umucyo Bar - BSSBMS (Bar Stock, Sales and Business Management System)
 
-Plain PHP, written with **functions only** (no classes, no framework, no ORM, no build
+The **legacy app** (repository root) is plain PHP, written with **functions only** (no classes, no framework, no ORM, no build
 step), arranged in the same MVC style as the ILMS project: a single `route.php` front
 controller, `app/controllers`, `app/models`, `app/services`, `app/validators`,
 `app/helpers`, `app/middleware` and `app/views`.
 
-## Run it (any PHP 8.2+ stack)
+## Two apps: which one are you starting?
+
+This repository holds **both** the legacy app and its Laravel replacement:
+
+| App | Folder | PHP | Started with |
+|---|---|---|---|
+| Legacy app (still authoritative, the fallback) | repository root | 8.2+ (`C:\xampp`) | `php -S ... dev_router.php` or Apache |
+| **Laravel platform (the new version)** | `platform/` | **8.4** (`C:\xamp84`), MariaDB 10.11 on **3307** | `artisan serve` (see below) |
+
+Starting the server from the repository root **always opens the old app** — that is not a
+broken build, it is the legacy front controller `route.php`. To see the new version, start
+it from `platform/`.
+
+### Run the new version (Laravel, port 8000)
+
+```bash
+cd C:/xampp/htdocs/umucyo-bar/platform
+C:/xamp84/php/php.exe artisan serve --port=8000
+```
+
+Then open **`http://127.0.0.1:8000`** (not `localhost:8000`: `artisan serve` binds
+127.0.0.1 only, and on Windows `localhost` can resolve to IPv6 `::1` and be refused).
+`/` redirects to `/login`.
+
+The platform works only on copies of the data: `umucyo_dev` (the working copy) and
+`umucyo_laravel_test`; the code refuses the real `bar_management_db`. It also refuses to
+run on PHP below 8.3, and MariaDB 10.11 must be running (`C:\xamp84\xampp-control.exe`, port
+3307) or pages answer "Service temporarily unavailable". Full setup: `platform/README.md`.
+
+## Run the legacy app (any PHP 8.2+ stack)
 
 1. Copy `app/config/connection.php` style: create a `.env` from `.env.example` and set
    `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`.
@@ -14,12 +43,28 @@ controller, `app/controllers`, `app/models`, `app/services`, `app/validators`,
    CREATE DATABASE bar_management_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
    ```
 3. Import `database/schema.sql`, then `database/seed.sql`.
-4. Start the PHP built-in server from the project folder:
+4. Start the PHP built-in server **from the project folder** (`dev_router.php` must be reachable):
    ```bash
+   # Windows/XAMPP (PHP not on PATH): use the full path, e.g.
+   C:/xampp/php/php.exe -S localhost:8000 -t . dev_router.php
+   # any stack where `php` is on PATH:
    php -S localhost:8000 -t . dev_router.php
    ```
-   or put the folder under your Apache/Nginx document root.
-5. Open `http://localhost:8000/`.
+   or put the folder under your Apache/Nginx document root and open
+   `http://localhost/umucyo-bar/`.
+5. Open `http://localhost:8000/` (it redirects to `/auth/login`).
+
+Notes for the built-in server:
+
+- Keep the terminal window open; `Ctrl+C` stops it. Add `-t .` only when it is started
+  from the project folder.
+- If the browser shows "This site can't be reached", the server is not running (or another
+  process already uses port 8000 — pick `8001`).
+- If pages show "Service temporarily unavailable", MariaDB is down: start it from
+  `C:\xamp84\xampp-control.exe` (MariaDB 10.11 on port 3307).
+- `dev_router.php` applies the same rewrite as `.htaccess` (pretty URL →
+  `route.php?url=...`), so pretty addresses such as `/auth/login` work there too.
+- File and folder names are case-sensitive on Linux; keep them exactly as in the repo.
 
 Default database: `bar_management_db`, user `root`, empty password.
 
