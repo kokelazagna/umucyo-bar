@@ -25,7 +25,7 @@ const SHOTS = process.argv[3] && !process.argv[3].startsWith('--') ? process.arg
 const PASSWORD = 'Browser-Test-1'; // local test value from f1-seed.php
 const WIDTHS = [320, 375, 390, 768, 1024, 1280, 1440, 1920];
 const THEMES = ['light', 'dark'];
-const SHOT_WIDTHS = new Set([375, 768, 1440]);
+const SHOT_WIDTHS = new Set([390, 768, 1024, 1440]);
 const RUN = Date.now().toString(36).slice(-5);
 
 execFileSync(process.execPath, [fileURLToPath(new URL('./f2a-pos-sales.mjs', import.meta.url)), BASE, '--seed-only'], { stdio: 'inherit' });

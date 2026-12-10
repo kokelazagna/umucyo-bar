@@ -87,6 +87,11 @@ exercised** in this run because the throwaway database has 10 or fewer suppliers
 it automatically when there are more). **Keyboard:** visible focus on the product form, Tab
 order, Enter on "Add a selling unit", the category dialog opens and closes with Escape.
 
+Screenshots of the six pages (products, new product, product, categories, suppliers, supplier)
+at 390 / 768 / 1024 / 1440 px in both themes, plus the keyboard check: `docs/reports/f4a-screens/`.
+Captured 2026-12-10 with `node tests/Browser/f4a-catalogue.mjs http://127.0.0.1:8001 <dir>`
+against the throwaway `umucyo_f1_browser_test`: 72/72 flow and keyboard checks, 96/96 matrix.
+
 ### 4.1 Remaining suite results
 
 (filled in below once the runs finish)
