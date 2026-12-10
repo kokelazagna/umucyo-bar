@@ -54,6 +54,22 @@ Requirements: PHP 8.4 (`C:\xamp84`), the `platform/.env` pointing at `umucyo_dev
 MariaDB **10.11, port 3307**, and MariaDB running (`C:\xamp84\xampp-control.exe`). Starting
 a server from the repository root (`dev_router.php`) serves the **legacy** app, not this one.
 
+A fresh clone has no `platform/.env` at all: copy `.env.example`, run `key:generate` and set
+`DB_*` as above before starting, or the app cannot boot.
+
+### Sign-in answers 403 on another port or host
+
+Sanctum only issues its session cookie to stateful hosts: `localhost`, `localhost:3000`,
+`127.0.0.1`, `127.0.0.1:8000`, `::1` and whatever `APP_URL` carries, by default. Served on any
+other port (`localhost:8001`), LAN IP or tunnel, the sign-in request is refused with
+`403 "A first-party session cookie is required."` Add the host you actually open:
+
+```
+SANCTUM_STATEFUL_DOMAINS=localhost:8001,127.0.0.1:8001
+```
+
+Restart `artisan serve` and `php artisan config:clear` afterwards.
+
 ## Baseline
 
 `database/migrations/0001_01_01_000000_adopt_existing_schema.php` adopts the 31 legacy tables

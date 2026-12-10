@@ -68,6 +68,20 @@ Notes for the built-in server:
 
 Default database: `bar_management_db`, user `root`, empty password.
 
+### Clean checkout: the legacy app defaults to the real database
+
+`app/config/connection.php` falls back to `localhost:3306` / `bar_management_db` / `root`
+with an empty password whenever `DB_*` is unset. A fresh clone has no `.env`, so starting
+the legacy app straight away connects to the **real** database. Set the credentials first:
+
+```bash
+cp .env.example .env    # then set DB_HOST, DB_PORT, DB_DATABASE, DB_USERNAME, DB_PASSWORD
+```
+
+For local development point it at `127.0.0.1:3307` (MariaDB 10.11) and a copy of the data
+such as `umucyo_live1011_test`, never `bar_management_db`: the CLI tests read the
+environment first and then `.env`, and `tests/acceptance.php` writes and deletes rows.
+
 ## Run it (WAMP)
 
 1. Copy the `bssbms3mod` folder to `C:\wamp64\www\`.
