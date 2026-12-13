@@ -43,7 +43,8 @@
 
             <div class="ub-detail">
                 <div class="ub-detail__main">
-                    <x-ui.card title="Items" :flush="true">
+                    <x-ui.card title="Items" :flush="true" data-table-filter>
+                        @include('partials.table-search', ['name' => 'purchase_items_q', 'label' => 'items of this purchase', 'placeholder' => 'Product or unit'])
                         <x-ui.table caption="Items of this purchase" :caption-hidden="true" body="data-purchase-items">
                             <x-slot:head>
                                 <x-ui.th>Product</x-ui.th>
@@ -53,6 +54,7 @@
                                 <x-ui.th :numeric="true">Total</x-ui.th>
                             </x-slot:head>
                         </x-ui.table>
+                        <p class="ub-card__body ub-muted" data-table-empty hidden>No item matches this search.</p>
                     </x-ui.card>
                 </div>
                 <div class="ub-detail__side">

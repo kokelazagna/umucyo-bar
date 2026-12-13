@@ -34,9 +34,12 @@ return Application::configure(basePath: dirname(__DIR__))
         // The API answers unauthenticated requests with a 401 JSON (no redirect).
         // F1: a browser page sends a guest to the sign-in page, keeping a same-origin
         // return path; a signed-in member opening a guest page goes home.
-        $middleware->redirectGuestsTo(fn (Request $request) => $request->is('api/*') || $request->expectsJson()
-            ? null
-            : route('login', ['return' => Shell::safeReturn($request->getRequestUri())]));
+        // F6b: the platform console has its own sign-in page (/platform/login), never the tenant one.
+        $middleware->redirectGuestsTo(fn (Request $request) => match (true) {
+            $request->is('api/*') || $request->expectsJson() => null,
+            $request->is('platform', 'platform/*') => route('web.platform.login'),
+            default => route('login', ['return' => Shell::safeReturn($request->getRequestUri())]),
+        });
         $middleware->redirectUsersTo(fn () => route('home'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {

@@ -15,6 +15,7 @@ use App\Http\Resources\RowResource;
 use App\Models\CashSession;
 use App\Models\CashTransaction;
 use App\Services\CashLedger;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -70,8 +71,17 @@ class CashSessionController extends Controller
             ->select('cash_transactions.*', 'u.full_name')
             ->leftJoin('users as u', 'u.id', '=', 'cash_transactions.recorded_by')
             ->where('cash_transactions.cash_session_id', $record->id)
-            ->orderByDesc('cash_transactions.id')
-            ->paginate(PerPage::from($request));
+            ->orderByDesc('cash_transactions.id');
+        // Free-text search over this session's movements (2026-12-10): description, kind, who recorded it.
+        $search = trim((string) $request->query('q', ''));
+        if ($search !== '') {
+            $like = '%'.$search.'%';
+            $transactions->where(fn (Builder $q) => $q->where('cash_transactions.description', 'like', $like)
+                ->orWhere('cash_transactions.txn_type', 'like', $like)
+                ->orWhere('cash_transactions.reference_type', 'like', $like)
+                ->orWhere('u.full_name', 'like', $like));
+        }
+        $transactions = $transactions->paginate(PerPage::from($request));
 
         return response()->json([
             'data' => (new RowResource($record))->resolve(),

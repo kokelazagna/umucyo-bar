@@ -28,7 +28,8 @@
                 <x-ui.alert variant="danger" title="This sale was cancelled" data-sale-cancelled hidden>
                     <span data-field="cancelled"></span>
                 </x-ui.alert>
-                <x-ui.card title="Items" :flush="true">
+                <x-ui.card title="Items" :flush="true" data-table-filter>
+                    @include('partials.table-search', ['name' => 'sale_items_q', 'label' => 'items sold', 'placeholder' => 'Product or unit'])
                     <x-ui.table caption="Items sold" :caption-hidden="true" data-sale-lines>
                         <x-slot:head>
                             <x-ui.th>Product</x-ui.th>
@@ -37,8 +38,10 @@
                             <x-ui.th :numeric="true">Amount</x-ui.th>
                         </x-slot:head>
                     </x-ui.table>
+                    <p class="ub-card__body ub-muted" data-table-empty hidden>No item matches this search.</p>
                 </x-ui.card>
-                <x-ui.card title="Payments" :flush="true">
+                <x-ui.card title="Payments" :flush="true" data-table-filter>
+                    @include('partials.table-search', ['name' => 'sale_payments_q', 'label' => 'payments', 'placeholder' => 'Method or reference'])
                     <x-ui.table caption="Payments received" :caption-hidden="true" data-sale-payments>
                         <x-slot:head>
                             <x-ui.th>Method</x-ui.th>
@@ -47,6 +50,7 @@
                             <x-ui.th :numeric="true">Amount</x-ui.th>
                         </x-slot:head>
                     </x-ui.table>
+                    <p class="ub-card__body ub-muted" data-table-empty hidden>No payment matches this search.</p>
                     <p class="ub-card__body ub-muted" data-sale-no-payments hidden>No payment: the whole amount is on credit.</p>
                 </x-ui.card>
             </div>

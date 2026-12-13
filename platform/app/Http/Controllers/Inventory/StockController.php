@@ -10,6 +10,7 @@ use App\Http\Resources\RowResource;
 use App\Models\StockAdjustment;
 use App\Models\StockMovement;
 use App\Support\Tenancy\TenantContext;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -42,6 +43,15 @@ class StockController extends Controller
             $query->where('stock_movements.movement_type', $request->query('type'));
         }
         $this->dateRange($query, $request, 'stock_movements.created_at');
+        // Free-text search (2026-12-10): product name or code, the reason and the reference.
+        $search = trim((string) $request->query('q', ''));
+        if ($search !== '') {
+            $like = '%'.$search.'%';
+            $query->where(fn (Builder $q) => $q->where('products.name', 'like', $like)
+                ->orWhere('products.product_code', 'like', $like)
+                ->orWhere('stock_movements.reason', 'like', $like)
+                ->orWhere('stock_movements.reference_type', 'like', $like));
+        }
 
         return RowResource::collection($query->paginate(PerPage::from($request)));
     }

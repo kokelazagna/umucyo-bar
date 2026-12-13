@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -33,6 +34,17 @@ class AuditLogController extends Controller
         $user = (int) $request->query('user', '0');
         if ($user > 0) {
             $query->where('audit_logs.user_id', $user);
+        }
+        // Free-text search (2026-12-10): what the entry says, its action and record, and who did it.
+        $search = trim((string) $request->query('q', ''));
+        if ($search !== '') {
+            $like = '%'.$search.'%';
+            $query->where(fn (Builder $q) => $q->where('audit_logs.details', 'like', $like)
+                ->orWhere('audit_logs.action', 'like', $like)
+                ->orWhere('audit_logs.entity_type', 'like', $like)
+                ->orWhere('audit_logs.ip_address', 'like', $like)
+                ->orWhere('users.full_name', 'like', $like)
+                ->orWhere('users.username', 'like', $like));
         }
         foreach (['from' => ['>=', ' 00:00:00'], 'to' => ['<=', ' 23:59:59']] as $key => [$op, $time]) {
             $value = $request->query($key);

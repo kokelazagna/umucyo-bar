@@ -3,12 +3,12 @@
 // shown as GET reports/{slug} sends it; the page computes no total. Totals and summary cover all rows
 // of the period, not only the page on screen.
 import { api } from '../api';
-import { toast } from '../ui/toast';
 import { money, number, dateText } from '../lib/format';
 import { fromTemplate, fill } from '../lib/dom';
 import { createListPage } from '../lib/list-page';
 import { renderBarChart, renderShares } from '../lib/bar-chart';
 import { presetRange, markPreset } from '../lib/periods';
+import { downloadFile } from '../lib/download';
 
 export const PRINT_MAX = 5000; // D-094: rows printed at most; beyond that CSV is suggested
 const PRINT_PAGE = 500; // ReportRunner::MAX_PER_PAGE
@@ -265,39 +265,11 @@ function initReport(root) {
 }
 
 /** Excel or CSV with the session: a refusal (too many rows for Excel, no permission) is a message. */
-async function download(slug, button, period) {
+function download(slug, button, period) {
     const format = button.dataset.reportExport;
     const url = new URL(`/api/v1/reports/${slug}/export`, window.location.origin);
     Object.entries({ format, ...period }).forEach(([k, v]) => url.searchParams.set(k, v));
-    button.disabled = true;
-    button.setAttribute('aria-busy', 'true');
-    try {
-        const response = await fetch(url, { credentials: 'same-origin', headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' } });
-        if (!response.ok) {
-            const data = await response.json().catch(() => null);
-            if (response.status === 401 || response.status === 419) {
-                document.dispatchEvent(new CustomEvent('ub:session-expired'));
-                return;
-            }
-            toast(data?.errors?.format?.[0] || data?.message || 'The file could not be prepared. Try again in a moment.', { variant: 'danger', title: 'Download refused' });
-            return;
-        }
-        const blob = await response.blob();
-        const name = (response.headers.get('Content-Disposition') || '').match(/filename="?([^";]+)"?/)?.[1] || `${slug}.${format}`;
-        const link = document.createElement('a');
-        link.href = URL.createObjectURL(blob);
-        link.download = name;
-        document.body.append(link);
-        link.click();
-        link.remove();
-        setTimeout(() => URL.revokeObjectURL(link.href), 1000);
-        toast(`${name} downloaded.`, { variant: 'success' });
-    } catch {
-        toast('You appear to be offline. Check the connection and try again.', { variant: 'danger', title: 'Download failed' });
-    } finally {
-        button.disabled = false;
-        button.removeAttribute('aria-busy');
-    }
+    return downloadFile(url, button, `${slug}.${format}`);
 }
 
 // ---------------------------------------------------------------------------------------------- print

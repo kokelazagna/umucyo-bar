@@ -3,14 +3,18 @@
 use App\Http\Middleware\RenderWebPageErrors;
 use App\Models\CashSession;
 use App\Models\Customer;
+use App\Models\Organization;
 use App\Models\Product;
 use App\Models\Purchase;
 use App\Models\Sale;
 use App\Models\Supplier;
 use App\Models\TableSession;
 use App\Reports\ReportCatalog;
+use App\Support\Admin\Members;
+use App\Support\Admin\OrganizationExport;
 use App\Support\View\Shell;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
 
@@ -122,6 +126,42 @@ Route::middleware(['auth', RenderWebPageErrors::class, 'tenant'])->group(functio
         ->where('slug', '[a-z_]+')->name('web.reports.show');
     Route::get('/reports/{slug}/print', fn (string $slug) => view('reports.print', ['report' => $report($slug)]))
         ->where('slug', '[a-z_]+')->name('web.reports.print');
+
+    // F6 (2026-12-10): administration for the owner. Users (`users.manage`), the audit viewer
+    // (`audit.view`), the organization (`organization.manage`) and its export
+    // (`organization.export`). These pages are frames over the accepted B11 API: every read
+    // and write is authorized again there, and the member page resolves the user through the
+    // tenant-scoped model, so another organization's id is a 404 page.
+    Route::middleware('can:users.manage')->group(function () {
+        Route::view('/admin/users', 'admin.users.index')->name('web.admin.users.index');
+        Route::view('/admin/users/new', 'admin.users.form', ['member' => null])->name('web.admin.users.create');
+        Route::get('/admin/users/{user}', fn (int $user) => view('admin.users.form', ['member' => Members::find($user)]))
+            ->whereNumber('user')->name('web.admin.users.show');
+    });
+    Route::view('/admin/audit-log', 'admin.audit-log')->middleware('can:audit.view')->name('web.admin.audit');
+    Route::view('/admin/organization', 'admin.organization')->middleware('can:organization.manage')->name('web.admin.organization');
+    Route::get('/admin/export', fn () => view('admin.export', ['tables' => OrganizationExport::tables()]))
+        ->middleware('can:organization.export')->name('web.admin.export');
+});
+
+// F6b (2026-12-10; first labelled F7, renamed D-099): the platform console, for SUPER_ADMIN only, on its own guard and sign-in page
+// (P-017) — never the tenant session. It lists every organization (B11 P-056 API); the pages are
+// frames over /api/v1/platform/*, which authorize the platform guard again on every call.
+Route::prefix('platform')->name('web.platform.')->group(function () {
+    Route::get('/login', function (Request $request) {
+        if (Auth::guard('platform')->check()) {
+            return redirect()->route('web.platform.organizations');
+        }
+
+        return view('platform.login');
+    })->name('login');
+
+    Route::middleware(['auth:platform', 'platform.active', RenderWebPageErrors::class])->group(function () {
+        Route::view('/organizations', 'platform.organizations.index')->name('organizations');
+        Route::get('/organizations/{organization}', fn (int $organization) => view('platform.organizations.show', [
+            'organization' => Organization::query()->findOrFail($organization),
+        ]))->whereNumber('organization')->name('organizations.show');
+    });
 });
 
 // F0: the component gallery and the design reference (P-073) are developer tools.

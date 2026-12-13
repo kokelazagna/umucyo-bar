@@ -11,7 +11,11 @@
 
     <div class="ub-stack" data-ub-inventory="movements">
         @include('inventory.partials.subnav')
-        <form class="ub-filter-bar ub-filter-bar--form" data-list-form aria-label="Filter movements">
+        <form class="ub-filter-bar ub-filter-bar--form" data-list-form role="search" aria-label="Filter movements">
+            <div class="ub-field ub-filter-bar__search">
+                <label for="movements-q" class="ub-field__label">Search</label>
+                <input type="search" id="movements-q" name="q" class="ub-input" autocomplete="off" placeholder="Product, code or reason">
+            </div>
             <x-ui.select name="product" id="movements-product" label="Product" :options="['' => 'All products']" data-inventory-products />
             <x-ui.select name="type" id="movements-type" label="Type" :options="['' => 'All types', 'purchase' => 'Purchase', 'purchase_cancel' => 'Purchase cancelled', 'sale' => 'Sale', 'sale_cancel' => 'Sale cancelled', 'damaged' => 'Damaged', 'expired' => 'Expired', 'missing' => 'Missing', 'returned' => 'Returned', 'correction' => 'Correction']" />
             <x-ui.input type="date" name="from" id="movements-from" label="From" />

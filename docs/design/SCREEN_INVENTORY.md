@@ -10,7 +10,7 @@ not checked.
 
 Roles come from `partials/sidebar.php` (the owner always has access).
 
-## Laravel frontend (`platform/`, F0–F5 2026-12-08)
+## Laravel frontend (`platform/`, F0–F6b 2026-12-10)
 
 | View | Purpose | Design | Gates | Notes |
 |---|---|---|---|---|
@@ -36,6 +36,15 @@ Roles come from `partials/sidebar.php` (the owner always has access).
 | `reports/show` (`/reports/{slug}`) | One report: period presets and dates (range reports), summary figures, charts (daily/weekly/monthly sales, gross profit; top 10 for product sales, stock balance, customer debt, supplier balance; expenses by category), paged table with the server's totals, notes, Excel/CSV, print (F5) | built | F5 report §4 | figures only from `GET reports/{slug}` |
 | `reports/print` (`/reports/{slug}/print`) | Print view, A4 landscape: every row of the period up to 5,000, summary, totals, notes (F5) | built | F5 report §4 | `x-layouts.print` |
 | `purchases/index`, `purchases/form`, `purchases/show` | Purchases list (reference, supplier, status, dates), new purchase with lines and preview total, purchase page with confirm, record payment, cancel, print (F4b) | built | F4b report §5 | manager, stock_manager, owner (`purchases.manage`) |
+| `admin/users/index` (`/admin/users`) | Users list: search, role, status; rows per page; edit and deactivate/activate (F6) | built | F6 report §3 | owner only (`users.manage`); your own row offers no toggle |
+| `admin/users/form` (`/admin/users/new`, `/admin/users/{id}`) | User form: details, role, status, password; own role and status locked, another organization's account read only (F6) | built | F6 report §3 | owner only |
+| `admin/audit-log` (`/admin/audit-log`) | Audit viewer: action, user and date filters, paged entries with details and IP (F6) | built | F6 report §3 | owner only (`audit.view`) |
+| `admin/organization` (`/admin/organization`) | Organization: name (audited), details, plan and usage read only (F6) | built | F6 report §3 | owner only |
+| `admin/export` (`/admin/export`) | Data export: one ZIP with a CSV per table, only this organization's rows (F6) | built | F6 report §3 | owner only (`organization.export`) |
+| `components/layouts/platform` | Platform shell: sidebar with Organizations, platform badge, sign out (F6b) | built | F6b report §6 | separate `platform` guard, no tenant navigation |
+| `platform/login` (`/platform/login`) | Platform administrator sign-in (`platform` guard) (F6b) | built | F6b report §6 | platform admins only |
+| `platform/organizations/index` (`/platform/organizations`) | Every organization: search, status; rows per page; view, suspend/activate (F6b) | built | F6b report §6 | SUPER_ADMIN only; data from `GET platform/organizations` |
+| `platform/organizations/show` (`/platform/organizations/{id}`) | One organization: status, short name, created, active members, owners; suspend/activate (F6b) | built | F6b report §6 | SUPER_ADMIN only |
 | `account/profile` | Profile, password, appearance | built | 12/12 | |
 | `errors/*`, `layouts/error` | 401, 403, 404, 419, 429, 500, 503 | built | 12/12 | 403 offers sign-out |
 | `pos/index` (`/pos`) | Point of sale (F2a) | built | 12/12 (F2a report §5) | online only until F7; opens a cash session; built from `pos/partials/*` (F2b) |

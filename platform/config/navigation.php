@@ -34,9 +34,9 @@ return [
         ['label' => 'Reports', 'icon' => 'chart-column', 'route' => 'web.reports.index', 'match' => 'web.reports.*', 'abilities' => ['reports.sales_money', 'reports.stock']],
     ]],
     ['label' => 'Administration', 'items' => [
-        ['label' => 'Users', 'icon' => 'user-cog', 'phase' => 'F6', 'abilities' => ['users.manage']],
-        ['label' => 'Audit log', 'icon' => 'scroll-text', 'phase' => 'F6', 'abilities' => ['audit.view']],
-        ['label' => 'Organization', 'icon' => 'settings', 'phase' => 'F6', 'abilities' => ['organization.manage']],
-        ['label' => 'Data export', 'icon' => 'database-backup', 'phase' => 'F6', 'abilities' => ['organization.export']],
+        ['label' => 'Users', 'icon' => 'user-cog', 'route' => 'web.admin.users.index', 'match' => 'web.admin.users.*', 'abilities' => ['users.manage']],
+        ['label' => 'Audit log', 'icon' => 'scroll-text', 'route' => 'web.admin.audit', 'abilities' => ['audit.view']],
+        ['label' => 'Organization', 'icon' => 'settings', 'route' => 'web.admin.organization', 'abilities' => ['organization.manage']],
+        ['label' => 'Data export', 'icon' => 'database-backup', 'route' => 'web.admin.export', 'abilities' => ['organization.export']],
     ]],
 ];

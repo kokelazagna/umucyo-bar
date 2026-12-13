@@ -4935,3 +4935,37 @@ button.ub-table-tile {
         -webkit-print-color-adjust: exact;
     }
 }
+
+/* F6 administration: the audit details column wraps instead of stretching the table; the export
+   file list is a compact two-column list (one column on phones). */
+.ub-admin__details {
+    max-width: 30rem;
+    overflow-wrap: anywhere;
+}
+
+.ub-admin__files {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    columns: 2;
+    column-gap: var(--ub-space-6);
+}
+
+.ub-admin__files li {
+    padding-block: var(--ub-space-1);
+    break-inside: avoid;
+}
+
+@media (max-width: 767.98px) {
+    .ub-admin__files {
+        columns: 1;
+    }
+}
+
+/* F6 administration: its four sections wrap on phones instead of ending clipped at the right edge. */
+@media (max-width: 479.98px) {
+    .ub-subnav {
+        flex-wrap: wrap;
+        overflow-x: visible;
+    }
+}

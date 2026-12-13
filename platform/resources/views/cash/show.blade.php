@@ -38,7 +38,11 @@
             <div class="ub-detail">
                 <div class="ub-detail__main ub-stack" data-session-movements>
                     <x-ui.card title="Movements" description="Newest first. Sales, debt payments and deposits put cash in; expenses, supplier payments, withdrawals and refunds take it out." :flush="true">
-                        <form class="ub-filter-bar ub-filter-bar--form ub-filter-bar--inset" data-list-form aria-label="Movements list">
+                        <form class="ub-filter-bar ub-filter-bar--form ub-filter-bar--inset" data-list-form role="search" aria-label="Movements list">
+                            <div class="ub-field ub-filter-bar__search">
+                                <label for="cash-movements-q" class="ub-field__label">Search</label>
+                                <input type="search" id="cash-movements-q" name="q" class="ub-input" autocomplete="off" placeholder="Description, kind or user">
+                            </div>
                             <div class="ub-filter-bar__actions">
                                 @include('partials.list-size', ['id' => 'cash-movements'])
                             </div>

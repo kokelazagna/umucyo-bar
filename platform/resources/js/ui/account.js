@@ -45,7 +45,8 @@ export function initAccount() {
         document.addEventListener('ub:session-expired', () => {
             if (dialog.open) return;
             const back = window.location.pathname + window.location.search + window.location.hash;
-            link.href = `/login?return=${encodeURIComponent(back)}`;
+            // The platform console passes its own sign-in page (data-ub-session-fixed); keep it as is.
+            if (!link.hasAttribute('data-ub-session-fixed')) link.href = `/login?return=${encodeURIComponent(back)}`;
             dialog.showModal();
         });
         dialog.addEventListener('cancel', (event) => event.preventDefault()); // a decision is needed

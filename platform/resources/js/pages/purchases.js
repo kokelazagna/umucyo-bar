@@ -8,6 +8,10 @@ import { money, number, dateText, dateTimeText, todayKigali, cents, fromCents } 
 import { fromTemplate, fill, fieldError, clearFieldErrors } from '../lib/dom';
 import { createListPage, rowActions } from '../lib/list-page';
 import { fetchAll } from '../lib/fetch-all';
+import { initTableSearch } from '../lib/table-search';
+
+// Search inside the detail tables (items, payments): filtered in the page as the rows load.
+document.querySelectorAll('[data-table-filter]').forEach(initTableSearch);
 
 const STATUS = { pending: ['warning', 'Draft'], confirmed: ['success', 'Confirmed'], cancelled: ['danger', 'Cancelled'] };
 
