@@ -5163,13 +5163,38 @@ button.ub-table-tile {
         padding: var(--ub-space-6);
     }
 
-    .ub-platform-grid {
-        grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
+    .ub-platform-grid--2 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .ub-platform-grid--3 {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .ub-platform-grid--wide {
+        grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
     }
 }
 
 @media (min-width: 1200px) {
     .ub-platform-stats {
         grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+.ub-platform-summary {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--ub-space-3);
+}
+
+.ub-platform-empty {
+    padding: var(--ub-space-6) 0;
+    text-align: center;
+}
+
+@media (min-width: 768px) {
+    .ub-platform-summary {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
     }
 }

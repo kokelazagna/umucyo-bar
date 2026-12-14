@@ -99,11 +99,21 @@ class PlatformOverviewTest extends TestCase
         $this->assertCount(12, $after['signups']);
         $this->assertSame(4, end($after['signups'])['organizations'] - end($before['signups'])['organizations']);
         $this->assertSame(2, collect($after['plans'])->firstWhere('id', $plan)['organizations']);
+        $this->assertSame(5, end($after['signups'])['users'] - end($before['signups'])['users'], 'Memberships added this month.');
+        // Activity of the 3 active organizations: Trial ending (today), Past due (30 days), No plan (never).
+        $this->assertSame([1, 1, 0, 1], [$delta('activity.week'), $delta('activity.month'), $delta('activity.older'), $delta('activity.never')]);
+        $roles = fn (array $d) => collect($d['roles'])->sum('users');
+        $this->assertSame(5, $roles($after) - $roles($before));
+        $this->assertLessThanOrEqual(10, count($after['largest']));
+        $this->assertContains('Trial ending', collect($after['upcoming'])->pluck('name')->all());
+        $this->assertNotContains('Past due', collect($after['upcoming'])->pluck('name')->all());
+        $this->assertCount(5, $after['recent']);
 
         // Platform figures only (Q3): nothing from a bar's business tables.
-        $json = json_encode($after);
-        foreach (['sale', 'stock', 'cash', 'customer', 'expense', 'amount'] as $word) {
-            $this->assertStringNotContainsString($word, $json);
+        preg_match_all('/"([a-z_]+)":/', json_encode($after), $fields);
+        $fields = implode(' ', array_unique($fields[1]));
+        foreach (['sale', 'stock', 'cash', 'customer', 'expense', 'amount', 'total_'] as $word) {
+            $this->assertStringNotContainsString($word, $fields);
         }
     }
 
@@ -135,8 +145,18 @@ class PlatformOverviewTest extends TestCase
         $this->assertNotContains($later->id, $dueIds);
 
         DB::table('organizations')->where('id', $later->id)->update(['created_at' => '2025-06-01 10:00:00']);
+        $report = $this->fetch('platform/reports/organizations?q=Zz%20Report')->json('summary');
+        $this->assertSame([2, 4, 2, 2, 0], [$report['organizations'], $report['members'], $report['average_members'], $report['on_plan'], $report['suspended']]);
+        $this->assertSame(2, $report['subscriptions']['active']);
+
+        $small = $this->plan(2);
+        $near = $this->makeOrganization('Zz Report near', ['plan_id' => $small, 'status' => 'active'], 2, now()->toDateTimeString());
+        $this->assertSame([$near->id], collect($this->fetch('platform/reports/organizations?view=near_limit&q=Zz%20Report')->json('data'))->pluck('id')->all());
+        $quiet = collect($this->fetch('platform/reports/organizations?view=inactive&q=Zz%20Report')->json('data'))->pluck('id')->all();
+        $this->assertEqualsCanonicalizing([$due->id, $later->id], $quiet, 'Never signed in; the near-limit one signed in today.');
+
         $signups = collect($this->fetch('platform/reports/organizations?view=signups&q=Zz%20Report')->json('data'))->pluck('id')->all();
-        $this->assertSame([$due->id], $signups, 'Created this month only.');
+        $this->assertEqualsCanonicalizing([$due->id, $near->id], $signups, 'Created this month only.');
     }
 
     public function test_the_csv_download_is_safe_for_spreadsheets(): void

@@ -40,22 +40,49 @@
             @endforeach
         </div>
 
-        <div class="ub-platform-grid">
-            <x-ui.card title="Sign-ups by month" description="New organizations in the last 12 months.">
+        <div class="ub-platform-grid ub-platform-grid--2">
+            <x-ui.card title="New organizations by month" description="Organizations created in the last 12 months.">
                 <div data-overview-signups><x-ui.skeleton :lines="4" label="Loading the chart" /></div>
             </x-ui.card>
-            <x-ui.card title="Subscriptions" description="Organizations by subscription status. The status does not block access; only Suspend does." :flush="true">
-                <x-ui.table caption="Organizations by subscription status" :caption-hidden="true" class="ub-table--dense" body="data-overview-subs">
-                    <x-slot:head><x-ui.th>Status</x-ui.th><x-ui.th :numeric="true">Organizations</x-ui.th></x-slot:head>
-                    <tr><td colspan="2"><x-ui.skeleton :lines="3" label="Loading" /></td></tr>
+            <x-ui.card title="Users added by month" description="Staff accounts added to organizations in the last 12 months.">
+                <div data-overview-users><x-ui.skeleton :lines="4" label="Loading the chart" /></div>
+            </x-ui.card>
+        </div>
+
+        <div class="ub-platform-grid ub-platform-grid--3">
+            <x-ui.card title="Subscriptions" description="Organizations by subscription status. Only Suspend blocks access.">
+                <div data-overview-subs><x-ui.skeleton :lines="3" label="Loading" /></div>
+            </x-ui.card>
+            <x-ui.card title="Plans" description="Organizations on each plan.">
+                <div data-overview-plans><x-ui.skeleton :lines="3" label="Loading" /></div>
+                <p class="ub-muted ub-platform-stats__note" data-overview-limit></p>
+            </x-ui.card>
+            <x-ui.card title="Activity" description="Active organizations by their staff's last sign-in.">
+                <div data-overview-activity><x-ui.skeleton :lines="3" label="Loading" /></div>
+            </x-ui.card>
+        </div>
+
+        <div class="ub-platform-grid ub-platform-grid--wide">
+            <x-ui.card title="Largest organizations" description="Active users in the ten largest active organizations.">
+                <div data-overview-largest><x-ui.skeleton :lines="4" label="Loading the chart" /></div>
+            </x-ui.card>
+            <x-ui.card title="Users by role" description="Active users on the platform by role.">
+                <div data-overview-roles><x-ui.skeleton :lines="3" label="Loading" /></div>
+            </x-ui.card>
+        </div>
+
+        <div class="ub-platform-grid ub-platform-grid--2">
+            <x-ui.card title="Coming up" description="Trials and paid periods ending in the next 30 days." :flush="true">
+                <x-ui.table caption="Trials and paid periods ending soon" :caption-hidden="true" class="ub-table--dense" body="data-overview-upcoming">
+                    <x-slot:head><x-ui.th>Organization</x-ui.th><x-ui.th>Subscription</x-ui.th><x-ui.th>Ends</x-ui.th></x-slot:head>
+                    <tr><td colspan="3"><x-ui.skeleton :lines="3" label="Loading" /></td></tr>
                 </x-ui.table>
             </x-ui.card>
-            <x-ui.card title="Plans" description="Organizations on each plan." :flush="true">
-                <x-ui.table caption="Organizations by plan" :caption-hidden="true" class="ub-table--dense" body="data-overview-plans">
-                    <x-slot:head><x-ui.th>Plan</x-ui.th><x-ui.th :numeric="true">Organizations</x-ui.th></x-slot:head>
-                    <tr><td colspan="2"><x-ui.skeleton :lines="3" label="Loading" /></td></tr>
+            <x-ui.card title="Newest organizations" description="The five most recent sign-ups." :flush="true">
+                <x-ui.table caption="Newest organizations" :caption-hidden="true" class="ub-table--dense" body="data-overview-recent">
+                    <x-slot:head><x-ui.th>Organization</x-ui.th><x-ui.th>Plan</x-ui.th><x-ui.th :numeric="true">Users</x-ui.th><x-ui.th>Created</x-ui.th></x-slot:head>
+                    <tr><td colspan="4"><x-ui.skeleton :lines="3" label="Loading" /></td></tr>
                 </x-ui.table>
-                <p class="ub-muted ub-dash__note ub-platform-note" data-overview-limit></p>
             </x-ui.card>
         </div>
     </div>

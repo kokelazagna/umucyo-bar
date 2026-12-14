@@ -9,7 +9,7 @@
 
     <div class="ub-stack" data-platform-reports>
         <form class="ub-card ub-platform-filters" data-report-form aria-label="Report filters">
-            <x-ui.select name="view" id="report-view" label="Report" :options="['all' => 'All organizations', 'due' => 'Subscriptions due (past due, or ending within 14 days)', 'signups' => 'Sign-ups in a period']" />
+            <x-ui.select name="view" id="report-view" label="Report" :options="['all' => 'All organizations', 'due' => 'Subscriptions due (past due, or ending within 14 days)', 'signups' => 'Sign-ups in a period', 'inactive' => 'No staff sign-in for 14 days', 'near_limit' => 'Near the user limit (80 % or more)']" />
             <div class="ub-field">
                 <label for="report-q" class="ub-field__label">Search</label>
                 <input type="search" id="report-q" name="q" class="ub-input" autocomplete="off" placeholder="Name or short name" maxlength="100">
@@ -21,6 +21,26 @@
                 <x-ui.button icon="download" href="#" data-report-csv>Download CSV</x-ui.button>
             </div>
         </form>
+
+        <div class="ub-platform-summary" data-report-summary aria-live="polite">
+            @foreach (['organizations' => 'Organizations', 'members' => 'Active users', 'average_members' => 'Users per organization', 'on_plan' => 'On a plan', 'suspended' => 'Suspended'] as $key => $label)
+                <div class="ub-card ub-floor-stat">
+                    <div>
+                        <p class="ub-floor-stat__label">{{ $label }}</p>
+                        <p class="ub-floor-stat__value ub-num" data-summary="{{ $key }}">–</p>
+                    </div>
+                </div>
+            @endforeach
+        </div>
+
+        <div class="ub-platform-grid ub-platform-grid--wide">
+            <x-ui.card title="Users per organization" description="Active users in this report's organizations, the largest ten.">
+                <div data-report-users><x-ui.skeleton :lines="4" label="Loading the chart" /></div>
+            </x-ui.card>
+            <x-ui.card title="Subscriptions" description="This report's organizations by subscription status.">
+                <div data-report-subs><x-ui.skeleton :lines="3" label="Loading" /></div>
+            </x-ui.card>
+        </div>
 
         <x-ui.card :flush="true">
             <x-slot:actions><span class="ub-muted" data-report-count aria-live="polite"></span></x-slot:actions>

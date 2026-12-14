@@ -6,7 +6,7 @@ import { toast } from '../ui/toast';
 import { number, dateTimeText, dateText } from '../lib/format';
 import { fromTemplate, fill } from '../lib/dom';
 import { createListPage } from '../lib/list-page';
-import { renderBarChart } from '../lib/bar-chart';
+import { renderBarChart, renderShares } from '../lib/bar-chart';
 
 function badge(variant, label) {
     const span = document.createElement('span');
@@ -205,15 +205,49 @@ const SUB_LABEL = { trial: ['info', 'Trial'], active: ['success', 'Active'], pas
 const ORG_LABEL = { active: ['success', 'Active'], suspended: ['danger', 'Suspended'] };
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-function rowsOf(tbody, rows) {
-    tbody.replaceChildren(...rows.map(([cell, value]) => {
+const ROLE_LABEL = { owner: 'Owner', manager: 'Manager', cashier: 'Cashier', stock_manager: 'Stock manager', waiter: 'Waiter' };
+const plural = (n, one, many) => `${number(n)} ${Number(n) === 1 ? one : many}`;
+
+/** Shares chart, or a short "nothing yet" line when every value is zero. */
+function shares(container, items, caption, one, many) {
+    if (!items.some((i) => Number(i.value) > 0)) {
+        const p = document.createElement('p');
+        p.className = 'ub-muted ub-platform-empty';
+        p.textContent = 'Nothing to show yet.';
+        container.replaceChildren(p);
+        return;
+    }
+    renderShares(container, items, { caption, valueText: (v) => plural(v, one, many) });
+}
+
+function orgLink(o) {
+    const link = document.createElement('a');
+    link.className = 'ub-link';
+    link.href = `/platform/organizations/${o.id}`;
+    link.textContent = o.name;
+    return link;
+}
+
+/** Table rows from cells (text or nodes); an empty list shows one muted row. */
+function tableRows(tbody, rows, columns, emptyText) {
+    if (!rows.length) {
         const tr = document.createElement('tr');
-        const a = document.createElement('td');
-        a.append(cell);
-        const b = document.createElement('td');
-        b.className = 'ub-num';
-        b.textContent = number(value);
-        tr.append(a, b);
+        const td = document.createElement('td');
+        td.colSpan = columns;
+        td.className = 'ub-muted';
+        td.textContent = emptyText;
+        tr.append(td);
+        tbody.replaceChildren(tr);
+        return;
+    }
+    tbody.replaceChildren(...rows.map((cells) => {
+        const tr = document.createElement('tr');
+        cells.forEach(([cell, numeric]) => {
+            const td = document.createElement('td');
+            if (numeric) td.className = 'ub-num';
+            td.append(cell);
+            tr.append(td);
+        });
         return tr;
     }));
 }
@@ -246,14 +280,43 @@ function initOverview(root) {
             stat('trials', number(d.subscriptions.trials_ending_soon), `within ${r.rules.soon_days} days · ${number(d.subscriptions.periods_ending_soon)} paid ${d.subscriptions.periods_ending_soon === 1 ? 'period' : 'periods'} too`);
             stat('past_due', number(d.subscriptions.past_due), 'Reports → Subscriptions due');
             stat('inactive', number(d.inactive), 'active organizations');
+            const month = (m) => MONTHS[Number(m.month.slice(5)) - 1];
             renderBarChart(root.querySelector('[data-overview-signups]'),
-                d.signups.map((m) => ({ label: MONTHS[Number(m.month.slice(5)) - 1], name: m.month, value: m.organizations })),
-                { caption: 'New organizations per month', valueText: (v) => `${number(v)} ${Number(v) === 1 ? 'organization' : 'organizations'}` });
-            rowsOf(root.querySelector('[data-overview-subs]'), ['trial', 'active', 'past_due', 'cancelled', 'none'].map((k) => [badge(...SUB_LABEL[k]), d.subscriptions[k]]));
-            rowsOf(root.querySelector('[data-overview-plans]'), d.plans.length
-                ? d.plans.map((p) => [document.createTextNode(`${p.name}${p.status === 'retired' ? ' (retired)' : ''}`), p.organizations])
-                : [[document.createTextNode('No plan yet'), 0]]);
-            root.querySelector('[data-overview-limit]').textContent = `${number(d.near_limit)} ${d.near_limit === 1 ? 'organization uses' : 'organizations use'} ${Math.round(r.rules.near_limit * 100)} % or more of their plan's users.`;
+                d.signups.map((m) => ({ label: month(m), name: m.month, value: m.organizations })),
+                { caption: 'New organizations per month', valueText: (v) => plural(v, 'organization', 'organizations') });
+            renderBarChart(root.querySelector('[data-overview-users]'),
+                d.signups.map((m) => ({ label: month(m), name: m.month, value: m.users })),
+                { caption: 'Users added per month', valueText: (v) => plural(v, 'user', 'users') });
+            shares(root.querySelector('[data-overview-subs]'),
+                ['trial', 'active', 'past_due', 'cancelled', 'none'].map((k) => ({ label: SUB_LABEL[k][1], value: d.subscriptions[k] })),
+                'Organizations by subscription status', 'organization', 'organizations');
+            shares(root.querySelector('[data-overview-plans]'),
+                [...d.plans.map((p) => ({ label: `${p.name}${p.status === 'retired' ? ' (retired)' : ''}`, value: p.organizations })), { label: 'No plan', value: d.subscriptions.none }],
+                'Organizations by plan', 'organization', 'organizations');
+            root.querySelector('[data-overview-limit]').textContent = `${plural(d.near_limit, 'organization uses', 'organizations use')} ${Math.round(r.rules.near_limit * 100)} % or more of their plan's users.`;
+            shares(root.querySelector('[data-overview-activity]'), [
+                { label: 'Within 7 days', value: d.activity.week },
+                { label: '8–30 days ago', value: d.activity.month },
+                { label: 'Over 30 days ago', value: d.activity.older },
+                { label: 'Never', value: d.activity.never },
+            ], 'Active organizations by last staff sign-in', 'organization', 'organizations');
+            shares(root.querySelector('[data-overview-roles]'), d.roles.map((x) => ({ label: ROLE_LABEL[x.role] || x.role, value: x.users })),
+                'Active users by role', 'user', 'users');
+            const largest = root.querySelector('[data-overview-largest]');
+            if (d.largest.some((o) => o.members > 0)) {
+                renderBarChart(largest, d.largest.map((o) => ({
+                    label: o.name.length > 12 ? `${o.name.slice(0, 11)}…` : o.name,
+                    name: o.max_users ? `${o.name} (limit ${number(o.max_users)})` : o.name, value: o.members,
+                })), { caption: 'Active users in the largest organizations', valueText: (v) => plural(v, 'user', 'users'), minSlots: 6 });
+            } else {
+                shares(largest, [], '', '', '');
+            }
+            tableRows(root.querySelector('[data-overview-upcoming]'), d.upcoming.map((o) => [
+                [orgLink(o)], [badge(...SUB_LABEL[o.subscription_status])], [dateText(o.ends_at)],
+            ]), 3, `Nothing ends in the next ${r.rules.upcoming_days} days.`);
+            tableRows(root.querySelector('[data-overview-recent]'), d.recent.map((o) => [
+                [orgLink(o)], [o.plan || '–'], [o.max_users ? `${number(o.members)} / ${number(o.max_users)}` : number(o.members), true], [dateText(o.created_at)],
+            ]), 4, 'No organization yet.');
             body.removeAttribute('aria-busy');
         } catch (e) {
             if (e?.isSessionExpired || mine !== request) return;
@@ -281,7 +344,7 @@ function initReports(root) {
     const csv = root.querySelector('[data-report-csv]');
     const period = root.querySelector('[data-report-period]');
     const url = new URLSearchParams(window.location.search);
-    if (['all', 'due', 'signups'].includes(url.get('view'))) form.elements.view.value = url.get('view');
+    if (['all', 'due', 'signups', 'inactive', 'near_limit'].includes(url.get('view'))) form.elements.view.value = url.get('view');
     let request = 0;
     let timer;
 
@@ -319,6 +382,22 @@ function initReports(root) {
                 return node;
             }));
             empty.hidden = r.data.length > 0;
+            const sum = r.summary;
+            Object.entries({ organizations: number(sum.organizations), members: number(sum.members),
+                average_members: sum.average_members.toLocaleString('en-GB', { maximumFractionDigits: 1 }),
+                on_plan: number(sum.on_plan), suspended: number(sum.suspended) })
+                .forEach(([key, value]) => { root.querySelector(`[data-summary="${key}"]`).textContent = value; });
+            const top = [...r.data].sort((a, b) => b.members - a.members).slice(0, 10).filter((o) => o.members > 0);
+            const users = root.querySelector('[data-report-users]');
+            if (top.length) {
+                renderBarChart(users, top.map((o) => ({ label: o.name.length > 12 ? `${o.name.slice(0, 11)}…` : o.name, name: o.name, value: o.members })),
+                    { caption: 'Active users per organization', valueText: (v) => plural(v, 'user', 'users'), minSlots: 6 });
+            } else {
+                shares(users, [], '', '', '');
+            }
+            shares(root.querySelector('[data-report-subs]'),
+                ['trial', 'active', 'past_due', 'cancelled', 'none'].map((k) => ({ label: SUB_LABEL[k][1], value: sum.subscriptions[k] })),
+                'Organizations in this report by subscription status', 'organization', 'organizations');
             count.textContent = `${number(r.meta.total)} ${r.meta.total === 1 ? 'organization' : 'organizations'}`;
         } catch (e) {
             if (e?.isSessionExpired || mine !== request) return;

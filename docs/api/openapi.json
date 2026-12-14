@@ -3669,7 +3669,7 @@
                 ],
                 "summary": "Platform overview (SUPER_ADMIN)",
                 "operationId": "platform.overview",
-                "description": "D-108 step B. Platform figures only (owner decision Q3): `organizations` {total, active, suspended, new_in_period}, `subscriptions` {trial, active, past_due, cancelled, none, trials_ending_soon, periods_ending_soon} (soon = within 14 days), `plans` [{id, code, name, status, organizations}], `members` {active}, `near_limit` (organizations at 80 % or more of their plan's users), `inactive` (active organizations with no member sign-in for 14 days), `signups` (12 months: {month, organizations}); `period`, `rules`. Nothing from a bar's sales, stock or cash. Invalid period: 422.",
+                "description": "D-108 step B. Platform figures only (owner decision Q3): `organizations` {total, active, suspended, new_in_period}, `subscriptions` {trial, active, past_due, cancelled, none, trials_ending_soon, periods_ending_soon} (soon = within 14 days), `plans` [{id, code, name, status, organizations}], `members` {active}, `near_limit` (organizations at 80 % or more of their plan's users), `inactive` (active organizations with no member sign-in for 14 days), `signups` (12 months: {month, organizations}); `period`, `rules`. Nothing from a bar's sales, stock or cash. Invalid period: 422. D-113 adds `signups[].users` (memberships added per month), `activity` {week, month, older, never} (active organizations by last staff sign-in), `roles` [{role, users}], `largest` (ten largest active organizations), `upcoming` (trials and paid periods ending within 30 days), `recent` (five newest organizations); `rules.upcoming_days`.",
                 "parameters": [
                     {
                         "name": "from",
@@ -3932,7 +3932,7 @@
                 ],
                 "summary": "Organizations report (SUPER_ADMIN)",
                 "operationId": "platform.reports.organizations",
-                "description": "D-108 step B. One row per organization (name, short name, status, created, plan, subscription status, trial end, paid until, active users, user limit, last member sign-in), by name, at most 5,000. `view`: `all`, `due` (past due, or a trial or paid period ending within 14 days), `signups` (created in the period). `q` searches name and short name. `format=csv` downloads the same rows (UTF-8 with BOM; text that would start a spreadsheet formula is prefixed with an apostrophe).",
+                "description": "D-108 step B. One row per organization (name, short name, status, created, plan, subscription status, trial end, paid until, active users, user limit, last member sign-in), by name, at most 5,000. `view`: `all`, `due` (past due, or a trial or paid period ending within 14 days), `signups` (created in the period). `q` searches name and short name. `format=csv` downloads the same rows (UTF-8 with BOM; text that would start a spreadsheet formula is prefixed with an apostrophe). D-113 adds views `inactive` (active organizations with no staff sign-in for 14 days) and `near_limit` (80 % or more of the plan's users), and `summary` {organizations, members, average_members, on_plan, suspended, subscriptions}.",
                 "parameters": [
                     {
                         "name": "view",
@@ -3942,9 +3942,11 @@
                             "enum": [
                                 "all",
                                 "due",
-                                "signups"
+                                "signups",
+                                "inactive",
+                                "near_limit"
                             ],
-                            "description": "all (default), due or signups"
+                            "description": "all (default), due, signups, inactive or near_limit"
                         }
                     },
                     {

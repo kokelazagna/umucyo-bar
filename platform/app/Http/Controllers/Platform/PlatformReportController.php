@@ -30,7 +30,10 @@ class PlatformReportController
 
     public const EXPORT_MAX = 5000;
 
-    public const VIEWS = ['all', 'due', 'signups'];
+    public const VIEWS = ['all', 'due', 'signups', 'inactive', 'near_limit'];
+
+    /** Trials and paid periods ending within this many days are listed as "coming up" on the overview. */
+    public const UPCOMING_DAYS = 30;
 
     public function overview(Request $request): JsonResponse
     {
@@ -47,12 +50,43 @@ class PlatformReportController
         for ($i = 11; $i >= 0; $i--) {
             $months[$today->startOfMonth()->subMonthsNoOverflow($i)->format('Y-m')] = 0;
         }
+        $users = $months;
         foreach ($rows as $r) {
             $month = substr((string) $r->created_at, 0, 7);
             if (isset($months[$month])) {
                 $months[$month]++;
             }
         }
+        // Users added: memberships created per month (an account in two organizations counts in each).
+        $added = DB::table('organization_user')->where('created_at', '>=', array_key_first($users).'-01 00:00:00')
+            ->groupBy(DB::raw("DATE_FORMAT(created_at, '%Y-%m')"))
+            ->pluck(DB::raw('COUNT(*)'), DB::raw("DATE_FORMAT(created_at, '%Y-%m')"));
+        foreach ($added as $month => $n) {
+            if (isset($users[$month])) {
+                $users[$month] = (int) $n;
+            }
+        }
+        $roles = DB::table('organization_user as m')->join('users as u', 'u.id', '=', 'm.user_id')->join('roles as r', 'r.id', '=', 'm.role_id')
+            ->where('m.status', 'active')->where('u.status', 'active')
+            ->groupBy('r.name')->orderByDesc(DB::raw('COUNT(*)'))->orderBy('r.name')
+            ->get(['r.name', DB::raw('COUNT(*) AS users')]);
+        $activity = ['week' => 0, 'month' => 0, 'older' => 0, 'never' => 0];
+        foreach ($rows->where('status', 'active') as $r) {
+            $days = $r->last_sign_in === null ? null : CarbonImmutable::parse(substr((string) $r->last_sign_in, 0, 10))->diffInDays($today);
+            $activity[$days === null ? 'never' : ($days <= 7 ? 'week' : ($days <= 30 ? 'month' : 'older'))]++;
+        }
+        $upcomingTo = $today->addDays(self::UPCOMING_DAYS)->toDateString();
+        $upcoming = [];
+        foreach ($rows as $r) {
+            $end = $r->subscription_status === 'trial' ? $r->trial_ends_at : ($r->subscription_status === 'active' ? $r->current_period_ends_at : null);
+            if ($end !== null && $end >= $today->toDateString() && $end <= $upcomingTo) {
+                $upcoming[] = ['id' => (int) $r->id, 'name' => $r->name, 'plan' => $r->plan_name, 'subscription_status' => $r->subscription_status, 'ends_at' => $end];
+            }
+        }
+        usort($upcoming, fn ($a, $b) => strcmp($a['ends_at'], $b['ends_at']));
+        $brief = fn ($r) => ['id' => (int) $r->id, 'name' => $r->name, 'status' => $r->status, 'plan' => $r->plan_name,
+            'subscription_status' => $r->subscription_status, 'members' => (int) $r->members,
+            'max_users' => $r->max_users === null ? null : (int) $r->max_users, 'created_at' => (string) $r->created_at];
         $quietBefore = $today->subDays(self::QUIET_DAYS)->toDateString();
         $plans = DB::table('plans as p')
             ->leftJoin('organization_subscriptions as s', 's.plan_id', '=', 'p.id')
@@ -76,19 +110,24 @@ class PlatformReportController
                 'members' => ['active' => (int) $rows->sum('members')],
                 'near_limit' => $rows->filter(fn ($r) => $r->max_users !== null && (int) $r->members >= self::NEAR_LIMIT * (int) $r->max_users)->count(),
                 'inactive' => $rows->filter(fn ($r) => $r->status === 'active' && ($r->last_sign_in === null || substr((string) $r->last_sign_in, 0, 10) < $quietBefore))->count(),
-                'signups' => collect($months)->map(fn (int $n, string $m) => ['month' => $m, 'organizations' => $n])->values(),
+                'signups' => collect($months)->map(fn (int $n, string $m) => ['month' => $m, 'organizations' => $n, 'users' => $users[$m]])->values(),
+                'activity' => $activity,
+                'roles' => $roles->map(fn ($r) => ['role' => $r->name, 'users' => (int) $r->users])->values(),
+                'largest' => $rows->where('status', 'active')->sortByDesc('members')->take(10)->map($brief)->values(),
+                'upcoming' => array_slice($upcoming, 0, 20),
+                'recent' => $rows->sortByDesc('created_at')->take(5)->map($brief)->values(),
             ],
             'period' => ['from' => $from, 'to' => $to],
-            'rules' => ['soon_days' => self::SOON_DAYS, 'quiet_days' => self::QUIET_DAYS, 'near_limit' => self::NEAR_LIMIT],
+            'rules' => ['soon_days' => self::SOON_DAYS, 'quiet_days' => self::QUIET_DAYS, 'near_limit' => self::NEAR_LIMIT, 'upcoming_days' => self::UPCOMING_DAYS],
         ]);
     }
 
-    /** One row per organization; `view` all | due | signups (created in the period); `format=csv` downloads. */
+    /** One row per organization; `view` all | due | signups (created in the period) | inactive | near_limit; `format=csv` downloads. */
     public function organizations(Request $request): JsonResponse|StreamedResponse
     {
         $view = (string) $request->query('view', 'all');
         if (! in_array($view, self::VIEWS, true)) {
-            throw ValidationException::withMessages(['view' => ['Choose all, due or signups.']]);
+            throw ValidationException::withMessages(['view' => ['Choose all, due, signups, inactive or near_limit.']]);
         }
         [$from, $to] = $this->period($request);
         $query = $this->rows();
@@ -99,6 +138,11 @@ class PlatformReportController
                 ->orWhere(fn (Builder $q) => $q->where('s.status', 'active')->where('s.current_period_ends_at', '<=', $soon)));
         } elseif ($view === 'signups') {
             $query->whereBetween('o.created_at', [$from.' 00:00:00', $to.' 23:59:59']);
+        } elseif ($view === 'inactive') {
+            $quietBefore = CarbonImmutable::today()->subDays(self::QUIET_DAYS)->toDateString();
+            $query->where('o.status', 'active')->where(fn (Builder $q) => $q->whereNull('mm.last_sign_in')->orWhere('mm.last_sign_in', '<', $quietBefore.' 00:00:00'));
+        } elseif ($view === 'near_limit') {
+            $query->whereNotNull('p.max_users')->whereRaw('COALESCE(mm.members, 0) >= ? * p.max_users', [self::NEAR_LIMIT]);
         }
         $search = trim((string) $request->query('q', ''));
         if ($search !== '') {
@@ -129,7 +173,20 @@ class PlatformReportController
             }, 'umucyo-organizations-'.$view.'-'.CarbonImmutable::today()->format('Ymd').'.csv', ['Content-Type' => 'text/csv; charset=utf-8']);
         }
 
+        $subscriptions = ['trial' => 0, 'active' => 0, 'past_due' => 0, 'cancelled' => 0, 'none' => 0];
+        foreach ($rows as $r) {
+            $subscriptions[$r['subscription_status'] ?? 'none']++;
+        }
+
         return response()->json(['data' => $rows, 'view' => $view, 'period' => ['from' => $from, 'to' => $to],
+            'summary' => [
+                'organizations' => $rows->count(),
+                'members' => $rows->sum('members'),
+                'average_members' => $rows->count() ? round($rows->sum('members') / $rows->count(), 1) : 0,
+                'on_plan' => $rows->whereNotNull('subscription_status')->count(),
+                'suspended' => $rows->where('status', 'suspended')->count(),
+                'subscriptions' => $subscriptions,
+            ],
             'meta' => ['total' => $rows->count(), 'limit' => self::EXPORT_MAX]]);
     }
 

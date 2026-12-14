@@ -211,3 +211,11 @@ Sources: [Barteq](https://barteq.rw/), [MySystem](https://www.mysystem.rw/), [Po
 - Tests: `PlatformOverviewTest` (6: guard, figures as differences, period checks, report views, CSV safety, audit scope),
   `F6bPlatformConsoleTest` updated; API routes 126.
 - Not built: billing (step C, needs approval). The bar reports' CSV has no formula guard (open item O27).
+
+## 11. More data and charts (D-113, accepted, 2026-12-14) [V]
+
+- Overview: users added per month; donuts for subscriptions, plans, activity (last staff sign-in) and users by role;
+  ten largest organizations by users; Coming up (trials and paid periods ending in 30 days); five newest organizations.
+- Reports: summary figures (organizations, users, users per organization, on a plan, suspended), users-per-organization
+  chart, subscriptions donut; new views "No staff sign-in for 14 days" and "Near the user limit".
+- Still platform figures only; no revenue figure, because plan prices are not stored (billing, step C, not approved).
