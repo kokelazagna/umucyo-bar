@@ -29,6 +29,7 @@ class SyncRolesTest extends TestCase
             'owner' => self::TYPES,
             'manager' => self::TYPES,
             'cashier' => ['pos_sale', 'table_draft_add', 'table_draft_update', 'table_serve', 'table_settle'],
+            'waiter' => ['table_draft_add', 'table_draft_update', 'table_serve'], // D-102: no payments, no POS
             'stock_manager' => [],
         ];
         foreach ($allowed as $role => $types) {
@@ -61,6 +62,7 @@ class SyncRolesTest extends TestCase
             'owner' => [true, true, true],
             'manager' => [true, true, true],
             'cashier' => [true, true, false],
+            'waiter' => [false, false, false],
             'stock_manager' => [false, false, false],
         ];
         foreach ($expected as $role => [$customers, $cash, $expenses]) {

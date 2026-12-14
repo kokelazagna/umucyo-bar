@@ -137,16 +137,31 @@ class OrganizationAdminController
         return $this->show($organization->id)->setStatusCode(201);
     }
 
-    /** Platform events only (organization_id NULL), newest first. */
+    /**
+     * Actions a platform admin performs on an organization. They are written to that organization's log
+     * (organization_id set) with no tenant user (user_id NULL); no tenant action uses these names.
+     */
+    public const PLATFORM_ORGANIZATION_ACTIONS = ['organization_create', 'organization_suspend', 'organization_activate', 'subscription_update'];
+
+    /**
+     * Platform events (organization_id NULL), newest first. D-108 step B: `scope=all` adds the platform
+     * admins' actions on organizations (PLATFORM_ORGANIZATION_ACTIONS, user_id NULL), with the
+     * organization's name; never a tenant user's event.
+     */
     public function audit(Request $request): JsonResponse
     {
-        $page = AuditLog::query()->withoutGlobalScope(OrganizationScope::class)->whereNull('organization_id')
+        $all = $request->query('scope') === 'all';
+        $page = AuditLog::query()->withoutGlobalScope(OrganizationScope::class)
+            ->where(fn ($q) => $q->whereNull('organization_id')->when($all, fn ($q) => $q->orWhere(fn ($q) => $q
+                ->whereNotNull('organization_id')->whereNull('user_id')->whereIn('action', self::PLATFORM_ORGANIZATION_ACTIONS))))
             ->orderByDesc('id')->paginate(max(1, min(200, (int) $request->query('per_page', '50'))));
+        $names = Organization::query()->whereIn('id', $page->getCollection()->pluck('organization_id')->filter()->unique())->pluck('name', 'id');
 
         return response()->json([
             'data' => $page->getCollection()->map(fn (AuditLog $a) => [
                 'id' => $a->id, 'created_at' => $a->created_at?->format('Y-m-d H:i:s'), 'action' => $a->action,
                 'details' => $a->details, 'ip_address' => $a->ip_address,
+                'organization_id' => $a->organization_id, 'organization_name' => $a->organization_id ? ($names[$a->organization_id] ?? null) : null,
             ])->values(),
             'meta' => ['current_page' => $page->currentPage(), 'per_page' => $page->perPage(), 'total' => $page->total(), 'last_page' => $page->lastPage()],
         ]);

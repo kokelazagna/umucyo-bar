@@ -15,7 +15,14 @@
             </div>
             <nav class="ub-sidebar__nav" aria-label="Platform">
                 <x-ui.nav-group label="Platform">
+                    <x-ui.nav-link href="{{ route('web.platform.overview') }}" icon="layout-dashboard" :current="request()->routeIs('web.platform.overview')">Overview</x-ui.nav-link>
                     <x-ui.nav-link href="{{ route('web.platform.organizations') }}" icon="building-2" :current="request()->routeIs('web.platform.organizations*')">Organizations</x-ui.nav-link>
+                    <x-ui.nav-link href="{{ route('web.platform.plans') }}" icon="receipt" :current="request()->routeIs('web.platform.plans')">Plans</x-ui.nav-link>
+                    <x-ui.nav-link href="{{ route('web.platform.reports') }}" icon="chart-column" :current="request()->routeIs('web.platform.reports')">Reports</x-ui.nav-link>
+                </x-ui.nav-group>
+                <x-ui.nav-group label="Administration">
+                    <x-ui.nav-link href="{{ route('web.platform.admins') }}" icon="user-cog" :current="request()->routeIs('web.platform.admins')">Platform admins</x-ui.nav-link>
+                    <x-ui.nav-link href="{{ route('web.platform.audit') }}" icon="scroll-text" :current="request()->routeIs('web.platform.audit')">Audit log</x-ui.nav-link>
                 </x-ui.nav-group>
             </nav>
             <div class="ub-sidebar__foot">

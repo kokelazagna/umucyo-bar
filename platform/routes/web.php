@@ -38,15 +38,31 @@ Route::middleware('guest')->group(function () {
 
 // F1: pages of the signed-in member. Same session guard and tenant checks as the API.
 Route::middleware(['auth', RenderWebPageErrors::class, 'tenant'])->group(function () {
-    Route::view('/', 'dashboard.index')->middleware('can:dashboard.view')->name('home');
+    // D-102: a waiter has no dashboard; their home is the floor.
+    Route::get('/', function () {
+        if (Gate::allows('dashboard.view')) {
+            return view('dashboard.index');
+        }
+        abort_unless(Gate::allows('tables.order'), 403);
+
+        return redirect()->route('web.tables.order'); // D-105: a waiter starts on the products
+    })->name('home');
     Route::view('/profile', 'account.profile')->name('profile');
 
     // F2a (D-067/D-068): point of sale and sales. The page checks the ability; the API checks every call again.
     // Module pages are named web.* so they never collide with the unprefixed /api/v1 route names.
     Route::view('/pos', 'pos.index')->middleware('can:pos.sell')->name('web.pos');
-    Route::middleware('can:tables.serve')->group(function () {
+    Route::view('/tables/setup', 'tables.setup')->middleware('can:settings.manage')->name('web.tables.setup'); // D-105
+    Route::middleware('can:tables.order')->group(function () { // D-102: manager, cashier, waiter
         Route::view('/tables', 'tables.index')->name('web.tables.index');
-        Route::get('/tables/tabs/{tab}', fn (int $tab) => view('tables.tab', ['tab' => TableSession::query()->findOrFail($tab)]))->whereNumber('tab')->name('web.tables.tab');
+        Route::view('/tables/my-orders', 'tables.my-orders')->name('web.tables.my-orders');
+        Route::view('/tables/order', 'tables.order')->name('web.tables.order'); // D-105: products first, then the table
+        Route::get('/tables/tabs/{tab}', function (int $tab) {
+            $session = TableSession::query()->findOrFail($tab);
+            Gate::authorize('view', $session); // D-105: a waiter opens only tabs of their tables
+
+            return view('tables.tab', ['tab' => $session]);
+        })->whereNumber('tab')->name('web.tables.tab');
     });
     Route::middleware('can:sales.view')->group(function () {
         Route::view('/sales', 'sales.index')->name('web.sales.index');
@@ -150,7 +166,7 @@ Route::middleware(['auth', RenderWebPageErrors::class, 'tenant'])->group(functio
 Route::prefix('platform')->name('web.platform.')->group(function () {
     Route::get('/login', function (Request $request) {
         if (Auth::guard('platform')->check()) {
-            return redirect()->route('web.platform.organizations');
+            return redirect()->route('web.platform.overview');
         }
 
         return view('platform.login');
@@ -161,6 +177,13 @@ Route::prefix('platform')->name('web.platform.')->group(function () {
         Route::get('/organizations/{organization}', fn (int $organization) => view('platform.organizations.show', [
             'organization' => Organization::query()->findOrFail($organization),
         ]))->whereNumber('organization')->name('organizations.show');
+        // D-108 step B: overview (the console's home) and reports, platform figures only.
+        Route::view('/overview', 'platform.overview')->name('overview');
+        Route::view('/reports', 'platform.reports')->name('reports');
+        // D-108 step A: console pages over the accepted B11/B13 platform API.
+        Route::view('/plans', 'platform.plans')->name('plans');
+        Route::view('/admins', 'platform.admins')->name('admins');
+        Route::view('/audit', 'platform.audit')->name('audit');
     });
 });
 

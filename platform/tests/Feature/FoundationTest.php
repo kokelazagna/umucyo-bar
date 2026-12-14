@@ -31,7 +31,11 @@ class FoundationTest extends TestCase
 
     /** Laravel-owned tables added by approved migrations after the baseline (P-018). */
     private const LARAVEL_TABLES = ['migrations', 'organization_user', 'platform_admins',
-        'password_reset_tokens', 'user_preferences', 'plans', 'organization_subscriptions']; // B13 (D-056)
+        'password_reset_tokens', 'user_preferences', 'plans', 'organization_subscriptions', // B13 (D-056)
+        'waiter_assignments']; // D-105
+
+    /** Laravel-owned tables created after the baseline schema dump was last written (B13). */
+    private const AFTER_DUMP = ['waiter_assignments'];
 
     public function test_baseline_adopts_the_full_legacy_schema(): void
     {
@@ -54,13 +58,15 @@ class FoundationTest extends TestCase
 
         $this->assertSame(31, $tables);
         $this->assertSame(76, $fks);
-        $this->assertSame(9, $b3Fks, 'organization_user (4) + platform_admins (1) + user_preferences (1) + organization_subscriptions (3).');
+        $this->assertSame(14, $b3Fks, 'organization_user (4) + platform_admins (1) + user_preferences (1) + organization_subscriptions (3) + waiter_assignments (5, D-105).');
         $this->assertSame(22, $orgFks);
         $this->assertSame(['audit_logs'], array_map(fn ($r) => $r->t, $nullable));
         $this->assertSame(
             [AdoptBaseline::BASELINE, '2026_12_04_000001_create_organization_user_table', '2026_12_04_000002_create_platform_admins_table',
                 '2026_12_07_000001_add_card_payment_method', '2026_12_07_000002_create_password_reset_tokens_table',
-                '2026_12_07_000003_create_user_preferences_table', '2026_12_07_000004_create_plans_and_subscriptions_tables'],
+                '2026_12_07_000003_create_user_preferences_table', '2026_12_07_000004_create_plans_and_subscriptions_tables',
+                '2026_12_13_000001_add_waiter_role', // D-102: one row in roles, no schema change
+                '2026_12_14_000001_create_waiter_assignments_table'], // D-105
             DB::table('migrations')->orderBy('id')->pluck('migration')->all()
         );
     }
@@ -102,7 +108,7 @@ class FoundationTest extends TestCase
         $dump = (string) file_get_contents(database_path('schema/mariadb-schema.sql'));
 
         $this->assertDoesNotMatchRegularExpression('/^DROP /mi', $dump);
-        $this->assertSame(31 + count(self::LARAVEL_TABLES), substr_count($dump, 'CREATE TABLE'));
+        $this->assertSame(31 + count(self::LARAVEL_TABLES) - count(self::AFTER_DUMP), substr_count($dump, 'CREATE TABLE'));
         $this->assertStringContainsString(AdoptBaseline::BASELINE, $dump);
     }
 

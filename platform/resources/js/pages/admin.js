@@ -8,7 +8,7 @@ import { fromTemplate, fill } from '../lib/dom';
 import { createListPage, rowActions } from '../lib/list-page';
 import { downloadFile } from '../lib/download';
 
-const ROLE_LABEL = { owner: 'Owner', manager: 'Manager', cashier: 'Cashier', stock_manager: 'Stock Manager' };
+const ROLE_LABEL = { owner: 'Owner', manager: 'Manager', cashier: 'Cashier', stock_manager: 'Stock Manager', waiter: 'Waiter' };
 const STATUS = { active: ['success', 'Active'], inactive: ['neutral', 'Inactive'] };
 const ORG_STATUS = { active: ['success', 'Active'], suspended: ['danger', 'Suspended'] };
 const PLAN_STATUS = { trial: ['info', 'Trial'], active: ['success', 'Active'], past_due: ['warning', 'Past due'], cancelled: ['danger', 'Cancelled'] };

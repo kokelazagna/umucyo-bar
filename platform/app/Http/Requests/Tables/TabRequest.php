@@ -21,7 +21,7 @@ class TabRequest extends FormRequest
 
     public function authorize(): bool
     {
-        return true; // role: route middleware `can:tables.serve` / `can:tables.manage`
+        return true; // role: route middleware `can:tables.order` / `can:tables.manage`; settle and close also check `tables.serve` (D-102)
     }
 
     protected function prepareForValidation(): void

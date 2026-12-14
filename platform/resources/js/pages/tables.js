@@ -26,7 +26,12 @@ function initFloor(root) {
     };
     const alertBox = el.form.querySelector('[data-ub-form-error]');
     const alertText = el.form.querySelector('[data-ub-form-error-text]');
-    const state = { tables: [], staff: [], area: 0, picked: null, saving: false };
+    const state = { tables: [], staff: [], waiters: [], assignments: [], area: 0, picked: null, saving: false };
+    // D-105: the waiters given to a table: on the table itself and on its area (each once).
+    const waitersOf = (table) => {
+        const rows = state.assignments.filter((a) => Number(a.table_id) === Number(table.id) || Number(a.area_id) === Number(table.area_id));
+        return rows.filter((a, i) => rows.findIndex((b) => Number(b.user_id) === Number(a.user_id)) === i);
+    };
     const params = new URLSearchParams(window.location.search);
     state.area = Number(params.get('area')) || 0;
     el.openOnly.checked = params.get('open') === '1';
@@ -38,6 +43,8 @@ function initFloor(root) {
             const response = await api('tables');
             state.tables = response.data;
             state.staff = response.staff || [];
+            state.waiters = response.waiters || [];
+            state.assignments = response.assignments || [];
             render();
         } catch (error) {
             if (error?.isSessionExpired) return;
@@ -118,7 +125,9 @@ function initFloor(root) {
         }
         const node = fromTemplate('floor-free');
         const out = Number(table.active) !== 1 || table.status === 'out_of_service';
-        fill(node, { code: table.code, state: out ? 'Out of service' : 'Free', meta: table.capacity ? `${number(table.capacity)} seats` : 'Seats not set' });
+        const given = waitersOf(table).map((a) => a.full_name);
+        fill(node, { code: table.code, state: out ? 'Out of service' : 'Free',
+            meta: [table.capacity ? `${number(table.capacity)} seats` : 'Seats not set', given.join(', ')].filter(Boolean).join(' · ') });
         node.querySelector('.ub-table-tile__cta').hidden = out;
         node.disabled = out;
         node.classList.toggle('ub-table-tile--out', out);
@@ -134,7 +143,13 @@ function initFloor(root) {
         const table = state.tables.find((t) => t.id === Number(button.dataset.tableId));
         state.picked = table;
         el.text.textContent = `Table ${table.code} · ${table.area_name}${table.capacity ? ` · ${table.capacity} seats` : ''}`;
-        el.waiter.replaceChildren(new Option('No waiter assigned', '0'), ...state.staff.map((s) => new Option(s.full_name, String(s.id))));
+        // D-105: the picker offers the waiters (every active member when the organization has no waiter account yet).
+        const people = state.waiters.length ? state.waiters : state.staff;
+        el.waiter.replaceChildren(new Option('No waiter assigned', '0'), ...people.map((s) => new Option(s.full_name, String(s.id))));
+        const given = waitersOf(table);
+        if (given.length === 1 && people.some((s) => Number(s.id) === Number(given[0].user_id))) el.waiter.value = String(given[0].user_id);
+        const self = root.dataset.selfAssign; // D-102: a waiter opens tabs for themself
+        if (self && people.some((s) => String(s.id) === self)) el.waiter.value = self;
         alertBox.hidden = true;
         clearFieldErrors(el.form);
         el.dialog.showModal();
@@ -184,6 +199,8 @@ function initTab(root) {
     const id = Number(root.dataset.ubTab);
     const canDiscount = root.dataset.canDiscount === '1';
     const canManage = root.dataset.canManage === '1';
+    // D-102: a waiter (no tables.serve) takes orders only: no cash session, payment panel or closing here.
+    const canSettle = root.dataset.canSettle === '1';
     const q = (selector) => document.querySelector(selector);
     const el = {
         code: q('[data-tab-code]'), meta: q('[data-tab-meta]'), status: q('[data-tab-status]'), statusText: q('[data-tab-status-text]'),
@@ -202,6 +219,7 @@ function initTab(root) {
     };
     const alertBox = el.panel.querySelector('.ub-order__pay [data-ub-form-error]');
     const alertText = el.panel.querySelector('.ub-order__pay [data-ub-form-error-text]');
+    const serveWord = canSettle ? 'Serve round' : 'Send order';
     const state = {
         tab: null, online: navigator.onLine, pending: 0, saving: false,
         clientId: null,          // one key per settlement attempt, kept across retries of the same payment
@@ -227,7 +245,8 @@ function initTab(root) {
             }, announce);
         },
     });
-    const panel = createPaymentPanel({
+    const noPanel = { render() {}, paid: () => 0, customer: () => null, payload: () => ({}), reset() {}, fields: {} };
+    const panel = !canSettle ? noPanel : createPaymentPanel({
         due: () => figures().due,
         active: () => !!sale() && figures().due > 0,
         unpaidText: (rest, customer) => (customer
@@ -235,7 +254,7 @@ function initTab(root) {
             : `${money(rest / 100)} stays open on this tab. To close it, take the rest or choose the customer who owes it.`),
         onChange: () => { state.clientId = null; hideAlert(); renderPay(); },
     });
-    const cash = createCashSession({ onChange: () => renderPay() });
+    const cash = canSettle ? createCashSession({ onChange: () => renderPay() }) : { load() {} };
 
     // ------------------------------------------------------------ figures (preview)
     function figures() {
@@ -302,10 +321,12 @@ function initTab(root) {
             if (s && !state.discountDirty) el.discount.value = Number(s.discount) ? String(Number(s.discount)) : '';
         }
         el.totals.hidden = !s;
-        el.settle.hidden = !s || !s.items.length;
-        // Closing is for a tab with nothing to pay: nothing served, or every line voided and nothing paid.
-        const empty = !s || (!s.items.length && !Number(s.amount_paid));
-        el.closeOpen.hidden = !empty || list.length > 0;
+        if (canSettle) {
+            el.settle.hidden = !s || !s.items.length;
+            // Closing is for a tab with nothing to pay: nothing served, or every line voided and nothing paid.
+            const empty = !s || (!s.items.length && !Number(s.amount_paid));
+            el.closeOpen.hidden = !empty || list.length > 0;
+        }
         renderTotals();
         catalogue.render();
     }
@@ -360,8 +381,9 @@ function initTab(root) {
         const usable = open() && state.online;
         el.serve.disabled = !(usable && drafts().length && !busy);
         const count = drafts().reduce((n, d) => n + Number(d.quantity), 0);
-        el.serve.querySelector('span').textContent = count ? `Serve round · ${number(count)} ${count === 1 ? 'item' : 'items'}` : 'Serve round';
+        el.serve.querySelector('span').textContent = count ? `${serveWord} · ${number(count)} ${count === 1 ? 'item' : 'items'}` : serveWord;
         el.clear.disabled = !(usable && drafts().length && !busy);
+        if (!canSettle) return;
 
         const f = figures();
         const paying = panel.paid();
@@ -433,7 +455,9 @@ function initTab(root) {
     el.serve.addEventListener('click', () => {
         if (el.serve.disabled) return;
         write(() => api(`table-sessions/${id}/serve`, { method: 'POST' }), (response) => {
-            toast(`Round served: ${number(response.served)} ${response.served === 1 ? 'line' : 'lines'} billed on ${response.receipt_no}.`, { variant: 'success' });
+            toast(canSettle
+                ? `Round served: ${number(response.served)} ${response.served === 1 ? 'line' : 'lines'} billed on ${response.receipt_no}.`
+                : `Order sent: ${number(response.served)} ${response.served === 1 ? 'line' : 'lines'} on the bill of table ${state.tab?.table_code}.`, { variant: 'success' });
             catalogue.load(); // stock was taken
         });
     });
@@ -451,7 +475,7 @@ function initTab(root) {
         alertBox.scrollIntoView({ block: 'nearest' });
     }
 
-    el.pay.addEventListener('click', async () => {
+    el.pay?.addEventListener('click', async () => {
         if (state.saving || el.pay.disabled) return;
         state.clientId ??= clientKey(); // kept for retries of this exact payment
         state.saving = true;
@@ -526,7 +550,8 @@ function initTab(root) {
         form.reset();
         const data = event.detail?.data;
         if (data) render(data);
-        const messages = { 'tab-close': 'Tab closed. The table is free.', 'tab-void': 'Item voided and its stock returned.', 'tab-transfer': `Tab moved to table ${data?.table_code}.`, 'tab-merge': 'Tabs merged.' };
+        const messages = { 'tab-close': 'Tab closed. The table is free.', 'tab-void': 'Item voided and its stock returned.', 'tab-transfer': `Tab moved to table ${data?.table_code}.`, 'tab-merge': 'Tabs merged.',
+            'tab-waiter': data?.waiter_name ? `${data.waiter_name} now serves this tab.` : 'This tab has no waiter now.' };
         toast(messages[form.closest('dialog')?.id] || 'Saved.', { variant: 'success' });
         if (form.closest('dialog')?.id === 'tab-void') catalogue.load();
     }));
@@ -550,6 +575,19 @@ function initTab(root) {
                 ...free.map((t) => new Option(`${t.code} · ${t.area_name}`, String(t.id))));
         } catch (error) {
             el.freeTables.replaceChildren(new Option('Tables could not be loaded', ''));
+        }
+    });
+    // D-105: the waiters (role `waiter`), else every active member, for the change-waiter dialog.
+    document.querySelector('[data-ub-open="tab-waiter"]')?.addEventListener('click', async () => {
+        const select = document.querySelector('[data-tab-waiters]');
+        select.replaceChildren(new Option('Loading…', ''));
+        try {
+            const response = await api('tables');
+            const people = (response.waiters || []).length ? response.waiters : (response.staff || []);
+            select.replaceChildren(new Option('No waiter', '0'), ...people.map((p) => new Option(p.full_name, String(p.id))));
+            select.value = String(state.tab?.assigned_waiter_id ?? 0);
+        } catch (error) {
+            select.replaceChildren(new Option('Waiters could not be loaded', ''));
         }
     });
     document.querySelector('[data-ub-open="tab-merge"]')?.addEventListener('click', async () => {

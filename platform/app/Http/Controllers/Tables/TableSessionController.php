@@ -19,10 +19,14 @@ use App\Http\Resources\RowResource;
 use App\Models\Payment;
 use App\Models\Sale;
 use App\Models\TableSession;
+use App\Services\AuditLogger;
+use App\Support\Tables\Floor;
+use App\Support\Tables\WaiterTables;
 use App\Support\Tenancy\TenantContext;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Table tabs (W12–W17, legacy table_controller.php + table_service.php):
@@ -44,6 +48,10 @@ class TableSessionController extends Controller
             ->leftJoin('users as w', 'w.id', '=', 's.assigned_waiter_id')
             ->leftJoin('sales as o', fn ($join) => $join->on('o.table_session_id', '=', 's.id')->where('o.status', 'open'))
             ->where('s.status', 'open')->where('s.organization_id', TenantContext::current()->require())
+            ->when(WaiterTables::restricted(), function ($q) { // D-105: a waiter lists only their tables and tabs
+                $me = (int) auth()->id();
+                $q->where(fn ($w) => $w->where('s.assigned_waiter_id', $me)->orWhereIn('s.table_id', WaiterTables::tableIds($me) ?: [0]));
+            })
             ->select('s.id as session_id', 's.opened_at', 's.assigned_waiter_id', 'w.full_name as waiter_name', 't.code as table_code',
                 't.id as table_id', 'a.name as area_name', 'o.id as sale_id', 'o.receipt_no', 'o.sale_date', 'o.subtotal', 'o.discount',
                 'o.total_amount', 'o.amount_paid')
@@ -63,14 +71,24 @@ class TableSessionController extends Controller
     public function open(TabRequest $request, OpenTab $open): JsonResponse
     {
         Gate::authorize('create', TableSession::class);
-        $session = $open($request->postInt('table_id'), $request->postInt('waiter_id'), $request->user()->id);
+        $userId = (int) $request->user()->id;
+        $tableId = $request->postInt('table_id');
+        if (WaiterTables::restricted()) {
+            // D-105: a waiter opens only their own tables, and the tab is theirs.
+            abort_unless(WaiterTables::owns($userId, $tableId), 403, WaiterTables::NOT_YOURS);
+            $waiterId = $userId;
+        } else {
+            // D-105: nobody named: the table's (or its area's) only waiter, if there is exactly one.
+            $waiterId = $request->postInt('waiter_id') ?: (int) WaiterTables::defaultWaiter($tableId);
+        }
+        $session = $open($tableId, $waiterId, $userId);
 
         return $this->detail($session->id, 201);
     }
 
     public function addItem(AddDraftItemRequest $request, AddDraftItem $add): JsonResponse
     {
-        $session = $this->session($request, 'serve');
+        $session = $this->session($request, 'order');
         $add($session->id, $request->postInt('product_id'), $request->postInt('unit_id'), $request->postInt('quantity'),
             $request->user()->id, $request->clientId());
 
@@ -79,7 +97,7 @@ class TableSessionController extends Controller
 
     public function updateItem(TabRequest $request, UpdateDraftItem $update): JsonResponse
     {
-        $session = $this->session($request, 'serve');
+        $session = $this->session($request, 'order');
         $update($session->id, (int) $request->route('item'), $request->postInt('quantity'));
 
         return $this->detail($session->id);
@@ -87,7 +105,7 @@ class TableSessionController extends Controller
 
     public function removeItem(TabRequest $request, UpdateDraftItem $update): JsonResponse
     {
-        $session = $this->session($request, 'serve');
+        $session = $this->session($request, 'order');
         $update($session->id, (int) $request->route('item'), 0);
 
         return $this->detail($session->id);
@@ -95,7 +113,7 @@ class TableSessionController extends Controller
 
     public function clearDraft(TabRequest $request, UpdateDraftItem $update): JsonResponse
     {
-        $session = $this->session($request, 'serve');
+        $session = $this->session($request, 'order');
         $update->clear($session->id);
 
         return $this->detail($session->id);
@@ -103,7 +121,7 @@ class TableSessionController extends Controller
 
     public function serve(TabRequest $request, ServeRound $serve): JsonResponse
     {
-        $session = $this->session($request, 'serve');
+        $session = $this->session($request, 'order');
         $result = $serve($session->id, $request->user()->id);
 
         return $this->detail($session->id, 200, ['served' => $result['served'], 'sale_id' => $result['sale']->id, 'receipt_no' => $result['sale']->receipt_no]);
@@ -125,6 +143,28 @@ class TableSessionController extends Controller
     {
         $session = $this->session($request, 'serve');
         $close($session->id, $request->user()->id);
+
+        return $this->detail($session->id);
+    }
+
+    /**
+     * D-105: the manager changes (or clears, waiter_id 0) the waiter of an open tab, for instance when a
+     * waiter leaves an area mid-service. Same waiter rule as opening (an active member); audited.
+     */
+    public function assignWaiter(TabRequest $request, AuditLogger $audit): JsonResponse
+    {
+        $session = $this->session($request, 'manage');
+        $waiterId = $request->postInt('waiter_id');
+        DB::transaction(function () use ($session, $waiterId, $request, $audit): void {
+            $locked = Floor::lockOpenSession($session->id);
+            if ($waiterId < 0 || ($waiterId > 0 && ! OpenTab::activeStaff($waiterId))) {
+                throw ValidationException::withMessages(['waiter_id' => 'Choose an active waiter.']);
+            }
+            $before = $locked->assigned_waiter_id;
+            $locked->update(['assigned_waiter_id' => $waiterId > 0 ? $waiterId : null]);
+            $audit->record('table_session_waiter', (int) $request->user()->id, 'table_session', $session->id,
+                'Waiter changed from #'.($before ?? 0).' to #'.$waiterId);
+        });
 
         return $this->detail($session->id);
     }

@@ -10,6 +10,7 @@ use App\Models\BarArea;
 use App\Models\BarTable;
 use App\Services\AuditLogger;
 use App\Support\Catalog\DatabaseErrors;
+use App\Support\Tables\WaiterTables;
 use App\Support\Tenancy\TenantContext;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
@@ -82,6 +83,10 @@ class FloorController extends Controller
             ->leftJoin('users as w', 'w.id', '=', 's.assigned_waiter_id')
             ->leftJoin('sales as o', fn ($join) => $join->on('o.table_session_id', '=', 's.id')->where('o.status', 'open'))
             ->where('a.organization_id', $organization)
+            ->when(WaiterTables::restricted(), function ($q) { // D-105: a waiter sees only their tables (and tabs assigned to them)
+                $me = (int) auth()->id();
+                $q->where(fn ($w) => $w->whereIn('t.id', WaiterTables::tableIds($me) ?: [0])->orWhere('s.assigned_waiter_id', $me));
+            })
             ->select('t.*', 'a.name as area_name', 'a.sort_order as area_sort', 's.id as session_id', 's.status as session_status',
                 's.opened_at as session_opened_at', 'w.full_name as waiter_name', 'o.id as sale_id', 'o.receipt_no as sale_receipt',
                 'o.subtotal as sale_subtotal', 'o.discount as sale_discount', 'o.total_amount as sale_total', 'o.amount_paid as sale_paid')
@@ -91,7 +96,13 @@ class FloorController extends Controller
         $staff = DB::table('users')->where('status', 'active')->where('organization_id', $organization)
             ->orderBy('full_name')->get(['id', 'full_name', 'role_id']);
 
-        return response()->json(['data' => $rows->all(), 'staff' => $staff->all()]);
+        // D-105: the waiters (role `waiter`) and who is assigned where, for the floor tiles and the open-tab picker.
+        $assignments = DB::table('waiter_assignments as wa')->join('users as u', 'u.id', '=', 'wa.user_id')
+            ->where('wa.organization_id', $organization)->orderBy('u.full_name')->orderBy('wa.id')
+            ->get(['wa.id', 'wa.user_id', 'u.full_name', 'wa.area_id', 'wa.table_id']);
+
+        return response()->json(['data' => $rows->all(), 'staff' => $staff->all(),
+            'waiters' => WaiterTables::waiters(), 'assignments' => $assignments->all()]);
     }
 
     public function storeTable(TableRequest $request): JsonResponse

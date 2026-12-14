@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Frontend;
 
+use App\Models\Organization;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Testing\TestResponse;
 use Tests\Feature\MasterData\MasterDataFixtures;
@@ -96,6 +97,50 @@ class F6bPlatformConsoleTest extends TestCase
     {
         $this->platformLogin();
 
-        $this->page('/platform/login')->assertRedirect(route('web.platform.organizations'));
+        $this->page('/platform/login')->assertRedirect(route('web.platform.overview'));
+    }
+
+    /** D-108 step A: plans, platform admins and audit pages, the new-organization form and the subscription card. */
+    public function test_the_step_a_console_pages_are_platform_only(): void
+    {
+        foreach (['/platform/plans', '/platform/admins', '/platform/audit', '/platform/overview', '/platform/reports'] as $path) {
+            $this->page($path)->assertRedirect(route('web.platform.login'));
+        }
+
+        $this->platformLogin();
+        $nav = $this->page('/platform/organizations')->assertOk()->getContent();
+        foreach (['web.platform.plans', 'web.platform.admins', 'web.platform.audit', 'web.platform.overview', 'web.platform.reports'] as $route) {
+            $this->assertStringContainsString('href="'.route($route).'"', $nav);
+        }
+        $this->assertStringContainsString('data-ub-api="POST platform/organizations"', $nav);
+        foreach (['name', 'slug', 'owner_full_name', 'owner_username', 'owner_email', 'owner_phone', 'owner_password', 'owner_password_confirmation'] as $field) {
+            $this->assertStringContainsString('name="'.$field.'"', $nav);
+        }
+
+        $plans = $this->page('/platform/plans')->assertOk()->getContent();
+        $this->assertStringContainsString('data-platform-plans', $plans);
+        $this->assertStringContainsString('data-plan-form', $plans);
+        $this->assertStringNotContainsString('D-109', $plans); // no decision numbers on screen
+
+        $admins = $this->page('/platform/admins')->assertOk()->getContent();
+        $this->assertStringContainsString('data-ub-api="POST platform/admins"', $admins);
+        $this->assertStringContainsString('data-me="'.auth('platform')->id().'"', $admins);
+
+        $audit = $this->page('/platform/audit')->assertOk()->getContent();
+        $this->assertStringContainsString('data-platform-audit', $audit);
+        $this->assertStringContainsString('data-list-body', $audit);
+
+        $organization = Organization::query()->value('id');
+        $show = $this->page("/platform/organizations/{$organization}")->assertOk()->getContent();
+        $this->assertStringContainsString("data-ub-api=\"PUT platform/organizations/{$organization}/subscription\"", $show);
+        $this->assertStringContainsString('data-sub-card', $show);
+    }
+
+    public function test_a_tenant_owner_never_opens_the_step_a_pages(): void
+    {
+        $this->actingMember('owner');
+        foreach (['/platform/plans', '/platform/admins', '/platform/audit', '/platform/overview', '/platform/reports'] as $path) {
+            $this->page($path)->assertRedirect(route('web.platform.login'));
+        }
     }
 }

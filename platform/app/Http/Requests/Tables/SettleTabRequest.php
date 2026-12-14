@@ -5,6 +5,7 @@ namespace App\Http\Requests\Tables;
 use App\Support\Sales\CheckoutInput;
 use App\Support\Tables\SettleInput;
 use App\Support\Tables\TabKeys;
+use Illuminate\Support\Facades\Gate;
 
 /**
  * Legacy table_settle (:277-331). The idempotency key is required (P-033).
@@ -16,6 +17,15 @@ use App\Support\Tables\TabKeys;
  */
 class SettleTabRequest extends TabRequest
 {
+    /**
+     * D-102: the route group is `tables.order` (a waiter passes it), so the payment side is
+     * checked here, before validation (role before validation, as everywhere else).
+     */
+    public function authorize(): bool
+    {
+        return Gate::allows('tables.serve');
+    }
+
     protected function checks(): array
     {
         $other = $this->text('customer_id') === CheckoutInput::OTHER ? $this->text('customer_other') : null;

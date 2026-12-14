@@ -8,6 +8,7 @@ import { fromTemplate, fill } from '../lib/dom';
 import { createListPage } from '../lib/list-page';
 
 const ORG_STATUS = { active: ['success', 'Active'], suspended: ['danger', 'Suspended'] };
+const SUB_STATUS = { trial: ['info', 'Trial'], active: ['success', 'Active'], past_due: ['warning', 'Past due'], cancelled: ['neutral', 'Cancelled'] };
 
 function badge([variant, label]) {
     const span = document.createElement('span');
@@ -55,6 +56,24 @@ function initOrganizations(root) {
         toast(`${event.detail.data.name} ${event.detail.data.status === 'active' ? 'activated' : 'suspended'}.`, { variant: 'success' });
         page?.load();
     });
+
+    // D-108 step A: New organization. The short name follows the business name until it is edited by hand.
+    const newDialog = document.getElementById('organization-new');
+    const newForm = newDialog?.querySelector('[data-organization-new-form]');
+    if (newForm) {
+        const name = newForm.querySelector('[data-org-new-name]');
+        const slug = newForm.querySelector('[data-org-new-slug]');
+        let slugEdited = false;
+        const slugify = (text) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+            .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 100);
+        name.addEventListener('input', () => { if (!slugEdited) slug.value = slugify(name.value); });
+        slug.addEventListener('input', () => { slugEdited = slug.value !== ''; });
+        newForm.addEventListener('ub:api-success', (event) => {
+            const created = event.detail.data;
+            toast(`${created.name} created. Its owner can sign in now.`, { variant: 'success' });
+            window.location.assign(`/platform/organizations/${created.id}`);
+        });
+    }
 
     page = createListPage({
         root, endpoint: 'platform/organizations', noun: ['organization', 'organizations'],
@@ -170,6 +189,56 @@ function initOrganization(root) {
         toast(`${event.detail.data.name} ${event.detail.data.status === 'active' ? 'activated' : 'suspended'}.`, { variant: 'success' });
     });
 
-    document.querySelector('[data-org-retry]')?.addEventListener('click', load);
+    document.querySelector('[data-org-retry]')?.addEventListener('click', () => { load(); loadSubscription(); });
     load();
+
+    // ---- D-108 step A: subscription (informational; only Suspend blocks access) ----
+    const subForm = document.querySelector('[data-sub-form]');
+    const sub = (name) => document.querySelector(`[data-sub="${name}"]`);
+    let current = null;
+
+    function renderSubscription(data) {
+        current = data;
+        document.querySelector('[data-sub-none]').hidden = !!data;
+        document.querySelector('[data-sub-facts]').hidden = !data;
+        document.querySelector('[data-sub-edit] span').textContent = data ? 'Change' : 'Set a plan';
+        if (!data) return;
+        sub('plan').textContent = `${data.plan.name}${data.plan.status === 'retired' ? ' (retired)' : ''}`;
+        setBadge(sub('status'), SUB_STATUS[data.status] || ['neutral', data.status]);
+        const limit = data.plan.max_users;
+        sub('users').textContent = limit ? `${number(data.usage.active_users)} of ${number(limit)}` : `${number(data.usage.active_users)} (no limit)`;
+        sub('users').classList.toggle('ub-text-warning', !!limit && data.usage.active_users >= limit);
+        sub('trial').textContent = data.trial_ends_at ? dateText(data.trial_ends_at) : '–';
+        sub('period').textContent = data.current_period_ends_at ? dateText(data.current_period_ends_at) : '–';
+        sub('notes').textContent = data.notes || '–';
+    }
+
+    function loadSubscription() {
+        return api(`platform/organizations/${id}/subscription`).then((r) => renderSubscription(r.data)).catch((e) => {
+            if (!e?.isSessionExpired) toast('The subscription could not be loaded.', { variant: 'danger' });
+        });
+    }
+
+    document.querySelector('[data-sub-edit]')?.addEventListener('click', async () => {
+        const select = subForm.querySelector('[data-sub-plans]');
+        select.replaceChildren(new Option('Loading plans…', ''));
+        try {
+            const plans = (await api('platform/plans')).data.filter((p) => p.status === 'active');
+            select.replaceChildren(new Option(plans.length ? 'Choose a plan' : 'No active plan: add one on the Plans page', ''),
+                ...plans.map((p) => new Option(`${p.name}${p.max_users ? ` · up to ${p.max_users} users` : ''}`, String(p.id))));
+        } catch (e) {
+            select.replaceChildren(new Option('Plans could not be loaded', ''));
+        }
+        select.value = current ? String(current.plan.id) : '';
+        subForm.elements.status.value = current?.status || 'trial';
+        subForm.elements.trial_ends_at.value = current?.trial_ends_at || '';
+        subForm.elements.current_period_ends_at.value = current?.current_period_ends_at || '';
+        subForm.elements.notes.value = current?.notes || '';
+    });
+    subForm?.addEventListener('ub:api-success', (event) => {
+        document.getElementById('organization-subscription').close();
+        renderSubscription(event.detail.data);
+        toast('Subscription saved.', { variant: 'success' });
+    });
+    loadSubscription();
 }

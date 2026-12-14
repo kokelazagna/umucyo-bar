@@ -16,7 +16,7 @@ class BarTablePolicy
 
     public function viewAny(User $user): bool
     {
-        return $this->can($user, 'tables.serve') || $this->can($user, 'settings.manage');
+        return $this->can($user, 'tables.order') || $this->can($user, 'settings.manage');
     }
 
     public function create(User $user): bool

@@ -22,7 +22,9 @@ final class Abilities
         'sales.cancel' => ['manager'],                               // sale_controller.php:18
         'sales.discount' => ['manager'],                             // sale_service.php:28,39,153 (discount, credit-limit override)
         'sales.view_cost' => ['manager'],                            // P-030: unit_cost/cost_total in the sale detail (legacy never shows cost on a receipt)
-        'tables.serve' => ['manager', 'cashier'],                    // table_controller.php:42 (open, rounds, serve, settle, close)
+        'tables.order' => ['manager', 'cashier', 'waiter'],          // D-102: floor, open a tab, draft rounds, serve (send) a round
+        'tables.serve' => ['manager', 'cashier'],                    // table_controller.php:42; since D-102 the payment side: settle, close
+        'tables.catalogue' => ['manager', 'cashier', 'waiter'],      // D-102: the selling catalogue (pos/products) = pos.sell ∪ tables.order
         'tables.manage' => ['manager'],                              // table_controller.php:61-69 (void, transfer, merge)
         'cash.operate' => ['manager', 'cashier'],                    // cash_controller.php:10 (open, close)
         'cash.deposit_withdraw' => ['manager'],                      // cash_controller.php:21,24

@@ -61,14 +61,14 @@ class SchemaMappingTest extends TestCase
         $mapped = array_keys($models);
         sort($mapped);
         $this->assertSame($tables, $mapped);
-        $this->assertCount(35, $models, '31 legacy tables minus schema_migrations, plus organization_user and platform_admins (B3), plus user_preferences, plans and organization_subscriptions (B13).');
+        $this->assertCount(36, $models, '31 legacy tables minus schema_migrations, plus organization_user and platform_admins (B3), plus user_preferences, plans and organization_subscriptions (B13), plus waiter_assignments (D-105).');
     }
 
     public function test_every_foreign_key_has_a_matching_belongs_to_relationship(): void
     {
         $models = $this->models();
         $fks = DB::select('SELECT TABLE_NAME t, COLUMN_NAME c, REFERENCED_TABLE_NAME rt, REFERENCED_COLUMN_NAME rc FROM information_schema.KEY_COLUMN_USAGE WHERE TABLE_SCHEMA = DATABASE() AND REFERENCED_TABLE_NAME IS NOT NULL');
-        $this->assertCount(85, $fks, '76 legacy FKs + 4 on organization_user + 1 on platform_admins (B3) + 1 on user_preferences + 3 on organization_subscriptions (B13).');
+        $this->assertCount(90, $fks, '76 legacy FKs + 4 on organization_user + 1 on platform_admins (B3) + 1 on user_preferences + 3 on organization_subscriptions (B13) + 5 on waiter_assignments (D-105).');
 
         foreach ($fks as $fk) {
             $model = new $models[$fk->t];
@@ -158,7 +158,7 @@ class SchemaMappingTest extends TestCase
             $this->assertSame($hasColumn, $usesTrait, "{$class}: organization_id column and BelongsToOrganization must go together.");
             $tenant += (int) $usesTrait;
         }
-        $this->assertSame(21, $tenant, '22 legacy tables carry organization_id; users and organization_user are handled by membership (B3).');
+        $this->assertSame(22, $tenant, '22 legacy tables carry organization_id (users and organization_user are handled by membership, B3), plus waiter_assignments (D-105).');
     }
 
     public function test_timestamps_match_the_legacy_columns(): void

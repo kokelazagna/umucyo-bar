@@ -18,7 +18,7 @@ class F1ShellAuthTest extends TestCase
 {
     use AuthFixtures, DatabaseTransactions;
 
-    private const ALL_ITEMS = ['Home', 'Point of sale', 'Tables and tabs', 'Sales', 'Products', 'Inventory', 'Purchases', 'Suppliers',
+    private const ALL_ITEMS = ['Home', 'Point of sale', 'Take an order', 'Tables and tabs', 'Floor setup', 'My orders', 'Sales', 'Products', 'Inventory', 'Purchases', 'Suppliers',
         'Cash sessions', 'Expenses', 'Customers and debts', 'Reports', 'Users', 'Audit log', 'Organization', 'Data export'];
 
     private function signIn(string $role = 'manager'): array
@@ -88,8 +88,8 @@ class F1ShellAuthTest extends TestCase
     {
         $expected = [
             'owner' => self::ALL_ITEMS,
-            'manager' => array_slice(self::ALL_ITEMS, 0, 12),
-            'cashier' => ['Home', 'Point of sale', 'Tables and tabs', 'Sales', 'Cash sessions', 'Customers and debts'],
+            'manager' => array_slice(self::ALL_ITEMS, 0, 15),
+            'cashier' => ['Home', 'Point of sale', 'Take an order', 'Tables and tabs', 'My orders', 'Sales', 'Cash sessions', 'Customers and debts'],
             'stock_manager' => ['Home', 'Products', 'Inventory', 'Purchases', 'Suppliers', 'Reports'],
         ];
 
@@ -99,7 +99,7 @@ class F1ShellAuthTest extends TestCase
             $this->assertSame($labels, $this->navLabels($html), $role);
 
             // Every module is built since F6 (users, audit, organization, export): no "Soon" entry remains.
-            $built = array_intersect($labels, ['Home', 'Point of sale', 'Tables and tabs', 'Sales', 'Products', 'Suppliers', 'Inventory', 'Purchases', 'Cash sessions', 'Expenses', 'Customers and debts', 'Reports', 'Users', 'Audit log', 'Organization', 'Data export']);
+            $built = array_intersect($labels, ['Home', 'Point of sale', 'Take an order', 'Tables and tabs', 'Floor setup', 'My orders', 'Sales', 'Products', 'Suppliers', 'Inventory', 'Purchases', 'Cash sessions', 'Expenses', 'Customers and debts', 'Reports', 'Users', 'Audit log', 'Organization', 'Data export']);
             $this->assertSame(1, substr_count($html, 'aria-current="page"'), $role);
             $this->assertSame(count($labels) - count($built), substr_count($html, 'ub-sidebar__link--soon'), $role);
             $this->post('/api/v1/auth/logout', [], ['Accept' => 'application/json', 'Referer' => 'http://localhost/']);
@@ -135,7 +135,7 @@ class F1ShellAuthTest extends TestCase
         $html = $this->nextRequest()->get('/')->assertOk()->getContent();
 
         $this->assertStringContainsString('aria-checked="true"', $html);
-        $this->assertSame(['Home', 'Point of sale', 'Tables and tabs', 'Sales', 'Cash sessions', 'Customers and debts'], $this->navLabels($html));
+        $this->assertSame(['Home', 'Point of sale', 'Take an order', 'Tables and tabs', 'My orders', 'Sales', 'Cash sessions', 'Customers and debts'], $this->navLabels($html));
     }
 
     public function test_a_suspended_organization_renders_the_403_page_with_a_way_out(): void

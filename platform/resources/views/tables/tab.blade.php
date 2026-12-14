@@ -4,17 +4,20 @@
     tab closes when the bill is fully paid or the rest goes on a debtor's account (D-071). Every
     write answers the whole tab, which this page re-renders. Manager actions (void, transfer,
     merge) need a reason. Abilities only decide what is shown; the API checks every call.
+    D-102: a waiter (`tables.order` without `tables.serve`) takes orders only. The cash session,
+    the payment panel and closing are not on the page; "Serve round" reads "Send order".
 --}}
 @php
     $canDiscount = Gate::allows('sales.discount');
     $canCustomers = Gate::allows('customers.manage');
     $canManage = Gate::allows('tables.manage');
+    $canSettle = Gate::allows('tables.serve');
 @endphp
 @php($code = \App\Models\BarTable::query()->whereKey($tab->table_id)->value('code'))
 <x-layouts.app :title="$code ? 'Table '.$code : 'Tab '.$tab->id" :wide="true">
     <x-slot:head>@vite('resources/js/pages/tables.js')</x-slot:head>
 
-    <div class="ub-pos-page ub-pos-page--tab" data-ub-tab="{{ $tab->id }}" data-can-discount="{{ $canDiscount ? '1' : '0' }}" data-can-manage="{{ $canManage ? '1' : '0' }}">
+    <div class="ub-pos-page ub-pos-page--tab" data-ub-tab="{{ $tab->id }}" data-can-discount="{{ $canDiscount ? '1' : '0' }}" data-can-manage="{{ $canManage ? '1' : '0' }}" data-can-settle="{{ $canSettle ? '1' : '0' }}">
         <header class="ub-pos-bar">
             <div class="ub-stack ub-stack--sm">
                 <x-ui.breadcrumbs :items="['Tables and tabs' => route('web.tables.index'), 'Tab' => null]" />
@@ -22,20 +25,25 @@
             </div>
             <div class="ub-pos-bar__status">
                 <span class="ub-badge" data-tab-status><span data-tab-status-text>Loading…</span></span>
-                <span class="ub-badge" data-pos-session-badge><span class="ub-badge__dot" aria-hidden="true"></span><span data-pos-session-text>Checking cash session…</span></span>
+                @if ($canSettle)
+                    <span class="ub-badge" data-pos-session-badge><span class="ub-badge__dot" aria-hidden="true"></span><span data-pos-session-text>Checking cash session…</span></span>
+                @endif
                 <span class="ub-badge ub-badge--danger" data-pos-offline-badge hidden><x-ui.icon name="wifi-off" size="sm" /> Offline</span>
             </div>
             <div class="ub-row">
                 @if ($canManage)
                     <x-ui.button size="sm" icon="arrow-right-left" data-ub-open="tab-transfer" data-tab-manage>Move to table</x-ui.button>
                     <x-ui.button size="sm" icon="merge" data-ub-open="tab-merge" data-tab-manage>Merge a tab</x-ui.button>
+                    <x-ui.button size="sm" icon="user-cog" data-ub-open="tab-waiter" data-tab-manage>Change waiter</x-ui.button>
                 @endif
                 <x-ui.button size="sm" variant="tertiary" icon="refresh-cw" data-tab-refresh>Refresh</x-ui.button>
             </div>
         </header>
         <p class="ub-muted" data-tab-meta></p>
 
-        @include('pos.partials.cash-session', ['text' => 'Cash payments are recorded in an open cash session. Open one with the cash in the drawer, or take a non-cash payment.'])
+        @if ($canSettle)
+            @include('pos.partials.cash-session', ['text' => 'Cash payments are recorded in an open cash session. Open one with the cash in the drawer, or take a non-cash payment.'])
+        @endif
         <x-ui.alert variant="danger" title="You are offline" :live="true" data-pos-offline hidden>
             Changes to this tab are paused until the connection is back. Nothing is lost.
         </x-ui.alert>
@@ -60,9 +68,9 @@
                     <x-ui.button variant="tertiary" size="sm" icon="trash-2" data-tab-clear disabled>Clear round</x-ui.button>
                 </div>
                 <ul class="ub-order__lines" data-tab-drafts aria-label="Items in the new round"></ul>
-                <p class="ub-order__empty" data-tab-drafts-empty>Tap products to start a round. Nothing is billed or taken from stock until the round is served.</p>
+                <p class="ub-order__empty" data-tab-drafts-empty>{{ $canSettle ? 'Tap products to start a round. Nothing is billed or taken from stock until the round is served.' : 'Tap products to take the order. Nothing is billed until you send it.' }}</p>
                 <div class="ub-order__section">
-                    <x-ui.button variant="secondary" size="lg" :block="true" icon="concierge-bell" data-tab-serve disabled>Serve round</x-ui.button>
+                    <x-ui.button :variant="$canSettle ? 'secondary' : 'primary'" size="lg" :block="true" icon="concierge-bell" data-tab-serve disabled>{{ $canSettle ? 'Serve round' : 'Send order' }}</x-ui.button>
                 </div>
 
                 {{-- The bill: served rounds. --}}
@@ -89,15 +97,21 @@
                     <div class="ub-order__grand"><dt>Due now</dt><dd data-tab-due>0 RWF</dd></div>
                 </dl>
 
-                <div data-tab-settle hidden>
-                    @include('pos.partials.payment')
-                </div>
+                @if ($canSettle)
+                    <div data-tab-settle hidden>
+                        @include('pos.partials.payment')
+                    </div>
 
-                <div class="ub-order__pay">
-                    <x-ui.form-alert />
-                    <x-ui.button variant="primary" size="xl" :block="true" icon="banknote" data-tab-pay disabled>Record payment</x-ui.button>
-                    <x-ui.button variant="tertiary" :block="true" icon="circle-x" data-ub-open="tab-close" data-tab-close-open hidden>Close empty tab</x-ui.button>
-                </div>
+                    <div class="ub-order__pay">
+                        <x-ui.form-alert />
+                        <x-ui.button variant="primary" size="xl" :block="true" icon="banknote" data-tab-pay disabled>Record payment</x-ui.button>
+                        <x-ui.button variant="tertiary" :block="true" icon="circle-x" data-ub-open="tab-close" data-tab-close-open hidden>Close empty tab</x-ui.button>
+                    </div>
+                @else
+                    <div class="ub-order__pay">
+                        <p class="ub-muted" data-tab-waiter-note>The cashier takes the payment and closes the tab.</p>
+                    </div>
+                @endif
             </aside>
         </div>
     </div>
@@ -197,6 +211,19 @@
                 <div class="ub-form-actions">
                     <x-ui.button data-ub-close>Cancel</x-ui.button>
                     <x-ui.button type="submit" variant="primary" icon="merge">Merge</x-ui.button>
+                </div>
+            </form>
+        </x-ui.modal>
+
+        {{-- D-105: the manager changes the waiter of an open tab (for instance when a waiter leaves an area). --}}
+        <x-ui.modal id="tab-waiter" title="Change the waiter of this tab" size="sm">
+            <form class="ub-stack" data-ub-api="PUT table-sessions/{{ $tab->id }}/waiter" data-ub-success="event" data-tab-form novalidate>
+                <p class="ub-muted">The new waiter sees this tab and its later orders count for them.</p>
+                <x-ui.form-alert />
+                <x-ui.select name="waiter_id" id="tab-waiter-select" label="Waiter" :options="[]" data-tab-waiters />
+                <div class="ub-form-actions">
+                    <x-ui.button data-ub-close>Cancel</x-ui.button>
+                    <x-ui.button type="submit" variant="primary" icon="check">Save waiter</x-ui.button>
                 </div>
             </form>
         </x-ui.modal>

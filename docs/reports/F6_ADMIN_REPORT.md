@@ -1,6 +1,6 @@
 # F6 – Administration: users, audit log, organization and data export (built 2026-12-10)
 
-Status: **built 2026-12-10, accepted by the owner 2026-12-13 (D-100). Not committed.**
+Status: **built 2026-12-10, accepted by the owner 2026-12-13 (D-100), committed `bf1e0cb`, pushed (D-101).**
 
 **Review 2026-12-13 (D-099):** 8 findings fixed: the users role filter (it showed an empty list for
 every role), the dead "View" row action, the unconnected sale/purchase table search, the export

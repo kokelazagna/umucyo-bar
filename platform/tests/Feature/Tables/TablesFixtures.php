@@ -2,6 +2,8 @@
 
 namespace Tests\Feature\Tables;
 
+use App\Models\User;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
 use Tests\Feature\Sales\SalesFixtures;
 
@@ -55,6 +57,13 @@ trait TablesFixtures
             'payments' => array_map(fn ($p) => ['method' => $p[0], 'amount' => (string) $p[1], 'reference' => $p[2] ?? ''], $payments),
             'customer_id' => '0',
         ], $overrides));
+    }
+
+    /** D-105: puts $waiter on an area or a single table of their organization (as the Floor setup page would). */
+    protected function giveWaiter(User $waiter, ?int $area = null, ?int $table = null): void
+    {
+        DB::table('waiter_assignments')->insert(['organization_id' => (int) $waiter->organization_id, 'user_id' => (int) $waiter->id,
+            'area_id' => $area, 'table_id' => $table, 'assigned_by' => (int) $waiter->id]);
     }
 
     protected function errorsOf(TestResponse $response): array

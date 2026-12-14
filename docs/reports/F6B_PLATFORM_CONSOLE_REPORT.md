@@ -1,6 +1,6 @@
 # F6b – Platform console (2026-12-10)
 
-Status: **accepted by the owner 2026-12-13 (D-100)**, with the review fixes D-099. Not committed.
+Status: **accepted by the owner 2026-12-13 (D-100)**, with the review fixes D-099. Committed `bf1e0cb`, pushed (D-101).
 
 First labelled F7; renamed F6b on 2026-12-13 (D-099), because in the approved F0–F8 roadmap F7 is the
 offline PWA on the new frontend and the SUPER_ADMIN console belongs to F6 (`F0_F8_FRONTEND_ASSESSMENT.md` §8).

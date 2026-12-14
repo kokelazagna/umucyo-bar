@@ -2,15 +2,19 @@
     F2b table floor (D-067/D-068), redesigned 2026-12-08 (owner: "this page is not designed well"): figures
     of the floor, area filter with a legend, one card per area and tiles with their state in words and a
     clear action: free (open a tab), open tab (amount due, since, waiter) or a round waiting to be served. Data from GET tables (the legacy
-    floor query); opening a tab is POST table-sessions. Floor setup (areas, tables) is F6.
+    floor query); opening a tab is POST table-sessions. D-105: a waiter's GET tables holds only their tables; tiles name the
+    assigned waiters; Floor setup (areas, tables, waiters) is /tables/setup.
 --}}
 <x-layouts.app title="Tables and tabs" :wide="true">
     <x-slot:head>@vite('resources/js/pages/tables.js')</x-slot:head>
 
-    <div class="ub-stack" data-ub-floor>
+    {{-- D-102: a waiter's new tab is assigned to them by default (they can still choose another). --}}
+    <div class="ub-stack" data-ub-floor data-self-assign="{{ Gate::allows('tables.serve') ? '' : auth()->id() }}">
         <x-ui.page-header title="Tables and tabs" description="The floor at a glance: open a tab on a free table, or continue an open one.">
             <x-slot:actions>
                 @can('pos.sell')<x-ui.button icon="shopping-cart" href="{{ route('web.pos') }}">Counter sale</x-ui.button>@endcan
+                <x-ui.button variant="primary" icon="concierge-bell" href="{{ route('web.tables.order') }}">Take an order</x-ui.button>
+                @can('settings.manage')<x-ui.button icon="layout-grid" href="{{ route('web.tables.setup') }}">Floor setup</x-ui.button>@endcan
                 <x-ui.button icon="refresh-cw" data-floor-refresh>Refresh</x-ui.button>
             </x-slot:actions>
         </x-ui.page-header>

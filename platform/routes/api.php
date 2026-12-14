@@ -18,6 +18,7 @@ use App\Http\Controllers\Inventory\StockController;
 use App\Http\Controllers\Platform\OrganizationAdminController;
 use App\Http\Controllers\Platform\PlanController;
 use App\Http\Controllers\Platform\PlatformAdminController;
+use App\Http\Controllers\Platform\PlatformReportController;
 use App\Http\Controllers\Platform\PlatformSessionController;
 use App\Http\Controllers\Pos\PosCatalogController;
 use App\Http\Controllers\Purchasing\PurchaseController;
@@ -26,7 +27,10 @@ use App\Http\Controllers\Reports\ReportController;
 use App\Http\Controllers\Sales\SaleController;
 use App\Http\Controllers\Sync\SyncController;
 use App\Http\Controllers\Tables\FloorController;
+use App\Http\Controllers\Tables\MyOrdersController;
+use App\Http\Controllers\Tables\TableOrderController;
 use App\Http\Controllers\Tables\TableSessionController;
+use App\Http\Controllers\Tables\WaiterAssignmentController;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 
@@ -179,13 +183,23 @@ Route::middleware(['auth:sanctum', 'tenant'])->group(function () {
     */
     Route::get('/areas', [FloorController::class, 'areas'])->name('areas.index');
     Route::get('/tables', [FloorController::class, 'tables'])->name('tables.index');
+    // D-102: My orders (read only): the member's table orders, status and money; managers may pick a member.
+    Route::get('/tables/my-orders', MyOrdersController::class)->middleware('can:tables.order')->name('tables.my-orders');
+    // D-105: product-first order: open the tab if needed, add the round and serve it, in one transaction (client_id).
+    Route::post('/tables/orders', TableOrderController::class)->middleware('can:tables.order')->name('tables.orders');
     Route::middleware('can:settings.manage')->group(function () {
         Route::post('/areas', [FloorController::class, 'storeArea'])->name('areas.store');
         Route::put('/areas/{area}', [FloorController::class, 'updateArea'])->whereNumber('area')->name('areas.update');
         Route::post('/tables', [FloorController::class, 'storeTable'])->name('tables.store');
         Route::put('/tables/{table}', [FloorController::class, 'updateTable'])->whereNumber('table')->name('tables.update');
+        // D-105: waiters on areas or single tables (the Floor setup page).
+        Route::get('/waiter-assignments', [WaiterAssignmentController::class, 'index'])->name('waiter-assignments.index');
+        Route::post('/waiter-assignments', [WaiterAssignmentController::class, 'store'])->name('waiter-assignments.store');
+        Route::delete('/waiter-assignments/{assignment}', [WaiterAssignmentController::class, 'destroy'])->whereNumber('assignment')->name('waiter-assignments.destroy');
     });
-    Route::middleware('can:tables.serve')->prefix('table-sessions')->name('table-sessions.')->group(function () {
+    // D-102: `tables.order` (manager, cashier, waiter) for the floor, drafts and serve; the controller
+    // checks `tables.serve` (manager, cashier) again for settle and close through the policy.
+    Route::middleware('can:tables.order')->prefix('table-sessions')->name('table-sessions.')->group(function () {
         Route::get('/', [TableSessionController::class, 'index'])->name('index');
         Route::post('/', [TableSessionController::class, 'open'])->name('open');
         Route::get('/{session}', [TableSessionController::class, 'show'])->whereNumber('session')->name('show');
@@ -201,6 +215,7 @@ Route::middleware(['auth:sanctum', 'tenant'])->group(function () {
         Route::post('/{session}/void', [TableSessionController::class, 'void'])->whereNumber('session')->name('void');
         Route::post('/{session}/transfer', [TableSessionController::class, 'transfer'])->whereNumber('session')->name('transfer');
         Route::post('/{session}/merge', [TableSessionController::class, 'merge'])->whereNumber('session')->name('merge');
+        Route::put('/{session}/waiter', [TableSessionController::class, 'assignWaiter'])->whereNumber('session')->name('waiter'); // D-105
     });
 
     /*
@@ -219,7 +234,7 @@ Route::middleware(['auth:sanctum', 'tenant'])->group(function () {
     });
     Route::get('/dashboard', DashboardController::class)->middleware('can:dashboard.view')->name('dashboard');
     // B13 G9 (D-056): the online POS catalogue (searchable, paginated, no costs).
-    Route::get('/pos/products', [PosCatalogController::class, 'index'])->middleware('can:pos.sell')->name('pos.products');
+    Route::get('/pos/products', [PosCatalogController::class, 'index'])->middleware('can:tables.catalogue')->name('pos.products');
 
     // B11 administration (P-052, P-053): owner only, as legacy user/* and backup/*.
     Route::middleware('can:users.manage')->group(function () {
@@ -256,6 +271,9 @@ Route::prefix('platform')->name('platform.')->group(function () {
             Route::post('/organizations/{organization}/suspend', [OrganizationAdminController::class, 'suspend'])->whereNumber('organization')->name('organizations.suspend');
             Route::post('/organizations/{organization}/activate', [OrganizationAdminController::class, 'activate'])->whereNumber('organization')->name('organizations.activate');
             Route::get('/audit-logs', [OrganizationAdminController::class, 'audit'])->name('audit-logs.index');
+            // D-108 step B: platform figures only (Q3), read-only.
+            Route::get('/overview', [PlatformReportController::class, 'overview'])->name('overview');
+            Route::get('/reports/organizations', [PlatformReportController::class, 'organizations'])->name('reports.organizations');
 
             // B13 G3, G6 (D-056): platform administrators; plan records and subscriptions (no billing).
             Route::get('/admins', [PlatformAdminController::class, 'index'])->name('admins.index');

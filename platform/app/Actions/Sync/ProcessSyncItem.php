@@ -11,12 +11,14 @@ use App\Actions\Tables\UpdateDraftItem;
 use App\Enums\SyncStatus;
 use App\Models\ExpenseCategory;
 use App\Models\SyncLog;
+use App\Models\TableSession;
 use App\Services\AuditLogger;
 use App\Services\CashLedger;
 use App\Support\Expenses\ExpenseInput;
 use App\Support\Sales\CheckoutInput;
 use App\Support\Sync\SyncRejected;
 use App\Support\Tables\SettleInput;
+use App\Support\Tables\WaiterTables;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -50,9 +52,9 @@ class ProcessSyncItem
     /** P-049 Y1: the online ability of each type (pos_controller:14, table_controller:42, expense_controller:11). */
     public const ABILITIES = [
         'pos_sale' => 'pos.sell',
-        'table_draft_add' => 'tables.serve',
-        'table_draft_update' => 'tables.serve',
-        'table_serve' => 'tables.serve',
+        'table_draft_add' => 'tables.order',   // D-102
+        'table_draft_update' => 'tables.order',
+        'table_serve' => 'tables.order',
         'table_settle' => 'tables.serve',
         'expense_create' => 'expenses.manage',
     ];
@@ -211,6 +213,13 @@ class ProcessSyncItem
     {
         if (! Gate::allows(self::ABILITIES[$type])) {
             throw new SyncRejected(self::NO_PERMISSION);
+        }
+        if (in_array($type, ['table_draft_add', 'table_draft_update', 'table_serve'], true) && WaiterTables::restricted()) {
+            // D-105: a waiter's queued round counts only on their own tables (or a tab assigned to them).
+            $session = TableSession::query()->find(self::int($p['session_id'] ?? 0));
+            if ($session !== null && (int) $session->assigned_waiter_id !== $userId && ! WaiterTables::owns($userId, (int) $session->table_id)) {
+                throw new SyncRejected(WaiterTables::NOT_YOURS);
+            }
         }
 
         switch ($type) {

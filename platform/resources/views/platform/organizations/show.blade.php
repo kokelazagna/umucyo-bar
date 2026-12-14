@@ -43,6 +43,20 @@
                     </x-ui.key-value>
                     <p class="ub-muted ub-dash__note">A suspended organization cannot sign in. Its records stay untouched.</p>
                 </x-ui.card>
+                {{-- D-108 step A: the subscription (B13, informational), over GET/PUT platform/organizations/{id}/subscription. --}}
+                <x-ui.card title="Subscription" data-sub-card>
+                    <x-slot:actions><x-ui.button size="sm" icon="pencil" data-ub-open="organization-subscription" data-sub-edit>Change</x-ui.button></x-slot:actions>
+                    <p class="ub-muted" data-sub-none hidden>No plan is set for this organization yet.</p>
+                    <x-ui.key-value data-sub-facts>
+                        <dt>Plan</dt><dd data-sub="plan">–</dd>
+                        <dt>Status</dt><dd><span class="ub-badge ub-badge--neutral" data-sub="status">–</span></dd>
+                        <dt>Users</dt><dd class="ub-num" data-sub="users">–</dd>
+                        <dt>Trial ends</dt><dd data-sub="trial">–</dd>
+                        <dt>Paid until</dt><dd data-sub="period">–</dd>
+                        <dt>Note</dt><dd data-sub="notes">–</dd>
+                    </x-ui.key-value>
+                    <p class="ub-muted ub-dash__note">The subscription status does not block access. Only Suspend stops an organization from signing in.</p>
+                </x-ui.card>
             </div>
         </div>
     </div>
@@ -62,6 +76,23 @@
             <div class="ub-form-actions">
                 <x-ui.button data-ub-close>Cancel</x-ui.button>
                 <x-ui.button type="submit" variant="primary" data-organization-toggle-submit>Suspend</x-ui.button>
+            </div>
+        </form>
+    </x-ui.modal>
+
+    <x-ui.modal id="organization-subscription" title="Change the subscription" size="sm">
+        <form class="ub-stack" data-ub-api="PUT platform/organizations/{{ $organization->id }}/subscription" data-ub-success="event" data-sub-form novalidate>
+            <x-ui.form-alert />
+            <x-ui.select name="plan_id" id="sub-plan" label="Plan" placeholder="Choose a plan" :required="true" :options="[]" data-sub-plans />
+            <x-ui.select name="status" id="sub-status" label="Status" :required="true" :options="['trial' => 'Trial', 'active' => 'Active', 'past_due' => 'Past due', 'cancelled' => 'Cancelled']" />
+            <div class="ub-form-grid ub-form-grid--2">
+                <x-ui.input type="date" name="trial_ends_at" id="sub-trial" label="Trial ends" />
+                <x-ui.input type="date" name="current_period_ends_at" id="sub-period" label="Paid until" />
+            </div>
+            <x-ui.textarea name="notes" id="sub-notes" label="Note" :rows="2" maxlength="255" hint="For example: paid by MoMo on 1 December, reference …" />
+            <div class="ub-form-actions">
+                <x-ui.button data-ub-close>Cancel</x-ui.button>
+                <x-ui.button type="submit" variant="primary" icon="check">Save subscription</x-ui.button>
             </div>
         </form>
     </x-ui.modal>

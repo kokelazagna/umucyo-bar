@@ -13,10 +13,11 @@ $icons = [
     'chevron-up', 'check', 'plus', 'minus', 'trash-2', 'pencil', 'ellipsis', 'info', 'circle-check', 'triangle-alert',
     'circle-alert', 'shield-x', 'wifi', 'wifi-off', 'refresh-cw', 'cloud-upload', 'sun', 'moon', 'monitor', 'log-out',
     'user', 'eye', 'eye-off', 'key-round', 'mail', 'palette', 'building-2', 'calendar', 'download', 'printer', 'ban', 'arrow-up', 'arrow-down', 'arrow-up-down', 'inbox',
-    'search-x', 'lock-keyhole', 'arrow-right-left', 'merge', 'concierge-bell', 'circle-x',
+    'search-x', 'lock-keyhole', 'arrow-right-left', 'merge', 'concierge-bell', 'circle-x', 'user-plus', // D-105
     // Modules
     'layout-dashboard', 'shopping-cart', 'utensils-crossed', 'receipt', 'package', 'boxes', 'truck', 'wallet', 'users',
     'hand-coins', 'banknote', 'chart-column', 'user-cog', 'scroll-text', 'settings', 'database-backup',
+    'clipboard-list', 'layout-grid', // D-105: My orders, Floor setup
 ];
 
 $dir = __DIR__.'/../../node_modules/lucide-static/icons/';

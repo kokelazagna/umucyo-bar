@@ -16,7 +16,10 @@ return [
     ]],
     ['label' => 'Sell', 'items' => [
         ['label' => 'Point of sale', 'icon' => 'shopping-cart', 'route' => 'web.pos', 'abilities' => ['pos.sell']],
-        ['label' => 'Tables and tabs', 'icon' => 'utensils-crossed', 'route' => 'web.tables.index', 'match' => 'web.tables.*', 'abilities' => ['tables.serve']],
+        ['label' => 'Take an order', 'icon' => 'concierge-bell', 'route' => 'web.tables.order', 'abilities' => ['tables.order']], // D-105
+        ['label' => 'Tables and tabs', 'icon' => 'utensils-crossed', 'route' => 'web.tables.index', 'match' => ['web.tables.index', 'web.tables.tab'], 'abilities' => ['tables.order']],
+        ['label' => 'Floor setup', 'icon' => 'layout-grid', 'route' => 'web.tables.setup', 'abilities' => ['settings.manage']], // D-105
+        ['label' => 'My orders', 'icon' => 'clipboard-list', 'route' => 'web.tables.my-orders', 'abilities' => ['tables.order']], // D-102
         ['label' => 'Sales', 'icon' => 'receipt', 'route' => 'web.sales.index', 'match' => 'web.sales.*', 'abilities' => ['sales.view']],
     ]],
     ['label' => 'Stock', 'items' => [

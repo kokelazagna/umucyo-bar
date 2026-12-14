@@ -64,3 +64,16 @@ backend, but each needs the approval or phase named in its row. Labels: **[V]** 
 | O22 | Password reset e-mail: SMTP settings at deployment (development uses the `log` mailer); the frontend page `/reset-password` that the link opens is part of F1 | B13 G1 [V] | Deployment (O19), F1 |
 | O23 | The plan outlet limit (`max_locations`) is stored but not enforced: there is no outlet/location API yet | B13 G6 [V] | Branches feature, product approval |
 | O24 | The subscription status (`trial`, `active`, `past_due`, `cancelled`) is informational; access is blocked only by organization suspension. No prices, billing or payment provider | B13 G6, D-055 [V] | Product decision (CLAUDE.md §11, §17) |
+
+## 8. Added by the waiter areas (D-105/D-106)
+
+| # | Item | Found in | Needs |
+|---|---|---|---|
+| O25 | Area names and table codes are unique across **all** organizations (`bar_areas.uq_area_name (name)`, `bar_tables.uq_table_code (code)`), besides the per-organization uniques `uq_bar_areas_name_org` and `uq_bar_tables_area_code`. A second organization cannot use an area name or table code another one already uses | `umucyo_dev` information_schema, 2026-12-14 [V] | Owner approval of a schema change (drop the two global uniques), backup, legacy check |
+| O26 | The live `bar_management_db` has neither the `waiter` role nor `waiter_assignments` | D-102, D-106 [V] | Tables cutover plan, production migration approval |
+
+## 9. Added by super admin step B (D-111)
+
+| # | Item | Found in | Needs |
+|---|---|---|---|
+| O27 | The bar reports' CSV/XLSX exports write text as typed, so a customer or product name starting with `=`, `+`, `-` or `@` could run as a formula when opened in a spreadsheet. The platform report guards against it (`PlatformReportController::safeCell`) | `app/Reports`, 2026-12-14 [V] | Owner decision (it changes export output; legacy parity) |

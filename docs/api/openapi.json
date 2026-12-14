@@ -3,7 +3,7 @@
     "info": {
         "title": "Umucyo Bar BSSBMS API",
         "version": "1.0.0-b13",
-        "description": "The Laravel backend of Umucyo Bar BSSBMS (B1–B11, B13). Every tenant endpoint works on the organization of the signed-in session, never on an organization id from the request. Money is sent and answered as a decimal string with two places (RWF). Abilities per role are in `platform/app/Support/Auth/Abilities.php`; the owner has every ability. `x-ability` names the ability each operation needs. Maintained by hand; `tests/Feature/Api/OpenApiCoverageTest.php` keeps it in step with the routes."
+        "description": "The Laravel backend of Umucyo Bar BSSBMS (B1–B11, B13; D-102 waiter). Every tenant endpoint works on the organization of the signed-in session, never on an organization id from the request. Money is sent and answered as a decimal string with two places (RWF). Abilities per role are in `platform/app/Support/Auth/Abilities.php`; the owner has every ability. `x-ability` names the ability each operation needs. Maintained by hand; `tests/Feature/Api/OpenApiCoverageTest.php` keeps it in step with the routes."
     },
     "servers": [
         {
@@ -3013,7 +3013,7 @@
                 ],
                 "summary": "Platform audit log",
                 "operationId": "platform.audit-logs.index",
-                "description": "Platform events only (no organization).",
+                "description": "Platform events only (no organization). D-108 step B: `scope=all` adds the platform admins' actions on organizations (organization_create, organization_suspend, organization_activate, subscription_update, written with no tenant user), each with `organization_id` and `organization_name`; never a tenant user's event.",
                 "parameters": [
                     {
                         "name": "per_page",
@@ -3031,6 +3031,18 @@
                         "schema": {
                             "type": "integer",
                             "minimum": 1
+                        }
+                    },
+                    {
+                        "name": "scope",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "platform",
+                                "all"
+                            ],
+                            "description": "platform (default) or all"
                         }
                     }
                 ],
@@ -3650,6 +3662,66 @@
                 }
             }
         },
+        "/platform/overview": {
+            "get": {
+                "tags": [
+                    "Platform"
+                ],
+                "summary": "Platform overview (SUPER_ADMIN)",
+                "operationId": "platform.overview",
+                "description": "D-108 step B. Platform figures only (owner decision Q3): `organizations` {total, active, suspended, new_in_period}, `subscriptions` {trial, active, past_due, cancelled, none, trials_ending_soon, periods_ending_soon} (soon = within 14 days), `plans` [{id, code, name, status, organizations}], `members` {active}, `near_limit` (organizations at 80 % or more of their plan's users), `inactive` (active organizations with no member sign-in for 14 days), `signups` (12 months: {month, organizations}); `period`, `rules`. Nothing from a bar's sales, stock or cash. Invalid period: 422.",
+                "parameters": [
+                    {
+                        "name": "from",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "format": "date",
+                            "description": "First day (YYYY-MM-DD); default the first day of this month"
+                        }
+                    },
+                    {
+                        "name": "to",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "format": "date",
+                            "description": "Last day (YYYY-MM-DD); default today; not after today, at most one year"
+                        }
+                    }
+                ],
+                "x-ability": "platform administrator",
+                "security": [
+                    {
+                        "platformSession": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Data"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Invalid"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                }
+            }
+        },
         "/platform/plans": {
             "get": {
                 "tags": [
@@ -3853,6 +3925,103 @@
                 }
             }
         },
+        "/platform/reports/organizations": {
+            "get": {
+                "tags": [
+                    "Platform"
+                ],
+                "summary": "Organizations report (SUPER_ADMIN)",
+                "operationId": "platform.reports.organizations",
+                "description": "D-108 step B. One row per organization (name, short name, status, created, plan, subscription status, trial end, paid until, active users, user limit, last member sign-in), by name, at most 5,000. `view`: `all`, `due` (past due, or a trial or paid period ending within 14 days), `signups` (created in the period). `q` searches name and short name. `format=csv` downloads the same rows (UTF-8 with BOM; text that would start a spreadsheet formula is prefixed with an apostrophe).",
+                "parameters": [
+                    {
+                        "name": "view",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "all",
+                                "due",
+                                "signups"
+                            ],
+                            "description": "all (default), due or signups"
+                        }
+                    },
+                    {
+                        "name": "q",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "description": "Name or short name"
+                        }
+                    },
+                    {
+                        "name": "from",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "format": "date",
+                            "description": "First day (YYYY-MM-DD); default the first day of this month"
+                        }
+                    },
+                    {
+                        "name": "to",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "format": "date",
+                            "description": "Last day (YYYY-MM-DD); default today; not after today, at most one year"
+                        }
+                    },
+                    {
+                        "name": "format",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "csv"
+                            ],
+                            "description": "csv to download"
+                        }
+                    }
+                ],
+                "x-ability": "platform administrator",
+                "security": [
+                    {
+                        "platformSession": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK (JSON, or text/csv with format=csv)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Data"
+                                }
+                            },
+                            "text/csv": {
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Invalid"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                }
+            }
+        },
         "/pos/products": {
             "get": {
                 "tags": [
@@ -3860,7 +4029,7 @@
                 ],
                 "summary": "POS catalogue",
                 "operationId": "pos.products",
-                "description": "Active products with at least one unit: selling prices, units and stock, never costs. Searches name, code and brand (and the exact barcode).",
+                "description": "Active products with at least one unit: selling prices, units and stock, never costs. Searches name, code and brand (and the exact barcode). D-102: also open to the waiter (`tables.catalogue`) for the tab page; no costs are sent.",
                 "parameters": [
                     {
                         "name": "q",
@@ -3896,7 +4065,7 @@
                         }
                     }
                 ],
-                "x-ability": "pos.sell",
+                "x-ability": "tables.catalogue",
                 "security": [
                     {
                         "memberSession": []
@@ -6294,7 +6463,7 @@
                 ],
                 "summary": "Open tabs",
                 "operationId": "table-sessions.index",
-                "x-ability": "tables.serve",
+                "x-ability": "tables.order",
                 "security": [
                     {
                         "memberSession": []
@@ -6320,7 +6489,8 @@
                     "429": {
                         "$ref": "#/components/responses/TooManyRequests"
                     }
-                }
+                },
+                "description": " D-105: a waiter gets only their tabs."
             },
             "post": {
                 "tags": [
@@ -6328,7 +6498,7 @@
                 ],
                 "summary": "Open a tab on a table",
                 "operationId": "table-sessions.open",
-                "description": "One open tab per table.",
+                "description": "One open tab per table. D-105: a waiter may open only their tables, and the tab is theirs; others get the named waiter, else the only waiter given the table.",
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -6352,7 +6522,7 @@
                         }
                     }
                 },
-                "x-ability": "tables.serve",
+                "x-ability": "tables.order",
                 "security": [
                     {
                         "memberSession": []
@@ -6405,7 +6575,7 @@
                         }
                     }
                 ],
-                "x-ability": "tables.serve",
+                "x-ability": "tables.order",
                 "security": [
                     {
                         "memberSession": []
@@ -6455,7 +6625,7 @@
                         }
                     }
                 ],
-                "x-ability": "tables.serve",
+                "x-ability": "tables.order",
                 "security": [
                     {
                         "memberSession": []
@@ -6487,7 +6657,8 @@
                     "429": {
                         "$ref": "#/components/responses/TooManyRequests"
                     }
-                }
+                },
+                "description": "D-102: also needs `tables.serve` (owner, manager, cashier); a waiter gets 403 before validation."
             }
         },
         "/table-sessions/{session}/items": {
@@ -6543,7 +6714,7 @@
                         }
                     }
                 },
-                "x-ability": "tables.serve",
+                "x-ability": "tables.order",
                 "security": [
                     {
                         "memberSession": []
@@ -6597,7 +6768,7 @@
                         }
                     }
                 ],
-                "x-ability": "tables.serve",
+                "x-ability": "tables.order",
                 "security": [
                     {
                         "memberSession": []
@@ -6679,7 +6850,7 @@
                         }
                     }
                 },
-                "x-ability": "tables.serve",
+                "x-ability": "tables.order",
                 "security": [
                     {
                         "memberSession": []
@@ -6742,7 +6913,7 @@
                         }
                     }
                 ],
-                "x-ability": "tables.serve",
+                "x-ability": "tables.order",
                 "security": [
                     {
                         "memberSession": []
@@ -6878,7 +7049,7 @@
                         }
                     }
                 ],
-                "x-ability": "tables.serve",
+                "x-ability": "tables.order",
                 "security": [
                     {
                         "memberSession": []
@@ -6920,7 +7091,7 @@
                 ],
                 "summary": "Settle the tab",
                 "operationId": "table-sessions.settle",
-                "description": "Idempotent by the required `client_id`. Discount and override only for managers and owners.",
+                "description": "Idempotent by the required `client_id`. Discount and override only for managers and owners. D-102: also needs `tables.serve` (owner, manager, cashier); a waiter gets 403 before validation.",
                 "parameters": [
                     {
                         "name": "session",
@@ -6995,7 +7166,7 @@
                         }
                     }
                 },
-                "x-ability": "tables.serve",
+                "x-ability": "tables.order",
                 "security": [
                     {
                         "memberSession": []
@@ -7198,6 +7369,82 @@
                 }
             }
         },
+        "/table-sessions/{session}/waiter": {
+            "put": {
+                "tags": [
+                    "Tables"
+                ],
+                "summary": "Change the waiter of an open tab (manager)",
+                "operationId": "table-sessions.waiter",
+                "description": "D-105. `waiter_id` an active member of the organization, or 0 for no waiter. The tab must be open. Audited `table_session_waiter`. Answers the tab.",
+                "parameters": [
+                    {
+                        "name": "session",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "waiter_id"
+                                ],
+                                "properties": {
+                                    "waiter_id": {
+                                        "type": "integer",
+                                        "minimum": 0
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "x-ability": "tables.manage",
+                "security": [
+                    {
+                        "memberSession": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Data"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "419": {
+                        "$ref": "#/components/responses/CsrfMismatch"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Invalid"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                }
+            }
+        },
         "/tables": {
             "get": {
                 "tags": [
@@ -7205,7 +7452,7 @@
                 ],
                 "summary": "Tables with their open tab",
                 "operationId": "tables.index",
-                "description": "Every member.",
+                "description": "Every member. D-105: a member without `tables.serve` (a waiter) gets only their tables (their areas, their single tables, or a table whose open tab is assigned to them). Also `waiters` [{id, full_name}] and `assignments` [{user_id, full_name, area_id, table_id}].",
                 "x-ability": "every member (checked in the action)",
                 "security": [
                     {
@@ -7272,6 +7519,201 @@
                     },
                     "403": {
                         "$ref": "#/components/responses/Forbidden"
+                    },
+                    "419": {
+                        "$ref": "#/components/responses/CsrfMismatch"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Invalid"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                }
+            }
+        },
+        "/tables/my-orders": {
+            "get": {
+                "tags": [
+                    "Tables"
+                ],
+                "summary": "My orders",
+                "operationId": "tables.my-orders",
+                "description": "D-102, read only. The orders (rounds) the signed-in member started on table tabs in the period, newest first, each with status (`preparing`, `sent`, `tab_closed`, `not_sent`), value and lines (selling price, never cost); `summary` {orders_sent, preparing, value_sent, paid_on_tabs}: `value_sent` is the selling value of the served, not voided lines; `paid_on_tabs` the payments in the period on non-cancelled sales of the tabs assigned to the member. `period` {from, to}, `waiter_id`, `meta` {current_page, per_page, total, last_page}. Only `tables.manage` (owner, manager) may pass `waiter_id` (0 = everyone); for others it is ignored. Default period: today; from ≤ to, not after today, at most one year; invalid: 422.",
+                "parameters": [
+                    {
+                        "name": "from",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "format": "date",
+                            "description": "First day (YYYY-MM-DD); default today"
+                        }
+                    },
+                    {
+                        "name": "to",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "format": "date",
+                            "description": "Last day (YYYY-MM-DD); empty means one day"
+                        }
+                    },
+                    {
+                        "name": "waiter_id",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "description": "Owner and manager only: a member id, or 0 for everyone"
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 100,
+                            "description": "Default 25"
+                        }
+                    }
+                ],
+                "x-ability": "tables.order",
+                "security": [
+                    {
+                        "memberSession": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Data"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Invalid"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                }
+            }
+        },
+        "/tables/orders": {
+            "post": {
+                "tags": [
+                    "Tables"
+                ],
+                "summary": "Send an order to a table in one step",
+                "operationId": "tables.orders",
+                "description": "D-105 (\"Take an order\"). In one transaction: opens a tab on the table when it has none, adds the lines and serves them (stock out, lines on the tab's sale), with the idempotency key `client_id` (a reused key answers 409 with `ref_id`, the sale id). Refused with 422 when the tab already has a round being taken (finish it on the tab). A member without `tables.serve` (a waiter) may use only their own tables (their areas, their single tables, or a tab assigned to them): otherwise 403. A new tab gets the waiter themself, or for others the only waiter given the table. Answers `data` {session_id, sale_id, served, opened, table_code} and a `message`.",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "table_id",
+                                    "client_id",
+                                    "items"
+                                ],
+                                "properties": {
+                                    "table_id": {
+                                        "type": "integer",
+                                        "minimum": 1
+                                    },
+                                    "client_id": {
+                                        "type": "string",
+                                        "description": "Idempotency key, one per attempt (8 to 64 characters: letters, digits, - and _)"
+                                    },
+                                    "items": {
+                                        "type": "array",
+                                        "minItems": 1,
+                                        "maxItems": 50,
+                                        "items": {
+                                            "type": "object",
+                                            "required": [
+                                                "product_id",
+                                                "unit_id",
+                                                "quantity"
+                                            ],
+                                            "properties": {
+                                                "product_id": {
+                                                    "type": "integer",
+                                                    "minimum": 1
+                                                },
+                                                "unit_id": {
+                                                    "type": "integer",
+                                                    "minimum": 1
+                                                },
+                                                "quantity": {
+                                                    "type": "integer",
+                                                    "minimum": 1
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "x-ability": "tables.order",
+                "security": [
+                    {
+                        "memberSession": []
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Data"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "409": {
+                        "description": "This key was already used: the order was sent before (`ref_id` is the sale id).",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
                     },
                     "419": {
                         "$ref": "#/components/responses/CsrfMismatch"
@@ -7700,6 +8142,168 @@
                     },
                     "419": {
                         "$ref": "#/components/responses/CsrfMismatch"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                }
+            }
+        },
+        "/waiter-assignments": {
+            "get": {
+                "tags": [
+                    "Tables"
+                ],
+                "summary": "Waiter assignments (Floor setup)",
+                "operationId": "waiter-assignments.index",
+                "description": "D-105. The organization's assignments `data` [{id, user_id, full_name, area_id, area_name, table_id, table_code, created_at}] and `waiters` [{id, full_name}] (active members with the role `waiter`). An assignment is an area (all its tables) or a single table; several waiters may share an area; it lasts until it is removed.",
+                "x-ability": "settings.manage",
+                "security": [
+                    {
+                        "memberSession": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Data"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "Tables"
+                ],
+                "summary": "Give a waiter an area or a table",
+                "operationId": "waiter-assignments.store",
+                "description": "D-105. Exactly one of `area_id` and `table_id`; the waiter, area and table must be active and in the organization (422 otherwise, also when the waiter already has it). Audited `waiter_assign`.",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "user_id"
+                                ],
+                                "properties": {
+                                    "user_id": {
+                                        "type": "integer",
+                                        "minimum": 1
+                                    },
+                                    "area_id": {
+                                        "type": "integer",
+                                        "minimum": 1
+                                    },
+                                    "table_id": {
+                                        "type": "integer",
+                                        "minimum": 1
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "x-ability": "settings.manage",
+                "security": [
+                    {
+                        "memberSession": []
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Data"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "419": {
+                        "$ref": "#/components/responses/CsrfMismatch"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Invalid"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                }
+            }
+        },
+        "/waiter-assignments/{assignment}": {
+            "delete": {
+                "tags": [
+                    "Tables"
+                ],
+                "summary": "Take a waiter off an area or a table",
+                "operationId": "waiter-assignments.destroy",
+                "description": "D-105. Removes the assignment (another organization's id answers 404). Open tabs assigned to the waiter stay theirs. Audited `waiter_unassign`. Answers the remaining assignments.",
+                "parameters": [
+                    {
+                        "name": "assignment",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    }
+                ],
+                "x-ability": "settings.manage",
+                "security": [
+                    {
+                        "memberSession": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Data"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "419": {
+                        "$ref": "#/components/responses/CsrfMismatch"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Invalid"
                     },
                     "429": {
                         "$ref": "#/components/responses/TooManyRequests"

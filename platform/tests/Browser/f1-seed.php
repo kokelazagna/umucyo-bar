@@ -12,6 +12,7 @@
 
 use App\Models\Membership;
 use App\Models\Organization;
+use App\Models\PlatformAdmin;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Contracts\Console\Kernel;
@@ -65,11 +66,17 @@ $owner = $user('f1_owner', 'Aline Uwase', $a, 'owner');
 $member($owner, $a, 'owner');
 $member($owner, $b, 'cashier');            // two organizations: the switcher appears
 
-foreach ([['f1_manager', 'Eric Mugisha', 'manager'], ['f1_cashier', 'Grace Iradukunda', 'cashier'], ['f1_stock', 'Jean Habimana', 'stock_manager']] as [$username, $name, $r]) {
+foreach ([['f1_manager', 'Eric Mugisha', 'manager'], ['f1_cashier', 'Grace Iradukunda', 'cashier'], ['f1_stock', 'Jean Habimana', 'stock_manager'], ['f1_waiter', 'Claudine Mukamana', 'waiter']] as [$username, $name, $r]) {
     $member($user($username, $name, $a, $r), $a, $r);
 }
 
 $closed = $user('f1_closed', 'Paul Nkurunziza', $c, 'cashier');
 $member($closed, $c, 'cashier');           // only a suspended organization: sign-in is refused
 
-echo 'Seeded '.F1_DATABASE.": f1_owner (2 orgs), f1_manager, f1_cashier, f1_stock, f1_closed (suspended org)\n";
+// D-108: a platform console account (separate guard, P-017), same local test password.
+if (! PlatformAdmin::query()->where('username', 'f1_superadmin')->exists()) {
+    (new PlatformAdmin(['full_name' => 'Diane Ingabire', 'username' => 'f1_superadmin', 'email' => 'f1_superadmin@example.test']))
+        ->forceFill(['password_hash' => password_hash(F1_PASSWORD, PASSWORD_DEFAULT), 'status' => 'active'])->save();
+}
+
+echo 'Seeded '.F1_DATABASE.": f1_owner (2 orgs), f1_manager, f1_cashier, f1_stock, f1_waiter (D-102), f1_closed (suspended org), f1_superadmin (platform, D-108)\n";

@@ -8,7 +8,7 @@ use App\Policies\Concerns\ChecksAbility;
 use App\Policies\Concerns\ChecksOrganization;
 
 /**
- * Service areas: read by everyone on the floor (`tables.serve`), managed in
+ * Service areas: read by everyone on the floor (`tables.order`, D-102), managed in
  * settings (legacy settings_controller.php:13, `settings.manage`).
  */
 class BarAreaPolicy
@@ -17,7 +17,7 @@ class BarAreaPolicy
 
     public function viewAny(User $user): bool
     {
-        return $this->can($user, 'tables.serve') || $this->can($user, 'settings.manage');
+        return $this->can($user, 'tables.order') || $this->can($user, 'settings.manage');
     }
 
     public function create(User $user): bool
