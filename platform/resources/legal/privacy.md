@@ -1,8 +1,3 @@
-> **Draft 1, 2026-12-15. Not published.** Text in [square brackets] must be filled in or confirmed. See
-> [README.md](README.md) for the open points. A Rwandan lawyer should review it before it goes online.
-
-# Privacy notice
-
 Last updated: [date of publication]
 
 This notice says what personal data Umucyo Bar holds, why, and what you can do about it.
@@ -12,7 +7,7 @@ This notice says what personal data Umucyo Bar holds, why, and what you can do a
 Umucyo Bar is bar management software run by [legal name of the business], [registered address], Rwanda
 ("we"). [Registration number with the data protection authority.]
 
-Contact for privacy questions: codetrail.dev@gmail.com, +250 780 494 000.
+Contact for privacy questions: {email}, {phone}.
 [Data protection officer: name and contact, if one is required.]
 
 ## Two kinds of data
@@ -105,7 +100,7 @@ You can ask us to:
 - limit how we use it, or stop a use you object to;
 - give it to you, or to another service, in a common format.
 
-Write to codetrail.dev@gmail.com. We may check that it is really you. We answer within 30 days, free of charge.
+Write to {email}. We may check that it is really you. We answer within 30 days, free of charge.
 The owner of a bar can also download the bar's data at any time, under Administration.
 
 If you are not satisfied, you can complain to the Data Protection and Privacy Office of the National Cyber Security

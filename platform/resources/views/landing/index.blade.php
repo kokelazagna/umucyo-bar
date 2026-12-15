@@ -244,6 +244,7 @@
             </div>
             <nav aria-label="Footer">
                 <a href="#product">Product</a><a href="#roles">Roles</a><a href="#pricing">Pricing</a><a href="#questions">Questions</a><a href="{{ route('login') }}">Sign in</a>
+                @include('landing._legal-links')
             </nav>
         </div>
     </footer>

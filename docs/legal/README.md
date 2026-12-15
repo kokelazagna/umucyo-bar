@@ -1,7 +1,12 @@
 # Privacy and terms: drafts and open points
 
 Date: 2026-12-15. Status: **drafts, not published** (closes the writing part of O38, not the review).
-[Privacy notice](PRIVACY_NOTICE_DRAFT.md) · [Terms of service](TERMS_OF_SERVICE_DRAFT.md)
+The texts live in [privacy.md](../../platform/resources/legal/privacy.md) and
+[terms.md](../../platform/resources/legal/terms.md), and are shown at `/privacy` and `/terms`.
+
+**How to finish them:** replace each text in [square brackets] in those two files. `{phone}` and `{email}` come from
+`LANDING_WHATSAPP` and `LANDING_EMAIL`. While one bracket is left, a page is shown only on a development computer, with the open
+points marked; online it answers "not found" and is linked nowhere.
 
 These are drafts written from the app's real behaviour, not legal advice. Law read in the English text on the site of the
 Data Protection Office (dpo.gov.rw), not in the Official Gazette; a lawyer must check it.
@@ -32,7 +37,7 @@ Data Protection Office (dpo.gov.rw), not in the Official Gazette; a lawyer must 
 
 ## What the app does not do yet
 
-- No page shows these texts, and sign-up does not ask people to accept the terms or record that they did.
+- Sign-up links the texts but does not ask people to accept the terms or record that they did.
 - No tool deletes one person or a whole bar. Records are only switched off, and names also stay in the activity history. The
   deletion promised in the texts would be done by hand until a tool exists.
 - HTTPS and encrypted backups are planned for the server, not running. Keep those lines in brackets until they are.

@@ -19,7 +19,7 @@ async function open(width, height, options = {}) {
 }
 
 for (const width of [320, 375, 390, 768, 1024, 1280, 1440, 1920]) {
-    for (const path of ['/', '/register']) {
+    for (const path of ['/', '/register', '/privacy', '/terms']) {
         const page = await open(width, width < 768 ? 800 : 900);
         await page.goto(BASE + path, { waitUntil: 'networkidle' });
         const over = await page.evaluate(() => {
@@ -39,11 +39,12 @@ for (const width of [320, 375, 390, 768, 1024, 1280, 1440, 1920]) {
                 await page.screenshot({ path: `${SHOTS}/${width}-${scheme}.jpg`, type: 'jpeg', quality: 70, fullPage: true });
             }
         }
+        if (SHOTS && path === '/privacy' && [390, 1280].includes(width)) await page.screenshot({ path: `${SHOTS}/privacy-${width}.png`, fullPage: width === 390 });
         await page.context().close();
     }
 }
 
-for (const [path, scheme] of [['/', 'light'], ['/', 'dark'], ['/register', 'light'], ['/register', 'dark'], ['/login', 'light']]) {
+for (const [path, scheme] of [['/', 'light'], ['/', 'dark'], ['/register', 'light'], ['/register', 'dark'], ['/login', 'light'], ['/login', 'dark'], ['/privacy', 'light'], ['/privacy', 'dark'], ['/terms', 'light'], ['/terms', 'dark']]) {
     const page = await open(1280, 900, { colorScheme: scheme, reducedMotion: 'reduce' });
     await page.addInitScript((t) => localStorage.setItem('ub-theme', t), scheme);
     await page.goto(BASE + path, { waitUntil: 'networkidle' });

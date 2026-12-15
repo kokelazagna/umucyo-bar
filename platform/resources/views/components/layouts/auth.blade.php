@@ -10,5 +10,6 @@
             {{ $slot }}
         </div>
         <p class="ub-auth__foot">Umucyo Bar · Bar stock, sales and business management</p>
+        <nav class="ub-auth__legal" aria-label="Legal">@include('landing._legal-links')</nav>
     </main>
 </x-layouts.base>

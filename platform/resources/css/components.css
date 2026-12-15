@@ -1837,6 +1837,7 @@
 .ub-auth {
     display: grid;
     place-items: center;
+    align-content: center;
     min-height: 100vh;
     padding: var(--ub-space-6) var(--ub-space-4);
     background: var(--ub-bg);
@@ -1862,6 +1863,21 @@
     color: var(--ub-text-muted);
     font-size: var(--ub-text-xs);
     text-align: center;
+}
+
+.ub-auth__legal {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0 var(--ub-space-4);
+    font-size: var(--ub-text-sm);
+}
+
+.ub-auth__legal a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--ub-touch-min);
+    color: var(--ub-text-muted);
 }
 
 .ub-print {

@@ -1,8 +1,3 @@
-> **Draft 1, 2026-12-15. Not published.** Text in [square brackets] must be filled in or confirmed. See
-> [README.md](README.md) for the open points. A Rwandan lawyer should review it before it goes online.
-
-# Terms of service
-
 Last updated: [date of publication]
 
 These terms are the agreement between [legal name of the business], [registered address], Rwanda ("we") and the business
@@ -69,7 +64,7 @@ data processor. For that data:
 
 - we use it only to give you the service and on your instructions;
 - the people who work for us keep it confidential;
-- we protect it as our privacy notice describes;
+- we protect it as our [privacy notice](/privacy) describes;
 - we use other companies, such as a hosting company, only under a written contract, and we tell you who they are;
 - we help you to answer people who ask about their data;
 - we tell you within 48 hours of learning that it has been exposed;
@@ -118,4 +113,4 @@ The law of Rwanda applies. If there is a problem, please talk to us first. If we
 
 ## Contact
 
-[Legal name of the business], [registered address]. Phone: +250 780 494 000. E-mail: codetrail.dev@gmail.com.
+[Legal name of the business], [registered address]. Phone: {phone}. E-mail: {email}.

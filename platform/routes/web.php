@@ -15,6 +15,7 @@ use App\Models\TableSession;
 use App\Reports\ReportCatalog;
 use App\Support\Admin\Members;
 use App\Support\Admin\OrganizationExport;
+use App\Support\Landing\LegalText;
 use App\Support\View\Shell;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -43,6 +44,13 @@ Route::middleware('guest')->group(function () {
         'email' => (string) $request->query('email', ''),
     ]))->name('password.reset');
 });
+
+// Privacy notice and terms of service, for everyone. 404 online while a text still has [open points].
+Route::get('/{legal}', function (string $legal) {
+    abort_unless(LegalText::available($legal), 404);
+
+    return view('landing.legal', ['text' => LegalText::read($legal)]);
+})->whereIn('legal', array_keys(LegalText::TITLES))->name('legal');
 
 // D-123: guests see the landing page at `/`; members get their home, with the same checks as every member page.
 Route::middleware([ShowLandingPage::class, 'auth', RenderWebPageErrors::class, 'tenant'])->group(function () {
