@@ -5,7 +5,7 @@
     what the API answers).
 --}}
 <x-layouts.platform :title="$organization->name">
-    <x-slot:head>@vite('resources/js/pages/platform.js')</x-slot:head>
+    <x-slot:head>@vite(['resources/js/pages/platform.js', 'resources/js/pages/platform-billing.js'])</x-slot:head>
 
     <x-ui.breadcrumbs :items="['Organizations' => route('web.platform.organizations'), $organization->name => null]" />
     <x-ui.page-header :title="$organization->name" description="This organization's details, status and owners.">
@@ -31,6 +31,15 @@
                         </x-slot:head>
                         <tr><td colspan="3"><x-ui.skeleton :lines="2" label="Loading the owners" /></td></tr>
                     </x-ui.table>
+                </x-ui.card>
+                {{-- D-115 step C: this organization's invoices (GET platform/invoices?organization_id=). --}}
+                <x-ui.card title="Invoices" :flush="true" data-org-invoices="{{ $organization->id }}">
+                    <x-slot:actions><x-ui.button size="sm" icon="plus" data-ub-open="invoice-new" data-invoice-new data-organization-id="{{ $organization->id }}">New invoice</x-ui.button></x-slot:actions>
+                    <x-ui.table caption="Invoices of this organization" :caption-hidden="true" class="ub-table--dense" body="data-org-invoices-body">
+                        <x-slot:head><x-ui.th>Invoice</x-ui.th><x-ui.th>Due</x-ui.th><x-ui.th :numeric="true">Balance</x-ui.th><x-ui.th>Status</x-ui.th></x-slot:head>
+                        <tr><td colspan="4"><x-ui.skeleton :lines="2" label="Loading invoices" /></td></tr>
+                    </x-ui.table>
+                    <p class="ub-muted ub-platform-note" data-org-invoices-summary></p>
                 </x-ui.card>
             </div>
             <div class="ub-detail__side ub-stack">
@@ -96,4 +105,5 @@
             </div>
         </form>
     </x-ui.modal>
+    @include('platform.partials.invoice-new')
 </x-layouts.platform>

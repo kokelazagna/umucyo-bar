@@ -20,8 +20,8 @@ use Illuminate\Validation\ValidationException;
 
 /**
  * B13 G6 (D-056): plan records and each organization's subscription, for
- * SUPER_ADMIN only. Limits and dates only: no prices, no billing, no payment
- * provider. A plan's code never changes; plans are retired, never deleted.
+ * SUPER_ADMIN only. Limits, dates and (D-115) prices in RWF, VAT not applicable;
+ * no payment provider. A plan's code never changes; plans are retired, never deleted.
  * A retired plan cannot be given to an organization. The subscription
  * status is informational (access is blocked only by suspension).
  */
@@ -39,7 +39,7 @@ class PlanController
 
     public function store(Request $request): JsonResponse
     {
-        $data = Validator::make($request->only(['code', 'name', 'max_users', 'max_locations']), [
+        $data = Validator::make($request->only(['code', 'name', 'max_users', 'max_locations', 'price_monthly', 'price_yearly']), [
             'code' => ['required', 'string', 'regex:/^[a-z0-9_-]{2,40}$/', 'unique:plans,code'],
             ...$this->rules(),
         ], ['code.regex' => 'The code must be 2 to 40 characters: lowercase letters, digits, dash or underscore.'])->validate();
@@ -60,7 +60,7 @@ class PlanController
     public function update(Request $request, int $plan): JsonResponse
     {
         $record = Plan::query()->findOrFail($plan);
-        $data = Validator::make($request->only(['name', 'max_users', 'max_locations', 'status']), [
+        $data = Validator::make($request->only(['name', 'max_users', 'max_locations', 'price_monthly', 'price_yearly', 'status']), [
             ...$this->rules(),
             'status' => ['required', Rule::in(['active', 'retired'])],
         ])->validate();
@@ -111,12 +111,18 @@ class PlanController
             'name' => ['required', 'string', 'min:2', 'max:80'],
             'max_users' => ['nullable', 'integer', 'min:1', 'max:100000'],
             'max_locations' => ['nullable', 'integer', 'min:1', 'max:100000'],
+            // D-115: RWF, whole francs; empty = not sold on that period. 0 = free (the trial).
+            'price_monthly' => ['nullable', 'integer', 'min:0', 'max:100000000'],
+            'price_yearly' => ['nullable', 'integer', 'min:0', 'max:100000000'],
         ];
     }
 
     private function data(Plan $p): array
     {
         return ['id' => (int) $p->id, 'code' => $p->code, 'name' => $p->name, 'max_users' => $p->max_users,
-            'max_locations' => $p->max_locations, 'status' => $p->status->value, 'updated_at' => $p->updated_at?->format('Y-m-d H:i:s')];
+            'max_locations' => $p->max_locations,
+            'price_monthly' => $p->price_monthly === null ? null : (int) $p->price_monthly,
+            'price_yearly' => $p->price_yearly === null ? null : (int) $p->price_yearly,
+            'status' => $p->status->value, 'updated_at' => $p->updated_at?->format('Y-m-d H:i:s')];
     }
 }

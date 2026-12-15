@@ -18,6 +18,7 @@ use App\Http\Controllers\Inventory\StockController;
 use App\Http\Controllers\Platform\OrganizationAdminController;
 use App\Http\Controllers\Platform\PlanController;
 use App\Http\Controllers\Platform\PlatformAdminController;
+use App\Http\Controllers\Platform\PlatformBillingController;
 use App\Http\Controllers\Platform\PlatformReportController;
 use App\Http\Controllers\Platform\PlatformSessionController;
 use App\Http\Controllers\Pos\PosCatalogController;
@@ -285,6 +286,14 @@ Route::prefix('platform')->name('platform.')->group(function () {
             Route::put('/plans/{plan}', [PlanController::class, 'update'])->whereNumber('plan')->name('plans.update');
             Route::get('/organizations/{organization}/subscription', [PlanController::class, 'subscription'])->whereNumber('organization')->name('organizations.subscription');
             Route::put('/organizations/{organization}/subscription', [PlanController::class, 'setSubscription'])->whereNumber('organization')->name('organizations.subscription.update');
+
+            // D-115 step C: billing records kept by hand (invoices, payments); void, never delete.
+            Route::get('/invoices', [PlatformBillingController::class, 'index'])->name('invoices.index');
+            Route::post('/invoices', [PlatformBillingController::class, 'store'])->name('invoices.store');
+            Route::get('/invoices/{invoice}', [PlatformBillingController::class, 'show'])->whereNumber('invoice')->name('invoices.show');
+            Route::post('/invoices/{invoice}/payments', [PlatformBillingController::class, 'pay'])->whereNumber('invoice')->name('invoices.payments.store');
+            Route::post('/invoices/{invoice}/void', [PlatformBillingController::class, 'void'])->whereNumber('invoice')->name('invoices.void');
+            Route::post('/invoice-payments/{payment}/void', [PlatformBillingController::class, 'voidPayment'])->whereNumber('payment')->name('invoice-payments.void');
         });
     });
 });

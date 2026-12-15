@@ -56,7 +56,7 @@ class OpenApiCoverageTest extends TestCase
 
         $this->assertSame([], array_values(array_diff($routes, $documented)), 'Routes missing from docs/api/openapi.json');
         $this->assertSame([], array_values(array_diff($documented, $routes)), 'Documented operations without a route');
-        $this->assertCount(126, $documented); // D-102: GET tables/my-orders; D-105: 5 waiter-area operations; D-108: platform overview and organizations report
+        $this->assertCount(132, $documented); // D-102: GET tables/my-orders; D-105: 5 waiter-area operations; D-108: platform overview and organizations report; D-115: 6 billing operations
     }
 
     public function test_the_documented_ability_and_security_match_each_route(): void

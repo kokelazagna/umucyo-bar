@@ -18,6 +18,7 @@
                     <x-ui.nav-link href="{{ route('web.platform.overview') }}" icon="layout-dashboard" :current="request()->routeIs('web.platform.overview')">Overview</x-ui.nav-link>
                     <x-ui.nav-link href="{{ route('web.platform.organizations') }}" icon="building-2" :current="request()->routeIs('web.platform.organizations*')">Organizations</x-ui.nav-link>
                     <x-ui.nav-link href="{{ route('web.platform.plans') }}" icon="receipt" :current="request()->routeIs('web.platform.plans')">Plans</x-ui.nav-link>
+                    <x-ui.nav-link href="{{ route('web.platform.billing') }}" icon="receipt" :current="request()->routeIs('web.platform.billing*')">Billing</x-ui.nav-link>
                     <x-ui.nav-link href="{{ route('web.platform.reports') }}" icon="chart-column" :current="request()->routeIs('web.platform.reports')">Reports</x-ui.nav-link>
                 </x-ui.nav-group>
                 <x-ui.nav-group label="Administration">

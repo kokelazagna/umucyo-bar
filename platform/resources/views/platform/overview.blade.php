@@ -1,9 +1,10 @@
 {{--
     D-108 step B: platform overview over GET platform/overview. Platform figures only (Q3): organizations,
     subscriptions, plans, members and sign-in dates; nothing from a bar's sales, stock or cash.
+    The billing figures come from the billing records (GET platform/invoices, D-115).
 --}}
 <x-layouts.platform title="Overview">
-    <x-slot:head>@vite('resources/js/pages/platform-console.js')</x-slot:head>
+    <x-slot:head>@vite(['resources/js/pages/platform-console.js', 'resources/js/pages/platform-billing.js'])</x-slot:head>
 
     <x-ui.page-header title="Overview" description="How Umucyo Bar is doing as a business: organizations, subscriptions and activity.">
         <x-slot:actions>
@@ -12,8 +13,8 @@
     </x-ui.page-header>
 
     <div class="ub-stack" data-platform-overview>
-        <form class="ub-card ub-platform-period" data-overview-period aria-label="Period for new organizations">
-            <x-ui.date-range :from="now()->startOfMonth()->format('Y-m-d')" :to="now()->format('Y-m-d')" legend="Period (new organizations)" />
+        <form class="ub-card ub-platform-period" data-overview-period aria-label="Period for the figures">
+            <x-ui.date-range :from="now()->startOfMonth()->format('Y-m-d')" :to="now()->format('Y-m-d')" legend="Period (new organizations, invoiced, collected)" />
         </form>
 
         <x-ui.error-state title="The overview could not be loaded" text="Check the connection, then try again." data-overview-error hidden>
@@ -39,6 +40,11 @@
                 </div>
             @endforeach
         </div>
+
+        <section class="ub-stack" data-overview-billing aria-label="Billing">
+            <h2 class="ub-card__title">Billing</h2>
+            @include('platform.partials.billing-figures')
+        </section>
 
         <div class="ub-platform-grid ub-platform-grid--2">
             <x-ui.card title="New organizations by month" description="Organizations created in the last 12 months.">

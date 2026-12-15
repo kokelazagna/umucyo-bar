@@ -1,6 +1,6 @@
 # Super admin (platform owner): console pages, high-level reports and billing – proposal
 
-Date: 2026-12-14. Status: **decisions taken 2026-12-14 (D-108): Q1+Q2 build steps A and B; Q3 platform figures only; Q5 only Suspend blocks access; Q4 billing: the owner asked for a price proposal first (§8); **prices approved 2026-12-14 (D-109)**. Billing itself (step C, schema change) is not approved yet. **Step A built 2026-12-14 (D-110), awaiting acceptance; step B next.**
+Date: 2026-12-14. Status: **decisions taken 2026-12-14 (D-108): Q1+Q2 build steps A and B; Q3 platform figures only; Q5 only Suspend blocks access; Q4 billing: the owner asked for a price proposal first (§8); **prices approved 2026-12-14 (D-109)**. **Steps A and B built and accepted (D-110–D-113); step C billing approved (D-115) and built 2026-12-15 (D-116), accepted (D-117).**
 Labels: [V] verified in the code or database on 2026-12-14, [R] recommendation, [A] assumption.
 
 ## 1. What the owner asked (2026-12-14, chat)
@@ -219,3 +219,20 @@ Sources: [Barteq](https://barteq.rw/), [MySystem](https://www.mysystem.rw/), [Po
 - Reports: summary figures (organizations, users, users per organization, on a plan, suspended), users-per-organization
   chart, subscriptions donut; new views "No staff sign-in for 14 days" and "Near the user limit".
 - Still platform figures only; no revenue figure, because plan prices are not stored (billing, step C, not approved).
+
+## 12. Step C built: billing records (D-115, D-116, 2026-12-15) [V]
+
+- **Records only.** The super admin issues invoices and records payments received outside the app (cash, Mobile Money,
+  bank, card). Online payment (C2) is not built.
+- **Schema** (migration `2026_12_14_000002`, copies only): `plans.price_monthly`, `plans.price_yearly`,
+  `platform_invoices`, `platform_invoice_lines`, `platform_invoice_payments`. The live database does not have it (O28).
+- **Invoice:** one plan period (month or year, at the plan's current price) and, once per organization, the set-up fee.
+  Periods cannot overlap. The number is `UB-YYYY-0001`. Due 14 days after issue unless another date is given.
+- **Payment:** at most the balance; an identical payment within a minute is refused. When the balance reaches 0 the
+  invoice is paid, the subscription becomes Active and "Paid until" moves to the end of the invoice period.
+- **Overdue:** `umucyo:billing:mark-overdue` (daily, 06:00) sets trial and active subscriptions with an overdue invoice to
+  Past due. Access is never blocked by it. It needs the Laravel scheduler (cron) on the server.
+- **Corrections:** an invoice without recorded payments, or a payment, can be voided with a reason; nothing is deleted.
+  Voiding a payment reopens a paid invoice but leaves the subscription as it is: the super admin corrects it by hand.
+- **Pages:** Billing, invoice page, printable invoice, an Invoices card on the organization page, billing figures on the
+  Overview. Seller details on the printed invoice come from `BILLING_SELLER_NAME`, `_ADDRESS`, `_PHONE`, `_EMAIL`, `_TIN`.

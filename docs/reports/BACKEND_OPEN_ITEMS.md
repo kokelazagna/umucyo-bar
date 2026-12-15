@@ -77,3 +77,11 @@ backend, but each needs the approval or phase named in its row. Labels: **[V]** 
 | # | Item | Found in | Needs |
 |---|---|---|---|
 | O27 | The bar reports' CSV/XLSX exports write text as typed, so a customer or product name starting with `=`, `+`, `-` or `@` could run as a formula when opened in a spreadsheet. The platform report guards against it (`PlatformReportController::safeCell`) | `app/Reports`, 2026-12-14 [V] | Owner decision (it changes export output; legacy parity) |
+
+## 10. Added by super admin step C, billing (D-116)
+
+| # | Item | Found in | Needs |
+|---|---|---|---|
+| O28 | The live `bar_management_db` has no plan prices and no `platform_invoices`, `platform_invoice_lines`, `platform_invoice_payments` | D-115 [V] | Cutover plan, backup, production migration approval |
+| O29 | The printed invoice shows only "Umucyo Bar, Kigali, Rwanda" until `BILLING_SELLER_*` is set; the daily overdue check needs cron on the server | `platform/config/billing.php`, `platform/routes/console.php` [V] | Owner's business details; deployment |
+| O30 | Voiding a payment does not move "Paid until" back | D-116, by design [V] | The super admin corrects the subscription by hand |

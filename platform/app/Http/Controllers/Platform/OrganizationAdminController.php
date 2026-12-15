@@ -141,7 +141,9 @@ class OrganizationAdminController
      * Actions a platform admin performs on an organization. They are written to that organization's log
      * (organization_id set) with no tenant user (user_id NULL); no tenant action uses these names.
      */
-    public const PLATFORM_ORGANIZATION_ACTIONS = ['organization_create', 'organization_suspend', 'organization_activate', 'subscription_update'];
+    public const PLATFORM_ORGANIZATION_ACTIONS = ['organization_create', 'organization_suspend', 'organization_activate', 'subscription_update',
+        // D-115 step C (billing)
+        'invoice_issued', 'invoice_payment', 'invoice_void', 'invoice_payment_void'];
 
     /**
      * Platform events (organization_id NULL), newest first. D-108 step B: `scope=all` adds the platform

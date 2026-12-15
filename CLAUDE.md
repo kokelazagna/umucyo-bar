@@ -83,6 +83,9 @@ limits a member without `tables.serve` to their own tables everywhere (floor, ta
 **Super admin (D-107 proposal, D-108 decisions, D-109 prices, step A built D-110, step B built D-111, accepted D-112, committed)** adds console pages
 `web.platform.plans`, `.admins`, `.audit`, a New organization dialog and a subscription card (step A, existing API), and
 `web.platform.overview` (console home) and `.reports` over `GET platform/overview` and `platform/reports/organizations` (step B).
+**Billing (step C, D-115, built D-116 on the copies, accepted D-117, committed)** adds hand-kept billing records: plan prices,
+`platform_invoices`, `_lines`, `_payments` (`PlatformBilling` is the only writer; void, never delete), `web.platform.billing*` and the
+daily `umucyo:billing:mark-overdue`. No money passes through the app, no VAT, and only Suspend blocks access.
 Never assume more exists. See
 `docs/reports/B2_B12_EXECUTION_MAP.md`, `B4_MASTER_DATA_REPORT.md`, `B5_INVENTORY_PURCHASING_REPORT.md`,
 `B6_MONEY_REPORT.md`, `B7_SALES_REPORT.md`, `B8_TABLES_REPORT.md`, `B9_REPORTS_DASHBOARD_REPORT.md`,

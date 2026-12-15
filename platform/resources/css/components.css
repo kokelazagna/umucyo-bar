@@ -5198,3 +5198,54 @@ button.ub-table-tile {
         grid-template-columns: repeat(5, minmax(0, 1fr));
     }
 }
+
+/* ---------------------------------------------------------------- D-115 step C: billing */
+
+.ub-platform-filters__wide {
+    grid-column: 1 / -1;
+}
+
+.ub-invoice-preview {
+    margin: 0;
+    font-size: var(--ub-text-md);
+}
+
+.ub-invoice-totals {
+    display: grid;
+    gap: var(--ub-space-1);
+    margin: 0;
+    padding: var(--ub-space-3) var(--ub-space-4);
+    border-top: 1px solid var(--ub-border);
+}
+
+.ub-invoice-totals div {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--ub-space-6);
+}
+
+.ub-invoice-totals dt {
+    color: var(--ub-text-muted);
+}
+
+.ub-invoice-totals dd {
+    min-width: 8rem;
+    margin: 0;
+    text-align: right;
+}
+
+.ub-invoice-totals__balance {
+    font-weight: var(--ub-weight-semibold);
+}
+
+@media (min-width: 768px) {
+    .ub-platform-summary--4 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (min-width: 1200px) {
+    .ub-platform-summary--4 {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}

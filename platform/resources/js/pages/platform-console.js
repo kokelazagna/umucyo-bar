@@ -3,7 +3,7 @@
 // every read and write, and these pages only show what it answered.
 import { api } from '../api';
 import { toast } from '../ui/toast';
-import { number, dateTimeText, dateText } from '../lib/format';
+import { number, money, dateTimeText, dateText } from '../lib/format';
 import { fromTemplate, fill } from '../lib/dom';
 import { createListPage } from '../lib/list-page';
 import { renderBarChart, renderShares } from '../lib/bar-chart';
@@ -48,6 +48,8 @@ function initPlans(root) {
                 const node = fromTemplate('plan-row');
                 fill(node, {
                     name: p.name, code: p.code,
+                    monthly: p.price_monthly === null ? '–' : (p.price_monthly === 0 ? 'Free' : money(p.price_monthly)),
+                    yearly: p.price_yearly === null ? '–' : (p.price_yearly === 0 ? 'Free' : money(p.price_yearly)),
                     users: p.max_users ? number(p.max_users) : 'No limit',
                     outlets: p.max_locations ? number(p.max_locations) : 'No limit',
                     organizations: number(p.organizations),
@@ -78,6 +80,8 @@ function initPlans(root) {
         form.elements.name.value = plan?.name ?? '';
         form.elements.max_users.value = plan?.max_users ?? '';
         form.elements.max_locations.value = plan?.max_locations ?? '';
+        form.elements.price_monthly.value = plan?.price_monthly ?? '';
+        form.elements.price_yearly.value = plan?.price_yearly ?? '';
         form.querySelector('[data-plan-status-field]').hidden = !plan;
         form.elements.status.disabled = !plan; // POST takes no status
         form.elements.status.value = plan?.status ?? 'active';

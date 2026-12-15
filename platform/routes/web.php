@@ -1,9 +1,11 @@
 <?php
 
+use App\Http\Controllers\Platform\PlatformBillingController;
 use App\Http\Middleware\RenderWebPageErrors;
 use App\Models\CashSession;
 use App\Models\Customer;
 use App\Models\Organization;
+use App\Models\PlatformInvoice;
 use App\Models\Product;
 use App\Models\Purchase;
 use App\Models\Sale;
@@ -184,6 +186,14 @@ Route::prefix('platform')->name('web.platform.')->group(function () {
         Route::view('/plans', 'platform.plans')->name('plans');
         Route::view('/admins', 'platform.admins')->name('admins');
         Route::view('/audit', 'platform.audit')->name('audit');
+        // D-115 step C: billing records kept by hand.
+        Route::view('/billing', 'platform.billing')->name('billing');
+        Route::get('/billing/invoices/{invoice}', fn (int $invoice) => view('platform.billing.invoice', [
+            'invoice' => PlatformInvoice::query()->findOrFail($invoice)->id,
+        ]))->whereNumber('invoice')->name('billing.invoice');
+        Route::get('/billing/invoices/{invoice}/print', fn (int $invoice, PlatformBillingController $billing) => view('platform.billing.print', [
+            'inv' => $billing->detail(PlatformInvoice::query()->findOrFail($invoice)),
+        ]))->whereNumber('invoice')->name('billing.print');
     });
 });
 

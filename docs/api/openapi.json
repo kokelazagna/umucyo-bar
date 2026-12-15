@@ -3172,6 +3172,503 @@
                 }
             }
         },
+        "/platform/invoice-payments/{payment}/void": {
+            "post": {
+                "tags": [
+                    "Platform"
+                ],
+                "x-ability": "platform administrator",
+                "security": [
+                    {
+                        "platformSession": []
+                    }
+                ],
+                "summary": "Void a payment (SUPER_ADMIN)",
+                "operationId": "platform.invoice-payments.void",
+                "description": "D-115. Kept on record as void. A paid invoice goes back to issued; the subscription is not changed (the admin reviews it). Audited `invoice_payment_void`.",
+                "parameters": [
+                    {
+                        "name": "payment",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "reason"
+                                ],
+                                "properties": {
+                                    "reason": {
+                                        "type": "string",
+                                        "minLength": 3,
+                                        "maxLength": 255
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "The invoice after voiding",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Data"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "409": {
+                        "description": "Already void"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Invalid"
+                    },
+                    "419": {
+                        "$ref": "#/components/responses/CsrfMismatch"
+                    }
+                }
+            }
+        },
+        "/platform/invoices": {
+            "get": {
+                "tags": [
+                    "Platform"
+                ],
+                "x-ability": "platform administrator",
+                "security": [
+                    {
+                        "platformSession": []
+                    }
+                ],
+                "summary": "List invoices (SUPER_ADMIN)",
+                "operationId": "platform.invoices.index",
+                "description": "D-115 step C, billing records kept by hand. Invoices newest first with `paid`, `balance`, `overdue` (issued and past the due date). `status`: all, issued, overdue, paid, void. `summary`: outstanding and overdue (now), invoiced (issue date) and collected (payment date) in the period. Amounts in RWF; VAT not applicable.",
+                "parameters": [
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "all",
+                                "issued",
+                                "overdue",
+                                "paid",
+                                "void"
+                            ],
+                            "description": "all (default), issued, overdue, paid or void"
+                        }
+                    },
+                    {
+                        "name": "organization_id",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "description": "One organization"
+                        }
+                    },
+                    {
+                        "name": "q",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "description": "Invoice number or organization name"
+                        }
+                    },
+                    {
+                        "name": "from",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "format": "date",
+                            "description": "Period start for the figures (default first day of this month)"
+                        }
+                    },
+                    {
+                        "name": "to",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "format": "date",
+                            "description": "Period end (default today)"
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "description": "Default 25, at most 200"
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "description": "Page"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Data"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Invalid"
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "Platform"
+                ],
+                "x-ability": "platform administrator",
+                "security": [
+                    {
+                        "platformSession": []
+                    }
+                ],
+                "summary": "Issue an invoice (SUPER_ADMIN)",
+                "operationId": "platform.invoices.store",
+                "description": "D-115. A plan line from the plan's monthly or yearly price for one period (default start: the day after the paid or invoiced period, else today) and/or the set-up fee (config billing.setup_fee, 50,000 RWF, once per organization). Periods of one organization never overlap. Due date default in 14 days. Number PREFIX-YYYY-0001. Audited `invoice_issued` in the organization's log.",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "organization_id"
+                                ],
+                                "properties": {
+                                    "organization_id": {
+                                        "type": "integer"
+                                    },
+                                    "plan_id": {
+                                        "type": "integer",
+                                        "nullable": true
+                                    },
+                                    "period": {
+                                        "type": "string",
+                                        "enum": [
+                                            "month",
+                                            "year"
+                                        ]
+                                    },
+                                    "period_start": {
+                                        "type": "string",
+                                        "format": "date"
+                                    },
+                                    "setup_fee": {
+                                        "type": "boolean"
+                                    },
+                                    "due_date": {
+                                        "type": "string",
+                                        "format": "date"
+                                    },
+                                    "notes": {
+                                        "type": "string",
+                                        "maxLength": 255
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Created: the invoice with lines and payments",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Data"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Invalid"
+                    },
+                    "419": {
+                        "$ref": "#/components/responses/CsrfMismatch"
+                    }
+                }
+            }
+        },
+        "/platform/invoices/{invoice}": {
+            "get": {
+                "tags": [
+                    "Platform"
+                ],
+                "x-ability": "platform administrator",
+                "security": [
+                    {
+                        "platformSession": []
+                    }
+                ],
+                "summary": "Show an invoice (SUPER_ADMIN)",
+                "operationId": "platform.invoices.show",
+                "description": "D-115. Invoice with organization, lines, payments (recorded or void), totals, balance and the VAT note.",
+                "parameters": [
+                    {
+                        "name": "invoice",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Data"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    }
+                }
+            }
+        },
+        "/platform/invoices/{invoice}/payments": {
+            "post": {
+                "tags": [
+                    "Platform"
+                ],
+                "x-ability": "platform administrator",
+                "security": [
+                    {
+                        "platformSession": []
+                    }
+                ],
+                "summary": "Record a payment (SUPER_ADMIN)",
+                "operationId": "platform.invoices.payments.store",
+                "description": "D-115. A payment already received (no money passes through the app): date not in the future, whole RWF between 1 and the balance, method cash, mobile_money, bank or card. Paid or void invoice: 409; the same payment again within a minute: 409. When the balance reaches 0 the invoice is paid and, for a plan line, the subscription becomes active on that plan with `current_period_ends_at` moved to the period end (never backwards). Audited.",
+                "parameters": [
+                    {
+                        "name": "invoice",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "paid_on",
+                                    "amount",
+                                    "method"
+                                ],
+                                "properties": {
+                                    "paid_on": {
+                                        "type": "string",
+                                        "format": "date"
+                                    },
+                                    "amount": {
+                                        "type": "integer",
+                                        "minimum": 1
+                                    },
+                                    "method": {
+                                        "type": "string",
+                                        "enum": [
+                                            "cash",
+                                            "mobile_money",
+                                            "bank",
+                                            "card"
+                                        ]
+                                    },
+                                    "reference": {
+                                        "type": "string",
+                                        "maxLength": 100
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Created: the invoice after the payment",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Data"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "409": {
+                        "description": "Invoice paid or void, or the same payment just recorded"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Invalid"
+                    },
+                    "419": {
+                        "$ref": "#/components/responses/CsrfMismatch"
+                    }
+                }
+            }
+        },
+        "/platform/invoices/{invoice}/void": {
+            "post": {
+                "tags": [
+                    "Platform"
+                ],
+                "x-ability": "platform administrator",
+                "security": [
+                    {
+                        "platformSession": []
+                    }
+                ],
+                "summary": "Void an invoice (SUPER_ADMIN)",
+                "operationId": "platform.invoices.void",
+                "description": "D-115. Only while it has no recorded payment (else 409). Kept on record as void, never deleted; its period becomes free. Audited `invoice_void`.",
+                "parameters": [
+                    {
+                        "name": "invoice",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "reason"
+                                ],
+                                "properties": {
+                                    "reason": {
+                                        "type": "string",
+                                        "minLength": 3,
+                                        "maxLength": 255
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Data"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "409": {
+                        "description": "Already void, or it has a recorded payment"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Invalid"
+                    },
+                    "419": {
+                        "$ref": "#/components/responses/CsrfMismatch"
+                    }
+                }
+            }
+        },
         "/platform/me": {
             "get": {
                 "tags": [
@@ -3729,7 +4226,7 @@
                 ],
                 "summary": "List plans",
                 "operationId": "platform.plans.index",
-                "description": "With the number of organizations on each plan.",
+                "description": "With the number of organizations on each plan. D-115: `price_monthly` and `price_yearly` in whole RWF (null = not sold for that period, 0 = free), VAT not applicable.",
                 "x-ability": "platform administrator",
                 "security": [
                     {
@@ -3764,7 +4261,7 @@
                 ],
                 "summary": "Create a plan",
                 "operationId": "platform.plans.store",
-                "description": "Limits only: no prices, no billing.",
+                "description": "Limits only: no prices, no billing. D-115: `price_monthly` and `price_yearly` in whole RWF (null = not sold for that period, 0 = free), VAT not applicable.",
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -3841,7 +4338,7 @@
                 ],
                 "summary": "Update or retire a plan",
                 "operationId": "platform.plans.update",
-                "description": "The code never changes.",
+                "description": "The code never changes. D-115: `price_monthly`, `price_yearly` (whole RWF or null).",
                 "parameters": [
                     {
                         "name": "plan",
