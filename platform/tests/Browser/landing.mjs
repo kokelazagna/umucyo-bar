@@ -2,6 +2,7 @@
 //   node tests/Browser/landing.mjs http://localhost:8001 [screenshot folder]
 import { chromium } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import { signUpCode } from './sign-up-code.mjs';
 
 const BASE = process.argv[2] || 'http://localhost:8001';
 const SHOTS = process.argv[3];
@@ -92,6 +93,33 @@ check('the terms open in a new tab and the form keeps its text', (await termsTab
 await termsTab.close();
 await page.focus('#accept-terms');
 await page.keyboard.press('Space');
+await page.click('button[type="submit"]');
+await page.waitForURL('**/register/confirm');
+const address = `owner-${stamp}@example.test`;
+check('the code page names the address', (await page.textContent('main')).includes(address));
+for (const scheme of ['light', 'dark']) {
+    await page.evaluate((t) => { document.documentElement.dataset.theme = t; }, scheme);
+    const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
+    check(`/register/confirm (${scheme}) has no accessibility errors`, violations.length === 0, violations.map((v) => v.id).join(' | '));
+}
+for (const width of [320, 375, 390, 768, 1024, 1440, 1920, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    check(`/register/confirm fits ${width} px`, await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth));
+    if (SHOTS && [390, 1280].includes(width)) await page.screenshot({ path: `${SHOTS}/confirm-${width}.png` });
+}
+const first = signUpCode(address);
+await page.fill('[name="code"]', first === '000000' ? '111111' : '000000');
+await page.keyboard.press('Enter');
+await page.waitForSelector('#f-code-error');
+check('a wrong code is refused next to the field', (await page.textContent('#f-code-error')).includes('not right'));
+await page.click('button:has-text("Send a new code")');
+await page.waitForSelector('.ub-toast');
+check('a new code is sent', /^\d{6}$/.test(signUpCode(address)));
+await page.goto(`${BASE}/register`, { waitUntil: 'networkidle' });
+check('going back keeps what was typed, without the password', (await page.inputValue('[name="email"]')) === address && (await page.inputValue('[name="password"]')) === '');
+await page.goto(`${BASE}/register/confirm`, { waitUntil: 'networkidle' });
+const code = signUpCode(address);
+await page.fill('[name="code"]', `${code.slice(0, 3)} ${code.slice(3)}`);
 await page.click('button[type="submit"]');
 await page.waitForURL(`${BASE}/`, { timeout: 15000 }).catch(() => {});
 await page.waitForLoadState('networkidle');

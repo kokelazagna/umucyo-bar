@@ -58,6 +58,7 @@ Roles come from `partials/sidebar.php` (the owner always has access).
 | `platform/login`, `forgot-password`, `reset-password` | Second step at sign-in; recovery with link and code (D-120) | built | browser-checked 390 dark, full flow |  |
 | `landing/index` (`/` for guests) | Public page: real screens in the light or dark theme with a switch, tables and orders, cash count to try, stock, reports, role table, prices, questions (D-123, redesigned D-127) | built | browser-checked 320 to 1920, both themes and the switch, reduced motion, without JavaScript, axe clean (`tests/Browser/landing.mjs`) |  |
 | `landing/legal` (`/privacy`, `/terms`) | Privacy notice and terms of service, with a list of sections (D-128) | built | browser-checked 320 to 1920, both themes, axe clean (`tests/Browser/landing.mjs`) | hidden online while a text has open points |
+| `auth/register-confirm` (`/register/confirm`) | Enter the 6-digit code sent to the e-mail; send a new one; change the details (D-130) | built | browser-checked 320 to 1920, both themes, axe clean (`tests/Browser/landing.mjs`) | only while a sign-up waits in this session |
 | `auth/register` (`/register`) | Self sign-up: bar, owner, 14-day trial (D-123) | built | browser-checked 320 to 1920, both themes, axe clean, full flow |  |
 | `account/profile` | Profile, password, appearance | built | 12/12 | |
 | `errors/*`, `layouts/error` | 401, 403, 404, 419, 429, 500, 503 | built | 12/12 | 403 offers sign-out |

@@ -106,7 +106,7 @@ class OrganizationAdminController
 
         $adminId = (int) Auth::guard('platform')->id();
         try {
-            $organization = $this->organizations->create($name, $slug, $owner, $password, 'platform_admin_id: '.$adminId)->organization;
+            $organization = $this->organizations->create($name, $slug, $owner, password_hash($password, PASSWORD_BCRYPT), 'platform_admin_id: '.$adminId)->organization;
         } catch (QueryException $e) {
             if (DatabaseErrors::isDuplicate($e)) {
                 throw ValidationException::withMessages(['slug' => ['The organization or its owner already exists. Check the short name, username and e-mail.']]);

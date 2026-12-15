@@ -23,7 +23,7 @@ data processor. If you are a customer or supplier of a bar, please ask that bar 
 
 | Data | Why | Must you give it? |
 |---|---|---|
-| Name of the bar, your name, phone and e-mail | To create the account, let you sign in and contact you about the service | Yes, to open an account |
+| Name of the bar, your name, phone and e-mail | To create the account, let you sign in and contact you about the service | Yes, to open an account. We send a code to your e-mail first; without it, no account is created |
 | Password, stored only in a scrambled form that we cannot read | To sign you in | Yes |
 | Username, role, account status, last sign-in | To show each person only what their job needs | Set by you or by the owner of your bar |
 | Activity history: who did what, when, and from which internet address (IP) | To let the owner see who did what, and to protect accounts | Recorded automatically |

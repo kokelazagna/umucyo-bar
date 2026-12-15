@@ -61,6 +61,10 @@ Route::get('/health', function () {
 Route::prefix('auth')->name('auth.')->group(function () {
     Route::post('/login', [SessionController::class, 'login'])->name('login');
     Route::post('/register', RegistrationController::class)->middleware('throttle:register')->name('register'); // D-123
+    Route::middleware('throttle:register-code')->group(function () { // D-130
+        Route::post('/register/confirm', [RegistrationController::class, 'confirm'])->name('register.confirm');
+        Route::post('/register/resend', [RegistrationController::class, 'resend'])->name('register.resend');
+    });
     Route::middleware('auth:sanctum')->group(function () {
         Route::post('/logout', [SessionController::class, 'logout'])->name('logout');
         Route::post('/organization', [SessionController::class, 'switchOrganization'])->name('organization');

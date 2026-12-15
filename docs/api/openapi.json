@@ -358,7 +358,7 @@
                 ],
                 "summary": "Register a new bar (self sign-up)",
                 "operationId": "auth.register",
-                "description": "D-123. Creates one new organization, its first owner and a 14-day trial (plan `trial`) in one transaction, signs the owner in and answers like auth/login. 404 while self sign-up is switched off (LANDING_REGISTRATION) or a legal text still has open points. The organization is always new; nothing in the body can name an existing one. `website` is a trap for robots and must stay empty. Throttled 6/min and 40/day per IP.",
+                "description": "D-123, D-130. First step of self sign-up: checks the form and sends a 6-digit code to the e-mail address. Nothing is written to the database; the form waits in the visitor's own session (no plain password). `auth/register/confirm` creates the bar. 404 while self sign-up is switched off (LANDING_REGISTRATION), a legal text still has open points, or no mail server is set. `website` is a trap for robots and must stay empty. Throttled 6/min and 40/day per IP, and 5 codes per e-mail address an hour (422).",
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -415,12 +415,17 @@
                 "x-ability": "none (no session)",
                 "security": [],
                 "responses": {
-                    "201": {
-                        "description": "Created and signed in",
+                    "202": {
+                        "description": "The code was sent",
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/Data"
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string"
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -442,6 +447,111 @@
                     },
                     "429": {
                         "$ref": "#/components/responses/TooManyRequests"
+                    },
+                    "503": {
+                        "description": "The e-mail could not be sent; nothing was kept"
+                    }
+                }
+            }
+        },
+        "/auth/register/confirm": {
+            "post": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Confirm the e-mail of a sign-up and create the bar",
+                "operationId": "auth.register.confirm",
+                "description": "D-130. The code sent by `auth/register`. Works for 15 minutes and 5 wrong tries. Creates one new organization, its first owner and a 14-day trial (plan `trial`) in one transaction, records the accepted texts (D-129), signs the owner in and answers like auth/login. Throttled 10/min per IP.",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "code"
+                                ],
+                                "properties": {
+                                    "code": {
+                                        "type": "string",
+                                        "pattern": "^[0-9 ]{6,9}$"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "x-ability": "none (no session)",
+                "security": [],
+                "responses": {
+                    "201": {
+                        "description": "Created and signed in",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Data"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "419": {
+                        "$ref": "#/components/responses/CsrfMismatch"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Invalid"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    },
+                    "409": {
+                        "description": "Registration is closed (the trial plan is retired)"
+                    }
+                }
+            }
+        },
+        "/auth/register/resend": {
+            "post": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Send a new sign-up code",
+                "operationId": "auth.register.resend",
+                "description": "D-130. Replaces the code of the sign-up waiting in this session. 5 codes per e-mail address an hour. Throttled 10/min per IP.",
+                "x-ability": "none (no session)",
+                "security": [],
+                "responses": {
+                    "202": {
+                        "description": "The code was sent",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "419": {
+                        "$ref": "#/components/responses/CsrfMismatch"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Invalid"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    },
+                    "503": {
+                        "description": "The e-mail could not be sent; nothing was kept"
                     }
                 }
             }

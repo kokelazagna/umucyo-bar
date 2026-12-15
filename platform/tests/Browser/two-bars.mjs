@@ -1,5 +1,6 @@
 // D-126: two bars register themselves and set up the same area, table, category and barcode. THROWAWAY database only.
 //   node tests/Browser/two-bars.mjs http://localhost:8001 [screenshot folder]
+import { signUpCode } from './sign-up-code.mjs';
 import { chromium } from '@playwright/test';
 
 const BASE = process.argv[2] || 'http://localhost:8001';
@@ -14,6 +15,9 @@ async function bar(n) {
     await page.goto(`${BASE}/register`, { waitUntil: 'networkidle' });
     for (const [field, value] of Object.entries({ bar_name: `Twin Bar ${n} ${t}`, full_name: `Owner ${n}`, phone: '0788000000', email: `twin${n}-${t}@example.test`, password: 'Browser-Test-1' })) await page.fill(`[name="${field}"]`, value);
     await page.check('#accept-terms');
+    await page.click('button[type="submit"]');
+    await page.waitForURL('**/register/confirm');
+    await page.fill('[name="code"]', signUpCode(`twin${n}-${t}@example.test`));
     await page.click('button[type="submit"]');
     await page.waitForURL(`${BASE}/`, { timeout: 20000 });
     const post = (path, body) => page.evaluate(async ([p, b]) => {

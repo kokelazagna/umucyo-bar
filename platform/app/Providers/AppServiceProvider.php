@@ -167,6 +167,9 @@ class AppServiceProvider extends ServiceProvider
             Limit::perDay(40)->by('register-d:'.$request->ip()),
         ]);
 
+        // D-130: the code of a self sign-up (entering it, or asking for a new one), per address.
+        RateLimiter::for('register-code', fn (Request $request) => Limit::perMinute(10)->by('register-code:'.$request->ip()));
+
         // P-017: stricter limit for the SUPER_ADMIN operations (B11), per admin, else per IP.
         RateLimiter::for('platform', fn (Request $request) => Limit::perMinute(30)
             ->by('platform:'.(Auth::guard('platform')->id() ?: $request->ip())));

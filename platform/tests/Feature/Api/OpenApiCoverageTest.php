@@ -56,13 +56,13 @@ class OpenApiCoverageTest extends TestCase
 
         $this->assertSame([], array_values(array_diff($routes, $documented)), 'Routes missing from docs/api/openapi.json');
         $this->assertSame([], array_values(array_diff($documented, $routes)), 'Documented operations without a route');
-        $this->assertCount(144, $documented); // D-123: auth/register; D-102: GET tables/my-orders; D-105: 5 waiter-area operations; D-108: platform overview and organizations report; D-115: 6 billing operations; D-119: PUT platform/me and me/password; D-120: 9 for the second step, recovery and settings
+        $this->assertCount(146, $documented); // D-123: auth/register, with confirm and resend (D-130); D-102: GET tables/my-orders; D-105: 5 waiter-area operations; D-108: platform overview and organizations report; D-115: 6 billing operations; D-119: PUT platform/me and me/password; D-120: 9 for the second step, recovery and settings
     }
 
     public function test_the_documented_ability_and_security_match_each_route(): void
     {
         $doc = $this->document();
-        $public = ['GET /health', 'POST /auth/login', 'POST /platform/auth/login', 'POST /auth/register', 'POST /auth/forgot-password', 'POST /auth/reset-password', 'POST /platform/auth/challenge', 'POST /platform/auth/forgot-password', 'POST /platform/auth/reset-password'];
+        $public = ['GET /health', 'POST /auth/login', 'POST /platform/auth/login', 'POST /auth/register', 'POST /auth/register/confirm', 'POST /auth/register/resend', 'POST /auth/forgot-password', 'POST /auth/reset-password', 'POST /platform/auth/challenge', 'POST /platform/auth/forgot-password', 'POST /platform/auth/reset-password'];
         foreach ($this->routes() as $key => $abilities) {
             [$method, $path] = explode(' ', $key, 2);
             $op = $doc['paths'][$path][strtolower($method)];

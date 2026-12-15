@@ -41,7 +41,7 @@ class BackendSecurityTest extends TestCase
 
     /** Routes without a session (login, password recovery and health). */
     private const PUBLIC = ['GET api/v1/health', 'POST api/v1/auth/login', 'POST api/v1/platform/auth/login',
-        'POST api/v1/auth/register', 'POST api/v1/auth/forgot-password', 'POST api/v1/auth/reset-password', 'POST api/v1/platform/auth/challenge', 'POST api/v1/platform/auth/forgot-password', 'POST api/v1/platform/auth/reset-password'];
+        'POST api/v1/auth/register', 'POST api/v1/auth/register/confirm', 'POST api/v1/auth/register/resend', 'POST api/v1/auth/forgot-password', 'POST api/v1/auth/reset-password', 'POST api/v1/platform/auth/challenge', 'POST api/v1/platform/auth/forgot-password', 'POST api/v1/platform/auth/reset-password'];
 
     /** @return array<string, RouteItem> "METHOD uri" => route, for every /api/v1 route */
     private function apiRoutes(): array
@@ -63,7 +63,7 @@ class BackendSecurityTest extends TestCase
     public function test_every_route_sits_behind_its_guard_and_an_ability(): void
     {
         $routes = $this->apiRoutes();
-        $this->assertCount(144, $routes, // D-123: auth/register; D-102: GET tables/my-orders; D-105: tables/orders, waiter-assignments (3), table-sessions waiter; D-108: platform overview, reports/organizations; D-115: invoices (5), invoice-payments void; D-119: PUT platform/me, me/password; D-120: platform auth (3), me/authenticator (4), settings (2)
+        $this->assertCount(146, $routes, // D-123: auth/register, with confirm and resend (D-130); D-102: GET tables/my-orders; D-105: tables/orders, waiter-assignments (3), table-sessions waiter; D-108: platform overview, reports/organizations; D-115: invoices (5), invoice-payments void; D-119: PUT platform/me, me/password; D-120: platform auth (3), me/authenticator (4), settings (2)
             'A route was added or removed: update this inventory and docs/api/openapi.json.');
 
         $unexplained = [];

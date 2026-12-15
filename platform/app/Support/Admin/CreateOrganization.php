@@ -37,14 +37,14 @@ final class CreateOrganization
     }
 
     /** @param  Closure(Organization, User): void|null  $also  more rows in the same transaction */
-    public function create(string $name, string $slug, array $owner, string $password, string $by, ?Closure $also = null): Membership
+    public function create(string $name, string $slug, array $owner, string $passwordHash, string $by, ?Closure $also = null): Membership
     {
-        return DB::transaction(function () use ($name, $slug, $owner, $password, $by, $also) {
+        return DB::transaction(function () use ($name, $slug, $owner, $passwordHash, $by, $also) {
             $organization = Organization::create(['name' => $name, 'slug' => $slug, 'status' => OrganizationStatus::Active]);
             $user = new User(['full_name' => $owner['full_name'], 'username' => $owner['username'],
                 'email' => $owner['email'] !== '' ? $owner['email'] : null, 'phone' => $owner['phone'] !== '' ? $owner['phone'] : null,
                 'role_id' => $owner['role_id'], 'status' => 'active']);
-            $user->forceFill(['organization_id' => $organization->id, 'password_hash' => password_hash($password, PASSWORD_BCRYPT)])->save();
+            $user->forceFill(['organization_id' => $organization->id, 'password_hash' => $passwordHash])->save();
             $membership = new Membership(['role_id' => $owner['role_id'], 'status' => 'active', 'joined_at' => now()]);
             $membership->forceFill(['organization_id' => $organization->id, 'user_id' => $user->id])->save();
             $also?->__invoke($organization, $user);

@@ -17,6 +17,7 @@ use App\Reports\ReportCatalog;
 use App\Support\Admin\Members;
 use App\Support\Admin\OrganizationExport;
 use App\Support\Landing\LegalText;
+use App\Support\Landing\PendingSignUp;
 use App\Support\View\Shell;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -34,11 +35,17 @@ Route::middleware('guest')->group(function () {
         'return' => Shell::safeReturn($request->query('return')),
         'reset' => $request->boolean('reset'),
     ]))->name('login');
-    Route::get('/register', function () { // D-123: self sign-up, off until published
+    Route::get('/register', function (Request $request) { // D-123: self sign-up, off until published
         abort_unless(RegistrationController::open(), 404);
 
-        return view('auth.register');
+        return view('auth.register', ['typed' => (new PendingSignUp($request->session()))->get() ?? []]);
     })->name('register');
+    Route::get('/register/confirm', function (Request $request) { // D-130: the code sent to the e-mail address
+        abort_unless(RegistrationController::open(), 404);
+        $pending = (new PendingSignUp($request->session()))->get();
+
+        return $pending === null ? redirect()->route('register') : view('auth.register-confirm', ['email' => $pending['email']]);
+    })->name('register.confirm');
     Route::view('/forgot-password', 'auth.forgot-password')->name('password.request');
     Route::get('/reset-password', fn (Request $request) => view('auth.reset-password', [
         'token' => (string) $request->query('token', ''),

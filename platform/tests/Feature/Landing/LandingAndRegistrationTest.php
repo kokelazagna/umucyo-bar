@@ -6,12 +6,19 @@ use App\Exceptions\ImmutableRecordException;
 use App\Http\Controllers\Auth\RegistrationController;
 use App\Models\Plan;
 use App\Models\TermsAcceptance;
+use App\Notifications\ConfirmEmailCode;
 use App\Support\Landing\LegalText;
+use App\Support\Landing\PendingSignUp;
 use App\Support\Tenancy\TenantContext;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Notifications\AnonymousNotifiable;
+use Illuminate\Notifications\ChannelManager;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Testing\TestResponse;
+use Symfony\Component\Mailer\Exception\TransportException;
 use Tests\Feature\Admin\AdminFixtures;
 use Tests\TestCase;
 
@@ -24,6 +31,7 @@ class LandingAndRegistrationTest extends TestCase
     {
         parent::setUp();
         Cache::flush();
+        Notification::fake();
         // The legal texts still have open points, so sign-up is open only where drafts are shown.
         config(['landing.enabled' => true, 'landing.registration' => true, 'landing.legal_drafts' => true]);
     }
@@ -36,9 +44,43 @@ class LandingAndRegistrationTest extends TestCase
             'phone' => '0788 000 111', 'password' => 'Secret123', 'accept_terms' => '1'], $overrides);
     }
 
-    private function signUp(array $body): TestResponse
+    /** The form only: a code is sent. */
+    private function form(array $body): TestResponse
     {
         return $this->nextRequest()->spa()->postJson('/api/v1/auth/register', $body);
+    }
+
+    private function confirm(string $code): TestResponse
+    {
+        return $this->nextRequest()->spa()->postJson('/api/v1/auth/register/confirm', ['code' => $code]);
+    }
+
+    /** The last code sent to this address. */
+    private function code(string $email): string
+    {
+        $code = '';
+        Notification::assertSentOnDemand(ConfirmEmailCode::class, function (ConfirmEmailCode $mail, array $channels, object $to) use ($email, &$code) {
+            if ($to->routes['mail'] === $email) {
+                $code = $mail->code;
+            }
+
+            return true;
+        });
+
+        return $code;
+    }
+
+    private function wrong(string $code): string
+    {
+        return $code === '000000' ? '111111' : '000000';
+    }
+
+    /** Both steps: the form and, when it is accepted, the code from the e-mail. */
+    private function signUp(array $body): TestResponse
+    {
+        $answer = $this->form($body);
+
+        return $answer->getStatusCode() === 202 ? $this->confirm($this->code($body['email'])) : $answer;
     }
 
     private function counts(): array
@@ -101,6 +143,95 @@ class LandingAndRegistrationTest extends TestCase
         $this->assertStringNotContainsString($body['password'], $audit[0]);
 
         $this->nextRequest()->spa()->getJson('/api/v1/auth/me')->assertOk()->assertJsonPath('organization.id', $org->id);
+    }
+
+    public function test_nothing_is_created_before_the_code_and_the_code_works_once(): void
+    {
+        $before = $this->counts();
+        $body = $this->body();
+        $this->get('/register/confirm')->assertRedirect(route('register'));
+        $this->form($body)->assertStatus(202)->assertJsonMissing(['code' => $this->code($body['email'])]);
+        $this->assertSame($before, $this->counts());
+        $this->nextRequest()->spa()->getJson('/api/v1/auth/me')->assertUnauthorized();
+        $this->get('/register/confirm')->assertOk()->assertSee($body['email'])->assertDontSee($this->code($body['email']));
+        $this->get('/register')->assertOk()->assertSee($body['bar_name'])->assertDontSee($body['password']);
+
+        $session = serialize(session()->all());
+        foreach ([$body['password'], $body['email'], $this->code($body['email'])] as $secret) {
+            $this->assertStringNotContainsString($secret, $session);
+        }
+
+        $code = $this->code($body['email']);
+        $this->confirm(substr($code, 0, 3).' '.substr($code, 3))->assertCreated();
+        $this->assertSame(array_map(fn (int $n) => $n + 1, $before), $this->counts());
+        auth('web')->logout();
+        $this->confirm($code)->assertStatus(422);
+        $this->assertSame(array_map(fn (int $n) => $n + 1, $before), $this->counts());
+    }
+
+    public function test_wrong_old_and_expired_codes_are_refused(): void
+    {
+        $before = $this->counts();
+        $this->confirm('123456')->assertStatus(422)->assertJsonPath('errors.code.0', PendingSignUp::EXPIRED);
+        $this->nextRequest()->spa()->postJson('/api/v1/auth/register/resend')->assertStatus(422);
+
+        $body = $this->body();
+        $this->form($body)->assertStatus(202);
+        $first = $this->code($body['email']);
+        foreach (range(1, PendingSignUp::ATTEMPTS) as $i) {
+            $this->confirm($this->wrong($first))->assertStatus(422)->assertJsonPath('errors.code.0', PendingSignUp::WRONG);
+        }
+        $this->confirm($first)->assertStatus(422)->assertJsonPath('errors.code.0', PendingSignUp::BLOCKED);
+
+        do { // a new code replaces the old one (a repeat of the same digits would prove nothing)
+            $this->nextRequest()->spa()->postJson('/api/v1/auth/register/resend')->assertStatus(202);
+        } while ($this->code($body['email']) === $first);
+        $this->confirm($first)->assertStatus(422)->assertJsonPath('errors.code.0', PendingSignUp::WRONG);
+
+        $this->travel(PendingSignUp::MINUTES)->minutes();
+        $this->confirm($this->code($body['email']))->assertStatus(422)->assertJsonPath('errors.code.0', PendingSignUp::EXPIRED);
+        $this->assertSame($before, $this->counts());
+    }
+
+    public function test_one_address_gets_a_limited_number_of_codes(): void
+    {
+        $body = $this->body();
+        foreach (range(1, PendingSignUp::SENDS_PER_HOUR) as $i) {
+            $this->form($body)->assertStatus(202);
+        }
+        $this->form($body)->assertStatus(422)->assertJsonPath('errors.email.0', PendingSignUp::TOO_MANY_SENT);
+        $this->nextRequest()->spa()->postJson('/api/v1/auth/register/resend')->assertStatus(422);
+        Notification::assertSentOnDemandTimes(ConfirmEmailCode::class, PendingSignUp::SENDS_PER_HOUR);
+    }
+
+    public function test_an_address_taken_while_waiting_creates_nothing(): void
+    {
+        $body = $this->body();
+        $this->form($body)->assertStatus(202);
+        $other = $this->legacyUser($this->organization(), 'cashier');
+        DB::table('users')->where('id', $other->id)->update(['email' => $body['email']]);
+        $before = $this->counts();
+        $this->confirm($this->code($body['email']))->assertStatus(422)->assertJsonValidationErrors(['code']);
+        $this->assertSame($before, $this->counts());
+    }
+
+    public function test_an_e_mail_that_cannot_be_sent_is_said_and_keeps_nothing(): void
+    {
+        Notification::swap(new ChannelManager($this->app));
+        Mail::shouldReceive('mailer')->andThrow(new TransportException('down'));
+        $this->form($this->body())->assertStatus(503)->assertJsonPath('message', 'We could not send the e-mail. Please try again in a few minutes.');
+        $this->get('/register/confirm')->assertRedirect(route('register'));
+    }
+
+    public function test_the_e_mail_holds_the_code_and_no_mail_server_closes_sign_up(): void
+    {
+        $mail = (new ConfirmEmailCode('012345', 'Aline'))->toMail(new AnonymousNotifiable);
+        $this->assertStringContainsString('012345', $mail->subject);
+        $this->assertStringContainsString('012345', (string) $mail->render());
+
+        $this->assertTrue(RegistrationController::open());
+        config(['landing.legal_drafts' => false, 'landing.email' => 'hello@example.test', 'landing.whatsapp' => '250700000001', 'mail.default' => 'log']);
+        $this->assertFalse(RegistrationController::open());
     }
 
     public function test_the_acceptance_is_recorded_once_with_the_versions_the_person_and_the_address(): void

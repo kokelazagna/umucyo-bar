@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Enums\ActiveStatus;
+use App\Models\Membership;
 use App\Models\Organization;
 use App\Models\OrganizationSubscription;
 use App\Models\Plan;
@@ -13,6 +14,7 @@ use App\Support\Admin\Members;
 use App\Support\Catalog\DatabaseErrors;
 use App\Support\Http\LegacyInput;
 use App\Support\Landing\LegalText;
+use App\Support\Landing\PendingSignUp;
 use App\Support\Tenancy\TenantContext;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
@@ -22,8 +24,9 @@ use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 
 /**
- * D-123: a bar registers itself. One transaction creates the organization, its first owner and a 14-day trial
- * (plan `trial`, D-109), then the owner is signed in. Off unless `landing.registration` is on. The organization
+ * D-123: a bar registers itself, in two steps (D-130): the form sends a code to the e-mail address, and the right code
+ * creates the organization, its first owner and a 14-day trial (plan `trial`, D-109) in one transaction, then signs the
+ * owner in. Off unless `landing.registration` is on. The organization
  * is always new: nothing in the request can name an existing one. Retiring the `trial` plan closes registration.
  */
 class RegistrationController
@@ -32,10 +35,12 @@ class RegistrationController
 
     public function __construct(private readonly CreateOrganization $organizations, private readonly SessionController $session) {}
 
-    /** D-129: nobody can accept a text that is not shown, so sign-up stays closed until both texts are finished. */
+    /** D-129: nobody can accept a text that is not shown, so sign-up stays closed until both texts are finished.
+     *  D-130: nor without a mail server, because the code would reach nobody. */
     public static function open(): bool
     {
-        return config('landing.registration') && LegalText::available('terms') && LegalText::available('privacy');
+        return config('landing.registration') && LegalText::available('terms') && LegalText::available('privacy')
+            && (config('landing.legal_drafts') || ! in_array(config('mail.default'), ['log', 'array'], true));
     }
 
     public function __invoke(Request $request): JsonResponse
@@ -47,8 +52,7 @@ class RegistrationController
         $in = $request->all();
         $name = LegacyInput::text($in, 'bar_name');
         $email = Str::lower(LegacyInput::text($in, 'email'));
-        $owner = ['full_name' => LegacyInput::text($in, 'full_name'), 'username' => $this->username($email), 'email' => $email,
-            'phone' => LegacyInput::text($in, 'phone'), 'role_id' => Members::ownerRoleId(), 'status' => 'active'];
+        $owner = $this->owner(LegacyInput::text($in, 'full_name'), $email, LegacyInput::text($in, 'phone'));
         $password = is_string($in['password'] ?? null) ? $in['password'] : '';
 
         // One password field with a show button; recovery by e-mail covers a typing mistake.
@@ -74,23 +78,58 @@ class RegistrationController
             throw ValidationException::withMessages($errors);
         }
 
-        $plan = $this->trialPlan();
-        try {
-            $membership = $this->organizations->create($name, $this->slug($name), $owner, $password, 'self sign-up', function (Organization $organization, User $user) use ($plan, $request) {
-                (new OrganizationSubscription)->fill(['plan_id' => $plan->id, 'status' => 'trial',
-                    'trial_ends_at' => now()->addDays((int) config('landing.trial_days'))->toDateString(), 'notes' => 'Self sign-up'])
-                    ->forceFill(['organization_id' => $organization->id])->save();
-                TenantContext::current()->runFor($organization->id, fn () => TermsAcceptance::create(['user_id' => $user->id,
-                    'terms_version' => LegalText::version('terms'), 'privacy_version' => LegalText::version('privacy'), 'ip_address' => $request->ip()]));
-            });
-        } catch (QueryException $e) {
-            if (DatabaseErrors::isDuplicate($e)) {
-                throw ValidationException::withMessages(['email' => ['This account already exists. Sign in instead.']]);
-            }
-            throw $e;
-        }
+        $this->trialPlan();
+        (new PendingSignUp($request->session()))->start(['bar_name' => $name, 'full_name' => $owner['full_name'], 'phone' => $owner['phone'], 'email' => $email,
+            'password_hash' => password_hash($password, PASSWORD_BCRYPT), 'terms_version' => LegalText::version('terms'),
+            'privacy_version' => LegalText::version('privacy'), 'ip' => $request->ip()]);
+
+        return response()->json(['message' => 'We sent a 6-digit code to '.$email.'.'], 202);
+    }
+
+    public function resend(Request $request): JsonResponse
+    {
+        abort_unless(self::open() && $request->hasSession(), 404);
+        (new PendingSignUp($request->session()))->resend();
+
+        return response()->json(['message' => 'We sent a new code. The one before it no longer works.'], 202);
+    }
+
+    public function confirm(Request $request): JsonResponse
+    {
+        abort_unless(self::open() && $request->hasSession(), 404);
+        $signUp = new PendingSignUp($request->session());
+        $membership = $signUp->confirm(LegacyInput::text($request->all(), 'code'), fn (array $pending) => $this->create($pending));
+        $signUp->forget();
 
         return $this->session->start($request, $membership->user, $membership)->setStatusCode(201);
+    }
+
+    private function create(array $pending): Membership
+    {
+        $taken = fn () => ValidationException::withMessages(['code' => ['This account already exists. Sign in instead.']]);
+        if (Members::emailTaken($pending['email'], 0)) {
+            throw $taken();
+        }
+        $plan = $this->trialPlan();
+        try {
+            return $this->organizations->create($pending['bar_name'], $this->slug($pending['bar_name']), $this->owner($pending['full_name'], $pending['email'], $pending['phone']),
+                $pending['password_hash'], 'self sign-up, e-mail confirmed', function (Organization $organization, User $user) use ($plan, $pending) {
+                    (new OrganizationSubscription)->fill(['plan_id' => $plan->id, 'status' => 'trial',
+                        'trial_ends_at' => now()->addDays((int) config('landing.trial_days'))->toDateString(), 'notes' => 'Self sign-up'])
+                        ->forceFill(['organization_id' => $organization->id])->save();
+                    // The versions accepted in the form, even if a text changed before the code was entered.
+                    TenantContext::current()->runFor($organization->id, fn () => TermsAcceptance::create(['user_id' => $user->id,
+                        'terms_version' => $pending['terms_version'], 'privacy_version' => $pending['privacy_version'], 'ip_address' => $pending['ip']]));
+                });
+        } catch (QueryException $e) {
+            throw DatabaseErrors::isDuplicate($e) ? $taken() : $e;
+        }
+    }
+
+    private function owner(string $name, string $email, string $phone): array
+    {
+        return ['full_name' => $name, 'username' => $this->username($email), 'email' => $email, 'phone' => $phone,
+            'role_id' => Members::ownerRoleId(), 'status' => 'active'];
     }
 
     private function trialPlan(): Plan
