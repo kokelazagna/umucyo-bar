@@ -95,6 +95,17 @@ class TablesConcurrencyTest extends TestCase
         $this->assertSame(43, (int) DB::table('products')->where('id', $beer)->value('quantity_in_stock'));
     }
 
+    /** D-126: the index is per area, so only the lock on the organization stops one code in four areas at once. */
+    public function test_one_table_code_added_in_four_areas_at_once_exists_once(): void
+    {
+        [$manager] = $this->actingMember('manager');
+        $code = 'R'.strtoupper($this->token());
+        $jobs = array_map(fn () => ['op' => 'table', 'payload' => ['code' => $code, 'area_id' => $this->newArea(), 'capacity' => 4]], range(1, self::WORKERS));
+        $results = $this->race($manager, (int) $manager->organization_id, $jobs);
+        $this->assertSame([201 => 1, 422 => self::WORKERS - 1], $this->sorted(array_count_values(array_column($results, 'status'))), json_encode($results));
+        $this->assertSame(1, DB::table('bar_tables')->where('code', $code)->count());
+    }
+
     /**
      * Starts one worker per job, all released at the same instant; returns their results in job order.
      *

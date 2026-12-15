@@ -8,6 +8,7 @@ use App\Http\Requests\Tables\TableRequest;
 use App\Http\Resources\RowResource;
 use App\Models\BarArea;
 use App\Models\BarTable;
+use App\Models\Organization;
 use App\Services\AuditLogger;
 use App\Support\Catalog\DatabaseErrors;
 use App\Support\Tables\WaiterTables;
@@ -23,9 +24,8 @@ use Illuminate\Validation\ValidationException;
  * The floor: service areas and tables (legacy table_model.php get_all_areas /
  * get_floor_tables, settings_controller.php area and table actions).
  *
- * T8 (not in B8): bar_areas.name and bar_tables.code are still UNIQUE across
- * organizations (uq_area_name, uq_table_code) until migration 004, so another
- * organization's name answers "already exists", exactly like legacy.
+ * D-126: area names and table codes are unique inside one organization. `bar_tables` has no organization column
+ * (its index is per area), so saveTable() keeps a code unique across all areas of the bar.
  */
 class FloorController extends Controller
 {
@@ -111,7 +111,7 @@ class FloorController extends Controller
         $data = $request->tableData();
         $this->ensureArea($data['area_id']);
         try {
-            $table = BarTable::create([...$data, 'status' => 'available', 'active' => true]);
+            $table = $this->saveTable(new BarTable(['status' => 'available']), [...$data, 'active' => true]);
         } catch (QueryException $e) {
             throw DatabaseErrors::isDuplicate($e) ? ValidationException::withMessages(['code' => 'That table code already exists.']) : $e;
         }
@@ -127,13 +127,27 @@ class FloorController extends Controller
         $data = $request->tableData();
         $this->ensureArea($data['area_id']);
         try {
-            $record->fill($data)->save();
+            $this->saveTable($record, $data);
         } catch (QueryException $e) {
             throw DatabaseErrors::isDuplicate($e) ? ValidationException::withMessages(['code' => 'That table code already exists.']) : $e;
         }
         $this->audit->record('table_update', $request->user()->id, 'bar_table', $record->id, 'Table '.$data['code'].' updated.');
 
         return response()->json(['data' => (new RowResource($record->refresh()))->resolve()]);
+    }
+
+    /** The organization row is locked, so two requests cannot take the same code in two areas at the same moment. */
+    private function saveTable(BarTable $table, array $data): BarTable
+    {
+        return DB::transaction(function () use ($table, $data) {
+            Organization::query()->whereKey(TenantContext::current()->require())->lockForUpdate()->firstOrFail();
+            if (BarTable::query()->where('code', $data['code'])->whereKeyNot($table->id ?? 0)->whereHas('area')->exists()) {
+                throw ValidationException::withMessages(['code' => 'That table code already exists.']);
+            }
+            $table->fill($data)->save();
+
+            return $table;
+        });
     }
 
     /** The area must belong to the current organization (legacy S1 tenant check). */

@@ -71,7 +71,8 @@ class FoundationTest extends TestCase
                 '2026_12_13_000001_add_waiter_role', // D-102: one row in roles, no schema change
                 '2026_12_14_000001_create_waiter_assignments_table', // D-105
                 '2026_12_14_000002_create_platform_billing_tables', // D-115
-                '2026_12_15_000001_create_platform_security_tables'], // D-120
+                '2026_12_15_000001_create_platform_security_tables', // D-120
+                '2026_12_15_000002_names_belong_to_each_organization'], // D-126
             DB::table('migrations')->orderBy('id')->pluck('migration')->all()
         );
     }

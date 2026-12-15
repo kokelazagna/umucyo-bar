@@ -173,10 +173,11 @@ class MasterDataApiTest extends TestCase
             ->assertCreated()->assertJsonPath('data.status', 'active');
         $this->spa()->postJson('/api/v1/suppliers', ['name' => 'Odd', 'status' => 'bogus'])->assertCreated()->assertJsonPath('data.status', 'active');
 
-        // a category name taken in ANOTHER organization (global UNIQUE until migration 004) is a clean 422
+        // a category name taken in ANOTHER organization is free here (D-126); taken in this one it is a clean 422
         $name = 'Shared '.$this->token();
         $this->newCategory($name);
         $this->actingMember('manager');
+        $this->spa()->postJson('/api/v1/categories', ['name' => $name])->assertCreated();
         $this->spa()->postJson('/api/v1/categories', ['name' => $name])
             ->assertUnprocessable()->assertJsonPath('errors.name.0', 'A category with this name already exists.');
     }

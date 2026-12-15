@@ -2,11 +2,11 @@
 
 /*
  * B8 concurrency worker (used by tests/Feature/Tables/TablesConcurrencyTest.php).
- * One process = one table action (open, serve, settle or merge), started at an
+ * One process = one table action (open, serve, settle, merge or add a table), started at an
  * agreed moment so that several processes really run their transactions at
  * the same time.
  *
- * Input (argv[1]): a JSON file {op: "open"|"serve"|"settle"|"merge", user_id,
+ * Input (argv[1]): a JSON file {op: "open"|"serve"|"settle"|"merge"|"table", user_id,
  * organization_id, start (unix time, float), payload}. Output: one JSON line
  * {status: 201|409|422|500, detail}.
  *
@@ -17,12 +17,16 @@ use App\Actions\Tables\MergeTabs;
 use App\Actions\Tables\OpenTab;
 use App\Actions\Tables\ServeRound;
 use App\Actions\Tables\SettleTab;
+use App\Http\Controllers\Tables\FloorController;
+use App\Http\Requests\Tables\TableRequest;
 use App\Models\Membership;
+use App\Models\User;
 use App\Support\Tables\SettleInput;
 use App\Support\Tenancy\CurrentMembership;
 use App\Support\Tenancy\TenantContext;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Http\Exceptions\HttpResponseException;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -47,12 +51,18 @@ while (microtime(true) < $job['start']) {
 
 $p = $job['payload'];
 $user = (int) $job['user_id'];
+if ($job['op'] === 'table') { // D-126: the controller holds the rule, so the worker calls it as the signed-in user
+    Auth::setUser(User::query()->findOrFail($user));
+    $request = TableRequest::create('/api/v1/tables', 'POST', $p);
+    $request->setUserResolver(fn () => Auth::user());
+}
 try {
     $detail = match ($job['op']) {
         'open' => app(OpenTab::class)((int) $p['table_id'], 0, $user)->id,
         'serve' => app(ServeRound::class)((int) $p['session_id'], $user)['sale']->id,
         'settle' => app(SettleTab::class)(new SettleInput($p['client_id'], $p['payments'], null, 0, null, false),
             (int) $p['session_id'], $user, true)['sale']->id,
+        'table' => app(FloorController::class)->storeTable($request)->getData(true)['data']['id'],
         'merge' => app(MergeTabs::class)((int) $p['source_id'], (int) $p['target_id'], 'Race test', $user)['target']->id,
     };
     $result = ['status' => 201, 'detail' => $detail];

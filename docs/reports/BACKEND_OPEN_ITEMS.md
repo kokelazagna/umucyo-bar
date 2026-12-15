@@ -69,7 +69,7 @@ backend, but each needs the approval or phase named in its row. Labels: **[V]** 
 
 | # | Item | Found in | Needs |
 |---|---|---|---|
-| O25 | Area names and table codes are unique across **all** organizations (`bar_areas.uq_area_name (name)`, `bar_tables.uq_table_code (code)`), besides the per-organization uniques `uq_bar_areas_name_org` and `uq_bar_tables_area_code`. A second organization cannot use an area name or table code another one already uses | `umucyo_dev` information_schema, 2026-12-14 [V] | Owner approval of a schema change (drop the two global uniques), backup, legacy check |
+| O25 | ~~Area names and table codes unique across all organizations~~ **Closed on the copies (D-126)**; the live database still has the old rules | Migration `2026_12_15_000002` [V] | Run it at the cutover, with a backup and its own approval |
 | O26 | The live `bar_management_db` has neither the `waiter` role nor `waiter_assignments` | D-102, D-106 [V] | Tables cutover plan, production migration approval |
 
 ## 9. Added by super admin step B (D-111)
@@ -99,7 +99,7 @@ backend, but each needs the approval or phase named in its row. Labels: **[V]** 
 
 | # | Item | Evidence | Needed before closing |
 |---|---|---|---|
-| O35 | **Blocks opening self sign-up to the public.** Extends O25: `categories.name`, `expense_categories.name`, `bar_areas.name`, `bar_tables.code` and `products.barcode` are unique across **all** organizations. A second bar cannot add a category "Beer", a table "T1" or a product with the same barcode as another bar, and the refusal reveals that another bar uses it. Record codes (`PRD-`, `SUP-`, `CUS-`, `EXP-`, receipts) share one sequence, so they work but have gaps per bar | information_schema of the copies, 2026-12-15 [V] | Owner approval of migration 004 (planned since D-023), backup, legacy check |
+| O35 | ~~Names shared by all bars block public sign-up~~ **Closed on the copies (D-126).** Still open: record numbers (`PRD-`, `SUP-`, `CUS-`, `EXP-`, purchases, receipts) share one platform sequence. `migrate:rollback` is blocked on purpose; the undo is the migration's `down()`, possible only while no two bars share a name | `MIGRATION_004_PLAN.md`, `NamesPerOrganizationTest` [V] | Numbers: a later step, before there are many bars |
 | O36 | The e-mail address is not verified at sign-up | No mail account yet (O32) [V] | SMTP account, then a verification step |
 | O37 | "Book a demo" needs `LANDING_WHATSAPP` or `LANDING_EMAIL`; without one the button is hidden online | `config/landing.php` [V] | Owner's number or address |
 | O38 | Privacy and terms texts are needed before personal data is collected online | Not written [V] | Owner, legal advice |
