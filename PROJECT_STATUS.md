@@ -237,4 +237,5 @@ checklist and the reports below.
 | 2026-12-15 | Landing page (first version) and self sign-up with the 14-day trial built on the copies (D-123), accepted and committed (D-124), not pushed; `790538d` pushed |
 | 2026-12-15 | `041d0ac` pushed; plan for migration 004 (names per bar) written (D-125), waiting for decisions |
 | 2026-12-15 | Names per bar (migration 004, D-126) applied to the three copies; live database unchanged |
-| 2026-12-15 | Landing page redesigned with a full light and dark theme, Tables and tabs flattened (D-127); Laravel suite with D-126 and D-127: 410 passed, 8 skipped, 0 failed; browser: landing 49/49, tables 49/49 flows and 32/32 sizes and themes; accepted and committed with D-126, not pushed |
+| 2026-12-15 | Landing page redesigned with a full light and dark theme, Tables and tabs flattened (D-127); Laravel suite with D-126 and D-127: 410 passed, 8 skipped, 0 failed; browser: landing 49/49, tables 49/49 flows and 32/32 sizes and themes; accepted, committed and pushed with D-126 (`85f464f`, `db68306`) |
+| 2026-12-15 | Privacy notice and terms of service drafted (`docs/legal/`), not published; demo phone and e-mail given by the owner |
