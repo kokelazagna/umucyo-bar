@@ -6,21 +6,32 @@ use App\Http\Requests\Auth\LoginRequest;
 use App\Models\PlatformAdmin;
 use App\Services\AuditLogger;
 use App\Support\Auth\LoginThrottle;
+use App\Support\Auth\PlatformPasswordCheck;
+use App\Support\Auth\SecondFactor;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\ValidationException;
 
 /**
  * SUPER_ADMIN login on the separate `platform` guard (P-017). Never touches a
  * tenant context; audited as platform events (organization NULL, user NULL;
  * the admin id is in `details` because audit_logs.user_id references users).
+ * With an authenticator app (D-120) the password alone signs nobody in: login() answers `second_factor`
+ * and challenge() finishes the sign-in with a code, within five minutes in the same session.
  */
 class PlatformSessionController
 {
     private const FAILED = 'Invalid username or password.';
 
-    public function __construct(private AuditLogger $audit) {}
+    private const PENDING = 'platform_second_factor';
+
+    private const PENDING_SECONDS = 300;
+
+    public const EXPIRED = 'Go back and enter your password again.';
+
+    public function __construct(private AuditLogger $audit, private SecondFactor $secondFactor) {}
 
     public function login(LoginRequest $request): JsonResponse
     {
@@ -45,8 +56,40 @@ class PlatformSessionController
         }
 
         $throttle->clear($request);
+        if ($this->secondFactor->enabled($admin)) {
+            $request->session()->regenerate();
+            $request->session()->put(self::PENDING, ['id' => $admin->id, 'at' => now()->getTimestamp()]);
+            PlatformPasswordCheck::store($request->session(), $admin);
+
+            return response()->json(['second_factor' => true]);
+        }
+
+        return $this->signIn($request, $admin);
+    }
+
+    public function challenge(Request $request): JsonResponse
+    {
+        $code = $request->validate(['code' => ['required', 'string', 'max:20']])['code'];
+        $pending = $request->hasSession() ? $request->session()->get(self::PENDING) : null;
+        $admin = is_array($pending) && now()->getTimestamp() - $pending['at'] <= self::PENDING_SECONDS
+            ? PlatformAdmin::query()->find($pending['id']) : null;
+        if ($admin === null || ! $admin->isActive() || ! PlatformPasswordCheck::passes($request->session(), $admin)) {
+            throw ValidationException::withMessages(['code' => [self::EXPIRED]]);
+        }
+        if (! $this->secondFactor->verify($admin, $code)) {
+            $this->audit->record('platform_login_failed', details: 'wrong code; platform_admin_id: '.$admin->id);
+            throw ValidationException::withMessages(['code' => [SecondFactor::WRONG]]);
+        }
+        $request->session()->forget(self::PENDING);
+
+        return $this->signIn($request, $admin);
+    }
+
+    private function signIn(Request $request, PlatformAdmin $admin): JsonResponse
+    {
         Auth::guard('platform')->login($admin);
         $request->session()->regenerateToken();
+        PlatformPasswordCheck::store($request->session(), $admin);
         $admin->forceFill(['last_login_at' => now()])->save();
         $this->audit->record('platform_login', details: 'platform_admin_id: '.$admin->id);
 

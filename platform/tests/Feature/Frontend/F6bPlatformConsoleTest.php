@@ -40,7 +40,7 @@ class F6bPlatformConsoleTest extends TestCase
 
         $login = $this->page('/platform/login')->assertOk()->getContent();
         $this->assertStringContainsString('data-ub-api="POST platform/auth/login"', $login);
-        $this->assertStringContainsString(route('web.platform.organizations'), $login);
+        $this->assertStringContainsString(route('web.platform.overview'), $login);
     }
 
     public function test_a_platform_admin_opens_the_console_without_the_tenant_navigation(): void

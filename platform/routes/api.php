@@ -17,10 +17,13 @@ use App\Http\Controllers\Expenses\ExpenseController;
 use App\Http\Controllers\Inventory\StockController;
 use App\Http\Controllers\Platform\OrganizationAdminController;
 use App\Http\Controllers\Platform\PlanController;
+use App\Http\Controllers\Platform\PlatformAccountController;
 use App\Http\Controllers\Platform\PlatformAdminController;
 use App\Http\Controllers\Platform\PlatformBillingController;
+use App\Http\Controllers\Platform\PlatformPasswordResetController;
 use App\Http\Controllers\Platform\PlatformReportController;
 use App\Http\Controllers\Platform\PlatformSessionController;
+use App\Http\Controllers\Platform\PlatformSettingsController;
 use App\Http\Controllers\Pos\PosCatalogController;
 use App\Http\Controllers\Purchasing\PurchaseController;
 use App\Http\Controllers\Reports\DashboardController;
@@ -260,9 +263,27 @@ Route::middleware(['auth:sanctum', 'tenant'])->group(function () {
 
 Route::prefix('platform')->name('platform.')->group(function () {
     Route::post('/auth/login', [PlatformSessionController::class, 'login'])->name('login');
+    // D-120: the second step of the sign-in, and password recovery (e-mailed link plus a code).
+    Route::middleware('throttle:password-reset')->group(function () {
+        Route::post('/auth/challenge', [PlatformSessionController::class, 'challenge'])->name('challenge');
+        Route::post('/auth/forgot-password', [PlatformPasswordResetController::class, 'forgot'])->name('password.forgot');
+        Route::post('/auth/reset-password', [PlatformPasswordResetController::class, 'reset'])->name('password.reset');
+    });
     Route::middleware(['auth:platform', 'platform.active'])->group(function () {
         Route::post('/auth/logout', [PlatformSessionController::class, 'logout'])->name('logout');
         Route::get('/me', [PlatformSessionController::class, 'me'])->name('me');
+        // D-119: own name, e-mail and password.
+        Route::put('/me', [PlatformAccountController::class, 'update'])->middleware('throttle:platform')->name('me.update');
+        Route::put('/me/password', [PlatformAccountController::class, 'password'])->middleware('throttle:platform')->name('me.password');
+        // D-120: the authenticator app, its backup codes, and the platform settings.
+        Route::middleware('throttle:platform')->group(function () {
+            Route::post('/me/authenticator', [PlatformAccountController::class, 'beginAuthenticator'])->name('me.authenticator');
+            Route::post('/me/authenticator/confirm', [PlatformAccountController::class, 'confirmAuthenticator'])->name('me.authenticator.confirm');
+            Route::post('/me/authenticator/backup-codes', [PlatformAccountController::class, 'newBackupCodes'])->name('me.authenticator.backup-codes');
+            Route::post('/me/authenticator/disable', [PlatformAccountController::class, 'disableAuthenticator'])->name('me.authenticator.disable');
+            Route::get('/settings', [PlatformSettingsController::class, 'show'])->name('settings.show');
+            Route::put('/settings', [PlatformSettingsController::class, 'update'])->name('settings.update');
+        });
 
         // B11 (P-056): organization operations. No backup or restore in the web API (D-010).
         Route::middleware('throttle:platform')->group(function () {

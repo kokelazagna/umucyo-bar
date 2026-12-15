@@ -236,3 +236,14 @@ Sources: [Barteq](https://barteq.rw/), [MySystem](https://www.mysystem.rw/), [Po
   Voiding a payment reopens a paid invoice but leaves the subscription as it is: the super admin corrects it by hand.
 - **Pages:** Billing, invoice page, printable invoice, an Invoices card on the organization page, billing figures on the
   Overview. Seller details on the printed invoice come from `BILLING_SELLER_NAME`, `_ADDRESS`, `_PHONE`, `_EMAIL`, `_TIN`.
+
+## 13. Account, security and settings built (D-119, D-120, 2026-12-15) [V]
+
+- **Account:** theme and user menu in the top bar; Profile with name, e-mail, password, security and appearance.
+- **Second step:** optional authenticator app (RFC 6238; the QR code is drawn in the browser, no outside service), ten
+  one-time backup codes, every code usable once, five wrong codes per 15 minutes per administrator.
+- **Forgotten password:** the link (30 minutes, once) and a code. The answer never shows whether an account exists. An
+  account without the app gets an e-mail saying recovery is not set up.
+- **Last resort:** `php artisan umucyo:platform-admin:recover --username=…` on the server sets a new password and turns the app off.
+- **Settings:** seller details print on every invoice, also on older ones printed again; the set-up fee and the days until
+  due apply to new invoices only. They replace the `BILLING_SELLER_*` values once saved.

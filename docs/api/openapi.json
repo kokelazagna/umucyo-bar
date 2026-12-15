@@ -3133,6 +3133,180 @@
                 }
             }
         },
+        "/platform/auth/challenge": {
+            "post": {
+                "tags": [
+                    "Platform"
+                ],
+                "summary": "Second step of the platform sign-in",
+                "operationId": "platform.challenge",
+                "description": "After a login that answered `second_factor: true`, in the same session and within five minutes.",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "code"
+                                ],
+                                "properties": {
+                                    "code": {
+                                        "type": "string",
+                                        "description": "6 digits from the authenticator app, or a backup code"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "x-ability": "none (no session)",
+                "security": [],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Data"
+                                }
+                            }
+                        }
+                    },
+                    "419": {
+                        "$ref": "#/components/responses/CsrfMismatch"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Invalid"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                }
+            }
+        },
+        "/platform/auth/forgot-password": {
+            "post": {
+                "tags": [
+                    "Platform"
+                ],
+                "summary": "Ask for a platform password reset",
+                "operationId": "platform.password.forgot",
+                "description": "Always the same answer. A link is sent only to an active administrator with an authenticator app.",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "email"
+                                ],
+                                "properties": {
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "x-ability": "none (no session)",
+                "security": [],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Data"
+                                }
+                            }
+                        }
+                    },
+                    "419": {
+                        "$ref": "#/components/responses/CsrfMismatch"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Invalid"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                }
+            }
+        },
+        "/platform/auth/reset-password": {
+            "post": {
+                "tags": [
+                    "Platform"
+                ],
+                "summary": "Reset a platform password",
+                "operationId": "platform.password.reset",
+                "description": "Needs the e-mailed token (30 minutes, once) and a code. Ends every open session of the administrator.",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "email",
+                                    "token",
+                                    "code",
+                                    "password",
+                                    "password_confirmation"
+                                ],
+                                "properties": {
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email"
+                                    },
+                                    "token": {
+                                        "type": "string"
+                                    },
+                                    "code": {
+                                        "type": "string",
+                                        "description": "6 digits from the authenticator app, or a backup code"
+                                    },
+                                    "password": {
+                                        "type": "string",
+                                        "description": "At least 12 characters"
+                                    },
+                                    "password_confirmation": {
+                                        "type": "string"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "x-ability": "none (no session)",
+                "security": [],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Data"
+                                }
+                            }
+                        }
+                    },
+                    "419": {
+                        "$ref": "#/components/responses/CsrfMismatch"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Invalid"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                }
+            }
+        },
         "/platform/auth/logout": {
             "post": {
                 "tags": [
@@ -3698,6 +3872,522 @@
                     },
                     "403": {
                         "$ref": "#/components/responses/Forbidden"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                }
+            },
+            "put": {
+                "tags": [
+                    "Platform"
+                ],
+                "summary": "Change my platform profile",
+                "operationId": "platform.me.update",
+                "description": "Full name and e-mail (unique among administrators). The username cannot be changed.",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "full_name",
+                                    "email"
+                                ],
+                                "properties": {
+                                    "full_name": {
+                                        "type": "string",
+                                        "description": "2 to 120 characters"
+                                    },
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "x-ability": "platform administrator",
+                "security": [
+                    {
+                        "platformSession": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Data"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "419": {
+                        "$ref": "#/components/responses/CsrfMismatch"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Invalid"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                }
+            }
+        },
+        "/platform/me/password": {
+            "put": {
+                "tags": [
+                    "Platform"
+                ],
+                "summary": "Change my platform password",
+                "operationId": "platform.me.password",
+                "description": "Needs the current password (throttled). Ends the other platform sessions; this one continues.",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "current_password",
+                                    "password",
+                                    "password_confirmation"
+                                ],
+                                "properties": {
+                                    "current_password": {
+                                        "type": "string"
+                                    },
+                                    "password": {
+                                        "type": "string",
+                                        "description": "At least 12 characters"
+                                    },
+                                    "password_confirmation": {
+                                        "type": "string"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "x-ability": "platform administrator",
+                "security": [
+                    {
+                        "platformSession": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Data"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "419": {
+                        "$ref": "#/components/responses/CsrfMismatch"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Invalid"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                }
+            }
+        },
+        "/platform/me/authenticator": {
+            "post": {
+                "tags": [
+                    "Platform"
+                ],
+                "summary": "Start the authenticator set-up",
+                "operationId": "platform.me.authenticator",
+                "description": "Returns the secret and its otpauth address. Nothing is asked at sign-in until it is confirmed.",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "current_password"
+                                ],
+                                "properties": {
+                                    "current_password": {
+                                        "type": "string"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "x-ability": "platform administrator",
+                "security": [
+                    {
+                        "platformSession": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Data"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "409": {
+                        "description": "Already set up"
+                    },
+                    "419": {
+                        "$ref": "#/components/responses/CsrfMismatch"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Invalid"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                }
+            }
+        },
+        "/platform/me/authenticator/confirm": {
+            "post": {
+                "tags": [
+                    "Platform"
+                ],
+                "summary": "Turn the authenticator app on",
+                "operationId": "platform.me.authenticator.confirm",
+                "description": "A first code from the app. Returns ten backup codes, shown once.",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "code"
+                                ],
+                                "properties": {
+                                    "code": {
+                                        "type": "string",
+                                        "description": "6 digits from the authenticator app, or a backup code"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "x-ability": "platform administrator",
+                "security": [
+                    {
+                        "platformSession": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Data"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "409": {
+                        "description": "The set-up was not started, or is already complete"
+                    },
+                    "419": {
+                        "$ref": "#/components/responses/CsrfMismatch"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Invalid"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                }
+            }
+        },
+        "/platform/me/authenticator/backup-codes": {
+            "post": {
+                "tags": [
+                    "Platform"
+                ],
+                "summary": "Create new backup codes",
+                "operationId": "platform.me.authenticator.backup-codes",
+                "description": "The earlier codes stop working.",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "current_password",
+                                    "code"
+                                ],
+                                "properties": {
+                                    "current_password": {
+                                        "type": "string"
+                                    },
+                                    "code": {
+                                        "type": "string",
+                                        "description": "6 digits from the authenticator app, or a backup code"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "x-ability": "platform administrator",
+                "security": [
+                    {
+                        "platformSession": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Data"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "419": {
+                        "$ref": "#/components/responses/CsrfMismatch"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Invalid"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                }
+            }
+        },
+        "/platform/me/authenticator/disable": {
+            "post": {
+                "tags": [
+                    "Platform"
+                ],
+                "summary": "Turn the authenticator app off",
+                "operationId": "platform.me.authenticator.disable",
+                "description": "Also removes the backup codes.",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "current_password",
+                                    "code"
+                                ],
+                                "properties": {
+                                    "current_password": {
+                                        "type": "string"
+                                    },
+                                    "code": {
+                                        "type": "string",
+                                        "description": "6 digits from the authenticator app, or a backup code"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "x-ability": "platform administrator",
+                "security": [
+                    {
+                        "platformSession": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Data"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "419": {
+                        "$ref": "#/components/responses/CsrfMismatch"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Invalid"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                }
+            }
+        },
+        "/platform/settings": {
+            "get": {
+                "tags": [
+                    "Platform"
+                ],
+                "summary": "Platform settings",
+                "operationId": "platform.settings.show",
+                "description": "The seller printed on invoices, the set-up fee and the days until an invoice is due.",
+                "x-ability": "platform administrator",
+                "security": [
+                    {
+                        "platformSession": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Data"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                }
+            },
+            "put": {
+                "tags": [
+                    "Platform"
+                ],
+                "summary": "Change the platform settings",
+                "operationId": "platform.settings.update",
+                "description": "The fee and days apply to new invoices only. Audited.",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "seller_name",
+                                    "setup_fee",
+                                    "due_days"
+                                ],
+                                "properties": {
+                                    "seller_name": {
+                                        "type": "string"
+                                    },
+                                    "seller_address": {
+                                        "type": "string"
+                                    },
+                                    "seller_phone": {
+                                        "type": "string"
+                                    },
+                                    "seller_email": {
+                                        "type": "string",
+                                        "format": "email"
+                                    },
+                                    "seller_tin": {
+                                        "type": "string",
+                                        "description": "9 digits"
+                                    },
+                                    "setup_fee": {
+                                        "type": "integer",
+                                        "description": "RWF"
+                                    },
+                                    "due_days": {
+                                        "type": "integer",
+                                        "description": "1 to 90"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "x-ability": "platform administrator",
+                "security": [
+                    {
+                        "platformSession": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Data"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "419": {
+                        "$ref": "#/components/responses/CsrfMismatch"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Invalid"
                     },
                     "429": {
                         "$ref": "#/components/responses/TooManyRequests"

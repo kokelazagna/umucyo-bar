@@ -86,6 +86,10 @@ limits a member without `tables.serve` to their own tables everywhere (floor, ta
 **Billing (step C, D-115, built D-116 on the copies, accepted D-117, `b7e461d`, pushed D-118)** adds hand-kept billing records: plan prices,
 `platform_invoices`, `_lines`, `_payments` (`PlatformBilling` is the only writer; void, never delete), `web.platform.billing*` and the
 daily `umucyo:billing:mark-overdue`. No money passes through the app, no VAT, and only Suspend blocks access.
+**Platform account and security (D-119, D-120, built 2026-12-15 on the copies, accepted D-122, committed)** adds `web.platform.profile`, `.settings`
+(`PlatformSettings` over `config/billing.php`), `.password.request` and `.password.reset`, the theme menu, an optional authenticator app with backup codes
+(`SecondFactor` is the only writer; asked at sign-in and at a password reset) and `umucyo:platform-admin:recover`. The landing page is only a
+proposal (D-121, `docs/design/LANDING_PAGE_PROPOSAL.md`).
 Never assume more exists. See
 `docs/reports/B2_B12_EXECUTION_MAP.md`, `B4_MASTER_DATA_REPORT.md`, `B5_INVENTORY_PURCHASING_REPORT.md`,
 `B6_MONEY_REPORT.md`, `B7_SALES_REPORT.md`, `B8_TABLES_REPORT.md`, `B9_REPORTS_DASHBOARD_REPORT.md`,

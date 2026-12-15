@@ -24,6 +24,7 @@
                 <x-ui.nav-group label="Administration">
                     <x-ui.nav-link href="{{ route('web.platform.admins') }}" icon="user-cog" :current="request()->routeIs('web.platform.admins')">Platform admins</x-ui.nav-link>
                     <x-ui.nav-link href="{{ route('web.platform.audit') }}" icon="scroll-text" :current="request()->routeIs('web.platform.audit')">Audit log</x-ui.nav-link>
+                    <x-ui.nav-link href="{{ route('web.platform.settings') }}" icon="settings" :current="request()->routeIs('web.platform.settings')">Settings</x-ui.nav-link>
                 </x-ui.nav-group>
             </nav>
             <div class="ub-sidebar__foot">
@@ -35,11 +36,13 @@
             <x-ui.button variant="tertiary" icon="menu" label="Open menu" class="ub-topbar__menu-btn" data-ub-nav-toggle aria-controls="ub-sidebar" aria-expanded="false" />
             <p class="ub-topbar__title">{{ $title }}</p>
             <div class="ub-topbar__actions">
-                <span class="ub-badge ub-badge--info">Platform</span>
-                <span class="ub-muted ub-hide-narrow" data-platform-admin>{{ auth('platform')->user()?->full_name }}</span>
-                <form data-ub-api="POST platform/auth/logout" data-ub-success="redirect" data-ub-redirect="{{ route('web.platform.login') }}">
-                    <x-ui.button type="submit" icon="log-out">Sign out</x-ui.button>
-                </form>
+                <span class="ub-badge ub-badge--info ub-hide-narrow">Platform</span>
+                <x-ui.theme-menu />
+                @if ($admin = auth('platform')->user())
+                    <x-ui.user-menu :user="$admin->only(['full_name', 'email', 'username'])" role="Platform admin"
+                        :profile="route('web.platform.profile')" :settings="route('web.platform.settings')"
+                        logout="platform/auth/logout" :logout-to="route('web.platform.login')" />
+                @endif
             </div>
         </header>
         <main id="main" class="ub-main" tabindex="-1">

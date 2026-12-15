@@ -53,6 +53,9 @@ Roles come from `partials/sidebar.php` (the owner always has access).
 | `platform/billing` (`/platform/billing`) | Invoices of every organization: outstanding and overdue, invoiced and collected in a period; status, search; new invoice (D-115 step C) | built | browser-checked 1280 and 390 | SUPER_ADMIN only; no money through the app |
 | `platform/billing/invoice` (`/platform/billing/invoices/{id}`) | One invoice: lines, totals, payments, details; record payment, void invoice, void payment (D-115 step C) | built | browser-checked 1280 and 390 | voided, never deleted |
 | `platform/billing/print` (`/platform/billing/invoices/{id}/print`) | Printable A4 invoice (D-115 step C) | built | browser-checked on screen; not printed on paper | seller details from `BILLING_SELLER_*` |
+| `platform/profile` (`/platform/profile`) | Own name, e-mail, password, authenticator app and backup codes, theme (D-119, D-120) | built | browser-checked 1280 light, 390 dark |  |
+| `platform/settings` (`/platform/settings`) | Seller on invoices, set-up fee, days until due (D-120) | built | browser-checked 390 dark |  |
+| `platform/login`, `forgot-password`, `reset-password` | Second step at sign-in; recovery with link and code (D-120) | built | browser-checked 390 dark, full flow |  |
 | `account/profile` | Profile, password, appearance | built | 12/12 | |
 | `errors/*`, `layouts/error` | 401, 403, 404, 419, 429, 500, 503 | built | 12/12 | 403 offers sign-out |
 | `pos/index` (`/pos`) | Point of sale (F2a) | built | 12/12 (F2a report §5) | online only until F7; opens a cash session; built from `pos/partials/*` (F2b) |

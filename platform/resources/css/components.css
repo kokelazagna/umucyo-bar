@@ -1173,7 +1173,7 @@
     padding: var(--ub-space-1);
     border-radius: var(--ub-radius-md);
     background: var(--ub-surface-sunken);
-    scrollbar-width: thin;
+    scrollbar-width: none; /* the cut-off last tab shows there is more; arrow keys also move */
 }
 
 .ub-tabs__tab {
@@ -5248,4 +5248,38 @@ button.ub-table-tile {
     .ub-platform-summary--4 {
         grid-template-columns: repeat(4, minmax(0, 1fr));
     }
+}
+
+/* D-120: authenticator set-up on the platform profile. The QR code stays black on white in both themes. */
+.ub-qr {
+    width: 200px;
+    max-width: 100%;
+    border: 1px solid var(--ub-border);
+    border-radius: var(--ub-radius-md);
+    overflow: hidden;
+}
+
+.ub-qr svg {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.ub-qr__key {
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.04em;
+    overflow-wrap: anywhere;
+}
+
+.ub-backup-codes {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--ub-space-2) var(--ub-space-4);
+    margin: 0;
+    padding: var(--ub-space-4);
+    list-style: none;
+    border: 1px solid var(--ub-border);
+    border-radius: var(--ub-radius-md);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.04em;
 }

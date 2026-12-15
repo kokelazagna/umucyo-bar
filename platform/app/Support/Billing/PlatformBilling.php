@@ -20,7 +20,7 @@ use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
  * Super admin step C (D-115): billing records kept by hand. One workflow = one transaction with row locks.
  *
  * - An invoice has a plan line (the plan's monthly or yearly price for one period) and/or the set-up fee
- *   (config billing.setup_fee, D-109), charged once per organization. Plan periods of one organization never
+ *   (PlatformSettings, default D-109), charged once per organization. Plan periods of one organization never
  *   overlap (no duplicate invoice). VAT not applicable.
  * - Payments are recorded by a platform admin (the app's payment methods); never above the balance.
  * - When the recorded payments reach the total, the invoice is paid and, for a plan line, the subscription
@@ -35,7 +35,7 @@ use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
  */
 class PlatformBilling
 {
-    public function __construct(private readonly AuditLogger $audit) {}
+    public function __construct(private readonly AuditLogger $audit, private readonly PlatformSettings $settings) {}
 
     /** @param array{organization_id:int, plan_id?:int|null, period?:string|null, period_start?:string|null, setup_fee?:bool, due_date?:string|null, notes?:string|null} $data */
     public function issue(array $data, int $adminId): PlatformInvoice
@@ -80,7 +80,7 @@ class PlatformBilling
                 if ($charged !== null) {
                     throw ValidationException::withMessages(['setup_fee' => ["The set-up fee is already on invoice {$charged}."]]);
                 }
-                $fee = Money::of((string) config('billing.setup_fee'));
+                $fee = Money::of((string) $this->settings->all()['setup_fee']);
                 $lines[] = ['kind' => 'setup', 'description' => 'Set-up and training (once)', 'quantity' => 1, 'unit_price' => $fee, 'amount' => $fee];
             }
             $total = array_reduce($lines, fn (string $sum, array $l) => Money::add($sum, $l['amount']), '0');
@@ -89,7 +89,7 @@ class PlatformBilling
             }
             $due = isset($data['due_date']) && $data['due_date'] !== ''
                 ? CarbonImmutable::createFromFormat('!Y-m-d', $data['due_date'])
-                : $today->addDays((int) config('billing.due_days'));
+                : $today->addDays((int) $this->settings->all()['due_days']);
             if ($due->lessThan($today)) {
                 throw ValidationException::withMessages(['due_date' => ['The due date cannot be before today.']]);
             }

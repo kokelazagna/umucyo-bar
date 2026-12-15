@@ -4,7 +4,10 @@
 --}}
 @php
     use App\Support\View\Format;
-    $seller = config('billing.seller');
+    $seller = [];
+    foreach (app(\App\Support\Billing\PlatformSettings::class)->all() as $key => $value) {
+        $seller[str_replace('seller_', '', $key)] = $value;
+    }
     $methods = ['cash' => 'Cash', 'mobile_money' => 'Mobile Money', 'bank' => 'Bank transfer', 'card' => 'Card'];
     $status = $inv['status'] === 'void' ? 'Void' : ($inv['status'] === 'paid' ? 'Paid' : ($inv['overdue'] ? 'Overdue' : 'Unpaid'));
 @endphp

@@ -9,9 +9,10 @@ export function initAccount() {
         const logout = event.target.closest('[data-ub-logout]');
         if (logout) {
             logout.disabled = true;
-            try { await api('auth/logout', { method: 'POST', quietSession: true }); } catch { /* signed out already */ }
-            USER_KEYS.forEach((key) => { try { localStorage.removeItem(key); } catch { /* ignore */ } });
-            window.location.assign('/login');
+            try { await api(logout.dataset.ubLogout || 'auth/logout', { method: 'POST', quietSession: true }); } catch { /* signed out already */ }
+            // The platform console keeps its theme on this device only, so its sign-out leaves the choice in place.
+            if (!logout.dataset.ubLogout) USER_KEYS.forEach((key) => { try { localStorage.removeItem(key); } catch { /* ignore */ } });
+            window.location.assign(logout.dataset.ubLogoutTo || '/login');
             return;
         }
 

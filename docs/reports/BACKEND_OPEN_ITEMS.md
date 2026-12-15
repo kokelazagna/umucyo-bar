@@ -85,3 +85,12 @@ backend, but each needs the approval or phase named in its row. Labels: **[V]** 
 | O28 | The live `bar_management_db` has no plan prices and no `platform_invoices`, `platform_invoice_lines`, `platform_invoice_payments` | D-115 [V] | Cutover plan, backup, production migration approval |
 | O29 | The printed invoice shows only "Umucyo Bar, Kigali, Rwanda" until `BILLING_SELLER_*` is set; the daily overdue check needs cron on the server | `platform/config/billing.php`, `platform/routes/console.php` [V] | Owner's business details; deployment |
 | O30 | Voiding a payment does not move "Paid until" back | D-116, by design [V] | The super admin corrects the subscription by hand |
+
+## 11. Added by platform account and security (D-119, D-120)
+
+| # | Item | Found in | Needs |
+|---|---|---|---|
+| O31 | The live `bar_management_db` has none of `platform_admin_authenticators`, `platform_admin_backup_codes`, `platform_password_resets`, `platform_settings` | D-120 [V] | Cutover plan, backup, production migration approval |
+| O32 | Reset e-mails go to the log file in development; no real e-mail is sent | `MAIL_MAILER=log` [V] | SMTP account at deployment |
+| O33 | Authenticator secrets are encrypted and backup codes hashed with `APP_KEY`: losing or changing the key makes them unusable | `SecondFactor` [V] | Back up `APP_KEY` safely; otherwise run `umucyo:platform-admin:recover` |
+| O34 | The authenticator app is optional; an administrator without it signs in with the password alone and cannot reset it alone | D-120 [V] | Owner may later decide to require it |

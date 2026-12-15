@@ -33,10 +33,12 @@ class FoundationTest extends TestCase
     private const LARAVEL_TABLES = ['migrations', 'organization_user', 'platform_admins',
         'password_reset_tokens', 'user_preferences', 'plans', 'organization_subscriptions', // B13 (D-056)
         'waiter_assignments', // D-105
-        'platform_invoices', 'platform_invoice_lines', 'platform_invoice_payments']; // D-115
+        'platform_invoices', 'platform_invoice_lines', 'platform_invoice_payments', // D-115
+        'platform_admin_authenticators', 'platform_admin_backup_codes', 'platform_password_resets', 'platform_settings']; // D-120
 
     /** Laravel-owned tables created after the baseline schema dump was last written (B13). */
-    private const AFTER_DUMP = ['waiter_assignments', 'platform_invoices', 'platform_invoice_lines', 'platform_invoice_payments'];
+    private const AFTER_DUMP = ['waiter_assignments', 'platform_invoices', 'platform_invoice_lines', 'platform_invoice_payments',
+        'platform_admin_authenticators', 'platform_admin_backup_codes', 'platform_password_resets', 'platform_settings'];
 
     public function test_baseline_adopts_the_full_legacy_schema(): void
     {
@@ -59,7 +61,7 @@ class FoundationTest extends TestCase
 
         $this->assertSame(31, $tables);
         $this->assertSame(76, $fks);
-        $this->assertSame(22, $b3Fks, 'organization_user (4) + platform_admins (1) + user_preferences (1) + organization_subscriptions (3) + waiter_assignments (5, D-105) + platform_invoices (4), platform_invoice_lines (1), platform_invoice_payments (3) (D-115).');
+        $this->assertSame(26, $b3Fks, 'organization_user (4) + platform_admins (1) + user_preferences (1) + organization_subscriptions (3) + waiter_assignments (5, D-105) + platform_invoices (4), platform_invoice_lines (1), platform_invoice_payments (3) (D-115) + one on each of the four D-120 tables.');
         $this->assertSame(22, $orgFks);
         $this->assertSame(['audit_logs'], array_map(fn ($r) => $r->t, $nullable));
         $this->assertSame(
@@ -68,7 +70,8 @@ class FoundationTest extends TestCase
                 '2026_12_07_000003_create_user_preferences_table', '2026_12_07_000004_create_plans_and_subscriptions_tables',
                 '2026_12_13_000001_add_waiter_role', // D-102: one row in roles, no schema change
                 '2026_12_14_000001_create_waiter_assignments_table', // D-105
-                '2026_12_14_000002_create_platform_billing_tables'], // D-115
+                '2026_12_14_000002_create_platform_billing_tables', // D-115
+                '2026_12_15_000001_create_platform_security_tables'], // D-120
             DB::table('migrations')->orderBy('id')->pluck('migration')->all()
         );
     }

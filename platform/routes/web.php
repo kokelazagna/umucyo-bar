@@ -173,6 +173,12 @@ Route::prefix('platform')->name('web.platform.')->group(function () {
 
         return view('platform.login');
     })->name('login');
+    // D-120: password recovery; the reset also needs an authenticator or backup code.
+    Route::view('/forgot-password', 'platform.forgot-password')->name('password.request');
+    Route::get('/reset-password', fn (Request $request) => view('platform.reset-password', [
+        'token' => (string) $request->query('token', ''),
+        'email' => (string) $request->query('email', ''),
+    ]))->name('password.reset');
 
     Route::middleware(['auth:platform', 'platform.active', RenderWebPageErrors::class])->group(function () {
         Route::view('/organizations', 'platform.organizations.index')->name('organizations');
@@ -186,6 +192,9 @@ Route::prefix('platform')->name('web.platform.')->group(function () {
         Route::view('/plans', 'platform.plans')->name('plans');
         Route::view('/admins', 'platform.admins')->name('admins');
         Route::view('/audit', 'platform.audit')->name('audit');
+        // D-119: the administrator's own account, and the platform settings.
+        Route::view('/profile', 'platform.profile')->name('profile');
+        Route::view('/settings', 'platform.settings')->name('settings');
         // D-115 step C: billing records kept by hand.
         Route::view('/billing', 'platform.billing')->name('billing');
         Route::get('/billing/invoices/{invoice}', fn (int $invoice) => view('platform.billing.invoice', [
