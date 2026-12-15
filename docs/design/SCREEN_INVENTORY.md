@@ -56,6 +56,8 @@ Roles come from `partials/sidebar.php` (the owner always has access).
 | `platform/profile` (`/platform/profile`) | Own name, e-mail, password, authenticator app and backup codes, theme (D-119, D-120) | built | browser-checked 1280 light, 390 dark |  |
 | `platform/settings` (`/platform/settings`) | Seller on invoices, set-up fee, days until due (D-120) | built | browser-checked 390 dark |  |
 | `platform/login`, `forgot-password`, `reset-password` | Second step at sign-in; recovery with link and code (D-120) | built | browser-checked 390 dark, full flow |  |
+| `landing/index` (`/` for guests) | Public page: one night in a bar with real screens, cash count to try, stock, roles, prices, questions (D-123) | built | browser-checked 320 to 1920, light and dark system setting, reduced motion, without JavaScript, axe clean (`tests/Browser/landing.mjs`) |  |
+| `auth/register` (`/register`) | Self sign-up: bar, owner, 14-day trial (D-123) | built | browser-checked 320 to 1920, both themes, axe clean, full flow |  |
 | `account/profile` | Profile, password, appearance | built | 12/12 | |
 | `errors/*`, `layouts/error` | 401, 403, 404, 419, 429, 500, 503 | built | 12/12 | 403 offers sign-out |
 | `pos/index` (`/pos`) | Point of sale (F2a) | built | 12/12 (F2a report §5) | online only until F7; opens a cash session; built from `pos/partials/*` (F2b) |

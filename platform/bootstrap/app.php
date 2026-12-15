@@ -5,7 +5,9 @@ use App\Http\Middleware\EnsureActivePlatformAdmin;
 use App\Http\Middleware\LegacyCsrfField;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetTenantContext;
+use App\Http\Middleware\ShowLandingPage;
 use App\Support\View\Shell;
+use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -24,6 +26,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->statefulApi();
         // 60 requests/minute per user or IP on /api/v1 (limiter in AppServiceProvider).
         $middleware->throttleApi();
+        // D-123: the landing page is decided before `auth` sends a guest to the sign-in page.
+        $middleware->prependToPriorityList(before: AuthenticatesRequests::class, prepend: ShowLandingPage::class);
         // Security headers on every response.
         $middleware->append(SecurityHeaders::class);
         // B10 P-046: the offline client's `_csrf` body field (sync push only) feeds the CSRF check.

@@ -88,8 +88,11 @@ limits a member without `tables.serve` to their own tables everywhere (floor, ta
 daily `umucyo:billing:mark-overdue`. No money passes through the app, no VAT, and only Suspend blocks access.
 **Platform account and security (D-119, D-120, built 2026-12-15 on the copies, accepted D-122, committed)** adds `web.platform.profile`, `.settings`
 (`PlatformSettings` over `config/billing.php`), `.password.request` and `.password.reset`, the theme menu, an optional authenticator app with backup codes
-(`SecondFactor` is the only writer; asked at sign-in and at a password reset) and `umucyo:platform-admin:recover`. The landing page is only a
-proposal (D-121, `docs/design/LANDING_PAGE_PROPOSAL.md`).
+(`SecondFactor` is the only writer; asked at sign-in and at a password reset) and `umucyo:platform-admin:recover`. Pushed as `790538d`.
+**Landing page and self sign-up (D-123, built 2026-12-15 on the copies, accepted D-124, committed)** adds the public page at `/` for guests
+(`ShowLandingPage`, `landing/index`, own `landing.css`/`landing.js`, pictures from `tests/Browser/landing-shots.mjs`) and
+`/register` over `POST auth/register` (`CreateOrganization`, 14-day trial); `config/landing.php` keeps both off outside local. Public
+sign-up must wait for migration 004 (O35). Every claim on the page must be true of the app today.
 Never assume more exists. See
 `docs/reports/B2_B12_EXECUTION_MAP.md`, `B4_MASTER_DATA_REPORT.md`, `B5_INVENTORY_PURCHASING_REPORT.md`,
 `B6_MONEY_REPORT.md`, `B7_SALES_REPORT.md`, `B8_TABLES_REPORT.md`, `B9_REPORTS_DASHBOARD_REPORT.md`,

@@ -351,6 +351,93 @@
                 }
             }
         },
+        "/auth/register": {
+            "post": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Register a new bar (self sign-up)",
+                "operationId": "auth.register",
+                "description": "D-123. Creates one new organization, its first owner and a 14-day trial (plan `trial`) in one transaction, signs the owner in and answers like auth/login. 404 while self sign-up is switched off (LANDING_REGISTRATION). The organization is always new; nothing in the body can name an existing one. `website` is a trap for robots and must stay empty. Throttled 6/min and 40/day per IP.",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "bar_name",
+                                    "full_name",
+                                    "email",
+                                    "phone",
+                                    "password"
+                                ],
+                                "properties": {
+                                    "bar_name": {
+                                        "type": "string",
+                                        "minLength": 2,
+                                        "maxLength": 150
+                                    },
+                                    "full_name": {
+                                        "type": "string",
+                                        "minLength": 2,
+                                        "maxLength": 120
+                                    },
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email"
+                                    },
+                                    "phone": {
+                                        "type": "string",
+                                        "maxLength": 20
+                                    },
+                                    "password": {
+                                        "type": "string",
+                                        "minLength": 8
+                                    },
+                                    "website": {
+                                        "type": "string",
+                                        "maxLength": 0
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "x-ability": "none (no session)",
+                "security": [],
+                "responses": {
+                    "201": {
+                        "description": "Created and signed in",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Data"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "409": {
+                        "description": "Registration is closed (the trial plan is retired)"
+                    },
+                    "419": {
+                        "$ref": "#/components/responses/CsrfMismatch"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Invalid"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                }
+            }
+        },
         "/auth/forgot-password": {
             "post": {
                 "tags": [

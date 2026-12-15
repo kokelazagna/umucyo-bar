@@ -6,10 +6,9 @@ use App\Enums\OrganizationStatus;
 use App\Models\AuditLog;
 use App\Models\Membership;
 use App\Models\Organization;
-use App\Models\User;
 use App\Services\AuditLogger;
+use App\Support\Admin\CreateOrganization;
 use App\Support\Admin\Members;
-use App\Support\Admin\UserRules;
 use App\Support\Catalog\DatabaseErrors;
 use App\Support\Http\LegacyInput;
 use App\Support\Tenancy\OrganizationScope;
@@ -36,7 +35,7 @@ class OrganizationAdminController
 
     public const SLUG_TAKEN = 'This short name is already used by another organization.';
 
-    public function __construct(private readonly AuditLogger $audit) {}
+    public function __construct(private readonly AuditLogger $audit, private readonly CreateOrganization $organizations) {}
 
     public function index(Request $request): JsonResponse
     {
@@ -98,14 +97,8 @@ class OrganizationAdminController
         } elseif (Organization::query()->where('slug', $slug)->exists()) {
             $errors['slug'][] = self::SLUG_TAKEN;
         }
-        foreach (UserRules::errors($owner, $password, $password2, true, Members::roles()) as $field => $messages) {
+        foreach ($this->organizations->ownerErrors($owner, $password, $password2) as $field => $messages) {
             $errors['owner_'.$field] = $messages;
-        }
-        if ($owner['email'] !== '' && Members::emailTaken($owner['email'], 0)) {
-            $errors['owner_email'][] = 'This email is already used by another user.';
-        }
-        if (Members::usernameTaken($owner['username'], 0)) {
-            $errors['owner_username'][] = 'This username is already taken.';
         }
         if ($errors !== []) {
             throw ValidationException::withMessages($errors);
@@ -113,20 +106,7 @@ class OrganizationAdminController
 
         $adminId = (int) Auth::guard('platform')->id();
         try {
-            $organization = DB::transaction(function () use ($name, $slug, $owner, $password, $adminId) {
-                $organization = Organization::create(['name' => $name, 'slug' => $slug, 'status' => OrganizationStatus::Active]);
-                $user = new User(['full_name' => $owner['full_name'], 'username' => $owner['username'],
-                    'email' => $owner['email'] !== '' ? $owner['email'] : null, 'phone' => $owner['phone'] !== '' ? $owner['phone'] : null,
-                    'role_id' => $owner['role_id'], 'status' => 'active']);
-                $user->forceFill(['organization_id' => $organization->id, 'password_hash' => password_hash($password, PASSWORD_BCRYPT)])->save();
-                $membership = new Membership(['role_id' => $owner['role_id'], 'status' => 'active', 'joined_at' => now()]);
-                $membership->forceFill(['organization_id' => $organization->id, 'user_id' => $user->id])->save();
-
-                TenantContext::current()->runFor($organization->id, fn () => $this->audit->record('organization_create', null, 'organization',
-                    $organization->id, $name.' ('.$slug.'), first owner '.$owner['username'].'; platform_admin_id: '.$adminId));
-
-                return $organization;
-            });
+            $organization = $this->organizations->create($name, $slug, $owner, $password, 'platform_admin_id: '.$adminId)->organization;
         } catch (QueryException $e) {
             if (DatabaseErrors::isDuplicate($e)) {
                 throw ValidationException::withMessages(['slug' => ['The organization or its owner already exists. Check the short name, username and e-mail.']]);

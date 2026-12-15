@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\OrganizationController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Auth\AccountController;
 use App\Http\Controllers\Auth\PasswordResetController;
+use App\Http\Controllers\Auth\RegistrationController;
 use App\Http\Controllers\Auth\SessionController;
 use App\Http\Controllers\Cash\CashSessionController;
 use App\Http\Controllers\Catalog\CategoryController;
@@ -59,6 +60,7 @@ Route::get('/health', function () {
 
 Route::prefix('auth')->name('auth.')->group(function () {
     Route::post('/login', [SessionController::class, 'login'])->name('login');
+    Route::post('/register', RegistrationController::class)->middleware('throttle:register')->name('register'); // D-123
     Route::middleware('auth:sanctum')->group(function () {
         Route::post('/logout', [SessionController::class, 'logout'])->name('logout');
         Route::post('/organization', [SessionController::class, 'switchOrganization'])->name('organization');

@@ -1,6 +1,6 @@
 # Landing page proposal
 
-Date: 2026-12-15. Status: **proposal, waiting for the owner. Nothing is built.**
+Date: 2026-12-15. Status: **approved; the first version (L1) is built on the copies (D-123), not published.**
 Labels: **[V]** read or verified this day, **[R]** recommendation, **[A]** assumption to confirm.
 
 ## 1. The idea in one line
@@ -159,7 +159,7 @@ give EBM receipts? · Can I move my product list over? · Who can see my figures
 | # | Question | Recommendation |
 |---|---|---|
 | L-Q1 | Main message | "See the whole night clearly." Alternative: "First round to last franc." |
-| L-Q2 | Main button | Book a demo, through WhatsApp. New organizations are created by the super admin, so there is no self sign-up yet |
+| L-Q2 | Main button | **Decided (D-123): both.** Start free trial (self sign-up) and Book a demo (WhatsApp) |
 | L-Q3 | Address of the page | `/` for guests, the dashboard for members |
 | L-Q4 | Show prices | Yes: Trial, Bar, Bar & Restaurant |
 | L-Q5 | Languages at launch | English and Kinyarwanda |

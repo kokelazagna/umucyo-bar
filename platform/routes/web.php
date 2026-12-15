@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Platform\PlatformBillingController;
 use App\Http\Middleware\RenderWebPageErrors;
+use App\Http\Middleware\ShowLandingPage;
 use App\Models\CashSession;
 use App\Models\Customer;
 use App\Models\Organization;
@@ -31,6 +32,11 @@ Route::middleware('guest')->group(function () {
         'return' => Shell::safeReturn($request->query('return')),
         'reset' => $request->boolean('reset'),
     ]))->name('login');
+    Route::get('/register', function () { // D-123: self sign-up, off until published
+        abort_unless((bool) config('landing.registration'), 404);
+
+        return view('auth.register');
+    })->name('register');
     Route::view('/forgot-password', 'auth.forgot-password')->name('password.request');
     Route::get('/reset-password', fn (Request $request) => view('auth.reset-password', [
         'token' => (string) $request->query('token', ''),
@@ -38,8 +44,8 @@ Route::middleware('guest')->group(function () {
     ]))->name('password.reset');
 });
 
-// F1: pages of the signed-in member. Same session guard and tenant checks as the API.
-Route::middleware(['auth', RenderWebPageErrors::class, 'tenant'])->group(function () {
+// D-123: guests see the landing page at `/`; members get their home, with the same checks as every member page.
+Route::middleware([ShowLandingPage::class, 'auth', RenderWebPageErrors::class, 'tenant'])->group(function () {
     // D-102: a waiter has no dashboard; their home is the floor.
     Route::get('/', function () {
         if (Gate::allows('dashboard.view')) {
@@ -49,6 +55,10 @@ Route::middleware(['auth', RenderWebPageErrors::class, 'tenant'])->group(functio
 
         return redirect()->route('web.tables.order'); // D-105: a waiter starts on the products
     })->name('home');
+});
+
+// F1: pages of the signed-in member. Same session guard and tenant checks as the API.
+Route::middleware(['auth', RenderWebPageErrors::class, 'tenant'])->group(function () {
     Route::view('/profile', 'account.profile')->name('profile');
 
     // F2a (D-067/D-068): point of sale and sales. The page checks the ability; the API checks every call again.

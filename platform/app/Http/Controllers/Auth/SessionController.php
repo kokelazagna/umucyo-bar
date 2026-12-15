@@ -69,6 +69,13 @@ class SessionController
         }
 
         $throttle->clear($request);
+
+        return $this->start($request, $user, $membership);
+    }
+
+    /** Signs the user in to this membership (also used by self sign-up, D-123). */
+    public function start(Request $request, User $user, Membership $membership): JsonResponse
+    {
         Auth::guard('web')->login($user); // migrates (regenerates) the session id
         $request->session()->regenerateToken();
         $request->session()->put(EnsureActiveMembership::SESSION_KEY, $membership->id);

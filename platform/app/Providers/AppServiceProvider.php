@@ -161,6 +161,12 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('password-reset', fn (Request $request) => Limit::perMinute(5)
             ->by('password-reset:'.$request->ip().'|'.strtolower((string) $request->input('email'))));
 
+        // D-123: self sign-up, per address.
+        RateLimiter::for('register', fn (Request $request) => [
+            Limit::perMinute(6)->by('register-m:'.$request->ip()),
+            Limit::perDay(40)->by('register-d:'.$request->ip()),
+        ]);
+
         // P-017: stricter limit for the SUPER_ADMIN operations (B11), per admin, else per IP.
         RateLimiter::for('platform', fn (Request $request) => Limit::perMinute(30)
             ->by('platform:'.(Auth::guard('platform')->id() ?: $request->ip())));

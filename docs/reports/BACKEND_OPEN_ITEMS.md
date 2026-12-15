@@ -94,3 +94,13 @@ backend, but each needs the approval or phase named in its row. Labels: **[V]** 
 | O32 | Reset e-mails go to the log file in development; no real e-mail is sent | `MAIL_MAILER=log` [V] | SMTP account at deployment |
 | O33 | Authenticator secrets are encrypted and backup codes hashed with `APP_KEY`: losing or changing the key makes them unusable | `SecondFactor` [V] | Back up `APP_KEY` safely; otherwise run `umucyo:platform-admin:recover` |
 | O34 | The authenticator app is optional; an administrator without it signs in with the password alone and cannot reset it alone | D-120 [V] | Owner may later decide to require it |
+
+## 12. Added by the landing page and self sign-up (D-123)
+
+| # | Item | Evidence | Needed before closing |
+|---|---|---|---|
+| O35 | **Blocks opening self sign-up to the public.** Extends O25: `categories.name`, `expense_categories.name`, `bar_areas.name`, `bar_tables.code` and `products.barcode` are unique across **all** organizations. A second bar cannot add a category "Beer", a table "T1" or a product with the same barcode as another bar, and the refusal reveals that another bar uses it. Record codes (`PRD-`, `SUP-`, `CUS-`, `EXP-`, receipts) share one sequence, so they work but have gaps per bar | information_schema of the copies, 2026-12-15 [V] | Owner approval of migration 004 (planned since D-023), backup, legacy check |
+| O36 | The e-mail address is not verified at sign-up | No mail account yet (O32) [V] | SMTP account, then a verification step |
+| O37 | "Book a demo" needs `LANDING_WHATSAPP` or `LANDING_EMAIL`; without one the button is hidden online | `config/landing.php` [V] | Owner's number or address |
+| O38 | Privacy and terms texts are needed before personal data is collected online | Not written [V] | Owner, legal advice |
+| O39 | The trial end date is recorded but does not stop access; only Suspend does (D-108) | `OrganizationSubscription` [V] | None unless the owner decides otherwise |

@@ -13,5 +13,8 @@
         <x-ui.password-input name="password" label="Password" :required="true" />
         <div class="ub-auth__row"><x-ui.link href="{{ route('password.request') }}">Forgot password?</x-ui.link></div>
         <x-ui.button type="submit" variant="primary" size="lg" :block="true">Sign in</x-ui.button>
+        @if (config('landing.registration'))
+            <div class="ub-auth__row ub-auth__row--center"><x-ui.link href="{{ route('register') }}">New here? Start a free trial</x-ui.link></div>
+        @endif
     </form>
 </x-layouts.auth>
