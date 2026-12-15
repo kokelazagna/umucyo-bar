@@ -6,10 +6,14 @@ use App\Enums\ActiveStatus;
 use App\Models\Organization;
 use App\Models\OrganizationSubscription;
 use App\Models\Plan;
+use App\Models\TermsAcceptance;
+use App\Models\User;
 use App\Support\Admin\CreateOrganization;
 use App\Support\Admin\Members;
 use App\Support\Catalog\DatabaseErrors;
 use App\Support\Http\LegacyInput;
+use App\Support\Landing\LegalText;
+use App\Support\Tenancy\TenantContext;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -28,9 +32,15 @@ class RegistrationController
 
     public function __construct(private readonly CreateOrganization $organizations, private readonly SessionController $session) {}
 
+    /** D-129: nobody can accept a text that is not shown, so sign-up stays closed until both texts are finished. */
+    public static function open(): bool
+    {
+        return config('landing.registration') && LegalText::available('terms') && LegalText::available('privacy');
+    }
+
     public function __invoke(Request $request): JsonResponse
     {
-        abort_unless((bool) config('landing.registration'), 404);
+        abort_unless(self::open(), 404);
         if (! $request->hasSession()) {
             return response()->json(['message' => 'A first-party session cookie is required.'], 403);
         }
@@ -53,6 +63,9 @@ class RegistrationController
         if ($owner['phone'] === '') {
             $errors['phone'][] = 'Enter your phone number.';
         }
+        if (! in_array($in['accept_terms'] ?? null, ['1', 1, true], true)) {
+            $errors['accept_terms'][] = 'Accept the terms of service to create your bar.';
+        }
         // A field people never see; programs that fill every field do.
         if (LegacyInput::text($in, 'website') !== '') {
             $errors['bar_name'][] = 'The registration could not be completed.';
@@ -63,10 +76,12 @@ class RegistrationController
 
         $plan = $this->trialPlan();
         try {
-            $membership = $this->organizations->create($name, $this->slug($name), $owner, $password, 'self sign-up', function (Organization $organization) use ($plan) {
+            $membership = $this->organizations->create($name, $this->slug($name), $owner, $password, 'self sign-up', function (Organization $organization, User $user) use ($plan, $request) {
                 (new OrganizationSubscription)->fill(['plan_id' => $plan->id, 'status' => 'trial',
                     'trial_ends_at' => now()->addDays((int) config('landing.trial_days'))->toDateString(), 'notes' => 'Self sign-up'])
                     ->forceFill(['organization_id' => $organization->id])->save();
+                TenantContext::current()->runFor($organization->id, fn () => TermsAcceptance::create(['user_id' => $user->id,
+                    'terms_version' => LegalText::version('terms'), 'privacy_version' => LegalText::version('privacy'), 'ip_address' => $request->ip()]));
             });
         } catch (QueryException $e) {
             if (DatabaseErrors::isDuplicate($e)) {

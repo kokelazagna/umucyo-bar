@@ -37,7 +37,8 @@ Data Protection Office (dpo.gov.rw), not in the Official Gazette; a lawyer must 
 
 ## What the app does not do yet
 
-- Sign-up links the texts but does not ask people to accept the terms or record that they did.
+- Sign-up asks people to accept the terms and records which text, who, when and from where (`terms_acceptances`, D-129). Not yet: bars
+  opened by the super admin, and asking owners again when the terms change.
 - No tool deletes one person or a whole bar. Records are only switched off, and names also stay in the activity history. The
   deletion promised in the texts would be done by hand until a tool exists.
 - HTTPS and encrypted backups are planned for the server, not running. Keep those lines in brackets until they are.

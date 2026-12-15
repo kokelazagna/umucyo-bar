@@ -36,7 +36,7 @@ final class CreateOrganization
         return $errors;
     }
 
-    /** @param  Closure(Organization): void|null  $also  more rows in the same transaction */
+    /** @param  Closure(Organization, User): void|null  $also  more rows in the same transaction */
     public function create(string $name, string $slug, array $owner, string $password, string $by, ?Closure $also = null): Membership
     {
         return DB::transaction(function () use ($name, $slug, $owner, $password, $by, $also) {
@@ -47,7 +47,7 @@ final class CreateOrganization
             $user->forceFill(['organization_id' => $organization->id, 'password_hash' => password_hash($password, PASSWORD_BCRYPT)])->save();
             $membership = new Membership(['role_id' => $owner['role_id'], 'status' => 'active', 'joined_at' => now()]);
             $membership->forceFill(['organization_id' => $organization->id, 'user_id' => $user->id])->save();
-            $also?->__invoke($organization);
+            $also?->__invoke($organization, $user);
 
             TenantContext::current()->runFor($organization->id, fn () => $this->audit->record('organization_create', null, 'organization',
                 $organization->id, $name.' ('.$slug.'), first owner '.$owner['username'].'; '.$by));

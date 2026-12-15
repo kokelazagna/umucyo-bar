@@ -19,12 +19,18 @@ final class LegalText
 
     public static function available(string $name): bool
     {
-        return config('landing.enabled') && (app()->isLocal() || self::openPoints($name) === 0);
+        return config('landing.enabled') && (config('landing.legal_drafts') || self::openPoints($name) === 0);
     }
 
     public static function openPoints(string $name): int
     {
         return preg_match_all(self::OPEN, self::source($name));
+    }
+
+    /** The same wording always has the same version; resources/legal in the Git history holds the text behind it. */
+    public static function version(string $name): string
+    {
+        return hash('sha256', str_replace("\r\n", "\n", file_get_contents(resource_path('legal/'.$name.'.md'))));
     }
 
     /** @return array{name: string, title: string, open: int, html: string, sections: array<string, string>} */

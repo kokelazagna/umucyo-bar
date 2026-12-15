@@ -7,6 +7,8 @@
 return [
     'enabled' => (bool) env('LANDING_PAGE', env('APP_ENV') === 'local'),
     'registration' => (bool) env('LANDING_REGISTRATION', env('APP_ENV') === 'local'),
+    // Legal texts with open points are shown on a development computer only. On purpose not a setting of its own.
+    'legal_drafts' => env('APP_ENV') === 'local',
     // Approved trial (D-109): plan `trial`, 14 days, 5 users, 1 outlet.
     'trial_days' => 14,
     // Where "Book a demo" goes. Digits with the country code for WhatsApp, e.g. 2507XXXXXXXX. Empty: not shown.

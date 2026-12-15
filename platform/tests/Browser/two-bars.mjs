@@ -13,6 +13,7 @@ async function bar(n) {
     const page = await (await browser.newContext({ viewport: { width: 1280, height: 900 } })).newPage();
     await page.goto(`${BASE}/register`, { waitUntil: 'networkidle' });
     for (const [field, value] of Object.entries({ bar_name: `Twin Bar ${n} ${t}`, full_name: `Owner ${n}`, phone: '0788000000', email: `twin${n}-${t}@example.test`, password: 'Browser-Test-1' })) await page.fill(`[name="${field}"]`, value);
+    await page.check('#accept-terms');
     await page.click('button[type="submit"]');
     await page.waitForURL(`${BASE}/`, { timeout: 20000 });
     const post = (path, body) => page.evaluate(async ([p, b]) => {
@@ -32,9 +33,11 @@ async function bar(n) {
 const pages = [await bar(1), await bar(2)];
 for (const [i, page] of pages.entries()) {
     await page.goto(`${BASE}/tables`, { waitUntil: 'networkidle' });
+    await page.locator('.ub-table-tile').first().waitFor();
     check(`bar ${i + 1}: floor shows one T1`, await page.locator(`text="T1-${t.toUpperCase()}"`).count() === 1, String(await page.locator(`text="T1-${t.toUpperCase()}"`).count()));
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/twin-${i + 1}.png` });
     await page.goto(`${BASE}/products`, { waitUntil: 'networkidle' });
+    await page.locator('main').getByText('Lager of bar').first().waitFor();
     const text = await page.textContent('main');
     check(`bar ${i + 1}: sees only its own product`, text.includes(`Lager of bar ${i + 1}`) && !text.includes(`Lager of bar ${2 - i}`));
 }

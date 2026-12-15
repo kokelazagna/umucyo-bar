@@ -16,7 +16,7 @@ class LegalPagesTest extends TestCase
 
     public function test_the_texts_are_shown_with_contacts_and_marked_open_points_on_a_development_computer(): void
     {
-        $this->app['env'] = 'local';
+        config(['landing.legal_drafts' => true]);
         foreach (LegalText::TITLES as $name => $title) {
             $html = $this->get('/'.$name)->assertOk()->assertSee($title)->assertSee('+250 700 000 001')->assertSee('hello@example.test')->getContent();
             $this->assertStringNotContainsString('{phone}', $html);
@@ -49,7 +49,7 @@ class LegalPagesTest extends TestCase
 
     public function test_switched_off_with_the_landing_page(): void
     {
-        $this->app['env'] = 'local';
+        config(['landing.legal_drafts' => true]);
         config(['landing.enabled' => false]);
         $this->get('/privacy')->assertNotFound();
         $this->get('/login')->assertOk()->assertDontSee(route('legal', 'privacy'));

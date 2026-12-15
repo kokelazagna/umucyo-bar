@@ -11,6 +11,13 @@
         <x-ui.input type="tel" name="phone" label="Phone" autocomplete="tel" maxlength="20" :required="true" />
         <x-ui.input type="email" name="email" label="E-mail" autocomplete="email" maxlength="120" hint="You sign in with this address." :required="true" />
         <x-ui.password-input name="password" label="Password" autocomplete="new-password" hint="At least 8 characters, with a letter and a digit." :required="true" />
+        {{-- D-129: the links open in a new tab, so nothing typed here is lost. --}}
+        <div class="ub-field">
+            <label class="ub-check" for="accept-terms">
+                <input type="checkbox" id="accept-terms" name="accept_terms" value="1" required aria-required="true">
+                <span>I accept the <a href="{{ route('legal', 'terms') }}" target="_blank" rel="noopener">terms of service<span class="ub-visually-hidden"> (opens in a new tab)</span></a> for my bar, and I have read the <a href="{{ route('legal', 'privacy') }}" target="_blank" rel="noopener">privacy notice<span class="ub-visually-hidden"> (opens in a new tab)</span></a>.</span>
+            </label>
+        </div>
         {{-- Honeypot: people never see it, form robots fill it in. --}}
         <div class="ub-visually-hidden" aria-hidden="true">
             <label>Leave this empty <input type="text" name="website" tabindex="-1" autocomplete="off"></label>

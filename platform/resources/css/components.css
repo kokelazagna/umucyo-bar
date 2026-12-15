@@ -709,11 +709,16 @@
 }
 
 .ub-check input {
+    flex: none;
     width: 20px;
     height: 20px;
     margin: 0;
     accent-color: var(--ub-primary);
     cursor: pointer;
+}
+
+.ub-check a {
+    text-decoration: underline;
 }
 
 .ub-check input:focus-visible {

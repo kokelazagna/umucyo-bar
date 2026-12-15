@@ -358,7 +358,7 @@
                 ],
                 "summary": "Register a new bar (self sign-up)",
                 "operationId": "auth.register",
-                "description": "D-123. Creates one new organization, its first owner and a 14-day trial (plan `trial`) in one transaction, signs the owner in and answers like auth/login. 404 while self sign-up is switched off (LANDING_REGISTRATION). The organization is always new; nothing in the body can name an existing one. `website` is a trap for robots and must stay empty. Throttled 6/min and 40/day per IP.",
+                "description": "D-123. Creates one new organization, its first owner and a 14-day trial (plan `trial`) in one transaction, signs the owner in and answers like auth/login. 404 while self sign-up is switched off (LANDING_REGISTRATION) or a legal text still has open points. The organization is always new; nothing in the body can name an existing one. `website` is a trap for robots and must stay empty. Throttled 6/min and 40/day per IP.",
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -370,7 +370,8 @@
                                     "full_name",
                                     "email",
                                     "phone",
-                                    "password"
+                                    "password",
+                                    "accept_terms"
                                 ],
                                 "properties": {
                                     "bar_name": {
@@ -394,6 +395,13 @@
                                     "password": {
                                         "type": "string",
                                         "minLength": 8
+                                    },
+                                    "accept_terms": {
+                                        "type": "string",
+                                        "enum": [
+                                            "1"
+                                        ],
+                                        "description": "The person accepts the terms of service for the bar (D-129). The server records the version of both texts, the user, the time and the address."
                                     },
                                     "website": {
                                         "type": "string",

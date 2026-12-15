@@ -5,7 +5,7 @@
     money is recorded, not collected. Prices: D-109 (config/landing.php). Roles: App\Support\Auth\Abilities.
 --}}
 @php
-    $register = config('landing.registration') ? route('register') : null;
+    $register = \App\Http\Controllers\Auth\RegistrationController::open() ? route('register') : null;
     $whatsapp = preg_replace('/\D/', '', (string) config('landing.whatsapp'));
     $email = (string) config('landing.email');
     $demo = $whatsapp !== ''

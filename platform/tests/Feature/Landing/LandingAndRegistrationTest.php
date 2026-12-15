@@ -2,8 +2,12 @@
 
 namespace Tests\Feature\Landing;
 
+use App\Exceptions\ImmutableRecordException;
 use App\Http\Controllers\Auth\RegistrationController;
 use App\Models\Plan;
+use App\Models\TermsAcceptance;
+use App\Support\Landing\LegalText;
+use App\Support\Tenancy\TenantContext;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -20,7 +24,8 @@ class LandingAndRegistrationTest extends TestCase
     {
         parent::setUp();
         Cache::flush();
-        config(['landing.enabled' => true, 'landing.registration' => true]);
+        // The legal texts still have open points, so sign-up is open only where drafts are shown.
+        config(['landing.enabled' => true, 'landing.registration' => true, 'landing.legal_drafts' => true]);
     }
 
     private function body(array $overrides = []): array
@@ -28,7 +33,7 @@ class LandingAndRegistrationTest extends TestCase
         $t = $this->token();
 
         return array_merge(['bar_name' => 'Kimironko Corner '.$t, 'full_name' => 'Aline Uwase', 'email' => 'owner.'.$t.'@example.test',
-            'phone' => '0788 000 111', 'password' => 'Secret123'], $overrides);
+            'phone' => '0788 000 111', 'password' => 'Secret123', 'accept_terms' => '1'], $overrides);
     }
 
     private function signUp(array $body): TestResponse
@@ -98,6 +103,50 @@ class LandingAndRegistrationTest extends TestCase
         $this->nextRequest()->spa()->getJson('/api/v1/auth/me')->assertOk()->assertJsonPath('organization.id', $org->id);
     }
 
+    public function test_the_acceptance_is_recorded_once_with_the_versions_the_person_and_the_address(): void
+    {
+        $this->get('/register')->assertOk()->assertSee('name="accept_terms"', false)->assertSee(route('legal', 'terms'))->assertSee(route('legal', 'privacy'));
+        $body = $this->body(['terms_version' => 'x', 'user_id' => 1, 'ip_address' => '9.9.9.9']);
+        $this->signUp($body)->assertCreated();
+
+        $user = DB::table('users')->where('email', $body['email'])->first();
+        $rows = DB::table('terms_acceptances')->where('organization_id', $user->organization_id)->get();
+        $this->assertCount(1, $rows);
+        $this->assertSame((int) $user->id, (int) $rows[0]->user_id);
+        $this->assertSame(LegalText::version('terms'), $rows[0]->terms_version);
+        $this->assertSame(LegalText::version('privacy'), $rows[0]->privacy_version);
+        $this->assertSame('127.0.0.1', $rows[0]->ip_address);
+        $this->assertNotNull($rows[0]->created_at);
+
+        // Another bar cannot see it, and nobody can change or delete it.
+        [, $other] = $this->actingMember('owner');
+        $this->assertSame(0, TenantContext::current()->runFor((int) $other->id, fn () => TermsAcceptance::query()->count()));
+        TenantContext::current()->runFor((int) $user->organization_id, function () {
+            $row = TermsAcceptance::query()->sole();
+            foreach ([fn () => $row->update(['terms_version' => str_repeat('0', 64)]), fn () => $row->delete()] as $change) {
+                try {
+                    $change();
+                    $this->fail('An acceptance was changed.');
+                } catch (ImmutableRecordException) {
+                }
+            }
+        });
+    }
+
+    public function test_sign_up_stays_closed_online_while_a_legal_text_has_open_points(): void
+    {
+        config(['landing.legal_drafts' => false]);
+        if (LegalText::openPoints('terms') + LegalText::openPoints('privacy') === 0) {
+            config(['landing.email' => null]); // a missing contact is an open point too
+        }
+        $before = $this->counts();
+        $this->get('/register')->assertNotFound();
+        $this->get('/')->assertOk()->assertDontSee('Start free trial');
+        $this->get('/login')->assertOk()->assertDontSee('Start a free trial');
+        $this->signUp($this->body())->assertNotFound();
+        $this->assertSame($before, $this->counts());
+    }
+
     public function test_the_new_owner_sees_nothing_of_another_bar_and_cannot_choose_an_existing_one(): void
     {
         [, $other] = $this->actingMember('owner');
@@ -132,7 +181,12 @@ class LandingAndRegistrationTest extends TestCase
         $email = DB::table('users')->where('id', $taken->id)->value('email');
         $before = $this->counts();
 
-        $this->signUp([])->assertStatus(422)->assertJsonValidationErrors(['bar_name', 'full_name', 'email', 'phone', 'password']);
+        $this->signUp([])->assertStatus(422)->assertJsonValidationErrors(['bar_name', 'full_name', 'email', 'phone', 'password', 'accept_terms']);
+        foreach ([null, '', '0', 'no', ['1']] as $refused) {
+            Cache::flush();
+            $this->signUp($this->body(['accept_terms' => $refused]))->assertStatus(422)->assertJsonValidationErrors(['accept_terms']);
+        }
+        Cache::flush();
         $this->signUp($this->body(['password' => 'short1']))->assertStatus(422)->assertJsonValidationErrors(['password']);
         $this->signUp($this->body(['email' => strtoupper($email)]))->assertStatus(422)->assertJsonValidationErrors(['email']);
         Cache::flush();

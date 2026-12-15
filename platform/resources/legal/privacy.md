@@ -27,6 +27,7 @@ data processor. If you are a customer or supplier of a bar, please ask that bar 
 | Password, stored only in a scrambled form that we cannot read | To sign you in | Yes |
 | Username, role, account status, last sign-in | To show each person only what their job needs | Set by you or by the owner of your bar |
 | Activity history: who did what, when, and from which internet address (IP) | To let the owner see who did what, and to protect accounts | Recorded automatically |
+| Your acceptance of our terms: which version, when, and from which internet address (IP) | To show what was agreed | Yes, to open an account |
 | Plan, invoices, and the date, method and reference of payments you made to us | To run your subscription and keep our accounts | Yes, if you take a paid plan |
 | Messages you send us by WhatsApp, e-mail or phone | To answer you | No |
 | Technical records of errors | To keep the service working and safe | Recorded automatically |

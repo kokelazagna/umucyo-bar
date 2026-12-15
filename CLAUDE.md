@@ -93,6 +93,8 @@ daily `umucyo:billing:mark-overdue`. No money passes through the app, no VAT, an
 (`ShowLandingPage`, `landing/index`, own `landing.css`/`landing.js`, pictures from `tests/Browser/landing-shots.mjs`) and
 `/register` over `POST auth/register` (`CreateOrganization`, 14-day trial); `config/landing.php` keeps both off outside local. Public
 sign-up waits for e-mail verification, a demo contact and privacy texts (O36–O38). Every claim on the page must be true of the app today.
+**Legal texts (D-128, D-129, 2026-12-15):** `/privacy` and `/terms` come from `platform/resources/legal/*.md` (`LegalText`); a text with [open points]
+is hidden online and keeps self sign-up closed. Sign-up records the acceptance in `terms_acceptances` (append-only, the copies only).
 **Look (D-127, 2026-12-15):** the landing page follows one theme at a time (light default, dark complete, the app's switch) with pictures in both; the floor is flat. No decorative gradients, coloured card edges or tinted icon boxes anywhere.
 **Names per bar (migration 004, D-126, 2026-12-15, the copies only)**: categories, expense categories, areas, table codes and barcodes are
 unique inside one organization; `FloorController::saveTable` keeps table codes unique per bar (the index is per area). Live: at the cutover.

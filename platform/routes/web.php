@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Auth\RegistrationController;
 use App\Http\Controllers\Platform\PlatformBillingController;
 use App\Http\Middleware\RenderWebPageErrors;
 use App\Http\Middleware\ShowLandingPage;
@@ -34,7 +35,7 @@ Route::middleware('guest')->group(function () {
         'reset' => $request->boolean('reset'),
     ]))->name('login');
     Route::get('/register', function () { // D-123: self sign-up, off until published
-        abort_unless((bool) config('landing.registration'), 404);
+        abort_unless(RegistrationController::open(), 404);
 
         return view('auth.register');
     })->name('register');
