@@ -31,7 +31,6 @@
                 'inactive' => ['No sign-in for 14 days', 'wifi-off'],
             ] as $key => [$label, $icon])
                 <div class="ub-card ub-floor-stat">
-                    <span class="ub-floor-stat__icon"><x-ui.icon :name="$icon" /></span>
                     <div>
                         <p class="ub-floor-stat__label">{{ $label }}</p>
                         <p class="ub-floor-stat__value ub-num" data-overview-stat="{{ $key }}"><span class="ub-skeleton ub-skeleton--value" aria-hidden="true"></span></p>

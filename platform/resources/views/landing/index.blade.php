@@ -1,7 +1,8 @@
 {{--
-    D-123: the public landing page (docs/design/LANDING_PAGE_PROPOSAL.md). One night in a bar, told with real screens
-    of an invented sample bar. Every claim here must be true of the app today: no customer numbers, no offline claim,
-    no EBM claim, and mobile money is recorded, not collected. Prices: D-109 (config/landing.php).
+    D-123, redesigned D-127 (owner: professional, a real light and a real dark theme, no gradients). One theme for the
+    whole page, light by default, with the same switch as the app. Pictures: the real app with an invented sample bar.
+    Every claim here must be true of the app today: no customer numbers, no offline claim, no EBM claim, and mobile
+    money is recorded, not collected. Prices: D-109 (config/landing.php). Roles: App\Support\Auth\Abilities.
 --}}
 @php
     $register = config('landing.registration') ? route('register') : null;
@@ -11,18 +12,37 @@
         ? 'https://wa.me/'.$whatsapp.'?text='.rawurlencode('Hello, I would like a demo of Umucyo Bar.')
         : ($email !== '' ? 'mailto:'.$email.'?subject='.rawurlencode('Umucyo Bar demo') : (app()->isLocal() ? '#contact' : null)); // no contact yet: no demo button online
     $days = config('landing.trial_days');
-    $description = 'Umucyo Bar runs the tables, stock and cash of your bar in one place, so closing time holds no surprises. Made in Rwanda, priced in RWF.';
-    $night = [
-        ['17:00', 'Open the till', 'Count the opening cash once. From here on, every franc in and out has a record and a name.', 'open', 1560, 660, 'The cash session: opening cash, cash in, cash out, and what should be in the drawer.'],
-        ['19:30', 'Take the first round', 'Your waiter picks drinks on their own phone and sees only their own tables. No shouting across the counter.', 'order', 780, 1560, 'A waiter’s phone with drinks and prices, ready to take an order.'],
-        ['22:00', 'The floor is full', 'One look shows who is seated, since when, with which waiter, and what each table owes.', 'floor', 1560, 1050, 'The floor: open tables with the amount due and the waiter, and the free tables.'],
-        ['23:15', 'The bill, please', 'Cash, mobile money, or part of each. A trusted regular can pay later, up to the limit you set.', 'tab', 1560, 1050, 'The bill of one table with every drink served, and the button to settle it.'],
-        ['01:00', 'Count and close', 'Type what is in the drawer. You see the difference now, while everyone is still here to explain it.', 'count', 1560, 1050, 'Closing the till: the counted cash matches the expected cash.'],
-        ['Morning', 'Know what you made', 'Sales, cost, expenses and profit, from your phone, before the first coffee.', 'morning', 1560, 1050, 'The morning after: sales, gross profit, expenses and net profit of the night.'],
+    $description = 'Umucyo Bar is bar management software made in Rwanda: table orders, bills, stock, cash and reports in one place, priced in RWF.';
+    $tour = [
+        ['orders', 'Tables and orders', 'Take the order at the table, on a phone.', [
+            'Waiters see only their own tables',
+            'Every round is sent once and stays on the bill',
+            'Move a tab to another table, or merge two',
+        ]],
+        ['stock', 'Stock and purchases', 'Buy in crates, sell in bottles, and the count stays right.', [
+            'Every sale, delivery and breakage has a name and a time',
+            'Low stock is marked before you run out',
+            'The average cost follows each delivery',
+        ]],
+        ['reports', 'Reports', 'Know what you made last night before you open today.', [
+            'Sales, cost of goods, expenses and net profit',
+            'What sold best, and who owes you',
+            'Download to Excel or print',
+        ]],
+    ];
+    $roles = ['Waiter', 'Cashier', 'Stock manager', 'Manager', 'Owner'];
+    $access = [
+        ['Take table orders', [1, 1, 0, 1, 1]],
+        ['Take payments, open and close the till', [0, 1, 0, 1, 1]],
+        ['Customers and their debts', [0, 1, 0, 1, 1]],
+        ['Products, deliveries and stock', [0, 0, 1, 1, 1]],
+        ['Discounts and cancelled sales', [0, 0, 0, 1, 1]],
+        ['Profit reports', [0, 0, 0, 1, 1]],
+        ['Staff accounts and activity history', [0, 0, 0, 0, 1]],
     ];
     $faq = [
         ['Do I need special equipment?', 'No. It runs in the browser of the phone, tablet or computer you already have. If you want paper receipts, use a printer your computer can print to.'],
-        ['Can staff use their own phones?', 'Yes. Each person has their own account and sees only what their job needs. A waiter sees their own tables, never your profit.'],
+        ['Can staff use their own phones?', 'Yes. Each person has their own account and sees only what their job needs.'],
         ['What happens when the internet goes down?', 'Today you need a connection to record sales. Selling without internet is what we are building next, and this answer will change when it is ready.'],
         ['Does it give EBM receipts?', 'Not yet. Umucyo Bar prints its own receipts for you and your guest. Keep using your EBM for tax receipts.'],
         ['Can I bring my product list?', 'Yes. You can type it in yourself, or we load your products and prices with you as part of set-up and training.'],
@@ -35,168 +55,163 @@
         ['@type' => 'FAQPage', 'mainEntity' => array_map(fn ($q) => ['@type' => 'Question', 'name' => $q[0], 'acceptedAnswer' => ['@type' => 'Answer', 'text' => $q[1]]], $faq)],
     ]];
 @endphp
-<x-layouts.base title="Bar management software in Rwanda" theme="light" :fixed-theme="true" body-class="lp">
+<x-layouts.base title="Bar management software in Rwanda" theme="light" body-class="lp">
     <x-slot:head>
         <meta name="description" content="{{ $description }}">
         <link rel="canonical" href="{{ route('home') }}">
-        <meta property="og:title" content="Umucyo Bar: see the whole night clearly">
+        <meta property="og:title" content="Umucyo Bar: bar management software in Rwanda">
         <meta property="og:description" content="{{ $description }}">
         <meta property="og:type" content="website">
-        <meta property="og:image" content="{{ asset('landing/floor.webp') }}">
+        <meta property="og:image" content="{{ asset('landing/floor-light.webp') }}">
         @vite(['resources/css/landing.css', 'resources/js/pages/landing.js'])
         <script type="application/ld+json" nonce="{{ Vite::cspNonce() }}">{!! json_encode($structured, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>
     </x-slot:head>
 
-    <header class="lp-bar lp-dark" data-lp-bar>
-        <div class="lp-wrap lp-bar__in">
-            <a class="lp-bar__logo" href="{{ route('home') }}" aria-label="Umucyo Bar"><x-ui.logo /></a>
-            <nav class="lp-bar__nav" aria-label="On this page">
-                <a href="#night">How it works</a>
-                <a href="#stock">Stock</a>
+    <header class="lp-top">
+        <div class="lp-wrap lp-top__in">
+            <a class="lp-top__logo" href="{{ route('home') }}" aria-label="Umucyo Bar"><x-ui.logo /></a>
+            <nav class="lp-top__nav" aria-label="On this page">
+                <a href="#product">Product</a>
+                <a href="#roles">Roles</a>
                 <a href="#pricing">Pricing</a>
                 <a href="#questions">Questions</a>
             </nav>
-            <div class="lp-bar__go">
-                <a class="lp-bar__sign-in" href="{{ route('login') }}">Sign in</a>
-                @if ($register ?? $demo)<a class="lp-btn lp-btn--small" href="{{ $register ?? $demo }}">{{ $register ? 'Start free' : 'Book a demo' }}</a>@endif
+            <div class="lp-top__go">
+                <x-ui.theme-menu />
+                <a class="lp-top__sign-in" href="{{ route('login') }}">Sign in</a>
+                @if ($register ?? $demo)<x-ui.button variant="primary" href="{{ $register ?? $demo }}">{{ $register ? 'Start free' : 'Book a demo' }}</x-ui.button>@endif
             </div>
         </div>
     </header>
 
     <main id="main" tabindex="-1">
-        <section class="lp-hero lp-dark">
-            <div class="lp-wrap lp-hero__in">
-                <h1>See the whole night clearly.</h1>
-                <p class="lp-lead">Umucyo Bar runs your tables, stock and cash in one place, so closing time holds no surprises.</p>
-                <div class="lp-cta">
-                    @if ($register)<a class="lp-btn" href="{{ $register }}">Start free trial</a>@endif
-                    @if ($demo)<a class="lp-btn {{ $register ? 'lp-btn--quiet' : '' }}" href="{{ $demo }}">Book a demo</a>@endif
-                </div>
-                <p class="lp-small">{{ $days }} days free. Prices in RWF. Set-up in Kigali.</p>
-            </div>
-            <figure class="lp-wrap lp-hero__shot">
-                <img src="{{ asset('landing/floor.webp') }}" width="1560" height="1050" fetchpriority="high" alt="The Umucyo Bar floor screen: each table with its waiter, the time it opened and the amount due.">
-                <figcaption>The real floor screen, with sample data</figcaption>
-            </figure>
-        </section>
-
-        <section class="lp-know" aria-labelledby="know">
+        <section class="lp-hero">
             <div class="lp-wrap">
-                <h2 id="know" class="ub-visually-hidden">What every bar owner knows</h2>
-                <p>The cash is short, and nobody knows since when.</p>
-                <p>A crate left the store, and no one wrote it down.</p>
-                <p>A regular owes you money. The notebook says otherwise.</p>
-            </div>
-        </section>
-
-        <section class="lp-night lp-dark" id="night" aria-labelledby="night-title" data-lp-night data-step="0">
-            <div class="lp-wrap">
-                <h2 id="night-title">One night with Umucyo Bar</h2>
-                <div class="lp-night__grid">
-                    <ol class="lp-steps">
-                        @foreach ($night as $i => [$time, $title, $text, $shot, $w, $h, $alt])
-                            <li class="lp-step" data-lp-step="{{ $i }}">
-                                <p class="lp-step__time">{{ $time }}</p>
-                                <h3>{{ $title }}</h3>
-                                <p>{{ $text }}</p>
-                                <img class="lp-step__shot {{ ['order' => 'lp-phone', 'tab' => 'lp-step__shot--right', 'count' => 'lp-step__shot--center'][$shot] ?? '' }}" src="{{ asset('landing/'.$shot.'.webp') }}" width="{{ $w }}" height="{{ $h }}" loading="lazy" alt="{{ $alt }}">
-                            </li>
-                        @endforeach
-                    </ol>
-                    <div class="lp-stage" aria-hidden="true">
-                        <div class="lp-stage__in">
-                            @foreach ($night as $i => [, , , $shot, $w, $h])
-                                <img class="{{ $shot === 'order' ? 'lp-phone' : '' }} {{ $i === 0 ? 'is-on' : '' }}" src="{{ asset('landing/'.$shot.'.webp') }}" width="{{ $w }}" height="{{ $h }}" loading="lazy" alt="">
-                            @endforeach
+                <div class="lp-hero__text">
+                    <div>
+                        <h1>See the whole night clearly.</h1>
+                        <p class="lp-lead">Umucyo Bar runs your table orders, bills, stock and cash in one place. You close with the right count, and you know what you made.</p>
+                        <div class="lp-cta">
+                            @if ($register)<x-ui.button variant="primary" size="lg" href="{{ $register }}">Start free trial</x-ui.button>@endif
+                            @if ($demo)<x-ui.button :variant="$register ? 'secondary' : 'primary'" size="lg" href="{{ $demo }}">Book a demo</x-ui.button>@endif
                         </div>
-                        <p>Real screens, sample data</p>
                     </div>
-                </div>
-            </div>
-        </section>
-
-        <section class="lp-count" id="count" aria-labelledby="count-title">
-            <div class="lp-wrap lp-two">
-                <div>
-                    <h2 id="count-title">Does the cash add up?</h2>
-                    <p class="lp-lead">Try it. This is the last minute of your night. Type what you counted in the drawer.</p>
-                </div>
-                <form class="lp-till" data-lp-count data-expected="365500" novalidate>
-                    <dl>
-                        <div><dt>Opening cash</dt><dd>50,000</dd></div>
-                        <div><dt>Cash sales</dt><dd>+ 312,500</dd></div>
-                        <div><dt>A regular paid a debt</dt><dd>+ 15,000</dd></div>
-                        <div><dt>Ice and charcoal</dt><dd>− 12,000</dd></div>
-                        <div class="lp-till__sum"><dt>Should be in the drawer</dt><dd>365,500 RWF</dd></div>
+                    <dl class="lp-facts">
+                        <div><dt>Free trial</dt><dd>{{ $days }} days, no payment details</dd></div>
+                        <div><dt>Price</dt><dd>From {{ number_format(config('landing.plans.bar.month')) }} RWF a month</dd></div>
+                        <div><dt>Works on</dt><dd>Phone, tablet and computer</dd></div>
+                        <div><dt>Set-up</dt><dd>On your own, or with us in Kigali</dd></div>
                     </dl>
-                    <label for="lp-counted">You counted</label>
-                    <div class="lp-till__input"><input id="lp-counted" name="counted" inputmode="numeric" autocomplete="off" maxlength="11"><span>RWF</span></div>
-                    <p class="lp-till__answer" role="status" data-lp-answer>Type an amount to see the difference.</p>
-                </form>
-            </div>
-        </section>
-
-        <section class="lp-stock" id="stock" aria-labelledby="stock-title">
-            <div class="lp-wrap">
-                <h2 id="stock-title">Buy in crates. Sell in bottles. Lose nothing in between.</h2>
-                <figure>
-                    <img src="{{ asset('landing/stock.webp') }}" width="1560" height="1050" loading="lazy" alt="The stock list: bottles in stock, the minimum, crate size and average cost, with one product marked low.">
-                    <figcaption>The real stock screen, with sample data</figcaption>
-                </figure>
-                <dl class="lp-three">
-                    <div><dt>The count stays right</dt><dd>A crate of 24 comes in, one bottle goes out. The app does the arithmetic.</dd></div>
-                    <div><dt>Nothing leaves quietly</dt><dd>Every movement has a name, a time and a reason, breakages included.</dd></div>
-                    <div><dt>Order before you run out</dt><dd>You set the minimum. Low stock is marked on your home screen.</dd></div>
-                </dl>
-            </div>
-        </section>
-
-        <section class="lp-who" aria-labelledby="who-title">
-            <div class="lp-wrap lp-two">
-                <div>
-                    <h2 id="who-title">Everyone sees their job. You see everything.</h2>
-                    @if (is_file(public_path('landing/photo-team.webp')))
-                        <img class="lp-photo" src="{{ asset('landing/photo-team.webp') }}" loading="lazy" alt="The team of a bar in Rwanda at work">
-                    @elseif (app()->isLocal())
-                        <p class="lp-photo lp-photo--todo">Space for a photo: your bar team at work, in the evening (public/landing/photo-team.webp). Not shown once the site is online.</p>
-                    @endif
                 </div>
-                <dl class="lp-list">
-                    <div><dt>Waiter</dt><dd>Their own tables and orders</dd></div>
-                    <div><dt>Cashier</dt><dd>The till, the tables and the bills</dd></div>
-                    <div><dt>Stock manager</dt><dd>Products, deliveries and stock</dd></div>
-                    <div><dt>Manager</dt><dd>The day: floor, stock, cash and reports</dd></div>
-                    <div><dt>Owner</dt><dd>All of it, plus staff and the full history of who did what</dd></div>
-                </dl>
+                <figure class="lp-hero__shot">
+                    @include('landing._shot', ['name' => 'floor', 'w' => 2160, 'h' => 1350, 'alt' => 'The Tables screen of Umucyo Bar: each table with its state, the amount due and its waiter.'])
+                    <figcaption>All pictures show the real app with sample data.</figcaption>
+                </figure>
             </div>
         </section>
 
-        <section class="lp-price" id="pricing" aria-labelledby="price-title">
+        <div id="product">
+            @foreach ($tour as [$id, $title, $text, $points])
+                <section class="lp-section" aria-labelledby="{{ $id }}-title">
+                    <div class="lp-wrap lp-feature">
+                        <div class="lp-feature__text">
+                            <h2 id="{{ $id }}-title">{{ $title }}</h2>
+                            <p class="lp-lead">{{ $text }}</p>
+                            <ul class="lp-points">
+                                @foreach ($points as $point)<li>{{ $point }}</li>@endforeach
+                            </ul>
+                        </div>
+                        @if ($id === 'orders')
+                            <div class="lp-pair">
+                                <div>@include('landing._shot', ['name' => 'tab', 'class' => 'lp-shot--right', 'w' => 1560, 'h' => 1050, 'alt' => 'The bill of one table with the drinks served and the button to settle it.'])</div>
+                                <div>@include('landing._shot', ['name' => 'order', 'w' => 780, 'h' => 1560, 'alt' => 'The order screen on a waiter’s phone, with drinks and prices.'])</div>
+                            </div>
+                        @elseif ($id === 'stock')
+                            <div>@include('landing._shot', ['name' => 'stock', 'w' => 1560, 'h' => 1050, 'alt' => 'The stock list: bottles in stock, the minimum, crate size and average cost, with one product marked low.'])</div>
+                        @else
+                            <div>@include('landing._shot', ['name' => 'morning', 'w' => 1560, 'h' => 1050, 'alt' => 'The morning after: sales, gross profit, expenses and net profit of the night.'])</div>
+                        @endif
+                    </div>
+                </section>
+
+                @if ($id === 'orders')
+                    <section class="lp-section" id="cash" aria-labelledby="cash-title">
+                        <div class="lp-wrap lp-feature">
+                            <div class="lp-feature__text">
+                                <h2 id="cash-title">Cash</h2>
+                                <p class="lp-lead">At closing, the app already knows what should be in the drawer. Type what you counted and see the difference.</p>
+                                <ul class="lp-points">
+                                    <li>One cash session per shift, with the name of who opened and closed it</li>
+                                    <li>Cash, mobile money, bank and card kept apart</li>
+                                    <li>Deposits, withdrawals and expenses included</li>
+                                </ul>
+                            </div>
+                            <form class="lp-till" data-lp-count data-expected="365500" aria-label="Try a cash count" novalidate>
+                                <dl>
+                                    <div><dt>Opening cash</dt><dd>50,000</dd></div>
+                                    <div><dt>Cash sales</dt><dd>+ 312,500</dd></div>
+                                    <div><dt>Debt paid by a customer</dt><dd>+ 15,000</dd></div>
+                                    <div><dt>Expense: ice and charcoal</dt><dd>− 12,000</dd></div>
+                                    <div class="lp-till__sum"><dt>Expected in the drawer</dt><dd>365,500 RWF</dd></div>
+                                </dl>
+                                <div class="lp-till__count">
+                                    <label for="lp-counted">Try it: how much did you count?</label>
+                                    <div class="lp-till__input"><input id="lp-counted" name="counted" inputmode="numeric" autocomplete="off" maxlength="11"><span>RWF</span></div>
+                                    <p class="lp-till__answer" role="status" data-lp-answer>The difference appears here.</p>
+                                </div>
+                            </form>
+                        </div>
+                    </section>
+                @endif
+            @endforeach
+        </div>
+
+        <section class="lp-section" id="roles" aria-labelledby="roles-title">
             <div class="lp-wrap">
-                <h2 id="price-title">One price. Every feature.</h2>
+                <div class="lp-head">
+                    <h2 id="roles-title">Everyone sees their job. You see everything.</h2>
+                    <p class="lp-lead">Each person signs in with their own account, so you always know who did what.</p>
+                </div>
+                <div class="lp-table-wrap" tabindex="0" role="region" aria-labelledby="roles-title">
+                    <table class="lp-table">
+                        <thead><tr><th scope="col">What they can do</th>@foreach ($roles as $role)<th scope="col">{{ $role }}</th>@endforeach</tr></thead>
+                        <tbody>
+                            @foreach ($access as [$what, $allowed])
+                                <tr><th scope="row">{{ $what }}</th>@foreach ($allowed as $yes)<td>@if ($yes)<x-ui.icon name="check" /><span class="ub-visually-hidden">Yes</span>@else<span class="lp-table__no" aria-hidden="true">–</span><span class="ub-visually-hidden">No</span>@endif</td>@endforeach</tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section class="lp-section" id="pricing" aria-labelledby="price-title">
+            <div class="lp-wrap">
+                <div class="lp-head">
+                    <h2 id="price-title">Pricing</h2>
+                    <p class="lp-lead">Every plan has every feature. They differ in how many people can use it.</p>
+                </div>
                 <div class="lp-plans">
-                    @foreach (config('landing.plans') as $code => $plan)
-                        <article class="lp-plan {{ $code === 'bar' ? 'lp-plan--main' : '' }}">
+                    @foreach (config('landing.plans') as $plan)
+                        <article class="lp-plan">
                             <h3>{{ $plan['name'] }}</h3>
                             <p class="lp-plan__for">{{ $plan['for'] }}</p>
-                            <p class="lp-plan__price"><strong>{{ $plan['month'] ? number_format($plan['month']) : 'Free' }}</strong> {{ $plan['month'] ? 'RWF a month' : 'for '.$days.' days' }}</p>
-                            <p class="lp-plan__year">{{ $plan['year'] ? 'or '.number_format($plan['year']).' RWF a year: two months free' : 'No payment details needed' }}</p>
-                            <p class="lp-plan__people">Up to {{ $plan['people'] }} people</p>
+                            <p class="lp-plan__price">@if ($plan['month'])<strong>{{ number_format($plan['month']) }}</strong> RWF a month @else<strong>Free</strong> for {{ $days }} days @endif</p>
+                            <dl>
+                                <div><dt>People</dt><dd>Up to {{ $plan['people'] }}</dd></div>
+                                <div><dt>Paid yearly</dt><dd>{{ $plan['year'] ? number_format($plan['year']).' RWF' : '–' }}</dd></div>
+                            </dl>
                         </article>
                     @endforeach
                 </div>
-                <p class="lp-price__note">Set-up and training, if you want it: 50,000 RWF, once. Prices do not include VAT.</p>
-                <div class="lp-cta">
-                    @if ($register)<a class="lp-btn" href="{{ $register }}">Start free trial</a>@endif
-                    @if ($demo)<a class="lp-btn {{ $register ? 'lp-btn--line' : '' }}" href="{{ $demo }}">Book a demo</a>@endif
-                </div>
+                <p class="lp-note">A year costs the same as ten months. Set-up and training are optional: 50,000 RWF, once. Prices do not include VAT.</p>
             </div>
         </section>
 
-        <section class="lp-faq" id="questions" aria-labelledby="faq-title">
-            <div class="lp-wrap lp-two">
-                <h2 id="faq-title">Straight answers</h2>
-                <div>
+        <section class="lp-section" id="questions" aria-labelledby="faq-title">
+            <div class="lp-wrap lp-feature">
+                <div class="lp-feature__text"><h2 id="faq-title">Questions</h2></div>
+                <div class="lp-faq">
                     @foreach ($faq as [$question, $answer])
                         <details><summary>{{ $question }}</summary><p>{{ $answer }}</p></details>
                     @endforeach
@@ -204,27 +219,32 @@
             </div>
         </section>
 
-        <section class="lp-last lp-dark" id="contact" aria-labelledby="last-title">
-            <div class="lp-wrap">
-                <h2 id="last-title">Tonight, count the cash once.</h2>
-                <div class="lp-cta">
-                    @if ($register)<a class="lp-btn" href="{{ $register }}">Start free trial</a>@endif
-                    @if ($demo && $demo !== '#contact')<a class="lp-btn {{ $register ? 'lp-btn--quiet' : '' }}" href="{{ $demo }}">Book a demo</a>@endif
+        <section class="lp-section lp-last" id="contact" aria-labelledby="last-title">
+            <div class="lp-wrap lp-last__in">
+                <div>
+                    <h2 id="last-title">Try it on your next shift</h2>
+                    <p class="lp-lead">Set up your products and tables, then run one night with it.</p>
                 </div>
-                @if ($demo === '#contact' && app()->isLocal())
-                    <p class="lp-todo">To add before publishing: the WhatsApp number or e-mail for demos.</p>
+                <div class="lp-cta">
+                    @if ($register)<x-ui.button variant="primary" size="lg" href="{{ $register }}">Start free trial</x-ui.button>@endif
+                    @if ($demo && $demo !== '#contact')<x-ui.button :variant="$register ? 'secondary' : 'primary'" size="lg" href="{{ $demo }}">Book a demo</x-ui.button>@endif
+                </div>
+                @if ($demo === '#contact')
+                    <p class="lp-todo">To add before publishing: the WhatsApp number or e-mail for demos. This note is shown only on this computer.</p>
                 @endif
             </div>
         </section>
     </main>
 
-    <footer class="lp-foot lp-dark">
-        <div class="lp-wrap">
-            <x-ui.logo />
+    <footer class="lp-foot">
+        <div class="lp-wrap lp-foot__in">
+            <div>
+                <x-ui.logo />
+                <p>Bar management software, made in Rwanda.</p>
+            </div>
             <nav aria-label="Footer">
-                <a href="#night">How it works</a><a href="#pricing">Pricing</a><a href="#questions">Questions</a><a href="{{ route('login') }}">Sign in</a>
+                <a href="#product">Product</a><a href="#roles">Roles</a><a href="#pricing">Pricing</a><a href="#questions">Questions</a><a href="{{ route('login') }}">Sign in</a>
             </nav>
-            <p>Made in Rwanda. <span lang="rw">Umucyo</span> means light.</p>
         </div>
     </footer>
 </x-layouts.base>

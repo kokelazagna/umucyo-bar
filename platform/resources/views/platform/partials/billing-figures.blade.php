@@ -7,7 +7,6 @@
         'collected' => ['Collected in the period', 'banknote'],
     ] as $key => [$label, $icon])
         <div class="ub-card ub-floor-stat">
-            <span class="ub-floor-stat__icon"><x-ui.icon :name="$icon" /></span>
             <div>
                 <p class="ub-floor-stat__label">{{ $label }}</p>
                 <p class="ub-floor-stat__value ub-num" data-billing-stat="{{ $key }}">–</p>

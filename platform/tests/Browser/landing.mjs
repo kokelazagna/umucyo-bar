@@ -24,21 +24,19 @@ for (const width of [320, 375, 390, 768, 1024, 1280, 1440, 1920]) {
         await page.goto(BASE + path, { waitUntil: 'networkidle' });
         const over = await page.evaluate(() => {
             const limit = document.documentElement.clientWidth + 1;
-            return [...document.querySelectorAll('body *')].filter((e) => e.getBoundingClientRect().right > limit && !e.closest('.ub-visually-hidden')).map((e) => e.className || e.tagName).slice(0, 4);
+            return [...document.querySelectorAll('body *')].filter((e) => e.getBoundingClientRect().right > limit && !e.closest('.ub-visually-hidden, .lp-table-wrap')).map((e) => e.className || e.tagName).slice(0, 4);
         });
-        check(`${path} fits ${width} px`, over.length === 0, over.join(', '));
+        const sideways = await page.evaluate(() => { window.scrollTo(500, 0); const x = window.scrollX; window.scrollTo(0, 0); return x; });
+        check(`${path} fits ${width} px`, over.length === 0 && sideways === 0, `${over.join(', ')} sideways ${sideways}`);
         check(`${path} no console errors at ${width} px`, page.problems.length === 0, page.problems.join(' | '));
         if (SHOTS && path === '/register' && [320, 1280].includes(width)) await page.screenshot({ path: `${SHOTS}/register-${width}.png` });
         if (SHOTS && path === '/' && [390, 768, 1440].includes(width)) {
-            for (const name of ['top', 'know', 'night-title', 'step3', 'step5', 'count-title', 'stock-title', 'who-title', 'price-title', 'faq-title', 'last-title']) {
-                await page.evaluate((n) => {
-                    if (n === 'top') return window.scrollTo(0, 0);
-                    const target = n.startsWith('step') ? document.querySelector(`[data-lp-step="${n.slice(4)}"]`) : document.getElementById(n).closest('section');
-                    const box = target.getBoundingClientRect();
-                    window.scrollTo(0, window.scrollY + box.top + (n.startsWith('step') && window.innerWidth >= 1024 ? box.height / 2 - window.innerHeight / 2 : -68));
-                }, name);
-                await page.waitForTimeout(1100);
-                await page.screenshot({ path: `${SHOTS}/${width}-${name}.jpg`, type: 'jpeg', quality: 70 });
+            for (const scheme of ['light', 'dark']) {
+                await page.evaluate((t) => { document.documentElement.dataset.theme = t; }, scheme);
+                for (let y = 0, h = await page.evaluate(() => document.body.scrollHeight); y < h; y += 600) { await page.evaluate((to) => window.scrollTo(0, to), y); await page.waitForTimeout(80); }
+                await page.evaluate(() => window.scrollTo(0, 0));
+                await page.waitForTimeout(300);
+                await page.screenshot({ path: `${SHOTS}/${width}-${scheme}.jpg`, type: 'jpeg', quality: 70, fullPage: true });
             }
         }
         await page.context().close();
@@ -47,6 +45,7 @@ for (const width of [320, 375, 390, 768, 1024, 1280, 1440, 1920]) {
 
 for (const [path, scheme] of [['/', 'light'], ['/', 'dark'], ['/register', 'light'], ['/register', 'dark'], ['/login', 'light']]) {
     const page = await open(1280, 900, { colorScheme: scheme, reducedMotion: 'reduce' });
+    await page.addInitScript((t) => localStorage.setItem('ub-theme', t), scheme);
     await page.goto(BASE + path, { waitUntil: 'networkidle' });
     const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
     check(`${path} (${scheme}) has no accessibility errors`, violations.length === 0, violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).slice(0, 4)}`).join(' | '));
@@ -55,19 +54,21 @@ for (const [path, scheme] of [['/', 'light'], ['/', 'dark'], ['/register', 'ligh
 
 const page = await open(1280, 900);
 await page.goto(BASE, { waitUntil: 'networkidle' });
-for (const [typed, answer] of [['365500', 'It matches'], ['360000', '5,500 RWF short'], ['366000', '500 RWF too much'], ['', 'Type an amount']]) {
+for (const [typed, answer] of [['365500', 'The count matches'], ['360000', '5,500 RWF short'], ['366000', '500 RWF too much'], ['', 'The difference appears']]) {
     await page.fill('#lp-counted', typed);
     await page.waitForTimeout(600);
     const text = await page.textContent('[data-lp-answer]');
     check(`cash count "${typed}"`, text.includes(answer), text);
 }
-for (let i = 0; i < 6; i += 1) {
-    await page.evaluate((n) => document.querySelector(`[data-lp-step="${n}"]`).scrollIntoView({ block: 'center' }), i);
-    await page.waitForTimeout(250);
-    const on = await page.evaluate(() => [...document.querySelectorAll('.lp-stage img')].findIndex((e) => e.classList.contains('is-on')));
-    check(`story step ${i + 1} shows its screen`, on === i, String(on));
-}
-await page.click('.lp-hero .lp-btn:has-text("Start free trial")');
+const shown = () => page.evaluate(() => [...document.querySelectorAll('.lp-shot')].filter((e) => getComputedStyle(e).display !== 'none').map((e) => (e.src.includes('-dark.') ? 'dark' : 'light')));
+check('light theme: only light pictures', new Set(await shown()).size === 1 && (await shown())[0] === 'light');
+await page.click('.lp-top [aria-haspopup]');
+await page.click('[data-ub-theme-set="dark"]');
+check('dark theme: only dark pictures', new Set(await shown()).size === 1 && (await shown())[0] === 'dark');
+await page.reload({ waitUntil: 'networkidle' });
+check('the theme is remembered', await page.evaluate(() => document.documentElement.dataset.theme) === 'dark');
+check('no gradient anywhere on the page', await page.evaluate(() => [...document.querySelectorAll('body, body *')].every((e) => !getComputedStyle(e).backgroundImage.includes('gradient'))));
+await page.click('.lp-hero a:has-text("Start free trial")');
 await page.waitForURL('**/register');
 await page.click('button[type="submit"]');
 await page.waitForSelector('[aria-invalid="true"]', { timeout: 8000 }).catch(() => {});
@@ -89,7 +90,7 @@ if (SHOTS) await page.screenshot({ path: `${SHOTS}/after.png` });
 
 const plain = await open(1280, 900, { javaScriptEnabled: false });
 await plain.goto(BASE);
-check('story pictures show without JavaScript', await plain.locator('.lp-step__shot').first().isVisible());
+check('the page reads without JavaScript', await plain.locator('.lp-shot--light').first().isVisible());
 
 await browser.close();
 console.log(failed ? `${failed} failed` : 'All passed');

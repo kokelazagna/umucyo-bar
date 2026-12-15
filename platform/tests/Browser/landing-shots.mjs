@@ -41,37 +41,33 @@ async function shot(page, name, clip) {
     console.log(name, Math.round(webp.length * 0.75 / 1024), 'KB');
 }
 
-const night = await as('lp_owner', { colorScheme: 'dark', viewport: { width: 1280, height: 760 } });
-await night.goto(`${BASE}/tables`, { waitUntil: 'networkidle' });
-await night.evaluate(() => window.scrollTo(0, 154));
-await shot(night, 'floor', CONTENT);
-await night.locator('a[href*="/tables/tabs/"]').first().click();
-await night.waitForLoadState('networkidle');
-await shot(night, 'tab', CONTENT);
-await night.goto(`${BASE}/cash`, { waitUntil: 'networkidle' });
-await shot(night, 'open', { ...CONTENT, height: 440 });
-await night.getByRole('button', { name: 'Close session' }).first().click();
-await night.waitForTimeout(500);
-const dialog = night.locator('dialog[open]');
-const expected = (await dialog.innerText()).match(/([\d,]+) RWF/)?.[1].replace(/,/g, '');
-await dialog.locator('input:not([type="hidden"])').first().fill(String(expected));
-await night.keyboard.press('Tab');
-await shot(night, 'count', CONTENT);
+// Every picture in both themes; the page shows the one that fits (D-127).
+for (const scheme of ['light', 'dark']) {
+    const owner = await as('lp_owner', { colorScheme: scheme, viewport: { width: 1440, height: 900 } });
+    const name = (n) => `${n}-${scheme}`;
+    await owner.goto(`${BASE}/tables`, { waitUntil: 'networkidle' });
+    await shot(owner, name('floor'));
+    await owner.locator('a[href*="/tables/tabs/"]').first().click();
+    await owner.waitForLoadState('networkidle');
+    await owner.setViewportSize({ width: 1280, height: 760 });
+    await shot(owner, name('tab'), CONTENT);
 
-const waiter = await as('lp_claudine', { colorScheme: 'dark', viewport: { width: 390, height: 780 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
-await waiter.goto(`${BASE}/tables/order`, { waitUntil: 'networkidle' });
-await shot(waiter, 'order');
+    await owner.setViewportSize({ width: 1280, height: 1060 });
+    await owner.goto(`${BASE}/`, { waitUntil: 'networkidle' });
+    await owner.getByRole('button', { name: 'Yesterday' }).click();
+    await owner.waitForTimeout(2500);
+    await shot(owner, name('morning'), { ...CONTENT, y: 356 });
+    await owner.goto(`${BASE}/inventory`, { waitUntil: 'networkidle' });
+    await owner.locator('input[type="search"], [name="q"], [name="search"]').first().fill('cl');
+    await owner.waitForResponse((r) => r.url().includes('=cl')).catch(() => {});
+    await owner.evaluate(() => document.activeElement.blur());
+    await owner.waitForTimeout(1500);
+    await shot(owner, name('stock'), { ...CONTENT, y: 220 });
+    await owner.context().close();
 
-const morning = await as('lp_owner', { colorScheme: 'light', viewport: { width: 1280, height: 1060 } });
-await morning.getByRole('button', { name: 'Yesterday' }).click();
-await morning.waitForTimeout(2500);
-await morning.waitForLoadState('networkidle');
-await shot(morning, 'morning', { ...CONTENT, y: 356 });
-
-await morning.goto(`${BASE}/inventory`, { waitUntil: 'networkidle' });
-await morning.locator('input[type="search"], [name="q"], [name="search"]').first().fill('cl');
-await morning.evaluate(() => document.activeElement.blur());
-await morning.waitForResponse((r) => r.url().includes('=cl')).catch(() => {});
-await morning.waitForTimeout(1500);
-await shot(morning, 'stock', { ...CONTENT, y: 220 });
+    const waiter = await as('lp_claudine', { colorScheme: scheme, viewport: { width: 390, height: 780 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
+    await waiter.goto(`${BASE}/tables/order`, { waitUntil: 'networkidle' });
+    await shot(waiter, name('order'));
+    await waiter.context().close();
+}
 await browser.close();

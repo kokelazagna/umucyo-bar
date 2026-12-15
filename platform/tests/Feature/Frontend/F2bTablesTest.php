@@ -45,11 +45,11 @@ class F2bTablesTest extends TestCase
         $this->page('/tables/tabs/1')->assertForbidden(); // the role is checked before the record
     }
 
-    public function test_the_floor_shows_the_figures_legend_and_tile_actions(): void
+    public function test_the_floor_shows_the_figures_and_tile_actions(): void
     {
         $this->actingMember('cashier');
         $html = $this->page('/tables')->assertOk()->getContent();
-        foreach (['data-floor-stat="open"', 'data-floor-stat="due"', 'data-floor-stat="drafts"', 'data-floor-stat="free"', 'ub-floor-legend', 'ub-table-tile__cta', 'Open a tab', 'View tab', 'Counter sale'] as $needle) {
+        foreach (['data-floor-stat="open"', 'data-floor-stat="due"', 'data-floor-stat="drafts"', 'data-floor-stat="free"', 'ub-table-tile__state', 'ub-table-tile__cta', 'Open a tab', 'Counter sale'] as $needle) {
             $this->assertStringContainsString($needle, $html, $needle);
         }
     }

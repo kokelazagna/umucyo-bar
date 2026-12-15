@@ -18,11 +18,9 @@
     <x-slot:head>@vite('resources/js/pages/tables.js')</x-slot:head>
 
     <div class="ub-pos-page ub-pos-page--tab" data-ub-tab="{{ $tab->id }}" data-can-discount="{{ $canDiscount ? '1' : '0' }}" data-can-manage="{{ $canManage ? '1' : '0' }}" data-can-settle="{{ $canSettle ? '1' : '0' }}">
+        <x-ui.breadcrumbs :items="['Tables and tabs' => route('web.tables.index'), 'Tab' => null]" />
         <header class="ub-pos-bar">
-            <div class="ub-stack ub-stack--sm">
-                <x-ui.breadcrumbs :items="['Tables and tabs' => route('web.tables.index'), 'Tab' => null]" />
-                <h1 class="ub-pos-bar__title">Table <span data-tab-code>…</span></h1>
-            </div>
+            <h1 class="ub-pos-bar__title">Table <span data-tab-code>…</span></h1>
             <div class="ub-pos-bar__status">
                 <span class="ub-badge" data-tab-status><span data-tab-status-text>Loading…</span></span>
                 @if ($canSettle)

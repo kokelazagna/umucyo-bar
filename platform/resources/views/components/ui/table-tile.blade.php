@@ -1,7 +1,7 @@
 @props(['name', 'status' => 'free', 'seats' => null, 'since' => null, 'total' => null, 'drafts' => 0, 'href' => '#'])
 {{--
     Floor-plan tile for one table. status: free, open (an open tab) or drafts (rounds drafted, not served yet).
-    The status is written in words; colour and the left rule only reinforce it.
+    The status is written in words; colour only reinforces it.
 --}}
 @php
     [$text, $variant] = match ($status) {

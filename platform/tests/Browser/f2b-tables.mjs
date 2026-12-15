@@ -164,10 +164,8 @@ async function addDraft(page, name, unitIndex = null) {
 const draftQty = async (page) => Number(await page.locator('[data-tab-draft-count]').textContent());
 async function serve(page) {
     await budget(page, 4);
-    const lines = await bill(page).count();
-    await page.locator('[data-tab-serve]').click();
-    await page.waitForFunction((n) => document.querySelectorAll('[data-tab-bill] .ub-bill__line').length !== n
-        || document.querySelector('.ub-toast'), lines);
+    // The server's answer, not a toast: an older toast may still be on screen.
+    await Promise.all([page.waitForResponse((r) => r.url().endsWith('/serve')), page.locator('[data-tab-serve]').click()]);
     await settledUi(page);
 }
 async function pay(page) {
@@ -215,10 +213,10 @@ let mainTab = 0;
     await page.locator('[data-floor-areas] [data-area]', { hasText: 'All areas' }).click();
 
     // Open a tab with a waiter.
-    await openTab(page, 'T-01', 'Grace Iradukunda');
+    await openTab(page, 'T-01', 'Claudine Mukamana');
     mainTab = tabId(page);
     check('tab: header shows the table and the waiter', (await page.locator('[data-tab-code]').textContent()) === 'T-01'
-        && (await page.locator('[data-tab-meta]').textContent()).includes('Grace Iradukunda'));
+        && (await page.locator('[data-tab-meta]').textContent()).includes('Claudine Mukamana'));
     check('cashier sees no manager actions', await page.locator('[data-tab-manage]').count() === 0 && await page.locator('#tab-void').count() === 0);
     check('an open tab with nothing served offers "Close empty tab"', await page.locator('[data-tab-close-open]').isVisible());
 

@@ -1839,9 +1839,7 @@
     place-items: center;
     min-height: 100vh;
     padding: var(--ub-space-6) var(--ub-space-4);
-    background:
-        radial-gradient(circle at 12% 8%, var(--ub-primary-soft), transparent 42%),
-        var(--ub-bg);
+    background: var(--ub-bg);
 }
 
 .ub-auth__card {
@@ -2564,7 +2562,7 @@
     flex-direction: column;
     gap: var(--ub-space-1);
     min-height: calc(var(--ub-touch-pos) * 2);
-    padding: var(--ub-space-3) var(--ub-space-3) var(--ub-space-3) var(--ub-space-4);
+    padding: var(--ub-space-3);
     border: var(--ub-border-width) solid var(--ub-border);
     border-radius: var(--ub-radius-lg);
     background: var(--ub-surface);
@@ -2574,27 +2572,9 @@
     transition: border-color var(--ub-dur-fast) var(--ub-ease-out);
 }
 
-.ub-table-tile::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    left: 0;
-    width: var(--ub-space-1);
-    background: var(--ub-border);
-}
-
 .ub-table-tile:hover {
     border-color: var(--ub-primary);
     text-decoration: none;
-}
-
-.ub-table-tile--open::before {
-    background: var(--ub-primary);
-}
-
-.ub-table-tile--drafts::before {
-    background: var(--ub-warning);
 }
 
 .ub-table-tile--free {
@@ -3987,237 +3967,110 @@ button.ub-table-tile {
 }
 
 /* ---------------------------------------------------------------------------
-   Table floor redesign (2026-12-08): figures, toolbar with legend, area cards, tiles with an action.
+   Table floor (third look, D-127): flat surfaces, one strip of figures, tiles that differ by their words, a small
+   dot and their weight. No gradients, coloured edges or tinted icon boxes.
    --------------------------------------------------------------------------- */
 .ub-floor-stats {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--ub-space-3);
-}
-
-@media (min-width: 1200px) {
-    .ub-floor-stats {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
-}
-
-@media (max-width: 479.98px) {
-    .ub-floor-stat {
-        flex-direction: column;
-        align-items: stretch;
-        gap: var(--ub-space-2);
-        padding: var(--ub-space-3);
-    }
-
-    .ub-floor-stat__value {
-        font-size: var(--ub-text-lg);
-    }
+    gap: var(--ub-border-width);
+    overflow: hidden;
+    border: var(--ub-border-width) solid var(--ub-border);
+    border-radius: var(--ub-radius-lg);
+    background: var(--ub-surface);
 }
 
 .ub-floor-stat {
-    display: flex;
-    align-items: center;
-    text-align: left;
-    gap: var(--ub-space-3);
-    padding: var(--ub-space-4);
+    padding: var(--ub-space-3) var(--ub-space-4);
+    border: 0;
+    border-radius: 0;
+    background: var(--ub-surface);
+    box-shadow: 0 0 0 var(--ub-border-width) var(--ub-border); /* the dividing lines, also beside an empty cell */
 }
-
-.ub-floor-stat__icon {
-    display: inline-grid;
-    place-items: center;
-    flex: none;
-    width: 2.5rem;
-    height: 2.5rem;
-    border-radius: var(--ub-radius-md);
-    background: var(--ub-surface-sunken);
-    color: var(--ub-text-muted);
-}
-
-.ub-floor-stat--open .ub-floor-stat__icon { background: var(--ub-primary-soft); color: var(--ub-primary); }
-.ub-floor-stat--due .ub-floor-stat__icon { background: var(--ub-primary-soft); color: var(--ub-primary); }
-.ub-floor-stat--drafts .ub-floor-stat__icon { background: var(--ub-warning-soft); color: var(--ub-warning-text); }
-.ub-floor-stat--free .ub-floor-stat__icon { background: var(--ub-success-soft); color: var(--ub-success-text); }
 
 .ub-floor-stat__label {
-    margin: 0;
     color: var(--ub-text-muted);
     font-size: var(--ub-text-sm);
 }
 
 .ub-floor-stat__value {
-    margin: 0;
     font-size: var(--ub-text-xl);
     font-weight: var(--ub-weight-semibold);
-    line-height: 1.2;
+    line-height: var(--ub-leading-xl);
+}
+
+@media (min-width: 900px) {
+    .ub-floor-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 
 .ub-floor-toolbar {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
+    justify-content: space-between;
     gap: var(--ub-space-3) var(--ub-space-6);
-    padding: var(--ub-space-3) var(--ub-space-4);
-    border: var(--ub-border-width) solid var(--ub-border);
-    border-radius: var(--ub-radius-lg);
-    background: var(--ub-surface);
-    box-shadow: var(--ub-shadow-xs);
 }
 
-.ub-floor-toolbar .ub-chips {
-    flex: 1 1 auto;
-}
+.ub-floor-toolbar .ub-chips { flex: 1 1 auto; min-width: 0; }
 
-.ub-floor-legend {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--ub-space-2) var(--ub-space-4);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    color: var(--ub-text-muted);
-    font-size: var(--ub-text-sm);
-}
-
-.ub-floor-legend li {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--ub-space-2);
-}
-
-.ub-floor-legend__dot,
-.ub-table-tile__dot {
-    display: inline-block;
-    flex: none;
-    width: 0.625rem;
-    height: 0.625rem;
-    border-radius: 50%;
-    background: var(--ub-text-muted);
-}
-
-.ub-floor-legend__dot--free { background: var(--ub-success); }
-.ub-floor-legend__dot--open { background: var(--ub-primary); }
-.ub-floor-legend__dot--drafts { background: var(--ub-warning); }
-.ub-floor-legend__dot--out { background: var(--ub-border-input); }
-
-.ub-floor-area {
-    padding: var(--ub-space-4);
-}
+.ub-floor-area + .ub-floor-area { margin-top: var(--ub-space-2); }
 
 .ub-floor-area__head {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    justify-content: space-between;
-    gap: var(--ub-space-2);
-    margin-bottom: var(--ub-space-4);
+    gap: var(--ub-space-1) var(--ub-space-3);
+    margin-bottom: var(--ub-space-3);
 }
 
-.ub-floor-area__title {
-    font-size: var(--ub-text-lg);
-}
+.ub-floor-area .ub-floor-area__title { font-size: var(--ub-text-lg); }
+.ub-floor-area__meta { margin: 0; font-size: var(--ub-text-sm); }
+.ub-floor-area .ub-floor { grid-template-columns: repeat(auto-fill, minmax(min(100%, 12.5rem), 1fr)); }
 
-.ub-floor-area__meta {
-    margin: 0;
-    font-size: var(--ub-text-sm);
-}
-
-.ub-floor-area .ub-floor {
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 11.5rem), 1fr));
-}
-
-/* Tiles: state colour on the left edge and the dot, words always with it (never colour alone). */
 .ub-floor-area .ub-table-tile {
-    gap: var(--ub-space-2);
-    min-height: 8.5rem;
-    padding: var(--ub-space-4) var(--ub-space-4) var(--ub-space-3) var(--ub-space-5);
-    transition: border-color var(--ub-dur-fast) var(--ub-ease-out), box-shadow var(--ub-dur-fast) var(--ub-ease-out), transform var(--ub-dur-fast) var(--ub-ease-out);
+    min-height: 7.25rem;
+    padding: var(--ub-space-4);
+    box-shadow: none;
 }
 
-.ub-floor-area .ub-table-tile:hover:not(:disabled) {
-    box-shadow: var(--ub-shadow-sm);
-    transform: translateY(-1px);
-}
-
-.ub-table-tile__name {
-    font-size: var(--ub-text-xl);
-    letter-spacing: -0.01em;
-}
+.ub-floor-area .ub-table-tile:focus-visible { box-shadow: var(--ub-focus-ring); }
 
 .ub-table-tile__state {
     display: inline-flex;
     align-items: center;
-    gap: var(--ub-space-1);
-    padding: 2px var(--ub-space-2);
-    border-radius: 999px;
-    background: var(--ub-surface-sunken);
+    gap: var(--ub-space-2);
     color: var(--ub-text-muted);
-    font-size: var(--ub-text-xs);
-    font-weight: var(--ub-weight-medium);
+    font-size: var(--ub-text-sm);
     white-space: nowrap;
 }
 
-.ub-table-tile__meta {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--ub-space-1);
+.ub-table-tile__dot {
+    flex: none;
+    width: 0.5rem;
+    height: 0.5rem;
+    border: var(--ub-border-strong) solid var(--ub-border-input);
+    border-radius: var(--ub-radius-full);
 }
 
+.ub-floor-area .ub-table-tile__total { margin-top: var(--ub-space-1); font-size: var(--ub-text-xl); line-height: var(--ub-leading-xl); }
+
 .ub-table-tile__cta {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--ub-space-1);
     margin-top: auto;
-    padding-top: var(--ub-space-2);
-    border-top: var(--ub-border-width) solid var(--ub-border);
     color: var(--ub-primary);
     font-size: var(--ub-text-sm);
     font-weight: var(--ub-weight-medium);
 }
 
-.ub-table-tile--open .ub-table-tile__total + .ub-table-tile__meta,
-.ub-table-tile--drafts .ub-table-tile__total + .ub-table-tile__meta {
-    margin-top: 0;
-}
+/* Free: quiet, so that the tables with guests stand out. */
+.ub-floor-area .ub-table-tile--free { background: transparent; }
+.ub-table-tile--free .ub-table-tile__name { font-weight: var(--ub-weight-medium); }
 
-.ub-floor-area .ub-table-tile__total {
-    margin-top: 0;
-    font-size: var(--ub-text-xl);
-}
-
-/* Free */
-.ub-floor-area .ub-table-tile--free {
-    background: var(--ub-surface);
-    box-shadow: var(--ub-shadow-xs);
-}
-
-.ub-table-tile--free::before { background: var(--ub-success); }
-.ub-table-tile--free .ub-table-tile__state { background: var(--ub-success-soft); color: var(--ub-success-text); }
-.ub-table-tile--free .ub-table-tile__dot { background: var(--ub-success); }
-
-/* Open tab */
-.ub-table-tile--open .ub-table-tile__state { background: var(--ub-primary-soft); color: var(--ub-primary); }
-.ub-table-tile--open .ub-table-tile__dot { background: var(--ub-primary); }
-
-/* Round waiting to be served */
-.ub-table-tile--drafts .ub-table-tile__state { background: var(--ub-warning-soft); color: var(--ub-warning-text); }
-.ub-table-tile--drafts .ub-table-tile__dot { background: var(--ub-warning); }
-
-/* Out of service */
-.ub-floor-area .ub-table-tile--out {
-    background: repeating-linear-gradient(135deg, var(--ub-surface-sunken) 0 8px, var(--ub-surface) 8px 16px);
-    box-shadow: none;
-}
-
-.ub-table-tile--out::before { background: var(--ub-border-input); }
-
-@media (prefers-reduced-motion: reduce) {
-    .ub-floor-area .ub-table-tile:hover:not(:disabled) {
-        transform: none;
-    }
-}
-
-.ub-table-tile--out .ub-table-tile__state { background: var(--ub-surface-sunken); color: var(--ub-text-muted); }
-.ub-table-tile--out .ub-table-tile__dot { background: var(--ub-border-input); }
+.ub-table-tile--open .ub-table-tile__state { color: var(--ub-text); }
+.ub-table-tile--open .ub-table-tile__dot { border-color: var(--ub-primary); background: var(--ub-primary); }
+.ub-table-tile--drafts { border-color: var(--ub-warning); }
+.ub-table-tile--drafts .ub-table-tile__state { color: var(--ub-warning-text); font-weight: var(--ub-weight-medium); }
+.ub-table-tile--drafts .ub-table-tile__dot { border-color: var(--ub-warning); background: var(--ub-warning); }
+.ub-floor-area .ub-table-tile--out { border-style: dashed; }
 
 /* Dashboard chosen dates (D-085). */
 .ub-dash-custom {

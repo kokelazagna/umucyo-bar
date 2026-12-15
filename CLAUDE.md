@@ -92,7 +92,10 @@ daily `umucyo:billing:mark-overdue`. No money passes through the app, no VAT, an
 **Landing page and self sign-up (D-123, built 2026-12-15 on the copies, accepted D-124, committed)** adds the public page at `/` for guests
 (`ShowLandingPage`, `landing/index`, own `landing.css`/`landing.js`, pictures from `tests/Browser/landing-shots.mjs`) and
 `/register` over `POST auth/register` (`CreateOrganization`, 14-day trial); `config/landing.php` keeps both off outside local. Public
-sign-up must wait for migration 004 (O35). Every claim on the page must be true of the app today.
+sign-up waits for e-mail verification, a demo contact and privacy texts (O36–O38). Every claim on the page must be true of the app today.
+**Look (D-127, 2026-12-15):** the landing page follows one theme at a time (light default, dark complete, the app's switch) with pictures in both; the floor is flat. No decorative gradients, coloured card edges or tinted icon boxes anywhere.
+**Names per bar (migration 004, D-126, 2026-12-15, the copies only)**: categories, expense categories, areas, table codes and barcodes are
+unique inside one organization; `FloorController::saveTable` keeps table codes unique per bar (the index is per area). Live: at the cutover.
 Never assume more exists. See
 `docs/reports/B2_B12_EXECUTION_MAP.md`, `B4_MASTER_DATA_REPORT.md`, `B5_INVENTORY_PURCHASING_REPORT.md`,
 `B6_MONEY_REPORT.md`, `B7_SALES_REPORT.md`, `B8_TABLES_REPORT.md`, `B9_REPORTS_DASHBOARD_REPORT.md`,

@@ -1,6 +1,8 @@
 # Landing page proposal
 
 Date: 2026-12-15. Status: **approved; the first version (L1) is built on the copies (D-123), not published.**
+**Look replaced by D-127 (2026-12-15):** calm page in one theme at a time (light default, dark complete), no gradients, no dark
+story section; plain feature sections with real pictures in both themes. The message, prices and claims below still hold.
 Labels: **[V]** read or verified this day, **[R]** recommendation, **[A]** assumption to confirm.
 
 ## 1. The idea in one line
