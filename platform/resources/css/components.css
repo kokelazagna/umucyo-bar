@@ -206,7 +206,7 @@
 .ub-main {
     grid-area: main;
     min-width: 0;
-    padding: var(--ub-space-6) var(--ub-gutter) var(--ub-space-16);
+    padding: var(--ub-space-6) var(--ub-gutter) calc(var(--ub-space-16) + var(--ub-offline-bar-h, 0px));
 }
 
 .ub-container {
@@ -1837,6 +1837,36 @@
     color: var(--ub-danger-text);
 }
 
+/* F7: what is saved on the device (offline-center) */
+.ub-queue {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.ub-queue__item {
+    display: grid;
+    gap: var(--ub-space-2);
+    padding: var(--ub-space-4) 0;
+    border-bottom: var(--ub-border-width) solid var(--ub-border);
+}
+
+.ub-queue__item:last-child {
+    border-bottom: 0;
+}
+
+.ub-queue__item p {
+    margin: 0;
+}
+
+.ub-queue__item p:empty {
+    display: none;
+}
+
+.ub-queue__reason {
+    color: var(--ub-danger-text);
+}
+
 /* ---------------------------------------------------------------- Auth and print layouts */
 
 .ub-auth {
@@ -2461,8 +2491,8 @@
         position: sticky;
         top: calc(var(--ub-topbar-h) + var(--ub-space-4));
         /* Fits below the page header before any scroll, so Charge is always on screen. */
-        max-height: calc(100vh - var(--ub-topbar-h) - var(--ub-order-offset, 6rem));
-        max-height: calc(100dvh - var(--ub-topbar-h) - var(--ub-order-offset, 6rem));
+        max-height: calc(100vh - var(--ub-topbar-h) - var(--ub-order-offset, 6rem) - var(--ub-offline-bar-h, 0px));
+        max-height: calc(100dvh - var(--ub-topbar-h) - var(--ub-order-offset, 6rem) - var(--ub-offline-bar-h, 0px));
         overflow-y: auto;
         overscroll-behavior: contain;
     }

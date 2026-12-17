@@ -6,6 +6,7 @@ use App\Actions\Sync\ProcessSyncItem;
 use App\Http\Controllers\Controller;
 use App\Support\Sync\SyncSnapshot;
 use App\Support\Tenancy\CurrentMembership;
+use App\Support\Tenancy\TenantContext;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -18,6 +19,9 @@ use Illuminate\Http\Request;
  *   at most 50 items, processed in order).
  * Guests get 401 and a bad CSRF token 419 (the codes offline.js handles, X4);
  * `_csrf` in the body is the CSRF token (LegacyCsrfField, X5).
+ * F7: the body may name who made the items (`user_id`, `organization_id`). They are only compared
+ * with the session, never used as context: when they differ the answer is 409 other_identity and no
+ * item runs or uses up its key (a shared tablet where somebody else signed in meanwhile).
  */
 class SyncController extends Controller
 {
@@ -48,6 +52,11 @@ class SyncController extends Controller
         }
 
         $userId = (int) $request->user()->getKey();
+        foreach (['user_id' => $userId, 'organization_id' => TenantContext::current()->require()] as $key => $mine) {
+            if (isset($body[$key]) && $body[$key] !== $mine) {
+                return response()->json(['ok' => false, 'error' => 'other_identity'], 409);
+            }
+        }
         $results = [];
         foreach (array_slice($actions, 0, self::MAX_ITEMS, false) as $item) {
             $results[] = $process($item, $userId);

@@ -62,7 +62,8 @@ Roles come from `partials/sidebar.php` (the owner always has access).
 | `auth/register` (`/register`) | Self sign-up: bar, owner, 14-day trial (D-123) | built | browser-checked 320 to 1920, both themes, axe clean, full flow |  |
 | `account/profile` | Profile, password, appearance | built | 12/12 | |
 | `errors/*`, `layouts/error` | 401, 403, 404, 419, 429, 500, 503 | built | 12/12 | 403 offers sign-out |
-| `pos/index` (`/pos`) | Point of sale (F2a) | built | 12/12 (F2a report §5) | online only until F7; opens a cash session; built from `pos/partials/*` (F2b) |
+| `pos/index` (`/pos`) | Point of sale (F2a) | built | 12/12 (F2a report §5) | works offline since F7a (cash and Mobile Money, paid in full); opens a cash session; built from `pos/partials/*` (F2b) |
+| `offline` (`/offline`) | No connection (F7a) | built | F7a report §3 | shown by the service worker; no personal data |
 | `tables/index` (`/tables`) | Floor: figures strip, tables by area, open or view a tab (F2b, flat look D-127) | built | 12/12 (F2b report §5; F4b report §2c) | refreshes every 30 s; areas and tables come from Floor setup |
 | `tables/tab` (`/tables/tabs/{id}`) | Table tab: rounds, serve, settle, close; manager void, move, merge (F2b). Waiter (D-102): "Send order", no cash session, payment or closing | built | 12/12 | shares the POS catalogue and payment panel |
 | `tables/setup` (`/tables/setup`) | Floor setup (D-105): areas and tables created and renamed with the bar's own names, active/inactive, waiters given per area (several allowed) or per single table; owner and manager | built | browser-checked 1440/390 (created area "VIP lounge", table "SOFA", waiter given the area; waiter 403) | from `GET areas`, `GET tables`, `GET waiter-assignments` |

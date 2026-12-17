@@ -12,6 +12,7 @@ use App\Http\Resources\RowResource;
 use App\Models\Payment;
 use App\Models\Sale;
 use App\Models\SaleItem;
+use App\Models\SyncLog;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -97,6 +98,12 @@ class SaleController extends Controller
         $payments = Payment::query()->where('sale_id', $sale->id)->orderBy('id')->get()
             ->map(fn (Payment $payment) => (new RowResource($payment))->resolve());
 
-        return [...(new RowResource($sale))->resolve(), 'items' => $items->all(), 'payments' => $payments->all()];
+        // F7 (D-132 Q2): a sale made offline counts when it was sent; this is when it was made. Found through
+        // the seller and time index; a refused key may have waited some days before it was accepted.
+        $offline = SyncLog::query()->where('user_id', $sale->sold_by)->where('action_type', 'pos_sale')
+            ->where('result_ref_type', 'sale')->where('result_ref_id', $sale->id)
+            ->whereBetween('synced_at', [$sale->created_at->subDays(31), $sale->created_at->addMinute()])->value('client_created_at');
+
+        return [...(new RowResource($sale))->resolve(), 'made_offline_at' => $offline === null ? null : (string) $offline, 'items' => $items->all(), 'payments' => $payments->all()];
     }
 }

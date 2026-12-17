@@ -12,6 +12,7 @@
             <dl class="ub-receipt__meta ub-num">
                 <div><dt>Receipt</dt><dd data-field="receipt"></dd></div>
                 <div><dt>Date</dt><dd data-field="date"></dd></div>
+                <div data-receipt-offline hidden><dt>Sold at</dt><dd data-field="offline"></dd></div>
                 <div><dt>Served by</dt><dd data-field="seller"></dd></div>
                 <div data-receipt-customer><dt>Customer</dt><dd data-field="customer"></dd></div>
             </dl>

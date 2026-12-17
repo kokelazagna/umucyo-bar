@@ -1,13 +1,15 @@
-// F2a point of sale (D-067/D-068). Online only until F7 (checkout pauses offline, the order is kept).
+// F2a point of sale (D-067/D-068). Without a connection (F7, D-132) a sale paid in full by cash or Mobile
+// Money is saved on the device and sent later with the same key (offline/index.js).
 // The server decides prices, stock, discounts, credit and totals: this script sends ids, quantities,
 // payments, discount and customer, exactly like the legacy POS form, and shows what the server saved.
 // The catalogue, payment panel and cash session are shared with the table tab (F2b, lib/*).
-import { api } from '../api';
+import { api, ApiError } from '../api';
 import { money, number, cents } from '../lib/format';
 import { fromTemplate, fill, uid, clientKey, fieldError, clearFieldErrors } from '../lib/dom';
 import { createCatalogue } from '../lib/catalogue';
 import { createPaymentPanel } from '../lib/payment-panel';
 import { createCashSession } from '../lib/cash-session';
+import { isOnline, save } from '../offline';
 
 const root = document.querySelector('[data-ub-pos]');
 if (root) init(root);
@@ -21,14 +23,14 @@ function init(root) {
         discount: q('[data-pos-discount]'), discountRow: q('[data-pos-discount-row]'), discountTotal: q('[data-pos-discount-total]'),
         charge: q('[data-pos-charge]'), order: q('[data-pos-order]'),
         offline: q('[data-pos-offline]'), offlineBadge: q('[data-pos-offline-badge]'),
-        done: q('#pos-done'),
+        done: q('#pos-done'), kept: q('#pos-kept'),
     };
     const alertBox = el.order.querySelector('[data-ub-form-error]');
     const alertText = el.order.querySelector('[data-ub-form-error-text]');
 
     const state = {
         lines: [],              // { product, unit, qty }
-        online: navigator.onLine, saving: false,
+        online: isOnline(), saving: false,
         clientId: null,         // one key per checkout attempt; a changed order gets a new key
     };
 
@@ -44,6 +46,7 @@ function init(root) {
                 if (product && unit) { line.product = product; line.unit = unit; }
             });
             renderOrder();
+            restoreDraft();
         },
     });
     const panel = createPaymentPanel({
@@ -62,6 +65,26 @@ function init(root) {
         hideAlert();
         renderOrder();
         catalogue.render();
+        saveDraft();
+    }
+
+    // The lines survive a reload and signing in again (this tab only; payments are typed again).
+    const DRAFT = 'ub-pos-order';
+    let restored = false;
+    function saveDraft() {
+        if (state.lines.length) sessionStorage.setItem(DRAFT, JSON.stringify(state.lines.map((l) => [l.product.id, l.unit.id, l.qty])));
+        else sessionStorage.removeItem(DRAFT);
+    }
+    function restoreDraft() {
+        if (restored) return;
+        restored = true;
+        if (state.lines.length) return;
+        (JSON.parse(sessionStorage.getItem(DRAFT) || '[]')).forEach(([productId, unitId, qty]) => {
+            const product = catalogue.find(productId);
+            const unit = product?.units.find((u) => u.id === unitId);
+            if (unit) state.lines.push({ product, unit, qty });
+        });
+        if (state.lines.length) changed();
     }
 
     function add(product, unit) {
@@ -156,9 +179,9 @@ function init(root) {
     el.discount?.addEventListener('input', () => { state.clientId = null; hideAlert(); renderOrder(); });
 
     function renderCharge() {
-        const ready = state.lines.length > 0 && state.online && !!cash.current() && !state.saving;
+        const ready = state.lines.length > 0 && !!cash.current() && !state.saving;
         el.charge.disabled = !ready;
-        el.charge.querySelector('span').textContent = state.saving ? 'Saving…' : (state.lines.length ? `Charge ${money(totals().total / 100)}` : 'Charge');
+        el.charge.querySelector('span').textContent = state.saving ? 'Saving…' : (state.lines.length ? `${state.online ? 'Charge' : 'Save on this device ·'} ${money(totals().total / 100)}` : 'Charge');
     }
 
     // ------------------------------------------------------------ connection
@@ -167,8 +190,12 @@ function init(root) {
         el.offlineBadge.hidden = state.online;
         renderCharge();
     }
-    window.addEventListener('online', () => { state.online = true; renderConnection(); cash.load(); });
-    window.addEventListener('offline', () => { state.online = false; renderConnection(); });
+    document.addEventListener('ub:offline-change', () => {
+        state.online = isOnline();
+        renderConnection();
+        if (state.online) { cash.load(); catalogue.load(); }
+    });
+    document.addEventListener('ub:offline-sent', () => { catalogue.load(); cash.load(); });
 
     // ------------------------------------------------------------ checkout
     function hideAlert() {
@@ -191,6 +218,37 @@ function init(root) {
         };
     }
 
+    // ------------------------------------------------------------ without a connection
+    /** Why this order cannot wait on the device, or null. The server checks everything again later. */
+    function notOffline(order) {
+        const t = totals();
+        const paid = order.payments.reduce((sum, p) => sum + cents(p.amount), 0);
+        if (order.payments.some((p) => !['cash', 'mobile_money'].includes(p.method) && cents(p.amount) > 0)) return 'Card and bank payments need the connection. Take cash or Mobile Money.';
+        if (!Number.isFinite(t.discount) || t.discount < 0 || t.total <= 0) return 'Check the discount.';
+        if (!Number.isFinite(paid) || paid < t.total) return 'Take the full amount. Selling on credit needs the connection.';
+        if (paid > t.total) return 'The payments are more than the total. Correct the amounts.';
+        const short = state.lines.find((l) => catalogue.available(l.product) < 0);
+        return short ? `Not enough ${short.product.name} in stock on this device.` : null;
+    }
+
+    async function saveHere(order) {
+        const stock = new Map();
+        state.lines.forEach((l) => stock.set(l.product.id, (stock.get(l.product.id) || 0) + l.qty * l.unit.factor));
+        const total = money(totals().total / 100);
+        await save({
+            type: 'pos_sale', clientId: state.clientId, title: `Sale · ${total}`,
+            summary: state.lines.map((l) => `${l.qty} × ${l.product.name} (${l.unit.name})`).join(', '), stock: [...stock],
+            payload: {
+                items: order.items, customer_id: 0, discount: Number(order.discount || 0),
+                payments: order.payments.map((p) => ({ ...p, amount: Number(p.amount) })),
+            },
+        });
+        el.kept.querySelector('[data-pos-kept="total"]').textContent = total;
+        resetOrder();
+        el.kept.showModal();
+        catalogue.load();
+    }
+
     el.charge.addEventListener('click', async () => {
         if (state.saving || el.charge.disabled) return;
         state.clientId ??= clientKey(); // kept for retries of this exact order
@@ -199,10 +257,27 @@ function init(root) {
         hideAlert();
         renderCharge();
         try {
-            const response = await api('sales', { method: 'POST', body: body() });
-            finish(response.data);
+            const order = body();
+            let sale = null;
+            if (state.online) {
+                try { sale = (await api('sales', { method: 'POST', body: order, timeout: 10000 })).data; } catch (error) {
+                    // No answer: the server may or may not have it. The exact order waits under the same key,
+                    // so it is recorded once either way.
+                    if (!error.isNetwork) throw error;
+                    if (notOffline(order)) {
+                        sessionStorage.removeItem(DRAFT);
+                        showAlert('The connection was lost, so it is not known whether this sale was saved. Do not change the order: press the button again when the connection is back. It is never recorded twice.');
+                        return;
+                    }
+                }
+            } else if (notOffline(order)) {
+                showAlert(notOffline(order));
+                return;
+            }
+            if (sale) finish(sale); else await saveHere(order);
         } catch (error) {
             if (error?.name === 'AbortError') return;
+            if (!(error instanceof ApiError)) { showAlert('This sale could not be saved on this device. Keep the order open and try again.'); return; }
             if (error.status === 409 && error.body?.sale_id) {
                 // Already saved (a retry after a lost answer): show that sale, never a second one.
                 const saved = await api(`sales/${error.body.sale_id}`).catch(() => null);
@@ -254,7 +329,7 @@ function init(root) {
         panel.reset();
         changed();
     }
-    el.done.addEventListener('close', () => catalogue.focusSearch());
+    [el.done, el.kept].forEach((dialog) => dialog.addEventListener('close', () => catalogue.focusSearch()));
 
     document.querySelectorAll('[data-pos-refresh]').forEach((button) => button.addEventListener('click', () => { catalogue.load(); cash.load(); }));
 

@@ -3,6 +3,7 @@
 // Closing a session belongs to F4 (D-068).
 import { api } from '../api';
 import { toast } from '../ui/toast';
+import { keep, kept } from '../offline';
 
 /** @param {{ onChange: (session: object|null|undefined) => void }} options */
 export function createCashSession({ onChange }) {
@@ -15,12 +16,13 @@ export function createCashSession({ onChange }) {
 
     async function load() {
         try {
-            const response = await api('cash/sessions/current');
+            const response = await api('cash/sessions/current', { timeout: 10000 });
             session = response.data;
+            keep('cash', session);
             if (!session && el.opening && el.opening.value === '') el.opening.value = String(Number(response.suggested_opening || 0));
         } catch (error) {
             if (error?.isSessionExpired) return;
-            session = undefined;
+            session = error?.isNetwork ? await kept('cash') : undefined; // F7: the last one known on this device
         }
         render();
     }

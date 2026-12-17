@@ -6,9 +6,9 @@
 // 0. Seed through the real /api/v1 as the test owner (same validation, ledgers and audit as production):
 //    categories, products with units, stock corrected to fixed targets, customers, an open cash session.
 //    Re-running corrects stock back to the targets (append-only stock movements; nothing is deleted).
-// 1. Flows: catalogue, search and barcode, unit picker, cash sale, retry after a lost answer = one sale,
+// 1. Flows: catalogue, search and barcode, unit picker, cash sale, a lost answer = one sale,
 //    split payment, credit sale, refusals (credit limit, stock, discount role), no cash session → open,
-//    offline pause, sales list and filters, manager cancel (stock back), receipt always light.
+//    offline notice (the offline flows are in f7a-offline.mjs), sales list and filters, manager cancel (stock back), receipt always light.
 // 2. Matrix: axe + overflow + console/CSP errors on /pos, /sales, a sale, its receipt (8 widths × 2 themes).
 // 3. Keyboard: search Enter adds, tiles and steppers by keyboard, unit picker Esc, charge and dialog focus.
 import { chromium } from '@playwright/test';
@@ -98,6 +98,14 @@ async function seed(page) {
         }
     }
     await ensureSession(page, true);
+    // Every run sells 1,000 RWF on credit to Alice: pay her debts, or the 20,000 limit is reached after some runs.
+    const alice = (await call(page, 'customers', { query: { per_page: 100 } })).body.data.find((c) => c.full_name === CUSTOMERS[0].full_name);
+    const debts = (await call(page, `customers/${alice.id}/debts`, { query: { per_page: 100 } })).body.data;
+    const owed = debts.reduce((sum, d) => sum + Number(d.balance), 0);
+    if (owed > 0) {
+        const paid = await call(page, `customers/${alice.id}/payments`, { method: 'POST', body: { amount: String(owed), payment_method: 'cash', reference: '', notes: 'F2a browser test: reset' } });
+        if (!paid.ok) throw new Error(`debt payment: ${paid.message}`);
+    }
 }
 
 async function ensureSession(page, open) {
@@ -179,7 +187,7 @@ const cashier = await session('f1_cashier');
     await newSale(page);
     check('new sale: order is empty', await page.locator('[data-pos-lines] .ub-order-line').count() === 0);
 
-    // Lost answer + retry: the server saved the sale, the page never heard; the same order retried = one sale.
+    // Lost answer: the server saved the sale, the page never heard; it waits on the device and is sent again = one sale.
     await tile(page, 'Fanta Orange 30cl').click();
     let dropped = false;
     page.expectNetErrors = true;
@@ -188,14 +196,14 @@ const cashier = await session('f1_cashier');
         await route.continue();
     });
     const beforeRetry = await salesTotal(page);
-    const lost = await charge(page);
-    check('lost answer shows an error and keeps the order', !lost.ok && await page.locator('[data-pos-lines] .ub-order-line').count() === 1, JSON.stringify(lost));
-    const retried = await charge(page);
-    check('retry shows the already-saved sale', retried.ok, JSON.stringify(retried));
-    check('lost answer + retry = exactly one sale', (await salesTotal(page)) === beforeRetry + 1);
+    await page.locator('[data-pos-charge]').click();
+    await page.locator('#pos-kept').waitFor({ state: 'visible' }); // F7a: the sale waits on the device under the same key
+    check('lost answer: the sale is saved on this device and the order is cleared', await page.locator('[data-pos-lines] .ub-order-line').count() === 0);
+    await page.locator('#pos-kept').getByRole('button', { name: 'New sale' }).click();
+    await page.waitForFunction(() => document.querySelector('[data-ub-offline]').hidden, null, { timeout: 45000 });
+    check('lost answer, sent again by itself = exactly one sale', (await salesTotal(page)) === beforeRetry + 1);
     await page.unroute('**/api/v1/sales');
     page.expectNetErrors = false;
-    await newSale(page);
 
     // Double click on Charge: one sale.
     await tile(page, 'Fanta Orange 30cl').click();
@@ -252,12 +260,12 @@ const cashier = await session('f1_cashier');
     check('refusals saved nothing', (await salesTotal(page)) === beforeRefusals);
     await page.locator('[data-pos-clear]').click();
 
-    // Offline: checkout pauses, the order is kept.
+    // Offline: the button says the sale is saved on this device, the order is kept (F7a).
     await tile(page, 'Fanta Orange 30cl').click();
     page.expectNetErrors = true;
     await cashier.context.setOffline(true);
     await page.locator('[data-pos-offline]').waitFor({ state: 'visible' });
-    check('offline: message shown and Charge disabled', await page.locator('[data-pos-charge]').isDisabled());
+    check('offline: message shown and the button saves on this device', (await page.locator('[data-pos-charge]').textContent()).includes('Save on this device'));
     await cashier.context.setOffline(false);
     await page.locator('[data-pos-offline]').waitFor({ state: 'hidden' });
     page.expectNetErrors = false;
@@ -391,6 +399,7 @@ for (const [name, path] of Object.entries(PAGES)) {
     await page.keyboard.press('Enter');
     check('kbd: Enter in search adds the single match', await page.locator('[data-pos-lines] .ub-order-line').count() === 1);
     await page.locator('[data-pos-search]').focus();
+    await page.keyboard.type('fanta'); // one tile with one unit, whatever other scripts left in the catalogue
     await page.keyboard.press('Tab'); // clear button (visible only with text) or first chip
     let guard = 0;
     while (!(await focused()).data.includes('product') && guard < 15) { await page.keyboard.press('Tab'); guard += 1; }
@@ -405,6 +414,7 @@ for (const [name, path] of Object.entries(PAGES)) {
     check('kbd: Space on + raises the quantity and keeps focus', Number(await page.locator('[data-pos-lines] [data-pos-qty]').first().inputValue()) === qtyBefore + 1
         && (await focused()).data.includes('posStep'));
 
+    await page.locator('[data-pos-search]').fill(''); // all tiles again
     await tile(page, 'Primus 72cl').focus();
     await page.keyboard.press('Enter');
     await page.locator('#pos-units').waitFor({ state: 'visible' });

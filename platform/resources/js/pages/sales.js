@@ -80,12 +80,14 @@ function initDetail(root) {
             paid: money(sale.amount_paid),
             credit: money(sale.credit_amount),
             date: dateTimeText(sale.sale_date),
+            offline: dateTimeText(sale.made_offline_at),
             seller: sale.seller_name || '',
             customer: sale.customer_name ? `${sale.customer_name}${sale.customer_phone ? ` · ${sale.customer_phone}` : ''}` : '',
         });
         content.querySelector('[data-slot="status"]').replaceChildren(statusBadge(sale.status));
         // D-071: the customer (debtor) shows only when part of the sale is on credit.
         content.querySelectorAll('[data-sale-customer]').forEach((el) => { el.hidden = !(Number(sale.credit_amount) > 0 && sale.customer_name); });
+        content.querySelectorAll('[data-sale-offline]').forEach((el) => { el.hidden = !sale.made_offline_at; });
         const cancelled = content.querySelector('[data-sale-cancelled]');
         cancelled.hidden = sale.status !== 'cancelled';
         if (sale.status === 'cancelled') {
@@ -125,6 +127,7 @@ async function initReceipt(root) {
         fill(body, {
             receipt: sale.receipt_no,
             date: dateTimeText(sale.sale_date),
+            offline: dateTimeText(sale.made_offline_at),
             seller: sale.seller_name || '',
             customer: sale.customer_name || '',
             subtotal: money(sale.subtotal),
@@ -134,6 +137,7 @@ async function initReceipt(root) {
             credit: money(sale.credit_amount),
         });
         show('[data-receipt-customer]', !!sale.customer_name && Number(sale.credit_amount) > 0);
+        show('[data-receipt-offline]', !!sale.made_offline_at);
         show('[data-receipt-discount]', Number(sale.discount) > 0);
         show('[data-receipt-credit]', Number(sale.credit_amount) > 0);
         show('[data-receipt-cancelled]', sale.status === 'cancelled');

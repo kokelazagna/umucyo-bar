@@ -70,7 +70,7 @@ const navLabels = (page) => page.locator('.ub-sidebar__nav .ub-sidebar__label').
     // Home and navigation (owner sees administration; unbuilt modules are disabled).
     await page.goto(BASE + '/');
     const labels = await navLabels(page);
-    check('owner navigation has 16 items incl. administration', labels.length === 16 && labels.includes('Users'), labels.join(', '));
+    check('owner navigation has 19 items incl. administration', labels.length === 19 && labels.includes('Users'), labels.join(', '));
     check('every module is built: no disabled "Soon" item remains (F6)', await page.locator('.ub-sidebar__link--soon[aria-disabled="true"]').count() === 0);
     check('organization name in the top bar', await page.getByText('Akagera Lounge (test)').first().isVisible());
 
@@ -111,13 +111,14 @@ const navLabels = (page) => page.locator('.ub-sidebar__nav .ub-sidebar__label').
     await page.locator('.ub-org-switcher button[aria-haspopup]').click();
     await Promise.all([page.waitForEvent('load'), page.getByRole('menuitemradio', { name: /Kivu Terrace/ }).click()]);
     const cashierNav = await navLabels(page);
-    check('switching organization changes context and role navigation', cashierNav.length === 6 && !cashierNav.includes('Users')
+    check('switching organization changes context and role navigation', cashierNav.length === 8 && !cashierNav.includes('Users')
         && await page.getByText('Kivu Terrace (test)').first().isVisible(), cashierNav.join(', '));
     await page.locator('.ub-org-switcher button[aria-haspopup]').click();
     await Promise.all([page.waitForEvent('load'), page.getByRole('menuitemradio', { name: /Akagera Lounge/ }).click()]);
 
     // Expired session: the next API call shows the dialog instead of losing the user's place.
-    await page.goto(BASE + '/profile');
+    await page.goto(BASE + '/profile', { waitUntil: 'networkidle' }); // nothing in flight may set the cookies again
+    await page.waitForTimeout(3000);
     await context.clearCookies();
     await page.getByRole('button', { name: 'Save profile' }).click();
     const dialog = page.locator('#ub-session-dialog');
@@ -130,8 +131,9 @@ const navLabels = (page) => page.locator('.ub-sidebar__nav .ub-sidebar__label').
     await signIn(page, 'f1_owner');
     await page.locator('#ub-user-btn').click();
     await Promise.all([page.waitForURL(/\/login/), page.getByRole('menuitem', { name: 'Sign out' }).click()]);
-    await page.goto(BASE + '/');
-    check('sign out ends the session', page.url().includes('/login?return='), page.url());
+    const gone = await page.evaluate(() => fetch('/api/v1/auth/me', { headers: { Accept: 'application/json' } }).then((r) => r.status));
+    await page.goto(BASE + '/profile'); // a guest at / sees the landing page (D-123)
+    check('sign out ends the session', gone === 401 && page.url().includes('/login?return='), `${gone} ${page.url()}`);
     check('sign out clears the cached theme', await page.evaluate(() => localStorage.getItem('ub-theme')) === null);
     check('flow pages had no console/CSP errors', page.errors.length === 0, page.errors.slice(0, 3).join(' | '));
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/login-signed-out.jpg`, type: 'jpeg', quality: 70 });

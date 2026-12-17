@@ -13,7 +13,7 @@
 <x-layouts.app title="Point of sale" :wide="true">
     <x-slot:head>@vite('resources/js/pages/pos.js')</x-slot:head>
 
-    <div class="ub-pos-page" data-ub-pos data-can-discount="{{ $canDiscount ? '1' : '0' }}" data-can-customers="{{ $canCustomers ? '1' : '0' }}">
+    <div class="ub-pos-page" data-ub-pos data-ub-offline-ready data-can-discount="{{ $canDiscount ? '1' : '0' }}" data-can-customers="{{ $canCustomers ? '1' : '0' }}">
         <header class="ub-pos-bar">
             <h1 class="ub-pos-bar__title">Point of sale</h1>
             <div class="ub-pos-bar__status">
@@ -24,8 +24,8 @@
         </header>
 
         @include('pos.partials.cash-session')
-        <x-ui.alert variant="danger" title="You are offline" :live="true" data-pos-offline hidden>
-            Checkout is paused and this order is kept. You can complete it as soon as the connection is back.
+        <x-ui.alert variant="warning" title="You are offline" :live="true" data-pos-offline hidden>
+            You can keep selling. Sales paid in full by cash or Mobile Money are saved on this device and sent when the connection is back. Credit, card and bank need the connection.
         </x-ui.alert>
 
         <div class="ub-pos">
@@ -81,6 +81,14 @@
         </li>
     </template>
     @include('pos.partials.templates')
+
+    <x-ui.modal id="pos-kept" title="Saved on this device" size="sm" role="dialog">
+        <div class="ub-stack">
+            <p class="ub-done"><x-ui.icon name="cloud-upload" size="lg" /><span>The sale is sent when the connection is back. Print the receipt then, from Sales.</span></p>
+            <dl class="ub-kv ub-num"><dt>Total</dt><dd data-pos-kept="total"></dd></dl>
+        </div>
+        <x-slot:footer><x-ui.button variant="primary" icon="plus" data-ub-close>New sale</x-ui.button></x-slot:footer>
+    </x-ui.modal>
 
     <x-ui.modal id="pos-done" title="Sale saved" size="sm" role="dialog">
         <div class="ub-stack">

@@ -1,11 +1,9 @@
 // Product picker shared by the POS (F2a) and the table tab (F2b): the catalogue from GET pos/products
 // (pages of 100, searched locally), category chips, tiles, the unit picker and the scanner search.
 // Markup: resources/views/pos/partials/catalogue.blade.php and partials/templates.blade.php.
-import { api } from '../api';
+import { loadCatalogue, kept, waitingStock } from '../offline';
 import { money, number } from './format';
 import { fromTemplate, fill, debounce } from './dom';
-
-const PAGES = 10; // 10 × 100 = the legacy POS limit of 1,000 products (B10, G9)
 
 /**
  * @param {object} options
@@ -28,13 +26,14 @@ export function createCatalogue({ reserved = () => 0, onPick, onLoaded = () => {
         el.loadError.hidden = true;
         el.tiles.setAttribute('aria-busy', 'true');
         try {
-            const all = [];
-            for (let page = 1, last = 1; page <= last && page <= PAGES; page += 1) {
-                const response = await api('pos/products', { query: { per_page: 100, page } });
-                all.push(...response.data);
-                last = response.meta.last_page;
-            }
-            state.products = all;
+            const all = await loadCatalogue().catch(async (error) => {
+                const last = error?.isNetwork ? await kept('catalogue') : null; // F7: the copy on this device
+                if (!last) throw error;
+                return last;
+            });
+            // Sales waiting on this device have left the fridge, whatever the server still counts.
+            const used = waitingStock();
+            state.products = all.map((p) => (used.has(p.id) ? { ...p, stock: Math.max(0, p.stock - used.get(p.id)) } : p));
             renderChips();
             render();
             onLoaded();

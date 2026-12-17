@@ -53,6 +53,9 @@ Route::middleware('guest')->group(function () {
     ]))->name('password.reset');
 });
 
+// F7: what the service worker shows when a page has no saved copy. No personal data: it is kept on the device.
+Route::view('/offline', 'offline')->name('offline');
+
 // Privacy notice and terms of service, for everyone. 404 online while a text still has [open points].
 Route::get('/{legal}', function (string $legal) {
     abort_unless(LegalText::available($legal), 404);

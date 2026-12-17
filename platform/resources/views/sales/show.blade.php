@@ -68,6 +68,7 @@
                     <dl class="ub-kv">
                         <dt>Status</dt><dd data-slot="status"></dd>
                         <dt>Date</dt><dd class="ub-num" data-field="date"></dd>
+                        <dt data-sale-offline hidden>Made offline</dt><dd class="ub-num" data-field="offline" data-sale-offline hidden></dd>
                         <dt>Seller</dt><dd data-field="seller"></dd>
                         <dt data-sale-customer>Customer (on credit)</dt><dd data-field="customer" data-sale-customer></dd>
                     </dl>

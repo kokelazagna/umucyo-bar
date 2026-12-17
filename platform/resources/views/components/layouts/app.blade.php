@@ -6,9 +6,11 @@
 --}}
 @php($shell ??= null)
 <x-layouts.base :title="$title" :theme="$theme" :server-theme="$shell['theme'] ?? null">
-    @isset($head)
-        <x-slot:head>{{ $head }}</x-slot:head>
-    @endisset
+    <x-slot:head>
+        <link rel="manifest" href="/manifest.webmanifest">
+        <link rel="apple-touch-icon" href="/icons/icon-192.png">
+        {{ $head ?? '' }}
+    </x-slot:head>
     <div class="ub-shell" data-ub-shell data-sidebar="expanded">
         <aside class="ub-sidebar" id="ub-sidebar" aria-label="Sidebar">
             <div class="ub-sidebar__head">
@@ -49,9 +51,7 @@
         </main>
     </div>
     @if ($shell)<x-ui.session-dialog />@endif
-    @isset($offline)
-        <x-slot:offline>{{ $offline }}</x-slot:offline>
-    @endisset
+    <x-slot:offline>{{ $offline ?? '' }}@if ($shell)<x-ui.offline-center :shell="$shell" />@endif</x-slot:offline>
     @isset($toasts)
         <x-slot:toasts>{{ $toasts }}</x-slot:toasts>
     @endisset

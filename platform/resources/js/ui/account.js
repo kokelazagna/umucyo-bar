@@ -1,6 +1,7 @@
 // Signed-in shell behaviours (F1): sign out, organization switch, session expiry, password visibility.
 import { api } from '../api';
 import { toast } from './toast';
+import { beforeSignOut, settled, signOutLater } from '../offline';
 
 const USER_KEYS = ['ub-theme', 'ub-sidebar'];
 
@@ -9,7 +10,13 @@ export function initAccount() {
         const logout = event.target.closest('[data-ub-logout]');
         if (logout) {
             logout.disabled = true;
-            try { await api(logout.dataset.ubLogout || 'auth/logout', { method: 'POST', quietSession: true }); } catch { /* signed out already */ }
+            const platform = !!logout.dataset.ubLogout;
+            if (!platform && !(await beforeSignOut())) { logout.disabled = false; return; } // D-132 Q3
+            try {
+                await api(logout.dataset.ubLogout || 'auth/logout', { method: 'POST', quietSession: true, timeout: 15000 });
+            } catch (error) {
+                if (error.isNetwork && !platform) signOutLater(); // otherwise: signed out already
+            }
             // The platform console keeps its theme on this device only, so its sign-out leaves the choice in place.
             if (!logout.dataset.ubLogout) USER_KEYS.forEach((key) => { try { localStorage.removeItem(key); } catch { /* ignore */ } });
             window.location.assign(logout.dataset.ubLogoutTo || '/login');
@@ -20,6 +27,7 @@ export function initAccount() {
         if (org) {
             if (org.getAttribute('aria-checked') === 'true') return;
             try {
+                await settled();
                 await api('auth/organization', { method: 'POST', body: { membership_id: Number(org.dataset.ubSwitchOrg) } });
                 window.location.assign('/');
             } catch (error) {

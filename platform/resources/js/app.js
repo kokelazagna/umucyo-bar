@@ -8,6 +8,7 @@ import { initToasts, toast } from './ui/toast';
 import { initControls } from './ui/controls';
 import { initApiForms } from './ui/api-form';
 import { initAccount } from './ui/account';
+import { initOffline } from './offline';
 import { api, ApiError } from './api';
 
 function init() {
@@ -21,6 +22,7 @@ function init() {
     initControls();
     initApiForms();
     initAccount();
+    initOffline();
 }
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

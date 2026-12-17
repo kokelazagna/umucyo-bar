@@ -6989,7 +6989,7 @@
                 ],
                 "summary": "Show a sale (receipt)",
                 "operationId": "sales.show",
-                "description": "Costs only for managers and owners.",
+                "description": "Costs only for managers and owners. `made_offline_at` (F7): when a synced sale was made on the device, else null; the sale counts when it was sent.",
                 "parameters": [
                     {
                         "name": "sale",
@@ -7761,7 +7761,7 @@
                 ],
                 "summary": "Push queued offline actions",
                 "operationId": "sync.push",
-                "description": "Legacy `sync/push` contract; the first 50 actions; each `client_id` runs once. The CSRF token may come as the `_csrf` body field. Own rate limit, 300/min.",
+                "description": "Legacy `sync/push` contract; the first 50 actions; each `client_id` runs once. With `user_id` and `organization_id` (who made the actions, F7) a batch of another person or bar than the session is refused as a whole with 409 and keeps its keys; they are never used as context. The CSRF token may come as the `_csrf` body field. Own rate limit, 300/min.",
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -7772,6 +7772,12 @@
                                     "actions"
                                 ],
                                 "properties": {
+                                    "user_id": {
+                                        "type": "integer"
+                                    },
+                                    "organization_id": {
+                                        "type": "integer"
+                                    },
                                     "_csrf": {
                                         "type": "string"
                                     },
@@ -7837,6 +7843,9 @@
                     },
                     "403": {
                         "$ref": "#/components/responses/Forbidden"
+                    },
+                    "409": {
+                        "description": "`other_identity`: somebody else or another bar is signed in now"
                     },
                     "419": {
                         "$ref": "#/components/responses/CsrfMismatch"
