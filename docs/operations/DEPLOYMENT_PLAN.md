@@ -1,6 +1,6 @@
 # Deployment Plan
 
-**Status: Proposal (2026-11-27). Nothing deployed.** Production steps are performed by
+**Status: Proposal (2026-11-27). Nothing deployed.** Step-by-step server setup for F8 option B: `SERVER_SETUP_GUIDE.md` (2026-12-18). Production steps are performed by
 the owner/operator after approval.
 
 ## 1. Target [R]
