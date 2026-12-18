@@ -3670,9 +3670,16 @@ button.ub-table-tile {
     background: var(--ub-surface);
 }
 
+/* Tablet: two rows (product, unit, quantity / cost, line total, remove); one row only where it fits. */
 @media (min-width: 768px) {
     .ub-purchase-line {
-        grid-template-columns: minmax(12rem, 2fr) minmax(7rem, 1fr) minmax(5rem, 0.8fr) minmax(7rem, 1fr) auto auto;
+        grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
+    }
+}
+
+@media (min-width: 1280px) {
+    .ub-purchase-line {
+        grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 0.8fr) minmax(0, 1fr) auto auto;
     }
 }
 

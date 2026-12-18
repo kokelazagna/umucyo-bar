@@ -168,7 +168,7 @@ for (const [width, theme] of [[1440, 'light'], [390, 'light'], [1440, 'dark']]) 
 
 // ---------------------------------------------------------------- 2. Matrix (owner, theme explicit)
 const matrix = [];
-const OVERFLOW_OK = '.ub-table-wrap, .ub-chips, .ub-tabs__list, .ub-visually-hidden, dialog:not([open]), .ub-sidebar, [hidden]';
+const OVERFLOW_OK = '.ub-table-wrap, .ub-invoice__scroll, .ub-chips, .ub-tabs__list, .ub-visually-hidden, dialog:not([open]), .ub-sidebar, [hidden]';
 for (const [name, path] of Object.entries(pagePaths)) {
     if (!path) continue;
     for (const theme of THEMES) {
@@ -188,7 +188,8 @@ for (const [name, path] of Object.entries(pagePaths)) {
             }, OVERFLOW_OK);
             const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
             const serious = axe.violations.filter((v) => ['serious', 'critical'].includes(v.impact));
-            const ok = response.status() === 200 && actual === theme && overflow.scrollWidth <= overflow.width
+            const expected = name === 'purchase-invoice' ? 'light' : theme; // the printable invoice is always light (x-layouts.print)
+            const ok = response.status() === 200 && actual === expected && overflow.scrollWidth <= overflow.width
                 && !overflow.offenders.length && !serious.length && !page.errors.length;
             matrix.push({ name, theme, width, ok, status: response.status(), actual, scroll: overflow.scrollWidth, offenders: overflow.offenders,
                 axe: axe.violations.map((v) => `${v.impact}: ${v.id} (${v.nodes.length}) ${v.nodes[0]?.target?.[0] ?? ''}`), errors: page.errors });
@@ -203,7 +204,7 @@ await browser.close();
 for (const c of checks) console.log(`${c.ok ? 'PASS' : 'FAIL'} ${c.name}${c.detail && !c.ok ? ` -- ${c.detail.slice(0, 400)}` : ''}`);
 for (const r of matrix) {
     console.log(`${r.ok ? 'PASS' : 'FAIL'} ${r.name.padEnd(17)} ${r.theme.padEnd(5)} ${String(r.width).padStart(4)}px status=${r.status} scroll=${r.scroll} axe=[${r.axe.join('; ')}]`
-        + (r.actual !== r.theme ? ` theme=${r.actual}` : '') + (r.offenders.length ? ` overflow=${r.offenders.join(',')}` : '')
+        + (r.actual !== (r.name === 'purchase-invoice' ? 'light' : r.theme) ? ` theme=${r.actual}` : '') + (r.offenders.length ? ` overflow=${r.offenders.join(',')}` : '')
         + (r.errors.length ? ` errors=${r.errors.length}: ${r.errors[0].slice(0, 160)}` : ''));
 }
 if (SHOTS) writeFileSync(`${SHOTS}/results.json`, JSON.stringify({ checks, matrix }, null, 2));
