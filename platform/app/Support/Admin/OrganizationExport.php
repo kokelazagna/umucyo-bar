@@ -2,6 +2,7 @@
 
 namespace App\Support\Admin;
 
+use App\Reports\Export\CsvWriter;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
 use Throwable;
@@ -151,7 +152,7 @@ final class OrganizationExport
         $write = function (array $rows) use ($out, $columns): void {
             foreach ($rows as $row) {
                 $row = (array) $row;
-                fputcsv($out, array_map(fn ($c) => $row[$c] ?? '', $columns), ',', '"', '\\');
+                fputcsv($out, array_map(fn ($c) => CsvWriter::safe($row[$c] ?? ''), $columns), ',', '"', '\\');
             }
         };
         $count = 0;

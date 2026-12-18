@@ -57,7 +57,7 @@ Known facts:
 - The login test file is lowercase (`console_login_test.php`).
 - `offline.spec.js` is a plain Node script (not `npx playwright test`), and its `BASE`
   is `http://localhost/bssbms3modn`, which is stale for this checkout.
-- `tests/_debug_*.php` and `tests/_test_head*.php` are debug scripts, not tests.
+- `tests/_debug_*.php` are debug scripts, not tests (`tests/_test_head*.php` were removed on 2026-12-18).
 - CI runs only lint and path checks.
 
 ## Safety restrictions

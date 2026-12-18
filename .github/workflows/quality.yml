@@ -16,3 +16,57 @@ jobs:
         run: php scripts/verify-case-sensitive-paths.php
       - name: Lint PHP
         run: php scripts/lint.php
+
+  # The new app's test suite on an empty throwaway database (2026-12-18). It never sees real data:
+  # the database lives only inside this job and every test refuses a name that does not end in _test.
+  laravel-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: platform
+    services:
+      mariadb:
+        image: mariadb:10.11
+        env:
+          MARIADB_ALLOW_EMPTY_ROOT_PASSWORD: '1'
+          MARIADB_DATABASE: umucyo_laravel_test
+        ports:
+          - 3307:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=10s --health-timeout=5s --health-retries=10
+    env:
+      DB_CONNECTION: mariadb
+      DB_HOST: 127.0.0.1
+      DB_PORT: '3307'
+      DB_DATABASE: umucyo_laravel_test
+      DB_USERNAME: root
+      DB_PASSWORD: ''
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring, intl, pdo_mysql, zip, bcmath
+          coverage: none
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: platform/package-lock.json
+      - name: Install PHP packages
+        run: composer install --no-interaction --no-progress --prefer-dist
+      - name: Build the front end
+        run: npm ci && npm run build
+      - name: Prepare the app
+        run: cp .env.example .env && php artisan key:generate
+      - name: Build the test database (legacy schema, then the Laravel migrations)
+        run: |
+          # MariaDB's own client: the dump starts with a MariaDB-only line that the runner's MySQL client rejects.
+          docker exec -i ${{ job.services.mariadb.id }} mariadb -uroot umucyo_laravel_test < database/schema/mariadb-schema.sql
+          # The four base roles every real database has (database/seed.sql); the waiter role comes from a migration.
+          docker exec -i ${{ job.services.mariadb.id }} mariadb -uroot umucyo_laravel_test -e "INSERT INTO roles (name, description) VALUES ('owner','Owner / Administrator - full system access'),('manager','Manage products, purchases, sales and reports'),('cashier','Record sales and receive payments'),('stock_manager','Manage stock, purchases and adjustments')"
+          php artisan migrate --force
+      - name: Laravel tests
+        run: php artisan test

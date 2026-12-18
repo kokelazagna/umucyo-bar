@@ -23,7 +23,9 @@ define('APP_ENV', 'testing');
 define('APP_DEBUG', false);
 
 require_once APP_PATH . '/config/app.php';
+require __DIR__ . '/require_test_database.php'; // writes rows: *_test databases only
 require_once APP_PATH . '/config/connection.php';
+require_test_database_connected($conn);
 require_once APP_PATH . '/Helpers/php_helper.php';
 require_once APP_PATH . '/Helpers/app_helper.php';
 require_once APP_PATH . '/Middleware/auth.php';

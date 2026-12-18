@@ -11,7 +11,9 @@ define('BASE_PATH', dirname(__DIR__));
 define('APP_PATH', BASE_PATH . '/app');
 define('APP_DEBUG', false);
 
+require __DIR__ . '/require_test_database.php'; // writes rows: *_test databases only
 require APP_PATH . '/config/connection.php';
+require_test_database_connected($conn);
 require APP_PATH . '/Helpers/php_helper.php';
 require APP_PATH . '/Helpers/app_helper.php';
 require APP_PATH . '/Middleware/auth.php';

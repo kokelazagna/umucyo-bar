@@ -6,6 +6,7 @@ if (PHP_SAPI !== 'cli') { http_response_code(404); exit; } // S0 safety: command
 define('BASE_PATH', dirname(__DIR__));
 define('APP_PATH', BASE_PATH . '/app');
 define('APP_DEBUG', false);
+require __DIR__ . '/require_test_database.php'; // writes rows: *_test databases only
 
 $mode = $argv[1] ?? 'run';
 
@@ -13,6 +14,7 @@ if ($mode === 'page') {
     // Load exactly what route.php loads, with the SAME paths (require_once then
     // skips them in route.php): different casing would declare functions twice.
     require_once BASE_PATH . '/app/config/connection.php';
+    require_test_database_connected($conn);
     require_once BASE_PATH . '/app/Middleware/auth.php';
     require_once BASE_PATH . '/app/Helpers/php_helper.php';
     require_once BASE_PATH . '/app/Helpers/app_helper.php';
@@ -80,6 +82,7 @@ function page(string $path, int $uid = 1): string
 }
 
 require_once BASE_PATH . '/app/config/connection.php';
+require_test_database_connected($conn);
 require_once BASE_PATH . '/app/Middleware/auth.php';
 require_once BASE_PATH . '/app/Helpers/php_helper.php';
 require_once BASE_PATH . '/app/Helpers/app_helper.php';

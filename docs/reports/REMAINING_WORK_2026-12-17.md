@@ -50,12 +50,10 @@ Steps 5, 6 and 8 are needed for selling to other bars. The owner's own bar can s
 
 | Item | Ref |
 |---|---|
-| Spreadsheet exports can carry a formula typed as a name (`=`, `+`, `-`, `@`). Small security fix, recommended before other bars join | O27 |
+| ~~Spreadsheet formulas in exports (O27), old tests without a live-database guard, leftover debug files and GitHub checks without the Laravel suite (O12)~~ **Done 2026-12-18 (D-140)** | O27, O12 |
 | Record numbers share one sequence across bars | O2, O35 |
 | Cancelling a purchase does not reverse its supplier payments | O6 |
 | Strict SQL mode review | O3 |
-| Three old tests (`acceptance`, `render`, `console_login`) have no guard against the live database [V] | `CLAUDE.md` §14 |
-| Five leftover `tests/_test_head*.php`; GitHub checks run only lint and paths, not the Laravel suite [V] | O12 |
 | No tool deletes a person or a whole bar; terms are not asked again when they change, nor for bars opened by the super admin | `docs/legal/README.md` |
 | Texts in Kinyarwanda | `docs/legal/README.md` |
 | Later products: invitations, several outlets (the Group plan), online payment, import, organization logo and address | O5, O15, O16, O23 |

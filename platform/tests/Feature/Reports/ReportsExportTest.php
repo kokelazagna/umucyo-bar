@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Reports;
 
+use App\Reports\Export\CsvWriter;
 use App\Reports\Export\ReportMatrix;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
@@ -47,6 +48,19 @@ class ReportsExportTest extends TestCase
         $this->assertCount(1, $audit);
         $this->assertSame(['report', null, 'daily_sales '.$today.' (csv)', (int) $organization->id],
             [$audit[0]->entity_type, $audit[0]->entity_id, $audit[0]->details, (int) $audit[0]->organization_id]);
+    }
+
+    /** O27: text a spreadsheet would run as a formula is written with a leading apostrophe; numbers stay numbers. */
+    public function test_csv_never_writes_a_formula(): void
+    {
+        $out = fopen('php://memory', 'w+');
+        $cell = fn ($v, $t = 's') => ['v' => $v, 't' => $t];
+        CsvWriter::write([[[$cell('=HYPERLINK("http://x","y")'), $cell('+cmd'), $cell('@SUM(A1)'), $cell('-2+3'), $cell("\tx"), $cell('Mutzig')], ''],
+            [[$cell('-500.00', 'money'), $cell('-3', 'int'), $cell('+250788000000'), $cell(''), $cell(null), $cell(12, 'int')], '']], $out);
+        rewind($out);
+        $lines = array_map('str_getcsv', explode("\n", trim(substr(stream_get_contents($out), 3))));
+        $this->assertSame(["'=HYPERLINK(\"http://x\",\"y\")", "'+cmd", "'@SUM(A1)", "'-2+3", "'\tx", 'Mutzig'], $lines[0]);
+        $this->assertSame(['-500.00', '-3', '+250788000000', '', '', '12'], $lines[1]);
     }
 
     public function test_xlsx_is_a_valid_workbook_with_the_legacy_parts(): void

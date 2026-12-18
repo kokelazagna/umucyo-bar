@@ -36,7 +36,7 @@ backend, but each needs the approval or phase named in its row. Labels: **[V]** 
 
 | # | Item | Found in | Needs |
 |---|---|---|---|
-| O12 | `tests/_test_head*.php` (5 tracked S0 leftovers): `_test_head3.php` is the only error `scripts/lint.php` reports | System audit [R], B12 run [V] | Approval to delete tracked files |
+| O12 | ~~Leftover `tests/_test_head*.php`; GitHub checks only lint~~ **Closed 2026-12-18 (D-140):** the five files removed (Git history keeps them), and the GitHub checks also run the Laravel suite on an empty MariaDB 10.11 | [V] | – |
 | O13 | `count_active_owners()` in the protected `app/Models/user_model.php` is no longer called (K3) | B11 A2 [R] | Approved clean-up of a protected file |
 | O14 | `tests/reference/legacy_report_fingerprint.json` differs from `HEAD` in line endings only; kept out of every commit on purpose | Standing rule [V] | Owner decision |
 
@@ -76,7 +76,7 @@ backend, but each needs the approval or phase named in its row. Labels: **[V]** 
 
 | # | Item | Found in | Needs |
 |---|---|---|---|
-| O27 | The bar reports' CSV/XLSX exports write text as typed, so a customer or product name starting with `=`, `+`, `-` or `@` could run as a formula when opened in a spreadsheet. The platform report guards against it (`PlatformReportController::safeCell`) | `app/Reports`, 2026-12-14 [V] | Owner decision (it changes export output; legacy parity) |
+| O27 | ~~CSV exports write formulas as typed~~ **Closed 2026-12-18 (D-140):** `CsvWriter::safe` puts an apostrophe before text starting with `=`, `+`, `-`, `@`, tab or return (numbers such as `-500` stay as they are), in the report exports and the per-bar data export. XLSX already wrote text as text | [V] | – |
 
 ## 10. Added by super admin step C, billing (D-116)
 

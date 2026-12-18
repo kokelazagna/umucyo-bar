@@ -107,7 +107,7 @@ class PlatformOverviewTest extends TestCase
         $this->assertLessThanOrEqual(10, count($after['largest']));
         $this->assertContains('Trial ending', collect($after['upcoming'])->pluck('name')->all());
         $this->assertNotContains('Past due', collect($after['upcoming'])->pluck('name')->all());
-        $this->assertCount(5, $after['recent']);
+        $this->assertCount(min(5, Organization::query()->count()), $after['recent']); // an empty test database holds only the 4 made here
 
         // Platform figures only (Q3): nothing from a bar's business tables.
         preg_match_all('/"([a-z_]+)":/', json_encode($after), $fields);

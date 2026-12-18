@@ -130,7 +130,7 @@ class F6bPlatformConsoleTest extends TestCase
         $this->assertStringContainsString('data-platform-audit', $audit);
         $this->assertStringContainsString('data-list-body', $audit);
 
-        $organization = Organization::query()->value('id');
+        $organization = Organization::query()->value('id') ?? Organization::factory()->create()->id; // an empty test database has none
         $show = $this->page("/platform/organizations/{$organization}")->assertOk()->getContent();
         $this->assertStringContainsString("data-ub-api=\"PUT platform/organizations/{$organization}/subscription\"", $show);
         $this->assertStringContainsString('data-sub-card', $show);

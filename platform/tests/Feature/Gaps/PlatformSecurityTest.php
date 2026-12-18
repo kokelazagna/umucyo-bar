@@ -4,6 +4,7 @@ namespace Tests\Feature\Gaps;
 
 use App\Http\Controllers\Platform\PlatformPasswordResetController;
 use App\Http\Controllers\Platform\PlatformSessionController;
+use App\Models\Organization;
 use App\Models\PlatformAdmin;
 use App\Notifications\PlatformSecurityMail;
 use App\Support\Auth\SecondFactor;
@@ -255,7 +256,8 @@ class PlatformSecurityTest extends TestCase
         $this->assertSame(60000, app(PlatformSettings::class)->all()['setup_fee']);
 
         // The invoice uses the saved fee, due days and seller.
-        $org = (int) DB::table('organizations')->where('status', 'active')->whereNotIn('id', DB::table('platform_invoices')->pluck('organization_id'))->value('id');
+        $org = (int) (DB::table('organizations')->where('status', 'active')->whereNotIn('id', DB::table('platform_invoices')->pluck('organization_id'))->value('id')
+            ?? Organization::factory()->create(['status' => 'active'])->id); // an empty test database has none
         $invoice = $this->send('invoices', ['organization_id' => $org, 'setup_fee' => true])->assertCreated()->json('data');
         $this->assertSame(60000, $invoice['total']);
         $this->assertSame(now()->addDays(7)->toDateString(), $invoice['due_date']);

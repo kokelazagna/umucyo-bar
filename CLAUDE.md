@@ -285,10 +285,9 @@ an unfinished internal tool or an auto-generated AI dashboard.
 
 **WARNING (since D-024): the project `.env` points to the REAL database.** CLI tests read
 the database from the environment first and then `.env`, so **always** set a `*_test`
-database in the environment. `tests/acceptance.php`, `tests/render.php` and
-`tests/console_login_test.php` do **not** refuse the real DB yet; `acceptance.php` writes
-and deletes rows. `cross_tenant_test.php`, `legacy_reference_test.php` and
-`other_feature_test.php` refuse non-`*_test` databases.
+database in the environment. Every CLI test refuses a database whose name does not end in
+`_test` (`acceptance.php`, `render.php` and `console_login_test.php` through
+`tests/require_test_database.php` since 2026-12-18, D-140).
 
 ```powershell
 $env:DB_HOST='127.0.0.1'; $env:DB_PORT='3307'; $env:DB_DATABASE='umucyo_live1011_test'
