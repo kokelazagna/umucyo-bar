@@ -25,17 +25,6 @@ jobs:
     defaults:
       run:
         working-directory: platform
-    services:
-      mariadb:
-        image: mariadb:10.11
-        env:
-          MARIADB_ALLOW_EMPTY_ROOT_PASSWORD: '1'
-          MARIADB_DATABASE: umucyo_laravel_test
-        ports:
-          - 3307:3306
-        options: >-
-          --health-cmd="healthcheck.sh --connect --innodb_initialized"
-          --health-interval=10s --health-timeout=5s --health-retries=10
     env:
       DB_CONNECTION: mariadb
       DB_HOST: 127.0.0.1
@@ -45,6 +34,13 @@ jobs:
       DB_PASSWORD: ''
     steps:
       - uses: actions/checkout@v4
+      # Like the real server: MariaDB 10.11 on port 3307 with its SQL mode (D-014, D-024).
+      - name: Start MariaDB 10.11
+        working-directory: .
+        run: |
+          docker run -d --name mariadb -p 3307:3307 -e MARIADB_ALLOW_EMPTY_ROOT_PASSWORD=1 -e MARIADB_DATABASE=umucyo_laravel_test \
+            mariadb:10.11 --port=3307 --sql-mode=NO_ZERO_IN_DATE,NO_ZERO_DATE,NO_ENGINE_SUBSTITUTION
+          for i in $(seq 1 30); do docker exec mariadb healthcheck.sh --connect --innodb_initialized && break; sleep 2; done
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.4'
@@ -64,9 +60,9 @@ jobs:
       - name: Build the test database (legacy schema, then the Laravel migrations)
         run: |
           # MariaDB's own client: the dump starts with a MariaDB-only line that the runner's MySQL client rejects.
-          docker exec -i ${{ job.services.mariadb.id }} mariadb -uroot umucyo_laravel_test < database/schema/mariadb-schema.sql
+          docker exec -i mariadb mariadb -uroot -P3307 umucyo_laravel_test < database/schema/mariadb-schema.sql
           # The four base roles every real database has (database/seed.sql); the waiter role comes from a migration.
-          docker exec -i ${{ job.services.mariadb.id }} mariadb -uroot umucyo_laravel_test -e "INSERT INTO roles (name, description) VALUES ('owner','Owner / Administrator - full system access'),('manager','Manage products, purchases, sales and reports'),('cashier','Record sales and receive payments'),('stock_manager','Manage stock, purchases and adjustments')"
+          docker exec -i mariadb mariadb -uroot -P3307 umucyo_laravel_test -e "INSERT INTO roles (name, description) VALUES ('owner','Owner / Administrator - full system access'),('manager','Manage products, purchases, sales and reports'),('cashier','Record sales and receive payments'),('stock_manager','Manage stock, purchases and adjustments')"
           php artisan migrate --force
       - name: Laravel tests
         run: php artisan test
