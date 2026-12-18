@@ -8,11 +8,14 @@
 <x-layouts.app title="Take an order" :wide="true">
     <x-slot:head>@vite('resources/js/pages/table-order.js')</x-slot:head>
 
-    <div class="ub-pos-page" data-ub-table-order data-preselect="{{ (int) request()->query('table', 0) }}">
+    <div class="ub-pos-page" data-ub-table-order data-ub-offline-ready="Orders">
         <header class="ub-pos-bar">
             <h1 class="ub-pos-bar__title">Take an order</h1>
             <x-ui.button size="sm" variant="tertiary" icon="layout-grid" href="{{ route('web.tables.index') }}">Tables</x-ui.button>
         </header>
+        <x-ui.alert variant="warning" title="You are offline" :live="true" data-order-offline hidden>
+            You can keep taking orders. They are saved on this device and sent when the connection is back. The table list is the last one this device received.
+        </x-ui.alert>
         <x-ui.alert variant="warning" title="No tables are given to you yet" data-order-no-tables hidden>
             <p>Ask the manager to put you on an area or a table in Floor setup. Until then you cannot send orders.</p>
         </x-ui.alert>

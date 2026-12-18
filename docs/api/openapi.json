@@ -7804,7 +7804,8 @@
                                                         "table_draft_update",
                                                         "table_serve",
                                                         "table_settle",
-                                                        "expense_create"
+                                                        "expense_create",
+                                                        "table_order"
                                                     ]
                                                 },
                                                 "payload": {

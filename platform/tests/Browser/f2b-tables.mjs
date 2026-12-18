@@ -8,7 +8,7 @@
 //    areas "Terrace (test)" and "Inside (test)", tables T-01..T-03, I-01, I-02 and an inactive I-09.
 //    Open tabs on these tables are settled or closed first, so every run starts from a free floor.
 // 1. Flows: floor and filters, open a tab with a waiter, draft round (no stock taken), quantities,
-//    serve (stock taken once), partial payment, second round, a lost answer + retry = one payment,
+//    serve (stock taken once), partial payment, second round, a lost answer kept and sent again = one payment (F7b),
 //    split settle closes the tab, debtor credit closes the tab, close an empty tab, refusals
 //    (drafts pending, more than in stock), manager void (reason), transfer, merge and discount,
 //    roles (cashier sees no manager actions, stock manager 403).
@@ -274,10 +274,11 @@ let mainTab = 0;
         if (!dropped) { dropped = true; await route.fetch(); await route.abort('failed'); return; }
         await route.continue();
     });
-    const lost = await pay(page);
-    check('lost answer: an error is shown and the payment form is kept', !lost.ok, JSON.stringify(lost));
-    await page.locator('[data-tab-pay]').click();
-    await page.waitForFunction(() => document.querySelector('[data-tab-status-text]')?.textContent === 'Closed', null, { timeout: 15000 }).catch(() => {});
+    await pay(page);
+    // F7b: a lost answer keeps the payment on this device under the same key; it is sent when the server answers again.
+    check('lost answer: the payment is kept on this device', await page.locator('#tab-kept').isVisible());
+    await page.locator('#tab-kept [data-ub-close]').first().click();
+    await page.waitForFunction(() => document.querySelector('[data-tab-status-text]')?.textContent === 'Closed' && document.querySelector('[data-ub-offline]').hidden, null, { timeout: 40000 }).catch(() => {});
     await page.unroute('**/api/v1/table-sessions/*/settle');
     page.expectNetErrors = false;
     const detail = (await call(page, `table-sessions/${mainTab}`)).body.data;

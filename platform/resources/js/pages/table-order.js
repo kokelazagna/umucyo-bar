@@ -1,12 +1,15 @@
 // D-105 "Take an order": products first (the shared catalogue), the round kept in the page, then one of
 // the member's tables, then POST tables/orders (open + add + serve in one transaction). One idempotency
-// key per attempt: a lost answer keeps the key, so pressing Send again can never send the round twice.
-import { api } from '../api';
+// key per attempt. Without the connection (F7b) the order is saved on this device and sent later with the
+// same key, also when only the answer was lost, so it can never be served twice.
+import { api, ApiError } from '../api';
 import { toast } from '../ui/toast';
 import { money, number, cents } from '../lib/format';
 import { fromTemplate, fill, uid, clientKey } from '../lib/dom';
 import { createCatalogue } from '../lib/catalogue';
 import { formAlert, lostAnswer } from '../lib/action-form';
+import { isOnline, save, keep, kept, waitingItems } from '../offline';
+import { localTable, orderTarget, dueOn } from '../offline/floor';
 
 const root = document.querySelector('[data-ub-table-order]');
 if (root) init(root);
@@ -16,10 +19,10 @@ function init(root) {
     const el = {
         lines: q('[data-order-lines]'), empty: q('[data-order-empty]'), count: q('[data-order-count]'), total: q('[data-order-total]'),
         clear: q('[data-order-clear]'), table: q('[data-order-table]'), tableHint: q('[data-order-table-hint]'),
-        send: q('[data-order-send]'), panel: q('[data-order-panel]'), noTables: q('[data-order-no-tables]'),
+        offline: q('[data-order-offline]'), send: q('[data-order-send]'), panel: q('[data-order-panel]'), noTables: q('[data-order-no-tables]'),
     };
     const state = { lines: [], tables: [], key: null, busy: false };
-    let preselect = Number(root.dataset.preselect || 0);
+    let preselect = Number(new URLSearchParams(window.location.search).get('table') || 0); // also on the kept page
 
     const catalogue = createCatalogue({
         reserved: (product) => state.lines.filter((l) => l.product.id === product.id).reduce((n, l) => n + l.qty * l.unit.factor, 0),
@@ -30,7 +33,23 @@ function init(root) {
             changed();
             catalogue.announce(`${product.name} (${unit.name}) added to the round.`);
         },
+        onLoaded: restoreDraft,
     });
+
+    // The round survives a reload (this browser tab only), like the order of the point of sale.
+    const DRAFT = 'ub-table-order';
+    let restored = false;
+    function restoreDraft() {
+        if (restored) return;
+        restored = true;
+        if (state.lines.length) return;
+        JSON.parse(sessionStorage.getItem(DRAFT) || '[]').forEach(([productId, unitId, qty]) => {
+            const product = catalogue.find(productId);
+            const unit = product?.units.find((u) => u.id === unitId);
+            if (unit) state.lines.push({ product, unit, qty });
+        });
+        if (state.lines.length) changed();
+    }
 
     function changed() {
         state.key = null; // a different round is a different request
@@ -43,6 +62,8 @@ function init(root) {
         el.clear.disabled = !state.lines.length;
         el.lines.replaceChildren(...state.lines.map(lineNode));
         catalogue.render(); // stock left after this round
+        if (state.lines.length) sessionStorage.setItem(DRAFT, JSON.stringify(state.lines.map((l) => [l.product.id, l.unit.id, l.qty])));
+        else sessionStorage.removeItem(DRAFT);
         renderSend();
     }
 
@@ -97,10 +118,22 @@ function init(root) {
     });
     el.clear.addEventListener('click', () => { if (!state.busy) { state.lines = []; changed(); } });
 
+    function tableText(t) {
+        const here = localTable(t.id, Number(t.session_id || 0));
+        const waits = here.orders ? ` · ${here.orders} ${here.orders === 1 ? 'order' : 'orders'} waiting here` : '';
+        if (here.closed) return `${t.code} · paid on this device${waits}`;
+        if (!t.session_id) return `${t.code} · ${here.orders ? 'new bill' : 'free'}${waits}`;
+        return `${t.code} · open bill ${money(dueOn(t) / 100)}${Number(t.draft_orders) && !here.drafts.length ? ' · round being taken' : ''}${waits}`;
+    }
+
     // ---- Tables: GET tables answers only the member's tables for a waiter (D-105) ----
     async function loadTables() {
         try {
-            const response = await api('tables');
+            const response = await api('tables', { timeout: 10000 }).then((r) => { keep('floor', r); return r; }, async (error) => {
+                const last = error.isNetwork ? await kept('floor') : null;
+                if (!last) throw error;
+                return last;
+            });
             state.tables = (response.data || []).filter((t) => Number(t.active) && t.status !== 'out_of_service');
             const current = el.table.value || (preselect ? String(preselect) : '');
             const byArea = new Map();
@@ -111,9 +144,7 @@ function init(root) {
             const groups = [...byArea.entries()].map(([area, tables]) => {
                 const group = document.createElement('optgroup');
                 group.label = area;
-                group.append(...tables.map((t) => new Option(t.session_id
-                    ? `${t.code} · open bill ${money(Number(t.sale_total || 0) - Number(t.sale_paid || 0))}${Number(t.draft_orders) ? ' · round being taken' : ''}`
-                    : `${t.code} · free`, String(t.id))));
+                group.append(...tables.map((t) => new Option(tableText(t), String(t.id))));
                 return group;
             });
             el.table.replaceChildren(new Option(state.tables.length ? 'Choose a table' : 'No table available', ''), ...groups);
@@ -138,6 +169,31 @@ function init(root) {
         if (label) label.textContent = items ? `Send order · ${number(items)} ${items === 1 ? 'item' : 'items'}` : 'Send order';
     }
 
+    /** Save the order on this device. A lost answer keeps its key: the server runs it once. */
+    async function saveHere(body, row) {
+        const here = localTable(row.id, Number(row.session_id || 0));
+        const short = state.lines.find((l) => catalogue.available(l.product) < 0);
+        if (!isOnline() && short) { formAlert(el.panel, `Not enough ${short.product.name} in stock on this device.`); return; }
+        if (Number(row.draft_orders) && !here.closed && !here.drafts.length) {
+            formAlert(el.panel, `A round is being taken on the tab of table ${row.code}. Open that tab from Tables and send the round there.`);
+            return;
+        }
+        const stock = new Map();
+        state.lines.forEach((l) => stock.set(l.product.id, (stock.get(l.product.id) || 0) + l.qty * l.unit.factor));
+        const amount = state.lines.reduce((n, l) => n + cents(l.unit.price) * l.qty, 0);
+        await save({
+            type: 'table_order', clientId: body.client_id, title: `Order · table ${row.code} · ${money(amount / 100)}`,
+            summary: state.lines.map((l) => `${l.qty} × ${l.product.name} (${l.unit.name})`).join(', '), stock: [...stock],
+            payload: { ...orderTarget(row), items: body.items },
+            table: { id: row.id, code: row.code, session: here.closed ? 0 : Number(row.session_id || 0), amount,
+                lines: state.lines.map((l) => ({ product_name: l.product.name, unit_name: l.unit.name, quantity: l.qty, unit_price: l.unit.price })) },
+        });
+        toast(isOnline() ? `Order for table ${row.code} is being sent.` : `Order for table ${row.code} saved on this device. It is sent when the connection is back.`, { variant: 'success' });
+        state.lines = [];
+        changed();
+        catalogue.load();
+    }
+
     el.send.addEventListener('click', async () => {
         if (state.busy || !state.lines.length || !el.table.value) return;
         state.busy = true;
@@ -149,8 +205,11 @@ function init(root) {
             client_id: state.key,
             items: state.lines.map((l) => ({ product_id: l.product.id, unit_id: l.unit.id, quantity: l.qty })),
         };
+        const row = state.tables.find((t) => t.id === body.table_id);
         try {
-            const response = await api('tables/orders', { method: 'POST', body });
+            // Work of this table that still waits here goes first (a payment, so this order opens a new bill).
+            if (!isOnline() || waitingItems().some((i) => Number(i.table?.id) === row.id)) { await saveHere(body, row); return; }
+            const response = await api('tables/orders', { method: 'POST', body, timeout: 20000 });
             toast(response.message, { variant: 'success' });
             state.lines = [];
             changed();
@@ -161,6 +220,10 @@ function init(root) {
                 toast('This order was already sent.', { variant: 'info' });
                 state.lines = [];
                 changed();
+            } else if (error.isNetwork) {
+                await saveHere(body, row).catch(() => formAlert(el.panel, 'This order could not be saved on this device. Keep it on the screen and send it when the connection is back.'));
+            } else if (!(error instanceof ApiError)) {
+                formAlert(el.panel, 'This order could not be saved on this device. Keep it on the screen and send it when the connection is back.');
             } else if (lostAnswer(error)) {
                 formAlert(el.panel, 'The answer was lost. Press Send order again: the same order is never sent twice.');
             } else {
@@ -173,6 +236,10 @@ function init(root) {
             loadTables();
         }
     });
+
+    document.addEventListener('ub:offline-change', () => { el.offline.hidden = isOnline(); if (isOnline()) { loadTables(); catalogue.load(); } });
+    document.addEventListener('ub:offline-sent', () => { loadTables(); catalogue.load(); });
+    el.offline.hidden = isOnline();
 
     catalogue.load();
     loadTables();

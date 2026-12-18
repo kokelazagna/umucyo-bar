@@ -88,6 +88,8 @@ Route::middleware(['auth', RenderWebPageErrors::class, 'tenant'])->group(functio
         Route::view('/tables', 'tables.index')->name('web.tables.index');
         Route::view('/tables/my-orders', 'tables.my-orders')->name('web.tables.my-orders');
         Route::view('/tables/order', 'tables.order')->name('web.tables.order'); // D-105: products first, then the table
+        // F7b: the tab page without a tab, kept on the device; offline its script reads the number from the address.
+        Route::get('/tables/tabs', fn () => view('tables.tab', ['tab' => new TableSession]))->name('web.tables.tab-shell');
         Route::get('/tables/tabs/{tab}', function (int $tab) {
             $session = TableSession::query()->findOrFail($tab);
             Gate::authorize('view', $session); // D-105: a waiter opens only tabs of their tables

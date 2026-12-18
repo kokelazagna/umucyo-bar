@@ -5,10 +5,12 @@ namespace App\Actions\Sync;
 use App\Actions\Expenses\CreateExpense;
 use App\Actions\Sales\CreateSale;
 use App\Actions\Tables\AddDraftItem;
+use App\Actions\Tables\PlaceTableOrder;
 use App\Actions\Tables\ServeRound;
 use App\Actions\Tables\SettleTab;
 use App\Actions\Tables\UpdateDraftItem;
 use App\Enums\SyncStatus;
+use App\Http\Requests\Tables\PlaceTableOrderRequest;
 use App\Models\ExpenseCategory;
 use App\Models\SyncLog;
 use App\Models\TableSession;
@@ -47,7 +49,8 @@ use Throwable;
  */
 class ProcessSyncItem
 {
-    public const TYPES = ['pos_sale', 'table_draft_add', 'table_draft_update', 'table_serve', 'table_settle', 'expense_create'];
+    public const TYPES = ['pos_sale', 'table_draft_add', 'table_draft_update', 'table_serve', 'table_settle', 'expense_create',
+        'table_order']; // F7b (D-132 Q1): one whole order of the new app, all or nothing
 
     /** P-049 Y1: the online ability of each type (pos_controller:14, table_controller:42, expense_controller:11). */
     public const ABILITIES = [
@@ -57,6 +60,7 @@ class ProcessSyncItem
         'table_serve' => 'tables.order',
         'table_settle' => 'tables.serve',
         'expense_create' => 'expenses.manage',
+        'table_order' => 'tables.order',
     ];
 
     public const KEY_FORMAT = '/^[A-Za-z0-9._-]{8,64}$/';
@@ -78,6 +82,7 @@ class ProcessSyncItem
         private readonly ServeRound $serveRound,
         private readonly SettleTab $settleTab,
         private readonly CreateExpense $createExpense,
+        private readonly PlaceTableOrder $placeOrder,
         private readonly AuditLogger $audit,
     ) {}
 
@@ -274,16 +279,60 @@ class ProcessSyncItem
                     throw new SyncRejected('A settlement needs at least one payment (cash or Mobile Money while offline).');
                 }
                 $isManager = Gate::allows('sales.discount');
-                $result = ($this->settleTab)(new SettleInput(null, $payments, $isManager ? self::money($p['discount'] ?? 0) : null, 0, null, false),
+                // F7b: `discount: null` (the new app) keeps the stored discount; a missing key stays 0 as in the old app.
+                $keeps = ! $isManager || (array_key_exists('discount', $p) && $p['discount'] === null);
+                $result = ($this->settleTab)(new SettleInput(null, $payments, $keeps ? null : self::money($p['discount'] ?? 0), 0, null, false),
                     self::int($p['session_id'] ?? 0), $userId, $isManager); // P-035 T3: a non-manager keeps the stored discount
 
                 return ['ref_type' => 'sale', 'ref_id' => (int) $result['sale']->id, 'message' => 'Table tab payment recorded (synced).'];
 
             case 'expense_create':
                 return $this->expense($p, $userId);
+
+            case 'table_order':
+                return $this->order($p, $userId);
         }
 
         throw new SyncRejected('Unknown offline action type.');
+    }
+
+    /**
+     * F7b: POST tables/orders made offline. `session_id` is the tab it was taken for (followed when a
+     * manager moved it to another table), `not_session_id` a tab already paid on that device. `draft` names
+     * the server's draft lines this round already counts: their ids, and the keys of adds whose answer was lost.
+     *
+     * @param  array<string, mixed>  $p
+     * @return array{ref_type: string, ref_id: int, message: string}
+     */
+    private function order(array $p, int $userId): array
+    {
+        $lines = [];
+        foreach (self::list($p['items'] ?? []) as $line) {
+            $line = is_array($line) ? $line : [];
+            $lines[] = ['product_id' => self::int($line['product_id'] ?? 0), 'unit_id' => self::int($line['unit_id'] ?? 0),
+                'quantity' => self::int($line['quantity'] ?? 0)];
+        }
+        if ($lines === [] || count($lines) > PlaceTableOrderRequest::MAX_LINES) {
+            throw new SyncRejected('An order needs 1 to '.PlaceTableOrderRequest::MAX_LINES.' products.');
+        }
+        $tab = self::int($p['session_id'] ?? 0);
+        $tableId = self::int($p['table_id'] ?? 0);
+        if ($tab > 0) { // tenant-scoped: a tab of another bar is simply not found
+            $tableId = (int) (TableSession::query()->whereKey($tab)->where('status', 'open')->value('table_id')
+                ?? throw new SyncRejected(PlaceTableOrder::CLOSED));
+        }
+        $mine = TableSession::query()->where('table_id', $tableId)->where('status', 'open')->where('assigned_waiter_id', $userId)->exists();
+        if (! $mine && ! WaiterTables::mayWorkOn($userId, $tableId)) {
+            throw new SyncRejected(WaiterTables::NOT_YOURS);
+        }
+        $draft = is_array($p['draft'] ?? null) ? $p['draft'] : [];
+        $keys = array_slice(array_filter(self::list($draft['keys'] ?? []), 'is_string'), 0, PlaceTableOrderRequest::MAX_LINES);
+        $replaces = array_merge(array_map(self::int(...), self::list($draft['items'] ?? [])),
+            $keys === [] ? [] : SyncLog::query()->whereIn('client_id', $keys)->where('user_id', $userId)
+                ->where('result_ref_type', 'order_item')->pluck('result_ref_id')->map(fn ($id): int => (int) $id)->all());
+        $result = ($this->placeOrder)($tableId, $lines, null, $userId, PlaceTableOrder::waiterFor($tableId, $userId), $tab, self::int($p['not_session_id'] ?? 0), $replaces);
+
+        return ['ref_type' => 'sale', 'ref_id' => $result['sale_id'], 'message' => 'Order accepted for table '.$result['table_code'].'.'];
     }
 
     /**

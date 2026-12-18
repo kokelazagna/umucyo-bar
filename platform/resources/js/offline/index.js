@@ -12,6 +12,7 @@ import { queue, saved } from './store';
 const PROBE = 10000;       // while offline: ask the server again
 const AGAIN = 30000;       // while something waits: try again
 const FRESH = 15 * 60000;  // refresh the saved catalogue when older
+const FLOOR = 2 * 60000;   // the floor changes all the time: refresh it every two minutes
 const PAGES = 'ub-pages';
 const SIGN_OUT = 'ub-signout-pending';
 
@@ -40,6 +41,12 @@ function setOnline(online) {
     if (online) { warm(); send(); }
 }
 
+/** Ask the server now; used before an action that has no key of its own (an expense). */
+export async function stillOnline() {
+    if (state.online && !(await reachable())) setOnline(false);
+    return state.online;
+}
+
 /** navigator.onLine is true on Wi-Fi without internet, so only an answer of the server counts. */
 async function reachable() {
     const stop = new AbortController();
@@ -62,12 +69,17 @@ function watch() {
 // ------------------------------------------------------------ saved data
 /** Catalogue, cash session: the last online answer for this person and bar, or undefined. */
 export const keep = (key, value) => saved.set(key, { at: Date.now(), value }).catch(() => {});
-export const kept = async (key) => (await saved.get(key).catch(() => undefined))?.value;
+export const keptRow = (key) => saved.get(key).catch(() => undefined);
+export const kept = async (key) => (await keptRow(key))?.value;
 
-/** Base units of each product in sales that wait on this device (of this bar, whoever made them). */
+/** Actions of this bar waiting on this device, oldest first, whoever made them; with `refused`, those too. */
+export const waitingItems = ({ refused = false } = {}) => state.items.filter((i) => i.org === state.me?.org && (refused || waiting(i)));
+export const isMine = (item) => mine(item);
+
+/** Base units of each product in sales and orders that wait on this device (of this bar, whoever made them). */
 export function waitingStock() {
     const used = new Map();
-    state.items.filter((i) => i.org === state.me?.org && waiting(i)).forEach((i) => (i.stock || []).forEach(([id, n]) => used.set(id, (used.get(id) || 0) + n)));
+    waitingItems().forEach((i) => (i.stock || []).forEach(([id, n]) => used.set(id, (used.get(id) || 0) + n)));
     return used;
 }
 
@@ -80,6 +92,14 @@ export async function loadCatalogue() {
     }
     keep('catalogue', all);
     return all;
+}
+
+/** The floor, and the round being taken on a tab, so it can be finished without the connection. */
+async function loadFloor() {
+    const floor = await api('tables', { quietSession: true, timeout: 10000 });
+    keep('floor', floor);
+    const taking = floor.data.filter((t) => t.session_id && Number(t.draft_orders) > 0).slice(0, 5);
+    for (const t of taking) keep(`tab:${t.session_id}`, (await api(`table-sessions/${t.session_id}`, { quietSession: true, timeout: 10000 })).data);
 }
 
 let warming = Promise.resolve();
@@ -101,21 +121,27 @@ async function warmNow() {
     const paths = JSON.parse(state.el.dataset.pages || '[]');
     if (!state.online || !paths.length || !('caches' in window) || !navigator.serviceWorker?.controller) return;
     try {
+        // The data first, then the pages: a page kept without its data would open empty.
+        const quiet = { quietSession: true };
+        const old = async (key, limit) => Date.now() - ((await keptRow(key))?.at || 0) > limit;
+        const step = (need, key, limit, load) => (need && !state.leaving ? old(key, limit).then((stale) => (stale ? load() : null)).catch(() => {}) : null); // one failing step stops none
+        await step(paths.some((p) => p !== '/expenses'), 'catalogue', FRESH, loadCatalogue);
+        await step(paths.includes('/tables'), 'floor', FLOOR, loadFloor);
+        await step(paths.includes('/expenses'), 'expense-categories', FRESH, async () => keep('expense-categories', (await api('expense-categories', quiet)).data));
+        await step(paths.includes('/pos'), 'cash', FRESH, async () => keep('cash', (await api('cash/sessions/current', quiet)).data));
+        if (state.leaving) return;
         const cache = await caches.open(PAGES);
         await Promise.all(paths.map(async (path) => {
             if (await cache.match(path, { ignoreVary: true })) return;
             const response = await fetch(path, { credentials: 'same-origin' });
             if (response.ok && !response.redirected) await cache.put(path, response);
         }));
-        const age = (key) => saved.get(key).then((row) => Date.now() - (row?.at || 0));
-        if (await age('catalogue') > FRESH) await loadCatalogue();
-        if (await age('cash') > FRESH) keep('cash', (await api('cash/sessions/current', { quietSession: true })).data);
     } catch { /* the next page load tries again */ }
 }
 
 /** Pages and data of the person who was signed in. The queue stays: it stands for money received. */
 async function forget() {
-    sessionStorage.removeItem('ub-pos-order');
+    Object.keys(sessionStorage).filter((key) => /^ub-(pos-order|table-order|tab-round:)/.test(key)).forEach((key) => sessionStorage.removeItem(key));
     await Promise.all([saved.clear().catch(() => {}), 'caches' in window ? caches.delete(PAGES).catch(() => {}) : null]);
 }
 
@@ -125,12 +151,13 @@ const channel = 'BroadcastChannel' in window ? new BroadcastChannel('ub-offline'
 async function refresh(tell = true) {
     state.items = await queue.all().catch(() => state.items);
     render();
+    emit('ub:offline-items');
     if (tell) channel?.postMessage('changed');
 }
 
 /**
  * Save one action. Resolves when it is on disk, rejects when this browser cannot keep it.
- * @param {{ type: string, clientId: string, payload: object, title: string, summary: string, stock?: number[][] }} action
+ * @param {{ type: string, clientId: string, payload: object, title: string, summary: string, stock?: number[][], table?: object }} action
  */
 export async function save(action) {
     if (!state.me) throw new Error('Nobody is signed in.');
@@ -206,6 +233,12 @@ export function send() {
 }
 
 // ------------------------------------------------------------ status bar and list
+const HINTS = { // what to do with a refused action
+    pos_sale: 'Prices and stock are checked when a sale is sent. If one changed since, record the sale again at the point of sale and discard this one, so it counts once.',
+    table_order: 'This order is not on any bill. Check the table first, then record what is missing there and discard this one, so it counts once.',
+    table_settle: 'This payment is not in the records. Check the bill of the table, record the money received there and discard this one, so it counts once.',
+    expense_create: 'This expense is not in the records. Record it again on the Expenses page and discard this one, so it counts once.',
+};
 const ICONS = { offline: 'wifi-off', syncing: 'refresh-cw', attention: 'triangle-alert', online: 'wifi' };
 
 function status() {
@@ -217,7 +250,7 @@ function status() {
     const count = own ? ` ${plural(own, 'action')} waiting.` : '';
     if (!state.online) {
         const works = document.querySelector('[data-ub-offline-ready]');
-        return ['offline', `You are offline. ${works ? 'Sales are saved on this device.' : 'This page needs the connection.'}${count}`];
+        return ['offline', `You are offline. ${works ? `${works.dataset.ubOfflineReady || 'Sales'} are saved on this device.` : 'This page needs the connection.'}${count}`];
     }
     if (state.login && own) return ['attention', `Sign in again to send ${plural(own, 'saved action')}.`];
     if (state.syncing) return ['syncing', `Sending saved actions…${count}`];
@@ -261,7 +294,7 @@ function renderList() {
             title: item.title, summary: item.summary,
             made: `Made ${dateTimeText(item.createdAt)} by ${item.userName}`,
             reason: waiting(item) ? '' : `${item.reason}${mine(item) ? '' : ` ${item.userName} can send it again after signing in.`}${canDiscard ? '' : ' Only the owner or a manager can discard it.'}`,
-            hint: waiting(item) || item.type !== 'pos_sale' ? '' : 'Prices and stock are checked when a sale is sent. If one changed since, record the sale again at the point of sale and discard this one, so it counts once.',
+            hint: waiting(item) ? '' : (HINTS[item.type] || ''),
         });
         const badge = node.querySelector('[data-queue-badge]');
         badge.textContent = waiting(item) ? 'Waiting' : 'Refused';
@@ -332,7 +365,9 @@ function initOfflinePage() {
     if (!page) return;
     page.querySelector('[data-ub-offline-retry]').addEventListener('click', () => window.location.reload());
     if ('caches' in window) {
-        caches.open(PAGES).then((c) => c.match('/pos', { ignoreVary: true })).then((r) => { page.querySelector('[data-ub-offline-pos]').hidden = !r; }).catch(() => {});
+        page.querySelectorAll('[data-ub-offline-link]').forEach((link) => {
+            caches.open(PAGES).then((c) => c.match(link.pathname, { ignoreVary: true })).then((r) => { link.hidden = !r; }).catch(() => {});
+        });
     }
 }
 
@@ -351,6 +386,7 @@ export async function initOffline() {
     el.querySelector('[data-ub-offline-login]').href = `/login?return=${encodeURIComponent(window.location.pathname)}`;
     channel?.addEventListener('message', () => refresh(false));
     setInterval(send, AGAIN);
+    setInterval(() => { if (document.visibilityState === 'visible') warm(); }, FLOOR);
 
     // Somebody else, or another bar: the pages and data of the last one go.
     const who = `${state.me.user}:${state.me.org}`;

@@ -8,6 +8,7 @@ import { money, cents, dateTimeText } from '../lib/format';
 import { fromTemplate, fill } from '../lib/dom';
 import { createListPage, rowActions } from '../lib/list-page';
 import { bindActionForm, resetActionForm, amountValue } from '../lib/action-form';
+import { waitingItems, send } from '../offline';
 
 const KINDS = {
     sale: 'Sale', debt_payment: 'Debt payment', deposit: 'Deposit',
@@ -142,6 +143,20 @@ function initDialogs(state, reload) {
     }
     close?.elements.counted.addEventListener('input', preview);
 
+    // F7b (D-132): cash taken or paid here that the server does not have yet makes the count look wrong.
+    function warnWaiting() {
+        const box = close?.querySelector('[data-cash-waiting]');
+        if (!box) return;
+        const items = waitingItems({ refused: true }).filter((i) => i.type !== 'table_order');
+        const received = items.flatMap((i) => i.payload.payments || []).reduce((n, p) => n + (p.method === 'cash' ? cents(p.amount) : 0), 0);
+        const spent = items.reduce((n, i) => n + (i.type === 'expense_create' && i.payload.payment_method === 'cash' ? cents(i.payload.amount) : 0), 0);
+        const cash = [received ? `${money(received / 100)} of cash received` : '', spent ? `${money(spent / 100)} of cash paid out` : ''].filter(Boolean).join(' and ');
+        const one = items.length === 1;
+        box.hidden = !items.length;
+        box.querySelector('[data-cash-waiting-text]').textContent = `${items.length} ${one ? 'action' : 'actions'} saved on this device ${one ? 'is' : 'are'} not in the records${cash ? `: ${cash}. The expected cash leaves it out, so the count will not match` : ''}. Close this window and use Review at the bottom of the page first. Other devices are not checked.`;
+    }
+    document.addEventListener('ub:offline-items', warnWaiting);
+
     // Opening a dialog starts it clean, with the latest expected cash.
     document.addEventListener('click', (event) => {
         const opener = event.target.closest('[data-cash-dialog]');
@@ -149,7 +164,7 @@ function initDialogs(state, reload) {
         const form = document.getElementById(opener.dataset.ubOpen)?.querySelector('form');
         if (!form) return;
         resetActionForm(form);
-        if (form === close) preview();
+        if (form === close) { preview(); warnWaiting(); send(); }
         const note = form.querySelector('[data-cash-drawer-note]');
         if (note) note.textContent = `Expected in the drawer now: ${money(state.expected)}. A withdrawal cannot take more than that.`;
     }, true);

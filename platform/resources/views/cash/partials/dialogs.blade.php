@@ -35,6 +35,10 @@
 <x-ui.modal id="cash-close" title="Close cash session" description="Count every note and coin in the drawer, then enter the total." size="sm">
     <form class="ub-stack" data-cash-action="close" novalidate>
         <x-ui.form-alert />
+        {{-- F7b (proposal §5.3): this device only; another till cannot be seen from here. --}}
+        <x-ui.alert variant="warning" title="Some work is not sent yet" :live="true" data-cash-waiting hidden>
+            <span data-cash-waiting-text></span>
+        </x-ui.alert>
         <x-ui.money-input name="counted" id="close-counted" label="Cash counted" :required="true" hint="The cash in the drawer now." />
         <div class="ub-cash-check" data-cash-check aria-live="polite">
             <dl class="ub-cash-check__rows">

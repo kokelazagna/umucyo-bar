@@ -17,7 +17,7 @@
 <x-layouts.app :title="$code ? 'Table '.$code : 'Tab '.$tab->id" :wide="true">
     <x-slot:head>@vite('resources/js/pages/tables.js')</x-slot:head>
 
-    <div class="ub-pos-page ub-pos-page--tab" data-ub-tab="{{ $tab->id }}" data-can-discount="{{ $canDiscount ? '1' : '0' }}" data-can-manage="{{ $canManage ? '1' : '0' }}" data-can-settle="{{ $canSettle ? '1' : '0' }}">
+    <div class="ub-pos-page ub-pos-page--tab" data-ub-tab="{{ $tab->id }}" data-ub-offline-ready="{{ $canSettle ? 'Orders and payments' : 'Orders' }}" data-can-discount="{{ $canDiscount ? '1' : '0' }}" data-can-manage="{{ $canManage ? '1' : '0' }}" data-can-settle="{{ $canSettle ? '1' : '0' }}">
         <x-ui.breadcrumbs :items="['Tables and tabs' => route('web.tables.index'), 'Tab' => null]" />
         <header class="ub-pos-bar">
             <h1 class="ub-pos-bar__title">Table <span data-tab-code>…</span></h1>
@@ -42,8 +42,18 @@
         @if ($canSettle)
             @include('pos.partials.cash-session', ['text' => 'Cash payments are recorded in an open cash session. Open one with the cash in the drawer, or take a non-cash payment.'])
         @endif
-        <x-ui.alert variant="danger" title="You are offline" :live="true" data-pos-offline hidden>
-            Changes to this tab are paused until the connection is back. Nothing is lost.
+        <x-ui.alert variant="warning" title="You are offline" :live="true" data-pos-offline hidden>
+            @if ($canSettle)
+                You can keep taking orders, and payments by cash or Mobile Money. They are saved on this device and sent when the connection is back. {{ $canManage ? 'Credit, card, bank, void, move and merge' : 'Credit, card and bank' }} need the connection.
+            @else
+                You can keep taking orders. They are saved on this device and sent when the connection is back.
+            @endif
+        </x-ui.alert>
+        <x-ui.alert variant="info" title="Part of this tab is not sent yet" data-tab-waiting hidden>
+            Orders or payments of this tab wait on this device. The figures below count them; the server checks them when they arrive.
+        </x-ui.alert>
+        <x-ui.alert variant="warning" title="This bill changed on another device" data-tab-stale hidden>
+            The amounts are the last ones this device received, but not every line of the bill is shown.
         </x-ui.alert>
         <x-ui.alert variant="info" title="This tab is closed" data-tab-closed hidden>
             <p data-tab-closed-text>It cannot be changed any more.</p>
@@ -143,6 +153,18 @@
         </li>
     </template>
     @include('pos.partials.templates')
+
+    {{-- F7b: a payment taken without the connection. --}}
+    <x-ui.modal id="tab-kept" title="Payment saved on this device" size="sm" role="dialog">
+        <div class="ub-stack">
+            <p class="ub-done"><x-ui.icon name="cloud-upload" size="lg" /><span>The payment is sent when the connection is back. Print the receipt then, from Sales.</span></p>
+            <dl class="ub-kv ub-num"><dt>Received</dt><dd data-tab-kept="paid"></dd><dt>Still due</dt><dd data-tab-kept="due"></dd></dl>
+        </div>
+        <x-slot:footer>
+            <x-ui.button data-ub-close>Back to the tab</x-ui.button>
+            <x-ui.button variant="primary" icon="utensils-crossed" :href="route('web.tables.index')">Back to tables</x-ui.button>
+        </x-slot:footer>
+    </x-ui.modal>
 
     <x-ui.modal id="tab-done" title="Payment recorded" size="sm" role="dialog">
         <div class="ub-stack">

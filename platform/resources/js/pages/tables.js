@@ -1,14 +1,20 @@
 // F2b tables and tabs (D-067/D-068): the floor (GET tables, POST table-sessions) and one tab
 // (GET table-sessions/{id} plus its draft-round, serve, settle, close and manager actions).
 // Every write answers the whole tab, which is re-rendered as the server saved it. Totals shown
-// before a payment are a preview; the server decides. Online only until F7.
-import { api } from '../api';
+// before a payment are a preview; the server decides.
+// Without the connection (F7b, D-132) the floor and the tab come from this device (offline/floor.js). The
+// round is then kept in the page and saved as one `table_order`, a cash or Mobile Money payment as
+// `table_settle`; both are sent later, in order, each with its own key. Void, move, merge, credit, card and
+// bank need the connection.
+import { api, ApiError } from '../api';
 import { toast } from '../ui/toast';
 import { money, number, cents } from '../lib/format';
 import { fromTemplate, fill, uid, clientKey, fieldError, clearFieldErrors } from '../lib/dom';
 import { createCatalogue } from '../lib/catalogue';
 import { createPaymentPanel } from '../lib/payment-panel';
 import { createCashSession } from '../lib/cash-session';
+import { isOnline, save, send, keep, kept, waitingItems, isMine } from '../offline';
+import { localTable, orderTarget, dueOn, tabOnDevice } from '../offline/floor';
 
 const hhmm = (value) => String(value || '').slice(11, 16);
 
@@ -40,7 +46,11 @@ function initFloor(root) {
         el.error.hidden = true;
         el.body.setAttribute('aria-busy', 'true');
         try {
-            const response = await api('tables');
+            const response = await api('tables', { timeout: 10000 }).then((r) => { keep('floor', r); return r; }, async (error) => {
+                const last = error.isNetwork ? await kept('floor') : null; // F7b: the floor this device last saw
+                if (!last) throw error;
+                return last;
+            });
             state.tables = response.data;
             state.staff = response.staff || [];
             state.waiters = response.waiters || [];
@@ -75,23 +85,26 @@ function initFloor(root) {
         el.areas.replaceChildren(chip(0, 'All areas'), ...list.map(([id, name]) => chip(id, name)));
         el.areas.hidden = list.length < 2;
 
-        const open = state.tables.filter((t) => t.session_id);
-        const due = open.reduce((sum, t) => sum + Math.max(0, cents(t.sale_total || 0) - cents(t.sale_paid || 0)), 0);
-        const usable = state.tables.filter((t) => !t.session_id && Number(t.active) === 1 && t.status !== 'out_of_service');
-        const drafts = open.filter((t) => Number(t.draft_orders) > 0).length;
+        // F7b: a table with an order waiting here is taken, one paid here is free again.
+        const here = new Map(state.tables.map((t) => [t.id, localTable(t.id, Number(t.session_id || 0))]));
+        const taken = (t) => (t.session_id && !here.get(t.id).closed) || here.get(t.id).orders > 0;
+        const open = state.tables.filter(taken);
+        const due = open.reduce((sum, t) => sum + dueOn(t), 0);
+        const usable = state.tables.filter((t) => !taken(t) && Number(t.active) === 1 && t.status !== 'out_of_service');
+        const drafts = open.filter((t) => Number(t.draft_orders) > 0 && !here.get(t.id).drafts.length).length;
         const stats = { open: number(open.length), due: money(due / 100), drafts: number(drafts), free: number(usable.length) };
         Object.entries(stats).forEach(([key, value]) => { const target = root.querySelector(`[data-floor-stat="${key}"]`); if (target) target.textContent = value; });
         el.summary.textContent = state.tables.length
             ? `${number(open.length)} open ${open.length === 1 ? 'tab' : 'tabs'} · ${money(due / 100)} due · ${number(usable.length)} free ${usable.length === 1 ? 'table' : 'tables'}`
             : '';
 
-        const shown = state.tables.filter((t) => (!state.area || t.area_id === state.area) && (!el.openOnly.checked || t.session_id));
+        const shown = state.tables.filter((t) => (!state.area || t.area_id === state.area) && (!el.openOnly.checked || taken(t)));
         const sections = list.filter(([id]) => !state.area || id === state.area).map(([id, name]) => {
             // Natural order by code (T-2 before T-10); the API keeps the legacy newest-first order.
             const tables = shown.filter((t) => t.area_id === id).sort((a, b) => a.code.localeCompare(b.code, undefined, { numeric: true }));
             if (!tables.length) return null;
             const section = fromTemplate('floor-area');
-            const openHere = tables.filter((t) => t.session_id).length;
+            const openHere = tables.filter(taken).length;
             fill(section, { name, meta: `${number(tables.length)} ${tables.length === 1 ? 'table' : 'tables'}${openHere ? ` · ${number(openHere)} open` : ''}` });
             section.querySelector('[data-floor-tables]').replaceChildren(...tables.map(tile));
             return section;
@@ -107,15 +120,23 @@ function initFloor(root) {
     }
 
     function tile(table) {
-        if (table.session_id) {
+        const here = localTable(table.id, Number(table.session_id || 0));
+        if (here.orders && (here.closed || !table.session_id)) { // a new bill that only this device knows
             const node = fromTemplate('floor-open');
-            const drafts = Number(table.draft_orders) > 0;
-            const due = Math.max(0, cents(table.sale_total || 0) - cents(table.sale_paid || 0));
+            fill(node, { code: table.code, state: 'Order waiting', total: `${money(here.amount / 100)} due`, meta: 'Saved on this device, not sent yet' });
+            node.href = `/tables/order?table=${table.id}`;
+            node.dataset.table = table.code;
+            return node;
+        }
+        if (table.session_id && !here.closed) {
+            const node = fromTemplate('floor-open');
+            const drafts = Number(table.draft_orders) > 0 && !here.drafts.length;
+            const due = dueOn(table);
             fill(node, {
                 code: table.code,
                 state: drafts ? 'Round to serve' : 'Open tab',
-                total: table.sale_id ? `${money(due / 100)} due` : 'Nothing served yet',
-                meta: [`Since ${hhmm(table.session_opened_at)}`, table.waiter_name].filter(Boolean).join(' · '),
+                total: table.sale_id || here.orders ? `${money(due / 100)} due` : 'Nothing served yet',
+                meta: [`Since ${hhmm(table.session_opened_at)}`, table.waiter_name, here.orders || here.paid ? 'part not sent yet' : ''].filter(Boolean).join(' · '),
             });
             node.href = `/tables/tabs/${table.session_id}`;
             node.classList.toggle('ub-table-tile--drafts', drafts);
@@ -127,13 +148,15 @@ function initFloor(root) {
         const out = Number(table.active) !== 1 || table.status === 'out_of_service';
         const given = waitersOf(table).map((a) => a.full_name);
         fill(node, { code: table.code, state: out ? 'Out of service' : 'Free',
-            meta: [table.capacity ? `${number(table.capacity)} seats` : 'Seats not set', given.join(', ')].filter(Boolean).join(' · ') });
+            meta: here.closed ? 'Paid on this device, not sent yet' : [table.capacity ? `${number(table.capacity)} seats` : 'Seats not set', given.join(', ')].filter(Boolean).join(' · ') });
         node.querySelector('.ub-table-tile__cta').hidden = out;
+        const opens = isOnline() && !here.closed;
+        if (!opens) node.querySelector('.ub-table-tile__cta').textContent = 'Take an order';
         node.disabled = out;
         node.classList.toggle('ub-table-tile--out', out);
         node.dataset.tableId = String(table.id);
         node.dataset.table = table.code;
-        node.setAttribute('aria-label', `${table.code}, ${out ? 'out of service' : 'free'}${table.capacity ? `, ${table.capacity} seats` : ''}${out ? '' : '. Open a tab'}`);
+        node.setAttribute('aria-label', `${table.code}, ${out ? 'out of service' : 'free'}${table.capacity ? `, ${table.capacity} seats` : ''}${out ? '' : `. ${opens ? 'Open a tab' : 'Take an order'}`}`);
         return node;
     }
 
@@ -141,6 +164,8 @@ function initFloor(root) {
         const button = event.target.closest('[data-table-id]');
         if (!button || button.disabled) return;
         const table = state.tables.find((t) => t.id === Number(button.dataset.tableId));
+        // F7b: without the connection the order opens the tab when it is sent.
+        if (!isOnline() || localTable(table.id, Number(table.session_id || 0)).closed) { window.location.assign(`/tables/order?table=${table.id}`); return; }
         state.picked = table;
         el.text.textContent = `Table ${table.code} · ${table.area_name}${table.capacity ? ` · ${table.capacity} seats` : ''}`;
         // D-105: the picker offers the waiters (every active member when the organization has no waiter account yet).
@@ -186,8 +211,14 @@ function initFloor(root) {
     el.openOnly.addEventListener('change', render);
     root.ownerDocument.querySelectorAll('[data-floor-refresh]').forEach((b) => b.addEventListener('click', load));
     // Other staff open and settle tabs too: refresh while the page is visible.
-    window.setInterval(() => { if (document.visibilityState === 'visible' && !el.dialog.open) load(); }, 30000);
+    window.setInterval(() => { if (document.visibilityState === 'visible' && !el.dialog.open && isOnline()) load(); }, 30000);
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') load(); });
+    const offline = q('[data-floor-offline]');
+    const again = () => { if (state.tables.length) render(); };
+    document.addEventListener('ub:offline-change', () => { offline.hidden = isOnline(); if (isOnline()) load(); else again(); });
+    document.addEventListener('ub:offline-items', again);
+    document.addEventListener('ub:offline-sent', load);
+    offline.hidden = isOnline();
     load();
 }
 
@@ -196,7 +227,10 @@ const tabRoot = document.querySelector('[data-ub-tab]');
 if (tabRoot) initTab(tabRoot);
 
 function initTab(root) {
-    const id = Number(root.dataset.ubTab);
+    // F7b: the page kept on the device has no number of its own; the address has it.
+    const id = Number(root.dataset.ubTab) || Number(window.location.pathname.match(/\/tables\/tabs\/(\d+)$/)?.[1]);
+    if (!id) { window.location.replace('/tables'); return; }
+    document.querySelectorAll('[data-ub-api*="table-sessions//"]').forEach((form) => { form.dataset.ubApi = form.dataset.ubApi.replace('//', `/${id}/`); });
     const canDiscount = root.dataset.canDiscount === '1';
     const canManage = root.dataset.canManage === '1';
     // D-102: a waiter (no tables.serve) takes orders only: no cash session, payment panel or closing here.
@@ -214,6 +248,7 @@ function initTab(root) {
         discountTotal: q('[data-tab-discount-total]'), total: q('[data-tab-total]'), paidRow: q('[data-tab-paid-row]'), paid: q('[data-tab-paid]'),
         due: q('[data-tab-due]'), settle: q('[data-tab-settle]'), pay: q('[data-tab-pay]'), closeOpen: q('[data-tab-close-open]'),
         offline: q('[data-pos-offline]'), offlineBadge: q('[data-pos-offline-badge]'),
+        stale: q('[data-tab-stale]'), waiting: q('[data-tab-waiting]'), kept: q('#tab-kept'),
         done: q('#tab-done'), voidDialog: q('#tab-void'), voidItem: q('[data-tab-void-item]'), voidText: q('[data-tab-void-text]'),
         freeTables: q('[data-tab-free-tables]'), otherTabs: q('[data-tab-other-tabs]'),
     };
@@ -221,34 +256,33 @@ function initTab(root) {
     const alertText = el.panel.querySelector('.ub-order__pay [data-ub-form-error-text]');
     const serveWord = canSettle ? 'Serve round' : 'Send order';
     const state = {
-        tab: null, online: navigator.onLine, pending: 0, saving: false,
+        tab: null, pending: 0, saving: false,
+        taking: false,           // offline: somebody's round on this tab is not on this device
+        round: null,             // F7b: the round kept in this page {lines, items, keys}, see startRound()
         clientId: null,          // one key per settlement attempt, kept across retries of the same payment
         discountDirty: false,    // a manager's discount is sent only when typed (U9: otherwise the stored one stays)
         lastSaleId: null,
     };
 
-    const open = () => state.tab?.status === 'open';
-    const drafts = () => state.tab?.draft_items || [];
+    const here = () => localTable(state.tab?.table_id, id);
+    const open = () => state.tab?.status === 'open' && !here().closed;
+    /** Lines of the round on the server that are not part of an order waiting here. */
+    const serverDrafts = () => { const sent = here().drafts; return (state.tab?.draft_items || []).filter((d) => !sent.includes(d.id)); };
+    const drafts = () => state.round?.lines || serverDrafts();
     const sale = () => state.tab?.sale || null;
+    const billed = () => !!sale() || here().orders > 0;
 
     const catalogue = createCatalogue({
         reserved: (product) => drafts().filter((d) => d.product_id === product.id).reduce((n, d) => n + Number(d.base_quantity), 0),
         onPick: (product, unit) => {
-            if (!open() || !state.online) return;
-            const announce = () => catalogue.announce(`${product.name} (${unit.name}) added to the round.`);
-            // A product already in the round gets one more on its line (read when the write runs, so quick taps add up).
-            write(() => {
-                const line = drafts().find((d) => d.product_id === product.id && d.unit_id === unit.id);
-                return line
-                    ? api(`table-sessions/${id}/items/${line.id}`, { method: 'PUT', body: { quantity: Math.min(100000, Number(line.quantity) + 1) } })
-                    : api(`table-sessions/${id}/items`, { method: 'POST', body: { product_id: product.id, unit_id: unit.id, quantity: 1, client_id: clientKey() } });
-            }, announce);
+            if (!open()) return;
+            edit({ product, unit }, () => catalogue.announce(`${product.name} (${unit.name}) added to the round.`));
         },
     });
     const noPanel = { render() {}, paid: () => 0, customer: () => null, payload: () => ({}), reset() {}, fields: {} };
     const panel = !canSettle ? noPanel : createPaymentPanel({
         due: () => figures().due,
-        active: () => !!sale() && figures().due > 0,
+        active: () => billed() && figures().due > 0,
         unpaidText: (rest, customer) => (customer
             ? `${money(rest / 100)} goes on ${customer.full_name}’s account (credit) and the tab closes.`
             : `${money(rest / 100)} stays open on this tab. To close it, take the rest or choose the customer who owes it.`),
@@ -259,15 +293,16 @@ function initTab(root) {
     // ------------------------------------------------------------ figures (preview)
     function figures() {
         const s = sale();
-        if (!s) return { subtotal: 0, discount: 0, total: 0, paid: 0, due: 0 };
-        const subtotal = cents(s.subtotal);
-        let discount = cents(s.discount);
+        if (!billed()) return { subtotal: 0, discount: 0, total: 0, paid: 0, due: 0 };
+        const local = here(); // F7b: orders and payments waiting on this device
+        const subtotal = cents(s?.subtotal || 0) + local.amount;
+        let discount = cents(s?.discount || 0);
         if (canDiscount && el.discount && state.discountDirty) {
             const raw = el.discount.value.trim();
             discount = raw === '' ? 0 : cents(raw);
         }
         const total = subtotal - (Number.isFinite(discount) ? discount : 0);
-        const paid = cents(s.amount_paid);
+        const paid = cents(s?.amount_paid || 0) + local.paid;
         return { subtotal, discount, total, paid, due: Math.max(0, total - paid) };
     }
 
@@ -275,28 +310,45 @@ function initTab(root) {
     async function load() {
         el.error.hidden = true;
         try {
-            const response = await api(`table-sessions/${id}`);
-            render(response.data);
+            const response = await api(`table-sessions/${id}`, { timeout: 10000 });
+            fromServer(response.data);
         } catch (error) {
             if (error?.isSessionExpired) return;
+            const last = error.isNetwork ? await tabOnDevice(id, canSettle) : null;
+            if (last) {
+                el.stale.hidden = !last.stale;
+                state.taking = last.taking;
+                render(last.tab);
+                return;
+            }
             if (!state.tab) { el.body.hidden = true; el.error.hidden = false; } else toast(error.message, { variant: 'danger' });
         }
     }
 
+    /** The server's tab: shown, and kept for working without the connection. */
+    function fromServer(tab) {
+        keep(`tab:${id}`, tab);
+        state.taking = false;
+        el.stale.hidden = true;
+        render(tab);
+    }
+
     function render(tab) {
         state.tab = tab;
+        const local = here();
+        el.waiting.hidden = !(local.orders || local.paid);
         el.code.textContent = tab.table_code;
         document.title = `Table ${tab.table_code} · Umucyo Bar`;
         el.meta.textContent = [tab.area_name, `opened ${hhmm(tab.opened_at)}`, tab.waiter_name ? `waiter ${tab.waiter_name}` : 'no waiter assigned'].join(' · ');
-        const isOpen = tab.status === 'open';
+        const isOpen = open();
         el.status.className = `ub-badge ub-badge--${isOpen ? 'primary' : 'neutral'}`;
         el.statusText.textContent = isOpen ? 'Open tab' : 'Closed';
         el.closed.hidden = isOpen;
         el.body.hidden = !isOpen;
         document.querySelectorAll('[data-tab-manage]').forEach((b) => { b.hidden = !isOpen; });
         if (!isOpen) {
-            el.closedText.textContent = `Closed${tab.closed_at ? ` at ${hhmm(tab.closed_at)}` : ''}. It cannot be changed any more.`;
-            el.closedReceipt.hidden = !state.lastSaleId;
+            el.closedText.textContent = local.closed ? 'It was paid on this device. The payment is sent when the connection is back; print the receipt then, from Sales.' : `Closed${tab.closed_at ? ` at ${hhmm(tab.closed_at)}` : ''}. It cannot be changed any more.`;
+            el.closedReceipt.hidden = !state.lastSaleId || local.closed;
             if (state.lastSaleId) el.closedReceipt.href = `/sales/${state.lastSaleId}`;
         }
 
@@ -311,8 +363,8 @@ function initTab(root) {
         // Bill
         const s = sale();
         if (s) state.lastSaleId = s.id;
-        el.bill.replaceChildren(...(s?.items || []).map(servedNode));
-        el.billEmpty.hidden = !!s?.items?.length;
+        el.bill.replaceChildren(...(s?.items || []).map(servedNode), ...local.lines.map(waitingNode));
+        el.billEmpty.hidden = !!s?.items?.length || local.lines.length > 0;
         el.receipt.textContent = s ? `· ${s.receipt_no}` : '';
         const served = (tab.orders || []).filter((o) => o.state === 'served').length;
         el.rounds.textContent = served ? `${number(served)} ${served === 1 ? 'round' : 'rounds'} served` : '';
@@ -320,12 +372,12 @@ function initTab(root) {
             el.discountSection.hidden = !s;
             if (s && !state.discountDirty) el.discount.value = Number(s.discount) ? String(Number(s.discount)) : '';
         }
-        el.totals.hidden = !s;
+        el.totals.hidden = !billed();
         if (canSettle) {
-            el.settle.hidden = !s || !s.items.length;
+            el.settle.hidden = !billed() || figures().subtotal <= 0;
             // Closing is for a tab with nothing to pay: nothing served, or every line voided and nothing paid.
-            const empty = !s || (!s.items.length && !Number(s.amount_paid));
-            el.closeOpen.hidden = !empty || list.length > 0;
+            const empty = !local.orders && (!s || (!s.items.length && !Number(s.amount_paid) && !Number(s.subtotal)));
+            el.closeOpen.hidden = !empty || list.length > 0 || !isOnline();
         }
         renderTotals();
         catalogue.render();
@@ -373,12 +425,27 @@ function initTab(root) {
             void: label,
         });
         node.dataset.item = String(item.id);
+        const voids = node.querySelector('[data-tab-void]');
+        if (voids) voids.disabled = !isOnline();
+        return node;
+    }
+
+    /** A line of an order waiting on this device (F7b). */
+    function waitingNode(line) {
+        const node = fromTemplate('tab-served');
+        fill(node, {
+            name: `${line.product_name} (${line.unit_name})`,
+            meta: `${number(line.quantity)} × ${money(line.unit_price)} · not sent yet`,
+            total: money((cents(line.unit_price) * line.quantity) / 100),
+        });
+        node.querySelector('[data-field="meta"]').classList.add('ub-text-warning');
+        node.querySelector('[data-tab-void]')?.remove();
         return node;
     }
 
     function renderPay() {
         const busy = state.pending > 0 || state.saving;
-        const usable = open() && state.online;
+        const usable = open();
         el.serve.disabled = !(usable && drafts().length && !busy);
         const count = drafts().reduce((n, d) => n + Number(d.quantity), 0);
         el.serve.querySelector('span').textContent = count ? `${serveWord} · ${number(count)} ${count === 1 ? 'item' : 'items'}` : serveWord;
@@ -388,10 +455,10 @@ function initTab(root) {
         const f = figures();
         const paying = panel.paid();
         const customer = panel.customer();
-        el.pay.disabled = !(usable && sale() && f.due > 0 && !busy && (paying > 0 || customer));
+        el.pay.disabled = !(usable && billed() && f.due > 0 && !busy && (paying > 0 || customer));
         let label = 'Record payment';
         if (state.saving) label = 'Saving…';
-        else if (sale() && f.due > 0) {
+        else if (billed() && f.due > 0) {
             if (paying >= f.due) label = `Settle ${money(f.due / 100)}`;
             else if (customer) label = paying ? `Pay ${money(paying / 100)}, rest on credit` : `Put ${money(f.due / 100)} on credit`;
             else if (paying > 0) label = `Record payment ${money(paying / 100)}`;
@@ -401,16 +468,17 @@ function initTab(root) {
 
     // ------------------------------------------------------------ writes (one at a time, in order)
     let chain = Promise.resolve();
-    function write(request, after = () => {}) {
+    function write(request, after = () => {}, lost = null) {
         state.pending += 1;
         renderPay();
         chain = chain.then(async () => {
             try {
-                const response = await request();
-                render(response.data);
+                const response = await request(); // null = done in this page (F7b)
+                if (response) fromServer(response.data);
                 after(response);
             } catch (error) {
                 if (error?.isSessionExpired) return;
+                if (error?.isNetwork && lost) { await lost(); return; }
                 toast(firstMessage(error), { variant: 'danger' });
                 load();
             } finally {
@@ -421,46 +489,132 @@ function initTab(root) {
         return chain;
     }
 
+    /**
+     * F7b: from now on the round lives in this page, until it is sent or cleared. `items` are the server's
+     * draft lines it already counts and `keys` the adds whose answer was lost: the server replaces exactly
+     * those, refuses when somebody else added to the round, and knows a round it already served.
+     */
+    const ROUND = `ub-tab-round:${id}`; // one per tab: starting a round elsewhere never loses this one
+    function setRound(round) {
+        state.round = round;
+        if (round) sessionStorage.setItem(ROUND, JSON.stringify(round));
+        else sessionStorage.removeItem(ROUND);
+    }
+    function startRound(key = null) {
+        if (!state.round) setRound({ lines: serverDrafts().map((d) => ({ ...d })), items: serverDrafts().map((d) => d.id), keys: [] });
+        if (key) state.round.keys.push(key);
+    }
+    const inPage = () => !!state.round || !isOnline();
+
+    function editRound({ product, unit, item, step, quantity, clear }) {
+        let { lines } = state.round;
+        if (clear) lines = [];
+        else if (product) {
+            const line = lines.find((d) => d.product_id === product.id && d.unit_id === unit.id);
+            if (line) line.quantity = Math.min(100000, Number(line.quantity) + 1);
+            else lines.push({ id: `${product.id}-${unit.id}`, product_id: product.id, unit_id: unit.id, product_name: product.name, unit_name: unit.name, unit_price_snapshot: unit.price, conversion_factor_snapshot: unit.factor, quantity: 1 });
+        } else {
+            const line = lines.find((d) => String(d.id) === String(item));
+            if (line) line.quantity = Math.min(100000, quantity ?? Number(line.quantity) + step);
+            lines = lines.filter((d) => Number(d.quantity) > 0);
+        }
+        lines.forEach((d) => { d.base_quantity = Number(d.quantity) * Number(d.conversion_factor_snapshot); });
+        setRound({ ...state.round, lines });
+        render(state.tab);
+    }
+
+    /** One change of the round: on the server, or in this page without the connection (read when it runs, so quick taps add up). */
+    function edit(change, after = () => {}) {
+        const key = clientKey();
+        write(async () => {
+            if (inPage()) { startRound(); editRound(change); return null; }
+            const { product, unit, item, step, quantity, clear } = change;
+            if (clear) return api(`table-sessions/${id}/items`, { method: 'DELETE', timeout: 15000 });
+            const line = drafts().find((d) => (product ? d.product_id === product.id && d.unit_id === unit.id : String(d.id) === String(item)));
+            if (product && !line) return api(`table-sessions/${id}/items`, { method: 'POST', timeout: 15000, body: { product_id: product.id, unit_id: unit.id, quantity: 1, client_id: key } });
+            if (!line) return null;
+            const next = product ? Number(line.quantity) + 1 : (quantity ?? Number(line.quantity) + step);
+            return next < 1
+                ? api(`table-sessions/${id}/items/${line.id}`, { method: 'DELETE', timeout: 15000 })
+                : api(`table-sessions/${id}/items/${line.id}`, { method: 'PUT', timeout: 15000, body: { quantity: Math.min(100000, next) } });
+        }, after, () => { startRound(change.product ? key : null); editRound(change); after(); });
+    }
+
     const firstMessage = (error) => Object.values(error?.errors || {}).flat()[0] || error.message;
 
     el.drafts.addEventListener('click', (event) => {
         const line = event.target.closest('.ub-order-line');
         if (!line || !open()) return;
-        const item = drafts().find((d) => d.id === Number(line.dataset.item));
+        const { item } = line.dataset;
         const step = event.target.closest('[data-tab-step]');
         if (step) {
-            const next = Number(item.quantity) + Number(step.dataset.tabStep);
-            const focus = () => el.drafts.querySelector(`[data-item="${item.id}"] [data-tab-step="${step.dataset.tabStep}"]`)?.focus();
-            write(() => (next < 1
-                ? api(`table-sessions/${id}/items/${item.id}`, { method: 'DELETE' })
-                : api(`table-sessions/${id}/items/${item.id}`, { method: 'PUT', body: { quantity: next } })), focus);
+            edit({ item, step: Number(step.dataset.tabStep) },
+                () => el.drafts.querySelector(`[data-item="${item}"] [data-tab-step="${step.dataset.tabStep}"]`)?.focus());
             return;
         }
         if (event.target.closest('[data-tab-remove]')) {
-            write(() => api(`table-sessions/${id}/items/${item.id}`, { method: 'DELETE' }),
+            edit({ item, quantity: 0 },
                 () => (el.drafts.querySelector('[data-tab-remove]') || q('[data-pos-search]')).focus());
         }
     });
     el.drafts.addEventListener('change', (event) => {
         const input = event.target.closest('[data-tab-qty]');
         if (!input) return;
-        const itemId = Number(input.closest('.ub-order-line').dataset.item);
+        const { item } = input.closest('.ub-order-line').dataset;
         const value = Number(input.value);
-        if (!Number.isInteger(value) || value < 1 || value > 100000) { load(); return; }
-        write(() => api(`table-sessions/${id}/items/${itemId}`, { method: 'PUT', body: { quantity: value } }));
+        if (!Number.isInteger(value) || value < 1 || value > 100000) { if (inPage()) render(state.tab); else load(); return; }
+        edit({ item, quantity: value });
     });
     el.clear.addEventListener('click', () => {
-        write(() => api(`table-sessions/${id}/items`, { method: 'DELETE' }), () => catalogue.focusSearch());
+        if (isOnline() && state.round) setRound(null); // back online: the round on the server goes too
+        edit({ clear: true }, () => catalogue.focusSearch());
     });
     el.serve.addEventListener('click', () => {
         if (el.serve.disabled) return;
-        write(() => api(`table-sessions/${id}/serve`, { method: 'POST' }), (response) => {
+        write(() => (inPage() ? saveRound().then(() => null) : api(`table-sessions/${id}/serve`, { method: 'POST', timeout: 20000 })), (response) => {
+            if (!response) return;
             toast(canSettle
                 ? `Round served: ${number(response.served)} ${response.served === 1 ? 'line' : 'lines'} billed on ${response.receipt_no}.`
                 : `Order sent: ${number(response.served)} ${response.served === 1 ? 'line' : 'lines'} on the bill of table ${state.tab?.table_code}.`, { variant: 'success' });
             catalogue.load(); // stock was taken
-        });
+        }, saveRound); // a lost answer: the server knows a round it already served
     });
+
+    /** The round as one order on this device; with the connection it is sent at once. */
+    async function saveRound() {
+        startRound();
+        const { lines, items, keys } = state.round;
+        if (!lines.length) return;
+        const code = state.tab.table_code;
+        const stop = (message) => toast(message, { variant: 'danger' });
+        if (state.taking) { stop(`A round of table ${code} is being taken on another device. Send this one when the connection is back.`); return; }
+        const short = !isOnline() && lines.find((d) => { const p = catalogue.find(d.product_id); return p && catalogue.available(p) < 0; });
+        if (short) { stop(`Not enough ${short.product_name} in stock on this device.`); return; }
+        const stock = new Map();
+        lines.forEach((d) => stock.set(d.product_id, (stock.get(d.product_id) || 0) + Number(d.base_quantity)));
+        const amount = lines.reduce((n, d) => n + cents(d.unit_price_snapshot) * Number(d.quantity), 0);
+        try {
+            await save({
+                type: 'table_order', clientId: clientKey(), title: `Order · table ${code} · ${money(amount / 100)}`,
+                summary: lines.map((d) => `${d.quantity} × ${d.product_name} (${d.unit_name})`).join(', '), stock: [...stock],
+                payload: {
+                    ...orderTarget({ id: state.tab.table_id, session_id: id }), draft: { items, keys },
+                    items: lines.map((d) => ({ product_id: d.product_id, unit_id: d.unit_id, quantity: Number(d.quantity) })),
+                },
+                table: {
+                    id: state.tab.table_id, code, session: id, amount,
+                    lines: lines.map((d) => ({ product_name: d.product_name, unit_name: d.unit_name, quantity: Number(d.quantity), unit_price: d.unit_price_snapshot })),
+                },
+            });
+        } catch {
+            stop('This round could not be saved on this device. Keep it on the screen and send it when the connection is back.');
+            return;
+        }
+        setRound(null);
+        render(state.tab);
+        catalogue.load();
+        if (!isOnline()) toast(`Order for table ${code} saved on this device. It is sent when the connection is back.`, { variant: 'success' });
+    }
 
     // ------------------------------------------------------------ settle
     el.discount?.addEventListener('input', () => { state.discountDirty = true; state.clientId = null; hideAlert(); renderTotals(); });
@@ -475,8 +629,59 @@ function initTab(root) {
         alertBox.scrollIntoView({ block: 'nearest' });
     }
 
+    const NOT_KEPT = 'This payment could not be saved on this device. Keep this page open and try again when the connection is back.';
+
+    /** Why this payment needs the connection, or null (D-132: cash and Mobile Money only). */
+    function notOffline(body) {
+        const f = figures();
+        const paying = panel.paid();
+        if (body.payments.some((p) => !['cash', 'mobile_money'].includes(p.method))) return 'Card and bank payments need the connection. Take cash or Mobile Money.';
+        if (body.payments.some((p) => p.method === 'mobile_money' && !p.reference)) return 'Type the Mobile Money reference.';
+        if (!Number.isFinite(f.discount) || f.discount < 0 || f.total < 0) return 'Check the discount.';
+        if (!Number.isFinite(paying) || paying <= 0 || (paying < f.due && body.customer_id)) return 'Credit needs the connection. Take cash or Mobile Money.';
+        if (paying > f.due) return 'The payments are more than the amount due. Correct the amounts.';
+        if (paying === f.due && (drafts().length || state.taking)) return 'A round is not sent yet. Send it or clear it before the bill is paid in full.';
+        if (cash.current() === null && body.payments.some((p) => p.method === 'cash')) return 'No cash session was open when the connection was lost. Take Mobile Money, or wait for the connection.';
+        return null;
+    }
+
+    async function savePayment(body) {
+        const f = figures();
+        const paying = panel.paid();
+        const code = state.tab.table_code;
+        const closes = paying >= f.due;
+        const words = { cash: 'Cash', mobile_money: 'Mobile Money' };
+        await save({
+            type: 'table_settle', clientId: state.clientId, title: `Payment · table ${code} · ${money(paying / 100)}`,
+            summary: `${body.payments.map((p) => `${words[p.method]} ${money(p.amount)}`).join(', ')}${closes ? '' : `. ${money((f.due - paying) / 100)} stays open`}`,
+            payload: {
+                session_id: id, customer_id: 0, discount: body.discount === undefined ? null : Number(body.discount || 0),
+                payments: body.payments.map((p) => ({ ...p, amount: Number(p.amount) })),
+            },
+            table: { id: state.tab.table_id, code, session: id, amount: paying, closes },
+        });
+        state.clientId = null;
+        state.discountDirty = false;
+        panel.reset();
+        render(state.tab);
+        el.kept.querySelector('[data-tab-kept="paid"]').textContent = money(paying / 100);
+        el.kept.querySelector('[data-tab-kept="due"]').textContent = money((f.due - paying) / 100);
+        el.kept.showModal();
+    }
+
     el.pay?.addEventListener('click', async () => {
         if (state.saving || el.pay.disabled) return;
+        if (isOnline() && waitingItems().some((i) => isMine(i) && Number(i.table?.id) === Number(state.tab.table_id))) {
+            // F7b: the orders of this tab go first, or the payment would close it without them.
+            state.saving = true;
+            renderPay();
+            await send();
+            await load();
+            state.saving = false;
+            renderPay();
+            showAlert('Saved work of this tab is sent first. Check the bill, then record the payment.');
+            return;
+        }
         state.clientId ??= clientKey(); // kept for retries of this exact payment
         state.saving = true;
         el.pay.setAttribute('aria-busy', 'true');
@@ -485,10 +690,21 @@ function initTab(root) {
         const body = { client_id: state.clientId, ...panel.payload() };
         if (canDiscount && state.discountDirty) body.discount = el.discount.value.trim().replace(/,/g, '');
         try {
-            const response = await api(`table-sessions/${id}/settle`, { method: 'POST', body });
+            if (!isOnline()) {
+                const stop = notOffline(body);
+                if (stop) showAlert(stop); else await savePayment(body);
+                return;
+            }
+            const response = await api(`table-sessions/${id}/settle`, { method: 'POST', body, timeout: 20000 });
             settled(response);
         } catch (error) {
             if (error?.name === 'AbortError' || error?.isSessionExpired) return;
+            if (error.isNetwork) {
+                if (notOffline(body)) showAlert('The connection was lost, so it is not known whether this payment was saved. Do not change it: press the button again when the connection is back. It is never recorded twice.');
+                else await savePayment(body).catch(() => showAlert(NOT_KEPT));
+                return;
+            }
+            if (!(error instanceof ApiError)) { showAlert(NOT_KEPT); return; }
             if (error.status === 409) {
                 // Already recorded (a retry after a lost answer): show the tab as saved, never pay twice.
                 toast('This payment was already recorded.', { variant: 'info' });
@@ -525,7 +741,7 @@ function initTab(root) {
         state.clientId = null;
         state.discountDirty = false;
         panel.reset();
-        render(response.data);
+        fromServer(response.data);
         const set = (key, value) => { el.done.querySelector(`[data-tab-done="${key}"]`).textContent = value; };
         set('receipt_no', s.receipt_no);
         set('total', money(s.total));
@@ -549,7 +765,7 @@ function initTab(root) {
         form.closest('dialog')?.close();
         form.reset();
         const data = event.detail?.data;
-        if (data) render(data);
+        if (data) fromServer(data);
         const messages = { 'tab-close': 'Tab closed. The table is free.', 'tab-void': 'Item voided and its stock returned.', 'tab-transfer': `Tab moved to table ${data?.table_code}.`, 'tab-merge': 'Tabs merged.',
             'tab-waiter': data?.waiter_name ? `${data.waiter_name} now serves this tab.` : 'This tab has no waiter now.' };
         toast(messages[form.closest('dialog')?.id] || 'Saved.', { variant: 'success' });
@@ -604,12 +820,19 @@ function initTab(root) {
 
     // ------------------------------------------------------------ connection and start
     function renderConnection() {
-        el.offline.hidden = state.online;
-        el.offlineBadge.hidden = state.online;
-        renderPay();
+        el.offline.hidden = isOnline();
+        el.offlineBadge.hidden = isOnline();
+        document.querySelectorAll('[data-tab-manage], [data-tab-void]').forEach((b) => { b.disabled = !isOnline(); });
+        // A round emptied in this page: with the connection, the server's round shows again.
+        if (isOnline() && state.round && !state.round.lines.length) setRound(null);
+        if (state.tab) render(state.tab);
     }
-    window.addEventListener('online', () => { state.online = true; renderConnection(); load(); cash.load(); });
-    window.addEventListener('offline', () => { state.online = false; renderConnection(); });
+    document.addEventListener('ub:offline-change', () => { renderConnection(); if (isOnline()) { load(); cash.load(); catalogue.load(); } });
+    document.addEventListener('ub:offline-items', () => { if (state.tab) render(state.tab); });
+    document.addEventListener('ub:offline-sent', () => { load(); cash.load(); catalogue.load(); });
+    try { // a round kept in this page before a reload
+        state.round = JSON.parse(sessionStorage.getItem(ROUND) || 'null');
+    } catch { /* none */ }
     document.querySelectorAll('[data-tab-refresh], [data-pos-refresh]').forEach((b) => b.addEventListener('click', () => { load(); catalogue.load(); cash.load(); }));
     el.done.addEventListener('close', () => catalogue.focusSearch());
 

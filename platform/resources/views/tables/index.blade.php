@@ -8,7 +8,7 @@
     <x-slot:head>@vite('resources/js/pages/tables.js')</x-slot:head>
 
     {{-- D-102: a waiter's new tab is assigned to them by default (they can still choose another). --}}
-    <div class="ub-stack" data-ub-floor data-self-assign="{{ Gate::allows('tables.serve') ? '' : auth()->id() }}">
+    <div class="ub-stack" data-ub-floor data-ub-offline-ready="Orders" data-self-assign="{{ Gate::allows('tables.serve') ? '' : auth()->id() }}">
         <x-ui.page-header title="Tables and tabs" description="The floor at a glance: open a tab on a free table, or continue an open one.">
             <x-slot:actions>
                 @can('pos.sell')<x-ui.button icon="shopping-cart" href="{{ route('web.pos') }}">Counter sale</x-ui.button>@endcan
@@ -17,6 +17,10 @@
                 <x-ui.button icon="refresh-cw" data-floor-refresh>Refresh</x-ui.button>
             </x-slot:actions>
         </x-ui.page-header>
+
+        <x-ui.alert variant="warning" title="You are offline" :live="true" data-floor-offline hidden>
+            This is the floor as this device last saw it, with what you did here since. {{ Gate::allows('tables.serve') ? 'Take orders and payments as usual' : 'Take orders as usual' }}: they are sent when the connection is back. What others do on their devices does not show yet.
+        </x-ui.alert>
 
         {{-- Figures of the floor, worked out in the page from GET tables (no other source). --}}
         <div class="ub-floor-stats" aria-label="Floor summary">

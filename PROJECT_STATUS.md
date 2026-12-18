@@ -8,6 +8,7 @@
 - Backend B1–B13, pages F0–F6, platform console with billing and security, waiter role and areas, landing page and self
   sign-up are built, accepted, committed and pushed (D-001…D-130). They run on the copies only.
 - **F7a (offline point of sale) built, accepted, committed and pushed** (D-133, D-134, `docs/reports/F7A_OFFLINE_REPORT.md`).
+- **F7b (offline tables, waiter orders, tab payments, expenses) built on the copies and accepted** (D-135, D-136, `docs/reports/F7B_OFFLINE_REPORT.md`). Not committed yet.
 - **Not built: F7b (offline tables, waiter orders, tab payments, expenses) and F8 (cutover).** The old app is still the only one on the live database.
 - **What remains, in order, with the owner's decisions:** `docs/reports/REMAINING_WORK_2026-12-17.md`.
 
@@ -254,3 +255,5 @@ checklist and the reports below.
 | 2026-12-17 | Live database backed up (owner: "Yes, back it up") and the backup verified by a restore (31/31 tables equal); on this laptop only |
 | 2026-12-17 | Decided (D-131): cutover all at once, offline mode (F7) before the first real use; F7 proposal next |
 | 2026-12-17 | F7a offline point of sale built on the copies (D-133), accepted, committed and pushed (D-134) |
+| 2026-12-17 | F7b offline tables, waiter orders, tab payments and expenses built on the copies (D-135), waiting for acceptance |
+| 2026-12-18 | F7b accepted (D-136), not committed yet |

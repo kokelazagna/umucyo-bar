@@ -100,8 +100,10 @@ is hidden online and keeps self sign-up closed. Sign-up records the acceptance i
 **Names per bar (migration 004, D-126, 2026-12-15, the copies only)**: categories, expense categories, areas, table codes and barcodes are
 unique inside one organization; `FloorController::saveTable` keeps table codes unique per bar (the index is per area). Live: at the cutover.
 **Offline POS (F7a, D-131–D-134, built 2026-12-17 on the copies, accepted, committed and pushed)**: `resources/js/offline/{sw,store,index}.js`; the build writes `public/sw.js`
-(git-ignored). Only `/pos` works offline (cash and Mobile Money, paid in full); a queued action keeps one key for life and is sent only while its maker is signed in to the
-same bar. Never cache API answers; an IndexedDB upgrade keeps the queue. Tables, waiter orders, tab payments and expenses offline are F7b.
+(git-ignored). Offline payments are cash and Mobile Money only; a queued action keeps one key for life and is sent only while its maker is signed in to the
+same bar. Never cache API answers; an IndexedDB upgrade keeps the queue.
+**Offline tables and expenses (F7b, D-135, built 2026-12-17 on the copies, accepted D-136, not committed yet)**: `/tables`, `/tables/tabs/{id}`, `/tables/order` and `/expenses` work offline
+(`offline/floor.js`; the tab shell is `/tables/tabs`). A round is one `table_order`: it names its tab and the draft lines it replaces (`PlaceTableOrder`), never another bill.
 Never assume more exists. See
 `docs/reports/B2_B12_EXECUTION_MAP.md`, `B4_MASTER_DATA_REPORT.md`, `B5_INVENTORY_PURCHASING_REPORT.md`,
 `B6_MONEY_REPORT.md`, `B7_SALES_REPORT.md`, `B8_TABLES_REPORT.md`, `B9_REPORTS_DASHBOARD_REPORT.md`,

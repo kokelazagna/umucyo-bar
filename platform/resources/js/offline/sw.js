@@ -7,7 +7,8 @@ const ASSETS = __ASSETS__;
 const SHELL = `ub-shell-${VERSION}`;
 const PAGES = 'ub-pages'; // personal: emptied at sign-out, by another person or bar, and by a new version
 const OFFLINE = '/offline';
-const SAVED = ['/pos']; // pages that work offline (OfflinePages::PATHS)
+const SAVED = ['/pos', '/tables', '/tables/order', '/expenses']; // pages that work offline (data-pages of offline-center)
+const TAB = '/tables/tabs'; // one empty tab page stands in for every /tables/tabs/{id}; its script fills it
 const SLOW = 8000;
 
 self.addEventListener('install', (event) => {
@@ -46,7 +47,8 @@ async function file(request) {
 async function page(request, path) {
     const keep = SAVED.includes(path);
     const pages = await caches.open(PAGES);
-    const saved = keep ? await pages.match(path, { ignoreVary: true }) : undefined;
+    const kept = /^\/tables\/tabs\/\d+$/.test(path) ? TAB : path;
+    const saved = keep || kept === TAB ? await pages.match(kept, { ignoreVary: true }) : undefined;
     const answer = fetch(request).then(async (response) => {
         if (keep && response.ok && !response.redirected) await pages.put(path, response.clone());
         else if (keep && response.status === 403) await pages.delete(path); // the role changed

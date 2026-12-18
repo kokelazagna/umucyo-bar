@@ -2,11 +2,17 @@
 {{--
     F7 (D-132): connection and queue status of the signed-in shell, driven by resources/js/offline/index.js.
     The person, bar and role shown here only label what is saved on this device; the server decides again
-    from its own session when the saved actions are sent.
+    from its own session when the saved actions are sent. `data-pages`: the pages kept for this role
+    (the same list as SAVED and TAB in resources/js/offline/sw.js).
 --}}
+@php($pages = [
+    ...(Gate::allows('pos.sell') ? ['/pos'] : []),
+    ...(Gate::allows('tables.order') ? ['/tables', '/tables/order', '/tables/tabs'] : []),
+    ...(Gate::allows('expenses.manage') ? ['/expenses'] : []),
+])
 <x-ui.offline-bar hidden data-ub-offline
     data-user="{{ $shell['user']['id'] }}" data-user-name="{{ $shell['user']['full_name'] }}" data-org="{{ $shell['organization']['id'] }}"
-    data-can-discard="{{ in_array($shell['role'], ['owner', 'manager'], true) ? '1' : '0' }}" data-pages="{{ json_encode(Gate::allows('pos.sell') ? ['/pos'] : []) }}">
+    data-can-discard="{{ in_array($shell['role'], ['owner', 'manager'], true) ? '1' : '0' }}" data-pages="{{ json_encode($pages) }}">
     <span class="ub-row">
         <x-ui.button size="sm" variant="primary" href="{{ route('login') }}" data-ub-offline-login hidden>Sign in</x-ui.button>
         <x-ui.button size="sm" icon="refresh-cw" data-ub-offline-send hidden>Send now</x-ui.button>
@@ -39,7 +45,7 @@
 </template>
 
 <dialog id="ub-offline-signout" class="ub-modal ub-modal--sm" role="alertdialog" aria-labelledby="ub-offline-signout-title" aria-describedby="ub-offline-signout-text">
-    <div class="ub-modal__header"><h2 id="ub-offline-signout-title" class="ub-card__title">Some sales are not sent yet</h2></div>
+    <div class="ub-modal__header"><h2 id="ub-offline-signout-title" class="ub-card__title">Some work is not sent yet</h2></div>
     <div class="ub-modal__body"><p id="ub-offline-signout-text"></p></div>
     <div class="ub-modal__footer">
         <x-ui.button data-ub-signout-stay autofocus>Stay signed in</x-ui.button>

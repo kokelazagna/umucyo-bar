@@ -19,11 +19,13 @@ export function formAlert(form, message) {
  * @param {HTMLFormElement} form
  * @param {{ path: () => string, payload: (form: HTMLFormElement) => object,
  *           onSuccess: (response: object) => void, onLost: () => void, lostText: string,
- *           check?: (form: HTMLFormElement) => string|null, explain?: (errors: object) => string|null }} options
+ *           check?: (form: HTMLFormElement) => string|null, explain?: (errors: object) => string|null,
+ *           instead?: (form: HTMLFormElement) => Promise<boolean> }} options
  *   check:   a message that stops the submit before any request (empty required field), or null
+ *   instead: does the work without this request (F7b: saves it on this device) and answers true; a thrown Error is shown
  *   explain: turns a 422 into a clearer form message (e.g. no open cash session), or null
  */
-export function bindActionForm(form, { path, payload, onSuccess, onLost, lostText, check, explain }) {
+export function bindActionForm(form, { path, payload, onSuccess, onLost, lostText, check, explain, instead }) {
     const submit = form.querySelector('[type="submit"]');
     const dialog = form.closest('dialog');
     let busy = false;
@@ -42,6 +44,7 @@ export function bindActionForm(form, { path, payload, onSuccess, onLost, lostTex
         submit.disabled = true;
         submit.setAttribute('aria-busy', 'true');
         try {
+            if (await instead?.(form)) { dialog?.close(); return; }
             const response = await api(path(), { method: 'POST', body: payload(form) });
             dialog?.close();
             onSuccess(response);

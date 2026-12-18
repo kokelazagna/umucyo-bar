@@ -4,6 +4,7 @@
 // credit-limit override. Markup: resources/views/pos/partials/payment.blade.php and templates.
 // Amounts are a preview in whole cents; the server decides and records the figures.
 import { api } from '../api';
+import { isOnline } from '../offline';
 import { toast } from '../ui/toast';
 import { money, cents } from './format';
 import { fromTemplate, fill, uid, debounce } from './dom';
@@ -74,7 +75,7 @@ export function createPaymentPanel({ due, active, unpaidText, onChange }) {
         el.balance.dataset.state = mode;
 
         // The customer section exists only while part stays unpaid (D-071).
-        const owing = mode === 'credit';
+        const owing = mode === 'credit' && isOnline(); // F7: credit needs the connection
         if (el.customerBox.hidden === owing) {
             el.customerBox.hidden = !owing;
             if (owing && el.customerQ && !customer) searchCustomers(el.customerQ.value.trim());

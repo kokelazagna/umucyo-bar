@@ -12,7 +12,10 @@
         <x-slot:actions><x-ui.button variant="primary" icon="plus" data-ub-open="expense-new" data-expense-new>New expense</x-ui.button></x-slot:actions>
     </x-ui.page-header>
 
-    <div class="ub-stack" data-ub-expenses data-can-cash="{{ Gate::allows('cash.operate') ? '1' : '0' }}">
+    <div class="ub-stack" data-ub-expenses data-ub-offline-ready="Expenses" data-can-cash="{{ Gate::allows('cash.operate') ? '1' : '0' }}">
+        <x-ui.alert variant="warning" title="You are offline" :live="true" data-expense-offline hidden>
+            You can still record expenses paid with cash or Mobile Money. They are saved on this device and sent when the connection is back. The list below needs the connection.
+        </x-ui.alert>
         <form class="ub-filter-bar ub-filter-bar--form" data-list-form aria-label="Filter expenses">
             <x-ui.select name="category" id="expenses-category" label="Category" :options="['' => 'All categories']" data-expense-categories />
             <x-ui.input type="date" name="from" id="expenses-from" label="From" />

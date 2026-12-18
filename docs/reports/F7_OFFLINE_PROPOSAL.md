@@ -1,6 +1,6 @@
 # F7 – Offline mode on the new app: proposal (2026-12-17)
 
-Status: **approved as recommended (D-132). F7a built (`F7A_OFFLINE_REPORT.md`, D-133); F7b next.** Asked for by D-131 ("Offline mode before").
+Status: **approved as recommended (D-132). F7a built (`F7A_OFFLINE_REPORT.md`, D-133) and accepted (D-134); F7b built (`F7B_OFFLINE_REPORT.md`, D-135) and accepted (D-136).** Asked for by D-131 ("Offline mode before").
 **[V]** = checked in the code or database on 2026-12-17.
 
 ## 1. Goal

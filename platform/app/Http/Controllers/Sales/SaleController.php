@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Sales;
 
 use App\Actions\Sales\CancelSale;
 use App\Actions\Sales\CreateSale;
+use App\Enums\SyncStatus;
 use App\Http\Controllers\Catalog\PerPage;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Sales\CancelSaleRequest;
@@ -16,6 +17,7 @@ use App\Models\SyncLog;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Gate;
 
 /**
@@ -99,10 +101,13 @@ class SaleController extends Controller
             ->map(fn (Payment $payment) => (new RowResource($payment))->resolve());
 
         // F7 (D-132 Q2): a sale made offline counts when it was sent; this is when it was made. Found through
-        // the seller and time index; a refused key may have waited some days before it was accepted.
-        $offline = SyncLog::query()->where('user_id', $sale->sold_by)->where('action_type', 'pos_sale')
+        // the person and time index; a refused key may have waited some days before it was accepted.
+        // F7b: for a table bill, the last payment taken offline (by whoever received it).
+        $last = $payments->max('paid_at') ?? $sale->created_at;
+        $offline = SyncLog::query()->whereIn('user_id', $payments->pluck('received_by')->push($sale->sold_by)->unique()->values())
+            ->whereIn('action_type', ['pos_sale', 'table_settle'])->where('status', SyncStatus::Accepted->value)
             ->where('result_ref_type', 'sale')->where('result_ref_id', $sale->id)
-            ->whereBetween('synced_at', [$sale->created_at->subDays(31), $sale->created_at->addMinute()])->value('client_created_at');
+            ->whereBetween('synced_at', [$sale->created_at->subDays(31), Carbon::parse($last)->addMinute()])->max('client_created_at');
 
         return [...(new RowResource($sale))->resolve(), 'made_offline_at' => $offline === null ? null : (string) $offline, 'items' => $items->all(), 'payments' => $payments->all()];
     }

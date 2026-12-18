@@ -9,7 +9,7 @@ cited document. Details of each O-number: [BACKEND_OPEN_ITEMS.md](BACKEND_OPEN_I
   and pushed; no PR, nothing merged to `master` (57 commits ahead). [V]
 - Built and accepted in the new app: backend B1–B13, pages F0–F6, platform console F6b with billing and security, waiter role and
   areas, landing page, self sign-up, privacy and terms pages. Every menu item opens a real page. [V]
-- **Not built: F7b (offline tables, waiter orders, tab payments, expenses) and F8 (cutover).** F7a (offline POS) was built later the same day
+- **Not built: F8 (cutover).** F7b (offline tables, waiter orders, tab payments, expenses) was built the same day and accepted (D-135, D-136, `F7B_OFFLINE_REPORT.md`). F7a (offline POS) was built later the same day
   and accepted (D-134, `F7A_OFFLINE_REPORT.md`). [V]
 - The old PHP app is still the only system on the live database. The new app runs on copies only. [V]
 - Tests 2026-12-17: full Laravel suite 422 passed, 8 skipped, 0 failed (30,260 assertions, 22 minutes). The browser scripts and the

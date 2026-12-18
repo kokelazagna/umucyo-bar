@@ -152,7 +152,7 @@ await page.locator('[data-pos-clear]').click();
 if (SHOTS) await page.screenshot({ path: `${SHOTS}/pos-offline.jpg`, type: 'jpeg', quality: 70 });
 
 await page.goto(`${BASE}/sales`);
-check('a page without a saved copy explains itself and links the POS', await page.getByRole('heading', { name: 'No connection' }).isVisible() && await page.locator('[data-ub-offline-pos]').waitFor({ state: 'visible' }).then(() => true, () => false));
+check('a page without a saved copy explains itself and links the POS', await page.getByRole('heading', { name: 'No connection' }).isVisible() && await page.locator('[data-ub-offline-link][href="/pos"]').waitFor({ state: 'visible' }).then(() => true, () => false));
 
 // ---------------------------------------------------------------- 2. back online: exactly three
 await page.goto(`${BASE}/pos`);
@@ -260,7 +260,7 @@ await page.getByRole('heading', { name: 'No connection' }).waitFor({ timeout: 30
 const left = await page.evaluate(async () => ({ pages: await caches.has('ub-pages') && (await (await caches.open('ub-pages')).keys()).length, order: sessionStorage.getItem('ub-pos-order') }));
 check('offline sign-out removes the saved pages, keeps the sale', !left.pages && !left.order && (await queued(page)).length === 1, JSON.stringify(left));
 await page.goto(`${BASE}/pos`);
-check('after it the POS does not open offline', await page.getByRole('heading', { name: 'No connection' }).isVisible() && await page.locator('[data-ub-offline-pos]').isHidden());
+check('after it the POS does not open offline', await page.getByRole('heading', { name: 'No connection' }).isVisible() && await page.locator('[data-ub-offline-link][href="/pos"]').isHidden());
 net.up = true;
 await page.goto(`${BASE}/`);
 await page.waitForURL(/\/login/, { timeout: 30000 });
