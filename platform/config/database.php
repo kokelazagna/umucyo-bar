@@ -135,6 +135,12 @@ return [
     |
     */
 
+    /*
+    | F8 (D-141): the one server database that migrate, umucyo:adopt-baseline and the setup
+    | commands may build. Unset everywhere except on the server; bar_management_db is never allowed.
+    */
+    'server_database' => env('DB_SERVER_DATABASE'),
+
     'migrations' => [
         'table' => 'migrations',
         'update_date_on_publish' => true,

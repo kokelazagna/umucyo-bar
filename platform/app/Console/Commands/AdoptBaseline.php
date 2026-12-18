@@ -27,8 +27,8 @@ class AdoptBaseline extends Command
         $connection = $this->option('database') ?: config('database.default');
         $database = (string) config("database.connections.{$connection}.database");
 
-        if (! AppServiceProvider::isCopyDatabase($database)) {
-            $this->error("Refused: only umucyo_dev or a *_test database may be adopted in B1, not '{$database}'.");
+        if (! AppServiceProvider::isSetupDatabase($database, config('database.server_database'))) {
+            $this->error("Refused: only umucyo_dev, a *_test database or the server database (DB_SERVER_DATABASE) may be adopted, not '{$database}'.");
 
             return self::FAILURE;
         }

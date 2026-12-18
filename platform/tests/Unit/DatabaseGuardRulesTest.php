@@ -19,6 +19,18 @@ class DatabaseGuardRulesTest extends TestCase
         $this->assertFalse(AppServiceProvider::isCopyDatabase(''));
     }
 
+    /** F8 (D-141): a copy, or exactly the server database the settings name; never the live database. */
+    public function test_setup_database_rule(): void
+    {
+        $this->assertTrue(AppServiceProvider::isSetupDatabase('umucyo_dev', null));
+        $this->assertTrue(AppServiceProvider::isSetupDatabase('umucyo_prod', 'umucyo_prod'));
+        $this->assertFalse(AppServiceProvider::isSetupDatabase('umucyo_prod', null));
+        $this->assertFalse(AppServiceProvider::isSetupDatabase('umucyo_prod', ''));
+        $this->assertFalse(AppServiceProvider::isSetupDatabase('umucyo_prod', 'umucyo_production'));
+        $this->assertFalse(AppServiceProvider::isSetupDatabase('bar_management_db', 'bar_management_db'));
+        $this->assertFalse(AppServiceProvider::isSetupDatabase('BAR_MANAGEMENT_DB', 'BAR_MANAGEMENT_DB'));
+    }
+
     public function test_live_database_is_forbidden_in_any_letter_case(): void
     {
         $this->assertTrue(AppServiceProvider::isForbidden('bar_management_db'));

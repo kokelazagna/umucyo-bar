@@ -111,6 +111,43 @@ class DatabaseGuardTest extends TestCase
         $this->assertSame($before, (int) DB::scalar('SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = ?', [$copy]));
     }
 
+    /** F8 (D-141): the database named in DB_SERVER_DATABASE passes the name check for migrate only when named. */
+    public function test_the_named_server_database_may_be_migrated_and_no_other(): void
+    {
+        // The configured name is the server's; the URL reaches this test copy, so migrate has nothing to do.
+        $this->probe(['database' => 'umucyo_srvprobe', 'url' => $this->urlTo('umucyo_laravel_test')]);
+
+        try {
+            $this->artisan('migrate', ['--database' => 'probe', '--force' => true]);
+            $this->fail('migrate was not refused without DB_SERVER_DATABASE.');
+        } catch (RuntimeException $e) {
+            $this->assertStringContainsString("not 'umucyo_srvprobe'", $e->getMessage());
+        }
+
+        config(['database.server_database' => 'umucyo_srvprobe']);
+        $this->artisan('migrate', ['--database' => 'probe', '--force' => true])->assertExitCode(0);
+
+        config(['database.server_database' => 'umucyo_other']);
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage("not 'umucyo_srvprobe'");
+        $this->artisan('migrate', ['--database' => 'probe', '--force' => true]);
+    }
+
+    /** Seeders and rollback stay on the copies, even on the named server database. */
+    public function test_seeders_and_rollback_are_refused_on_the_server_database(): void
+    {
+        config(['database.server_database' => 'umucyo_srvprobe']);
+        $this->probe(['database' => 'umucyo_srvprobe', 'url' => $this->urlTo('umucyo_laravel_test')]);
+        foreach (['db:seed', 'migrate:rollback'] as $command) {
+            try {
+                $this->artisan($command, ['--database' => 'probe', '--force' => true]);
+                $this->fail("{$command} was not refused.");
+            } catch (RuntimeException $e) {
+                $this->assertStringContainsString("not 'umucyo_srvprobe'", $e->getMessage());
+            }
+        }
+    }
+
     public function test_the_test_connection_itself_is_allowed(): void
     {
         $this->assertSame('umucyo_laravel_test', AppServiceProvider::actualDatabase('mariadb'));

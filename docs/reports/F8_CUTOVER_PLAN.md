@@ -37,7 +37,7 @@ Each step names who runs it. Steps on the server are run by the owner (`CLAUDE.m
 **Before the day (needs the server, §7 Q6)**
 1. **Server ready** (O19): Linux, Nginx, PHP 8.4-FPM, MariaDB 10.11, domain, HTTPS, the daily scheduler (`umucyo:billing:mark-overdue`), a
    new `APP_KEY` stored in a safe place outside the server (O33), e-mail account if available (O22). Runbook: `docs/operations/SERVER_SETUP_GUIDE.md` (2026-12-18).
-2. **One approved code change**: Laravel refuses databases by a fixed name. For the server, the refused list and the allowed database
+2. **Done (D-141, 2026-12-18).** **One approved code change**: Laravel refuses databases by a fixed name. For the server, the refused list and the allowed database
    come from the server's settings, so the server database can be used and `bar_management_db` stays refused everywhere else. With
    tests. (Needs approval: it lifts a safety guard for one named database.)
 3. **Rehearsal on this laptop**, on a throwaway database `umucyo_f8_rehearsal_test`: build it exactly as step 5, enter the bar, sign in

@@ -54,6 +54,15 @@ class AppServiceProvider extends ServiceProvider
         'umucyo:adopt-baseline', 'umucyo:reconcile-memberships', 'umucyo:platform-admin:create',
     ];
 
+    /**
+     * F8 (D-141): of the guarded commands, only these may also run on the one server database
+     * named in DB_SERVER_DATABASE, to build it and give it its first admin. Rollback, seeders and
+     * schema dumps stay on the copies; fresh, refresh, reset and wipe are refused everywhere.
+     */
+    private const SERVER_COMMANDS = [
+        'migrate', 'migrate:install', 'umucyo:adopt-baseline', 'umucyo:reconcile-memberships', 'umucyo:platform-admin:create',
+    ];
+
     public function register(): void
     {
         // One organization context per request/job; starts empty (fails closed).
@@ -95,13 +104,14 @@ class AppServiceProvider extends ServiceProvider
             }
             $connection = $event->input->getParameterOption('--database') ?: config('database.default');
             $configured = (string) config("database.connections.{$connection}.database");
-            if (! self::isCopyDatabase($configured)) {
+            $server = in_array($event->command, self::SERVER_COMMANDS, true) ? config('database.server_database') : null;
+            if (! self::isSetupDatabase($configured, $server)) {
                 throw new RuntimeException(
                     "Refused: '{$event->command}' may only run on umucyo_dev or a *_test database, not '{$configured}'."
                 );
             }
             $actual = self::actualDatabase($connection);
-            if (! self::isCopyDatabase($actual)) {
+            if (! self::isSetupDatabase($actual, $server)) {
                 throw new RuntimeException(
                     "Refused: '{$event->command}' would reach '{$actual}', which is not umucyo_dev or a *_test database."
                 );
@@ -181,6 +191,16 @@ class AppServiceProvider extends ServiceProvider
     public static function isCopyDatabase(string $database): bool
     {
         return $database === 'umucyo_dev' || str_ends_with($database, '_test');
+    }
+
+    /**
+     * True for a copy, or for the one server database the server's settings name (F8, D-141).
+     * The live legacy database is never one, whatever the settings say.
+     */
+    public static function isSetupDatabase(string $database, ?string $server): bool
+    {
+        return self::isCopyDatabase($database)
+            || ($server !== null && $server !== '' && $database === $server && ! self::isForbidden($database));
     }
 
     public static function isForbidden(string $database): bool

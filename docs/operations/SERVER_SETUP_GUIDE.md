@@ -16,7 +16,7 @@ password, key or `.env` into a chat, a ticket or Git.
 | SSH key | On your computer: `ssh-keygen -t ed25519`. Give the public key to the provider when you create the server |
 | A safe place | A password manager or a sealed paper copy, for `APP_KEY`, the database password and the backup key (§8) |
 | A second backup place | Object storage (any S3-compatible service) or another server, in a place the law allows |
-| Code change | F8 step 2 is merged: the app accepts the server database by name and still refuses `bar_management_db` (`F8_CUTOVER_PLAN.md` §3) |
+| Code change | Done (D-141): `DB_SERVER_DATABASE` names the one server database the setup commands may build; `bar_management_db` stays refused |
 
 ## 1. First login and safety (about 15 minutes)
 
@@ -108,6 +108,7 @@ DB_PORT=3306
 DB_DATABASE=umucyo_prod
 DB_USERNAME=umucyo
 DB_PASSWORD=<db-password>
+DB_SERVER_DATABASE=umucyo_prod     # the only database migrate and the setup commands may build here (D-141)
 SESSION_SECURE_COOKIE=true
 SANCTUM_STATEFUL_DOMAINS=<domain>
 MAIL_MAILER=log                  # until the e-mail account exists (O22)
