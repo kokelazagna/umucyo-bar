@@ -6,6 +6,7 @@ import { toast } from '../ui/toast';
 import { number, dateText } from '../lib/format';
 import { fromTemplate, fill } from '../lib/dom';
 import { createListPage } from '../lib/list-page';
+import { leave } from '../lib/leave';
 
 const ORG_STATUS = { active: ['success', 'Active'], suspended: ['danger', 'Suspended'] };
 const SUB_STATUS = { trial: ['info', 'Trial'], active: ['success', 'Active'], past_due: ['warning', 'Past due'], cancelled: ['neutral', 'Cancelled'] };
@@ -71,7 +72,7 @@ function initOrganizations(root) {
         newForm.addEventListener('ub:api-success', (event) => {
             const created = event.detail.data;
             toast(`${created.name} created. Its owner can sign in now.`, { variant: 'success' });
-            window.location.assign(`/platform/organizations/${created.id}`);
+            leave(`/platform/organizations/${created.id}`, event.target.querySelector('button[type="submit"]'));
         });
     }
 

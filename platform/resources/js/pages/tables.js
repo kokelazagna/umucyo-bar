@@ -16,6 +16,7 @@ import { createPaymentPanel } from '../lib/payment-panel';
 import { createCashSession } from '../lib/cash-session';
 import { isOnline, save, send, keep, kept, waitingItems, isMine } from '../offline';
 import { localTable, orderTarget, dueOn, tabOnDevice } from '../offline/floor';
+import { leave, release } from '../lib/leave';
 
 const hhmm = (value) => String(value || '').slice(11, 16);
 
@@ -190,7 +191,7 @@ function initFloor(root) {
         alertBox.hidden = true;
         try {
             const response = await api('table-sessions', { method: 'POST', body: { table_id: state.picked.id, waiter_id: Number(el.waiter.value) } });
-            window.location.assign(`/tables/tabs/${response.data.id}`);
+            leave(`/tables/tabs/${response.data.id}`, el.submit);
         } catch (error) {
             if (error?.isSessionExpired) return;
             if (error.errors?.waiter_id) fieldError(el.waiter, [].concat(error.errors.waiter_id)[0]);
@@ -198,8 +199,7 @@ function initFloor(root) {
             load(); // the table may have been opened by someone else meanwhile
         } finally {
             state.saving = false;
-            el.submit.disabled = false;
-            el.submit.removeAttribute('aria-busy');
+            release(el.submit);
         }
     });
 
@@ -381,7 +381,6 @@ function initTab(root) {
             el.closeOpen.hidden = !empty || list.length > 0 || !isOnline();
         }
         renderTotals();
-        catalogue.render();
     }
 
     function renderTotals() {

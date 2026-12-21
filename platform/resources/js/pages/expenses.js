@@ -69,8 +69,10 @@ function initExpenses(page) {
             if (error.isNetwork) rows = (await kept('expense-categories')) || [];
         }
         filter.replaceChildren(option('', 'All categories'), ...rows.map((c) => option(String(c.id), c.name)));
+        const chosen = select.value; // the lists also load again while someone fills the form (the connection is back, a saved action was sent)
         select.replaceChildren(option('', 'Choose a category'), ...rows.map((c) => option(String(c.id), c.name)), option('__other__', 'Other (type a name)'));
         filter.value = keep;
+        select.value = [...select.options].some((o) => o.value === chosen) ? chosen : '';
     }
     loadCategories().finally(() => list.load());
 

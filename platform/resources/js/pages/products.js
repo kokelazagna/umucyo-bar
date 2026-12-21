@@ -5,6 +5,7 @@ import { toast } from '../ui/toast';
 import { money, number, dateTimeText } from '../lib/format';
 import { fromTemplate, fill, uid, fieldError, clearFieldErrors } from '../lib/dom';
 import { createListPage, rowActions } from '../lib/list-page';
+import { hold, leave, release } from '../lib/leave';
 
 const STATUS = { active: ['success', 'Active'], inactive: ['neutral', 'Inactive'] };
 const UNIT_LABEL = { bottle: 'bottle', can: 'can', crate: 'crate', pack: 'pack' };
@@ -299,7 +300,7 @@ function initProduct(root) {
             const response = await api(id ? `products/${id}` : 'products', { method: id ? 'PUT' : 'POST', body });
             dirty = false;
             if (!id) {
-                window.location.assign(`/products/${response.data.id}?created=1`);
+                leave(`/products/${response.data.id}?created=1`, el.save);
                 return;
             }
             product = response.data;
@@ -310,8 +311,7 @@ function initProduct(root) {
             showErrors(error);
         } finally {
             saving = false;
-            el.save.disabled = false;
-            el.save.removeAttribute('aria-busy');
+            release(el.save);
         }
     });
     form.addEventListener('input', () => { dirty = true; });
@@ -340,7 +340,7 @@ function initProduct(root) {
         clearFieldErrors(f);
         const alert = f.querySelector('[data-ub-form-error]');
         alert.hidden = true;
-        submit.disabled = true;
+        hold(submit);
         try {
             await api(`product-units/${f.elements.unit.value}/conversion`, { method: 'PUT', body: {
                 factor: f.elements.factor.value.trim(), price: f.elements.price.value.replace(/,/g, '').trim(), reason: f.elements.reason.value.trim(),
@@ -355,7 +355,7 @@ function initProduct(root) {
             entries.forEach(([name, messages]) => { if (f.elements[name]) fieldError(f.elements[name], [].concat(messages)[0]); });
             if (!entries.length) { alert.querySelector('[data-ub-form-error-text]').textContent = error.message || 'The change could not be saved.'; alert.hidden = false; }
         } finally {
-            submit.disabled = false;
+            release(submit);
         }
     });
     q('[data-product-retry]')?.addEventListener('click', load);

@@ -508,19 +508,28 @@
     inset: calc((var(--ub-control-sm) - var(--ub-touch-min)) / 2);
 }
 
-/* Loading keeps the width: the label stays in the flow, hidden; the spinner sits on top. */
+/* Loading: aria-busy="true" is all a script sets. The button keeps its colour and width: the label stays in
+   the flow, hidden, and the spinner is drawn on top. */
 .ub-btn[aria-busy="true"] {
+    opacity: 1;
     pointer-events: none;
 }
 
-.ub-btn[aria-busy="true"] > :not(.ub-btn__spinner) {
+.ub-btn[aria-busy="true"] > * {
     visibility: hidden;
 }
 
-.ub-btn__spinner {
+.ub-btn[aria-busy="true"]::before {
+    content: "";
     position: absolute;
     inset: 0;
+    width: var(--ub-icon-md);
+    height: var(--ub-icon-md);
     margin: auto;
+    border: var(--ub-border-strong) solid currentColor;
+    border-right-color: transparent;
+    border-radius: var(--ub-radius-full);
+    animation: ub-spin 0.7s linear infinite;
 }
 
 .ub-link {
@@ -593,6 +602,21 @@
     border-radius: var(--ub-radius-md);
 }
 
+/* A field filled in by the browser keeps the app's colours in both themes (the browser paints its own blue). */
+.ub-input:autofill,
+.ub-select:autofill,
+.ub-textarea:autofill {
+    -webkit-text-fill-color: var(--ub-text);
+    caret-color: var(--ub-text);
+    box-shadow: inset 0 0 0 100px var(--ub-surface);
+}
+
+.ub-input:autofill:focus,
+.ub-select:autofill:focus,
+.ub-textarea:autofill:focus {
+    box-shadow: inset 0 0 0 100px var(--ub-surface), var(--ub-focus-ring);
+}
+
 .ub-input:disabled,
 .ub-select:disabled,
 .ub-textarea:disabled {
@@ -663,6 +687,16 @@
 .ub-affix .ub-input:focus,
 .ub-affix .ub-input:focus-visible {
     box-shadow: none;
+}
+
+.ub-affix .ub-input:autofill,
+.ub-affix .ub-input:autofill:focus {
+    box-shadow: inset 0 0 0 100px var(--ub-surface);
+}
+
+/* A password is text, not an amount. */
+.ub-affix[data-ub-password] .ub-input {
+    text-align: left;
 }
 
 .ub-affix__text {
@@ -1791,7 +1825,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .ub-spinner {
+    .ub-spinner,
+    .ub-btn[aria-busy="true"]::before {
         animation-duration: 1.6s !important;
         animation-iteration-count: infinite !important;
     }
@@ -2476,6 +2511,22 @@
     flex-direction: column;
     gap: var(--ub-space-3);
     min-width: 0;
+}
+
+/* Until the first products arrive: room for the categories and the count, and on a phone no order panel
+   under the tiles, because it would be pushed down (performance F6). */
+.ub-pos__catalogue[data-pos-first] .ub-chips {
+    min-height: var(--ub-touch-min);
+}
+
+.ub-pos__count {
+    min-height: calc(var(--ub-text-sm) * 1.5);
+}
+
+@media (max-width: 1023.98px) {
+    .ub-pos__catalogue[data-pos-first] + .ub-order {
+        visibility: hidden;
+    }
 }
 
 .ub-pos__tiles {

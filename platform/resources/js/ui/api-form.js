@@ -7,6 +7,7 @@
 // the form alert. The submit button is disabled while the request runs (no duplicate submissions).
 import { api } from '../api';
 import { toast } from './toast';
+import { leave, release } from '../lib/leave';
 
 function fieldError(form, name, message) {
     const input = form.querySelector(`[name="${CSS.escape(name)}"]`);
@@ -68,8 +69,8 @@ async function submit(form) {
     try {
         const response = await api(path, { method, body: body(form), quietSession: form.hasAttribute('data-ub-guest') });
         const mode = form.dataset.ubSuccess || 'toast';
-        if (mode === 'redirect') { window.location.assign(form.dataset.ubRedirect || '/'); return; }
-        if (mode === 'reload') { window.location.reload(); return; }
+        if (mode === 'redirect') { leave(form.dataset.ubRedirect || '/', submitter); return; }
+        if (mode === 'reload') { leave(null, submitter); return; }
         if (mode === 'event') { form.dispatchEvent(new CustomEvent('ub:api-success', { bubbles: true, detail: response })); }
         else if (mode === 'swap') {
             const scope = form.closest('[data-ub-swap]');
@@ -89,7 +90,7 @@ async function submit(form) {
         if (first) first.focus();
         else formAlert(form, error.message || 'Something went wrong. Try again in a moment.');
     } finally {
-        if (submitter) { submitter.disabled = false; submitter.removeAttribute('aria-busy'); }
+        release(submitter);
     }
 }
 

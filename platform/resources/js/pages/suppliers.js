@@ -4,6 +4,7 @@ import { toast } from '../ui/toast';
 import { money, number } from '../lib/format';
 import { fromTemplate, fill } from '../lib/dom';
 import { createListPage, rowActions } from '../lib/list-page';
+import { leave } from '../lib/leave';
 
 const STATUS = { active: ['success', 'Active'], inactive: ['neutral', 'Inactive'] };
 const PURCHASE_STATUS = { pending: ['warning', 'Draft'], confirmed: ['success', 'Confirmed'], cancelled: ['danger', 'Cancelled'] };
@@ -41,7 +42,7 @@ if (list) {
         },
     });
     document.querySelector('[data-supplier-new-form]')?.addEventListener('ub:api-success', (event) => {
-        window.location.assign(`/suppliers/${event.detail.data.id}?created=1`);
+        leave(`/suppliers/${event.detail.data.id}?created=1`, event.target.querySelector('button[type="submit"]'));
     });
     page.load();
 }

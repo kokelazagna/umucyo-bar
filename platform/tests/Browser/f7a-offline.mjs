@@ -331,7 +331,8 @@ await page.keyboard.press('Enter');
 await page.locator('#pos-kept').waitFor({ state: 'visible' });
 check('kbd: an offline sale by keyboard', await page.evaluate(() => !!document.activeElement.closest('#pos-kept')));
 await page.keyboard.press('Escape');
-check('kbd: Escape closes it and returns to the search', await page.evaluate(() => document.activeElement.matches('[data-pos-search]')));
+// The dialog's close event moves the focus a few milliseconds after the key.
+check('kbd: Escape closes it and returns to the search', await page.waitForFunction(() => document.activeElement.matches('[data-pos-search]'), null, { timeout: 2000 }).then(() => true, () => false));
 
 // ---------------------------------------------------------------- 10. matrix, still offline with one sale waiting
 let bad = 0;

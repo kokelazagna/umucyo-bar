@@ -19,6 +19,7 @@
 import { api } from '../api';
 import { toast } from '../ui/toast';
 import { number } from './format';
+import { hold, release } from './leave';
 
 const PER_PAGE = [10, 25, 50, 100];
 const SEARCH_DELAY = 350; // ms after the last key stroke
@@ -269,7 +270,7 @@ export function createListPage({ root, endpoint, render, noun = ['item', 'items'
             const todo = picked.slice(0, BULK_MAX);
             if (todo.length === 0) return;
             running = true;
-            submit.disabled = true;
+            hold(submit);
             progress.hidden = false;
             let done = 0;
             const failed = [];
@@ -284,6 +285,7 @@ export function createListPage({ root, endpoint, render, noun = ['item', 'items'
                 }
             }
             running = false;
+            release(submit);
             dialog.close();
             const past = action === 'activate' ? 'activated' : 'deactivated';
             if (done > 0) toast(`${number(done)} ${done === 1 ? noun[0] : noun[1]} ${past}.`, { variant: 'success' });

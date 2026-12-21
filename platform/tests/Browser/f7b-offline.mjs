@@ -319,6 +319,13 @@ const fillExpense = async (amount, method, note) => {
 };
 await boss.goto(`${BASE}/expenses`);
 await boss.waitForFunction(() => document.querySelector('[data-expense-category-select]').options.length > 2);
+await openExpense();
+await boss.locator('#expense-category').selectOption({ index: 1 });
+const [chosen] = await Promise.all([boss.locator('#expense-category').inputValue(), boss.waitForResponse((r) => r.url().includes('/api/v1/expense-categories')), boss.evaluate(() => document.dispatchEvent(new CustomEvent('ub:offline-sent')))]);
+await boss.waitForTimeout(500);
+check('the chosen category stays when the lists load again', chosen !== '' && await boss.locator('#expense-category').inputValue() === chosen);
+await boss.keyboard.press('Escape');
+await boss.locator('#expense-new').waitFor({ state: 'hidden' });
 net.up = false; // the page does not know yet
 await openExpense();
 await fillExpense(500, 'bank', 'Offline test');
@@ -351,7 +358,7 @@ await boss.waitForFunction(() => document.querySelector('[data-expense-category-
 await cut(boss);
 await openExpense();
 await fillExpense(99000000, 'cash', 'More than the drawer');
-await boss.locator('#expense-new').waitFor({ state: 'hidden', timeout: 15000 });
+await boss.locator('#expense-new').waitFor({ state: 'hidden', timeout: 15000 }).catch(async (error) => { console.log(`The expense stayed open: ${await text(boss, '#expense-new [data-ub-form-error-text]')}`); throw error; });
 net.up = true;
 check('more cash than the drawer holds is refused by the server', await barSays(boss, 'refused by the server', 40000));
 await calm(boss);

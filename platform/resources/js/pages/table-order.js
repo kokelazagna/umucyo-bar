@@ -61,7 +61,6 @@ function init(root) {
         el.empty.hidden = state.lines.length > 0;
         el.clear.disabled = !state.lines.length;
         el.lines.replaceChildren(...state.lines.map(lineNode));
-        catalogue.render(); // stock left after this round
         if (state.lines.length) sessionStorage.setItem(DRAFT, JSON.stringify(state.lines.map((l) => [l.product.id, l.unit.id, l.qty])));
         else sessionStorage.removeItem(DRAFT);
         renderSend();

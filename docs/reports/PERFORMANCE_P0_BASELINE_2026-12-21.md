@@ -156,3 +156,51 @@ Full suite: 8 skipped, 454 passed (30858 assertions).
 
 **Left:** the yearly dashboard and profit reports (P4); expense codes and purchase references still have the old three attempts, with the same weakness at
 a much lower frequency (not seen in the load test, which does not create them); all bars still share one receipt series (owner decision).
+
+## 7. Phase P2 – point of sale on a phone (2026-12-21, accepted D-146)
+
+Simulated phone (390 px, 4x slower processor), 500 products, charger connected. Old and new version measured in turns on the same laptop, 6 rounds, in ms.
+A fixed piece of work took 119 ms in the old version's rounds and 111 ms in the new version's, so the laptop was equally fast for both.
+
+| Action | Old, median (slowest) | New, median (slowest) | Target |
+|---|---|---|---|
+| Choose a unit (adds the product), 24 times | 200 (2,128) | **64** (320) | under 200: median reached |
+| Tap a product (opens its units), 24 times | 88 (712) | **56** (240) | under 200: median reached |
+| Clear the search, 6 times | 128 (400) | **40** (152) | under 200: reached |
+| Type a search, 6 times | 48 (168) | **32** (176) | under 200: reached |
+| Open the search, 6 times | 32 (32) | 32 (40) | under 200: reached |
+| Tiles drawn at the start | 500 | 60 | |
+| Layout shift, point of sale / Take an order | 0.65 / 0.69 | **0.00 / 0.00** | under 0.1: reached |
+
+The slowest single taps in the new version (320 and 240 ms) are still over 200 ms. On battery, with the laptop three to five times slower, choosing a unit
+went from 1,208 to 256 ms (median). The layout shift was measured on battery; it does not depend on the speed. A real cheap phone was not measured.
+
+**What changed** (point of sale, Take an order and table tabs share this code)
+
+- **F5** Adding a product no longer draws the tiles again: they show the product, never the order. 60 tiles are drawn at first. Below 1,024 px a button shows
+  the next 60, so the order panel under the list stays reachable; on wider screens the list goes on by itself. Search, categories and the scanner work on all products.
+- **F6** Below 1,024 px the order panel shows once the first products are there. The rows for categories and count have their height from the start.
+
+**Also in this change, asked by the owner the same day:** a working button keeps its colour and shows a spinner everywhere (scripts set `aria-busy`, but only
+buttons drawn as loading had a spinner, so the others went blank); it stays locked until the next page shows (`lib/leave.js`); fields filled in by the
+browser keep the app's colours; the password text starts on the left.
+
+**Tests.** "Show more" 22 of 22 (phone and desktop, 150 sample products). Loading button on sign-in, register, forgotten password and platform sign-in, both
+themes: passed. The colour of a field filled in by the browser was not tested: a test browser cannot fill fields that way.
+
+| Test | Result |
+|---|---|
+| Full suite, before the expense fix below | 454 passed, 8 skipped, 0 failed |
+| Page tests (`tests/Feature/Frontend`), after it | 117 passed |
+| Point of sale (f2a) | 59 of 59, screens 64 of 64 |
+| Tables (f2b) | 49 of 49, screens 32 of 32 |
+| Products (f4a) | 72 of 72, screens 96 of 96 |
+| Inventory and purchases (f4b) | 8 of 8, screens 128 of 128 |
+| Offline point of sale (f7a) | 56 of 56 |
+| Offline tables and expenses (f7b), with the expense fix | 64 of 64 |
+
+Some passed only when repeated: f2a and f4a first stopped on 30-second page timeouts (busy laptop; the page of the f4a stop loads in 0.24 to 0.57 s); f4b failed
+on a dark theme left on its test user; f7a looked for the focus 4 to 14 ms too early (test corrected).
+
+**Found by f7b, older than P2, corrected:** the expense form lost its chosen category when the lists loaded again (connection back, or a saved action sent) while
+someone filled it in. `pages/expenses.js` keeps the choice now, and f7b checks it.

@@ -29,6 +29,5 @@
         @if ($icon)<x-ui.icon :name="$icon" :size="$iconSize" />@endif
         @unless ($iconOnly)<span>{{ $slot }}</span>@endunless
         @if ($iconRight)<x-ui.icon :name="$iconRight" :size="$iconSize" />@endif
-        @if ($loading)<x-ui.spinner size="sm" class="ub-btn__spinner" label="Working" />@endif
     </button>
 @endif

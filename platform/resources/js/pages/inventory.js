@@ -6,6 +6,7 @@ import { money, number, dateTimeText } from '../lib/format';
 import { fromTemplate, fill, fieldError, clearFieldErrors } from '../lib/dom';
 import { createListPage } from '../lib/list-page';
 import { fetchAll } from '../lib/fetch-all';
+import { hold, release } from '../lib/leave';
 
 const TYPES = {
     purchase: ['success', 'Purchase'], purchase_cancel: ['warning', 'Purchase cancelled'], sale: ['info', 'Sale'],
@@ -210,7 +211,7 @@ function initAdjustDialog(productsReady, list) {
         clearFieldErrors(form);
         alert.hidden = true;
         saving = true;
-        submit.disabled = true;
+        hold(submit);
         const body = {
             product_id: productSelect.value, unit_id: unitSelect.value, quantity: f.quantity.value.trim(),
             type: f.type.value, direction: direction(), reason: f.reason.value.trim(),
@@ -245,7 +246,7 @@ function initAdjustDialog(productsReady, list) {
             }
         } finally {
             saving = false;
-            submit.disabled = false;
+            release(submit);
         }
     });
 }

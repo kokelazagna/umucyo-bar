@@ -9,6 +9,7 @@ import { fromTemplate, fill } from '../lib/dom';
 import { createListPage, rowActions } from '../lib/list-page';
 import { bindActionForm, resetActionForm, amountValue } from '../lib/action-form';
 import { cashDrawer, amountNumber, renderCashNote, cashRefusal } from '../lib/cash-drawer';
+import { leave } from '../lib/leave';
 
 const STATUS = { active: ['success', 'Active'], inactive: ['neutral', 'Inactive'], blocked: ['danger', 'Blocked'] };
 const DEBT_STATUS = { open: ['warning', 'Unpaid'], partial: ['info', 'Partly paid'], paid: ['success', 'Paid'], cancelled: ['neutral', 'Cancelled'] };
@@ -46,7 +47,7 @@ if (listRoot) {
         },
     });
     document.querySelector('[data-customer-new-form]')?.addEventListener('ub:api-success', (event) => {
-        window.location.assign(`/customers/${event.detail.data.id}?created=1`);
+        leave(`/customers/${event.detail.data.id}?created=1`, event.target.querySelector('button[type="submit"]'));
     });
     page.load();
 }

@@ -6,6 +6,7 @@ import { toast } from '../ui/toast';
 import { number } from '../lib/format';
 import { fromTemplate, fill, uid, fieldError, clearFieldErrors } from '../lib/dom';
 import { formAlert } from '../lib/action-form';
+import { hold, release } from '../lib/leave';
 
 const STATUS = {
     available: ['success', 'Free'],
@@ -180,7 +181,7 @@ function init(root) {
         const submit = form.querySelector('[type="submit"]');
         clearFieldErrors(form);
         formAlert(form, '');
-        submit.disabled = true;
+        hold(submit);
         try {
             await api(path, { method: editing ? 'PUT' : 'POST', body });
             dialog.close();
@@ -194,7 +195,7 @@ function init(root) {
             });
             formAlert(form, Object.keys(errors).length ? 'Check the highlighted field.' : error.message);
         } finally {
-            submit.disabled = false;
+            release(submit);
         }
     }
 

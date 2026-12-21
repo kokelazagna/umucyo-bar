@@ -64,7 +64,6 @@ function init(root) {
         state.clientId = null; // a different order is a different checkout attempt
         hideAlert();
         renderOrder();
-        catalogue.render();
         saveDraft();
     }
 

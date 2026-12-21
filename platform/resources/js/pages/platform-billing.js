@@ -7,6 +7,7 @@ import { number, money, dateText, dateTimeText } from '../lib/format';
 import { setPageTitle } from '../lib/page-title';
 import { fromTemplate, fill } from '../lib/dom';
 import { createListPage } from '../lib/list-page';
+import { leave } from '../lib/leave';
 
 const METHOD = { cash: 'Cash', mobile_money: 'Mobile Money', bank: 'Bank transfer', card: 'Card' };
 
@@ -148,7 +149,7 @@ if (newDialog) {
     form.addEventListener('ub:api-success', (event) => {
         newDialog.close();
         toast(`Invoice ${event.detail.data.number} issued.`, { variant: 'success' });
-        window.location.href = `/platform/billing/invoices/${event.detail.data.id}`;
+        leave(`/platform/billing/invoices/${event.detail.data.id}`, event.target.querySelector('button[type="submit"]'));
     });
     // ?new=ORG opens the dialog for that organization (link from the organization page).
     const wanted = new URLSearchParams(window.location.search).get('new');

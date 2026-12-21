@@ -10,6 +10,7 @@ import { fromTemplate, fill, fieldError, clearFieldErrors } from '../lib/dom';
 import { createListPage, rowActions } from '../lib/list-page';
 import { fetchAll } from '../lib/fetch-all';
 import { initTableSearch } from '../lib/table-search';
+import { hold, leave, release } from '../lib/leave';
 
 // Search inside the detail tables (items, payments): filtered in the page as the rows load.
 document.querySelectorAll('[data-table-filter]').forEach(initTableSearch);
@@ -302,13 +303,14 @@ function initForm(root) {
         };
         saving = true;
         save.disabled = true;
+        save.setAttribute('aria-busy', 'true');
         try {
             const { data } = await api('purchases', { method: 'POST', body });
             dirty = false;
-            window.location.assign(`/purchases/${data.id}?created=1`);
+            leave(`/purchases/${data.id}?created=1`, save);
         } catch (error) {
             saving = false;
-            save.disabled = false;
+            release(save);
             if (error?.isSessionExpired) return;
             if (error?.isValidation) {
                 let first = null;
@@ -428,7 +430,7 @@ function initPurchase(root) {
                 ? { amount: form.elements.amount.value.replace(/,/g, '').trim(), payment_method: form.elements.payment_method.value }
                 : action === 'cancel' ? { reason: form.elements.reason.value.trim() } : {};
             busy.add(action);
-            submit.disabled = true;
+            hold(submit);
             try {
                 render((await api(`purchases/${id}/${action}`, { method: 'POST', body: payload })).data);
                 dialog.close();
@@ -453,7 +455,7 @@ function initPurchase(root) {
                 }
             } finally {
                 busy.delete(action);
-                submit.disabled = false;
+                release(submit);
             }
         });
     });

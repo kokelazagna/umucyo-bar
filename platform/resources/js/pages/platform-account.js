@@ -2,6 +2,7 @@
 // The server decides everything; the QR code is drawn here, so the secret is never sent anywhere else.
 import { toast } from '../ui/toast';
 import { qrSvg } from '../lib/qr';
+import { leave } from '../lib/leave';
 
 // ============================================================== Sign-in: password, then code
 const signIn = document.querySelector('[data-platform-login]');
@@ -16,9 +17,9 @@ if (signIn) {
     };
     password.querySelector('form').addEventListener('ub:api-success', (event) => {
         if (event.detail?.second_factor) show(true);
-        else window.location.assign(next);
+        else leave(next, event.target.querySelector('button[type="submit"]'));
     });
-    second.querySelector('form').addEventListener('ub:api-success', () => window.location.assign(next));
+    second.querySelector('form').addEventListener('ub:api-success', (event) => leave(next, event.target.querySelector('button[type="submit"]')));
     second.querySelector('[data-login-back]').addEventListener('click', () => {
         signIn.querySelectorAll('form').forEach((form) => form.reset());
         show(false);

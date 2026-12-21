@@ -7,6 +7,7 @@ import { number, dateText, dateTimeText } from '../lib/format';
 import { fromTemplate, fill } from '../lib/dom';
 import { createListPage, rowActions } from '../lib/list-page';
 import { downloadFile } from '../lib/download';
+import { hold, leave, release } from '../lib/leave';
 
 const ROLE_LABEL = { owner: 'Owner', manager: 'Manager', cashier: 'Cashier', stock_manager: 'Stock Manager', waiter: 'Waiter' };
 const STATUS = { active: ['success', 'Active'], inactive: ['neutral', 'Inactive'] };
@@ -170,7 +171,7 @@ function initUser(root) {
     root.querySelector('[data-user-retry]')?.addEventListener('click', load);
     form.addEventListener('ub:api-success', (event) => {
         if (id) return; // editing stays on the page; the toast confirms
-        window.location.assign(`/admin/users/${event.detail.data.id}`);
+        leave(`/admin/users/${event.detail.data.id}`, event.target.querySelector('button[type="submit"]'));
     });
 
     if (id) save.disabled = true;
@@ -258,7 +259,7 @@ function initOrganization(root) {
     }
     async function saveLogo(options, message) {
         logo('file').disabled = true;
-        logo('remove').disabled = true;
+        hold(logo('remove'));
         try {
             const { data } = await api('organization/logo', options);
             renderLogo(data.logo);
@@ -267,7 +268,7 @@ function initOrganization(root) {
             if (!e?.isSessionExpired) logoError(e?.errors?.logo?.[0] || e?.message || 'The logo could not be saved.');
         } finally {
             logo('file').disabled = false;
-            logo('remove').disabled = false;
+            release(logo('remove'));
             logo('file').value = '';
         }
     }
