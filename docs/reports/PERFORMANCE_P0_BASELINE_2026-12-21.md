@@ -105,7 +105,7 @@ organization (a user has one bar at a time in this app), hours of continuous use
 |---|---|---|
 | **P1** | F1 (more attempts), F2, F3, F4 | Same figures as before in the parity tests; dashboard and movements p95 under 500 ms on this data; no refused sale at 50 users |
 | P2 | F5, F6 | Tap under 200 ms and shift under 0.1 on the same simulated phone; offline tests pass |
-| P3 | F7 in the server guide | Values checked on the real server |
+| P3 | F7 in the server guide (written, §8) | Values checked on the real server (at F8) |
 | P4 | Yearly profit reports, only if still slow after F7 | - |
 | P5 | Offline: re-test, with many devices sending at once | No duplicate, none lost |
 | P6 | The same tests again, then on the server | Before and after table |
@@ -204,3 +204,26 @@ on a dark theme left on its test user; f7a looked for the focus 4 to 14 ms too e
 
 **Found by f7b, older than P2, corrected:** the expense form lost its chosen category when the lists loaded again (connection back, or a saved action sent) while
 someone filled it in. `pages/expenses.js` keeps the choice now, and f7b checks it.
+
+## 8. Phase P3 – server guide (2026-12-21, accepted D-147)
+
+`docs/operations/SERVER_SETUP_GUIDE.md` §1, 2, 6 and 9 now hold the performance settings and how to check them. No app code, data or schema changed.
+**No server exists yet, so nothing here was checked on Linux**; `nginx -t` and `php-fpm8.4 -t` in the guide do that on the day.
+
+**Measured on the laptop** (test database: 290,000 sales, 330,000 stock movements in the largest bar):
+
+| Database memory | Pages read from disk | Dashboard, one year | Net profit, one year | Speed check (same work) |
+|---|---|---|---|---|
+| 128 MB (default) | 28,737 | 2,192 ms | 827 ms | 311 ms |
+| 1 GB | 8,850 | 1,302 to 1,332 ms | 780 to 838 ms | 1,275 to 1,301 ms |
+
+The laptop was four times **slower** in the 1 GB runs, and the yearly dashboard still won. The other times cannot be compared for that reason. The numbers of
+disk reads do not depend on the speed. One bar was asked at a time; more bars at once need more memory.
+
+| Need | Measured | Set in the guide |
+|---|---|---|
+| PHP memory per request | 4 to 10 MB for the pages measured | 16 requests at once, 60 MB each as a safe estimate |
+| Memory for compiled code | 27 of 128 MB, 731 files | 128 MB kept |
+| CSS, compressed | 105 to 18 KB | gzip |
+| Scripts, compressed | 249 to 96 KB (all pages together) | gzip |
+| Fonts | 219 KB, compressed already | no gzip; kept a year like all `/build` files |
