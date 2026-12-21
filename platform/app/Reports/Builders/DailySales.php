@@ -6,6 +6,7 @@ use App\Reports\KeysetReport;
 use App\Reports\Tally;
 use App\Reports\Values;
 use Illuminate\Database\Query\Builder;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
 /** Legacy build_daily_sales_report + query_daily_sales / query_payments_by_method / query_count_cancelled_sales. */
@@ -30,6 +31,8 @@ final class DailySales extends KeysetReport
         [$a, $b] = $this->period->dayBounds();
 
         return DB::table('sales as s')
+            // For a short period the database would walk through half of all sales in id order to find it (performance F4).
+            ->when($this->period->to <= Carbon::parse($this->period->from)->addDays(30)->format('Y-m-d'), fn (Builder $q) => $q->forceIndex('idx_sales_date'))
             ->leftJoin('customers as c', 'c.id', '=', 's.customer_id')
             ->leftJoin('users as u', 'u.id', '=', 's.sold_by')
             ->select(['s.receipt_no as receipt', 's.sale_date as time', DB::raw("COALESCE(c.full_name, 'Walk-in') AS customer"),

@@ -103,20 +103,21 @@ final class DashboardData
     {
         $org = $this->organizationId;
         $range = [$from, $to];
-        $sales = Values::num(DB::table('sales')->where('status', 'completed')->whereRaw('DATE(sale_date) BETWEEN ? AND ?', $range)
+        $after = self::dayAfter($to); // whole days as a range, so the date indexes serve them (performance F2)
+        $sales = Values::num(DB::table('sales')->where('status', 'completed')->where('sale_date', '>=', $from)->where('sale_date', '<', $after)
             ->where('organization_id', $org)->value(DB::raw('COALESCE(SUM(total_amount), 0)')));
-        $count = DB::table('sales')->where('status', 'completed')->whereRaw('DATE(sale_date) BETWEEN ? AND ?', $range)->where('organization_id', $org)->count();
+        $count = DB::table('sales')->where('status', 'completed')->where('sale_date', '>=', $from)->where('sale_date', '<', $after)->where('organization_id', $org)->count();
         $cogs = Values::num(DB::table('sale_items as i')->join('sales as s', 's.id', '=', 'i.sale_id')
-            ->where('s.status', 'completed')->where('i.line_status', 'active')->whereRaw('DATE(s.sale_date) BETWEEN ? AND ?', $range)
+            ->where('s.status', 'completed')->where('i.line_status', 'active')->where('s.sale_date', '>=', $from)->where('s.sale_date', '<', $after)
             ->where('s.organization_id', $org)->value(DB::raw('COALESCE(SUM(i.cost_total), 0)')));
         $expenses = Values::num(DB::table('expenses')->whereRaw('expense_date BETWEEN ? AND ?', $range)->where('organization_id', $org)
             ->value(DB::raw('COALESCE(SUM(amount), 0)')));
         $purchases = Values::num(DB::table('purchases')->where('status', '<>', 'cancelled')->whereRaw('purchase_date BETWEEN ? AND ?', $range)
             ->where('organization_id', $org)->value(DB::raw('COALESCE(SUM(total_cost), 0)')));
         $cashSales = Values::num(DB::table('payments as p')->join('sales as s', 's.id', '=', 'p.sale_id')
-            ->where('s.status', 'completed')->where('p.method', 'cash')->whereRaw('DATE(p.paid_at) BETWEEN ? AND ?', $range)
+            ->where('s.status', 'completed')->where('p.method', 'cash')->where('p.paid_at', '>=', $from)->where('p.paid_at', '<', $after)
             ->where('s.organization_id', $org)->value(DB::raw('COALESCE(SUM(p.amount), 0)')));
-        $cashDebts = Values::num(DB::table('debt_payments')->where('method', 'cash')->whereRaw('DATE(paid_at) BETWEEN ? AND ?', $range)
+        $cashDebts = Values::num(DB::table('debt_payments')->where('method', 'cash')->where('paid_at', '>=', $from)->where('paid_at', '<', $after)
             ->where('organization_id', $org)->value(DB::raw('COALESCE(SUM(amount), 0)')));
         $debts = Values::num(DB::table('customers')->where('organization_id', $org)->value(DB::raw('COALESCE(SUM(current_debt), 0)')));
         $gross = Money::sub($sales, $cogs);
@@ -133,13 +134,18 @@ final class DashboardData
         ];
     }
 
+    private static function dayAfter(string $date): string
+    {
+        return Carbon::parse($date)->addDay()->format('Y-m-d');
+    }
+
     /** @return list<array{label: string, date: string, value: string, pct: int}> legacy get_sales_last_days (manager), oldest first */
     public function chart(int $days = 7): array
     {
         $today = Carbon::parse((string) DB::scalar('SELECT CURDATE()'));
         $from = $today->copy()->subDays($days - 1)->format('Y-m-d');
         $byDay = DB::table('sales')->selectRaw('DATE(sale_date) AS d, SUM(total_amount) AS t')
-            ->where('status', 'completed')->whereRaw('DATE(sale_date) >= ?', [$from])->whereRaw('DATE(sale_date) <= ?', [$today->format('Y-m-d')])
+            ->where('status', 'completed')->where('sale_date', '>=', $from)->where('sale_date', '<', self::dayAfter($today->format('Y-m-d')))
             ->where('organization_id', $this->organizationId)->groupBy('d')->pluck('t', 'd')->all();
         $chart = [];
         $max = '0';

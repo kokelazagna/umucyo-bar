@@ -30,18 +30,16 @@ class StockController extends Controller
     public function movements(Request $request): AnonymousResourceCollection
     {
         Gate::authorize('viewAny', StockMovement::class);
+        // Newest first without a date: read the movements in id order and stop when the page is full. Left to itself the
+        // database starts at the products and sorts every movement of the bar (performance F3). With dates its own plan is better.
+        $dated = $this->isDate($request->query('from')) || $this->isDate($request->query('to'));
         $query = StockMovement::query()
             ->select('stock_movements.*', 'products.name as product_name', 'products.product_code', 'products.base_unit', 'users.full_name as user_name')
-            ->join('products', 'products.id', '=', 'stock_movements.product_id')
+            ->{$dated ? 'join' : 'straightJoin'}('products', 'products.id', '=', 'stock_movements.product_id')
             ->leftJoin('users', 'users.id', '=', 'stock_movements.created_by')
             ->where('products.organization_id', TenantContext::current()->require())
             ->orderByDesc('stock_movements.id');
-        if ((int) $request->query('product', '0') > 0) {
-            $query->where('stock_movements.product_id', (int) $request->query('product'));
-        }
-        if (in_array($request->query('type'), self::MOVEMENT_TYPES, true)) {
-            $query->where('stock_movements.movement_type', $request->query('type'));
-        }
+        $this->movementFilters($query, $request);
         $this->dateRange($query, $request, 'stock_movements.created_at');
         // Free-text search (2026-12-10): product name or code, the reason and the reference.
         $search = trim((string) $request->query('q', ''));
@@ -53,7 +51,25 @@ class StockController extends Controller
                 ->orWhere('stock_movements.reference_type', 'like', $like));
         }
 
-        return RowResource::collection($query->paginate(PerPage::from($request)));
+        // Every movement has its product and at most one user, so the joins never change the number of rows.
+        $total = $dated || $search !== '' ? null : function () use ($request): int {
+            $count = StockMovement::query();
+            $this->movementFilters($count, $request);
+
+            return $count->count();
+        };
+
+        return RowResource::collection($query->paginate(PerPage::from($request), total: $total));
+    }
+
+    private function movementFilters(Builder $query, Request $request): void
+    {
+        if ((int) $request->query('product', '0') > 0) {
+            $query->where('stock_movements.product_id', (int) $request->query('product'));
+        }
+        if (in_array($request->query('type'), self::MOVEMENT_TYPES, true)) {
+            $query->where('stock_movements.movement_type', $request->query('type'));
+        }
     }
 
     /** Legacy search_stock_adjustments: with the movement's unit cost and the value (base quantity × unit cost, 2 decimals). */
@@ -88,12 +104,17 @@ class StockController extends Controller
         return (new RowResource($adjustment->refresh()))->response()->setStatusCode(201);
     }
 
+    private function isDate(mixed $value): bool
+    {
+        return is_string($value) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $value) === 1;
+    }
+
     /** legacy looks_like_date filters: from 00:00:00, to 23:59:59 */
     private function dateRange($query, Request $request, string $column): void
     {
         foreach (['from' => ['>=', ' 00:00:00'], 'to' => ['<=', ' 23:59:59']] as $key => [$op, $time]) {
             $value = $request->query($key);
-            if (is_string($value) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $value)) {
+            if ($this->isDate($value)) {
                 $query->where($column, $op, $value.$time);
             }
         }

@@ -1,0 +1,158 @@
+# Performance P0: audit and baseline (2026-12-21)
+
+Measured on commit `177dee5`. **No application code, database structure or setting was changed.** P1 starts only after the owner's review.
+
+## 1. Result in short
+
+- Most of the app is fast: at a realistic pace, 100 people in 10 bars gave **0 failures**, a sale took 130 ms (p95 212 ms).
+- No N+1 query was found on the 75 routes and pages measured: a list uses 5 to 9 queries, whatever its length.
+- **One reliability problem:** when several bars sell at the same moment, a sale can be refused (§4, F1).
+- **Three slow places:** the dashboard, stock movements, and some reports. The causes are found; trial queries were 5 to 1,000 times faster.
+- On a slow phone, the point of sale reacts late to taps when a bar has many products.
+- The server guide sets no database memory and no compression.
+
+## 2. How it was measured
+
+| | |
+|---|---|
+| Computer | Laptop, Intel i5-1334U, 16 GB, Windows 11, "Balanced" power. The load generator ran on the same computer |
+| App | Production copy: no development packages, cached settings, opcache on, PHP 8.4 inside Apache |
+| Database | Separate MariaDB 10.11 with 128 MB memory, the default when nothing is set |
+| Data | Synthetic: 10 bars, 100 users, 290,000 sales, 870,000 sale lines and stock movements, 476 MB. One bar has 110,000 sales a year (about 300 a day) and 500 products |
+| Changed in the copy only | A counter for queries, and the limit of 60 requests a minute lifted |
+
+**Limits.** Windows is not the server: Linux with PHP-FPM will give other numbers, so compare them only with each other. Single measurements move by a
+factor of two with the laptop's power state. No network delay, except on the simulated phone (4x slower processor, 1.6 Mbit/s, 150 ms). **Lighthouse is
+not installed** and needs approval as a new package; the same browser figures were read directly, so there is no Lighthouse score.
+
+**Phases.** B0-B13 and F0-F7 are built and accepted, each with its report in `docs/reports/`. F8 (switch to the server) is not done; its rehearsal
+passed (`F8_CUTOVER_PLAN.md` §8).
+
+## 3. Baseline
+
+### One user, the busy bar (30 requests each, ms)
+
+| Request | p50 | p95 | Queries | Target p95 500 |
+|---|---:|---:|---:|---|
+| Product list, search | 39-54 | 71-109 | 7 | met |
+| Point of sale products, search | 65-107 | 130-162 | 7 | met |
+| Sales list / search | 162 / 186 | 181 / 213 | 6 | met |
+| Floor | 102 | 121 | 8 | met |
+| Customers, suppliers, purchases, expenses, cash | 93-131 | 115-188 | 5-7 | met |
+| Offline data (`sync/data`, 159 KB) | 431 | 459 | 11 | met |
+| Audit log search | 336 | 462 | 6 | met |
+| **Dashboard, today** | **771** | **828** | 23 | **missed** |
+| **Dashboard, week / month** | **1,412 / 1,467** | **1,503 / 1,490** | 31 | **missed** |
+| **Dashboard, one year** | **2,673** | **2,735** | 31 | **missed** |
+| **Stock movements** (first run 1,312 / 1,403) | **2,611** | **2,805** | 6 | **missed** |
+| Daily sales report, today | 410 | 525 | 8 | just missed |
+| Profit by product, one year | 876-1,578 | 1,508-1,837 | 5-6 | complex report |
+| Sign-in | 709 | 894 | - | missed, see F8 |
+| Pages (HTML) | 35-201 | 74-272 | 8-11 | met |
+
+### Many users
+
+| Test | Requests | Refused | p50 | p95 | p99 | Requests/s |
+|---|---:|---:|---:|---:|---:|---:|
+| **Realistic: 100 users, one action every 10-30 s** | 606 | **0** | 101 | 538 | 1,120 | 4.1 |
+| Stress: 10 users (all owners), one action a second | 298 | 0 | 348 | 639 | 1,135 | 7.2 |
+| Stress: 25 users | 676 | 0 | 156 | 1,302 | 2,436 | 16.2 |
+| Stress: 50 users | 1,389 | 132 (9.5 %) | 163 | 1,843 | 2,075 | 32.8 |
+| Stress: 100 users | 1,956 | 241 (12.3 %) | 303 | 3,335 | 10,047 | 42.7 |
+
+The mix of roles differs per step, so the steps are not a clean curve. From 50 users the processor is near 100 %: that is where this laptop is full.
+All refusals are sales (F1). After every step: sales confirmed = sales stored, no duplicate receipt, no stock below zero, every payment equals its
+sale, no line with another bar's product.
+
+### Browser
+
+| | Phone, first visit | Phone, later | Desktop | Target |
+|---|---:|---:|---:|---|
+| First and largest content | 1.7-2.7 s | 0.4-1.2 s | 0.2-0.9 s | 2.5 s |
+| Downloaded, home / point of sale | 252 / 417 KB | 72 / 238 KB | 257 / 417 KB | - |
+| Reaction to a tap, point of sale | **1.2 s** | **1.7 s** | 0.14-0.16 s | 0.2 s |
+| Layout shift, point of sale and Take an order | - | **0.65-0.69** | 0.02 | 0.1 |
+| Layout shift, other pages | 0 | 0-0.06 | 0-0.07 | 0.1 |
+
+## 4. Findings, most important first
+
+| # | Finding | Evidence and cause | Proposal | Structure change | Risk |
+|---|---|---|---|---|---|
+| **F1** | **Sales refused when bars sell at the same moment** | 27 % of the sales at 50 users and 75 % at 100, in the stress test; 0 of 126 at a realistic pace. All bars share one receipt series (`ReceiptNumbers::next`, kept for the old app) and `receipt_no` is unique across all bars. Two bars take the same number, `CreateSale` gives up after 3 attempts. The cashier sees "Please try again"; nothing wrong is stored. Table rounds use the same series. Offline sales use the same code; not tested in this load | Now: more attempts with a short random wait. At the switch to the server: one series per bar, by removing the old unique key on `receipt_no` (the key per bar exists) | First no, then yes | Receipt numbers are a business rule: owner decision |
+| **F2** | **Dashboard 0.8-2.7 s** | 23-31 queries. `DashboardData` compares `DATE(sale_date)`, which no index can serve: all 290,000 sales are read. Cash received today: 266 ms, with a date range **3.5 ms**. Sales today: 49 to **1.7 ms**. Cost of goods today: 75 to **5.4 ms** | Compare with a date range (from 00:00 to before the next day): same rows, same formulas | No | Low; parity tests exist |
+| **F3** | **Stock movements 1.3-2.6 s** | The database starts at the products and sorts all 330,000 movements of the bar to show 12. Rows: 1,122 ms, reading movements first **0.7 ms**. Count: 1,031 ms, without the joins **40 ms** | Change the reading order and count without joins, keeping both bar filters on the rows | No | Low; tenant tests |
+| **F4** | **Daily sales report, one day: 269-324 ms for 12 rows** | The plan reads half of the sales (`idx_sales_status`) in id order until it finds the day | Same rows in the same order with the date index | No | Low; report parity |
+| **F5** | **Point of sale slow on a cheap phone** | All 500 products are drawn, and drawn again for every letter of a search. Clearing the search: 1,272 ms with 500 products, 280 ms with 120. Choosing a unit: 1,448 / 872 ms (4x slower processor) | Draw only what is on the screen; keep search and scanner as they are | No | Low; offline tests |
+| **F6** | **The page jumps on a phone** (0.65) | The order panel is pushed down when the products arrive | Reserve the space | No | Low |
+| **F7** | **Server guide: no memory and no compression set** | Database memory stays at the default 128 MB, the data of 10 busy bars after a year is 476 MB. With 1 GB the profit query fell from 1,765 to 843 ms. With 16 MB (this laptop's setting) one count of the stock movements was still running after 63 seconds and was stopped. Compression: CSS 94 to 15 KB, scripts 12 to 4 KB | Guide: 1 GB for the database on a 4 GB server; gzip for CSS, JS, JSON and SVG; long caching of `/build` files | No | None for the app |
+| **F8** | Sign-in 709 ms | The password check takes 234 ms by design; the rest was not split | **Do not weaken the password check.** Measure again on the server | No | - |
+
+**Checked and good, no change proposed:** the four identity queries per request (1-2 ms each), page sizes of the lists, product and customer search, the
+floor, and desktop pages.
+
+**Indexes.** Two trial indexes (`sales` on bar and date, `stock_movements` on bar and date, 24 MB together) were tested in the test database. They add
+little once F2 and F3 are done: sales today 1.7 against 2.3 ms. Only a stock movement list filtered on one day gains (59 to 0.3 ms). **None is proposed now.**
+
+**Caching.** Not proposed. The slow figures are money and stock, and they can be computed fast enough without a cache. Redis is not needed.
+**Background work.** Not proposed. A full year export was measured in B9 (CSV 7.9 s, XLSX 19.4 s); it streams and needs no queue.
+
+**Not measured:** Linux server, real phones, Lighthouse score, image upload, exports under load, many devices sending offline work at once, switching
+organization (a user has one bar at a time in this app), hours of continuous use.
+
+## 5. Proposed phases
+
+| Phase | Content | Accepted when |
+|---|---|---|
+| **P1** | F1 (more attempts), F2, F3, F4 | Same figures as before in the parity tests; dashboard and movements p95 under 500 ms on this data; no refused sale at 50 users |
+| P2 | F5, F6 | Tap under 200 ms and shift under 0.1 on the same simulated phone; offline tests pass |
+| P3 | F7 in the server guide | Values checked on the real server |
+| P4 | Yearly profit reports, only if still slow after F7 | - |
+| P5 | Offline: re-test, with many devices sending at once | No duplicate, none lost |
+| P6 | The same tests again, then on the server | Before and after table |
+
+**Owner decisions:** start P1; F1 at the switch: one receipt series per bar or not; Lighthouse as a development package or not.
+
+The measuring scripts are kept outside the repository, in the notes folder of this project's sessions (`performance-p0`), and can be repeated.
+
+## 6. Phase P1 – built, measured and accepted (2026-12-21)
+
+Same laptop, same test database and same scripts as the baseline. Times are p50 / p95 in ms, 30 calls each (slow pages 5).
+
+| Page | Before | After |
+|---|---|---|
+| Dashboard, today | 771 / 828 | **55 / 95** |
+| Dashboard, this week | 1,412 / 1,503 | **88 / 155** |
+| Dashboard, this month | 1,467 / 1,490 | **172 / 244** |
+| Dashboard, one year | 2,673 / 2,735 | 2,373 / 2,615 (not solved, P4) |
+| Stock movements | 2,611 / 2,805 | **72 / 132** |
+| Daily sales report, today | 410 / 525 | **39 / 82** |
+
+| Load, no pauses | Failed before | Failed after | p95 after |
+|---|---|---|---|
+| 10 users | 0 | 0 of 358 | 213 ms |
+| 25 users | 0 | 0 of 903 | 230 ms |
+| 50 users | 132 of 1,389 | **0 of 1,717** | 295 ms |
+| 100 users | 241 of 1,956 | **0 of 3,309** | 994 ms |
+
+The load now also sends offline sales (one in five of the sales), which the baseline did not. Every confirmed sale was stored (490 of 490, 617 of 617).
+Stock below zero 0, duplicate receipts 0, sales with items of another bar 0, sales without equal payment 0, database deadlocks 0.
+
+**What changed**
+
+- **F1, not as proposed.** More attempts would not have helped an offline sale or a waiter's order: inside their transaction the highest number is read
+  from an old picture and stays the same. `ReceiptNumbers::issue()` goes on with the next number instead and keeps the work already done. No waiting time needed.
+- **F2** `DashboardData`: whole days as a date range. Same formulas.
+- **F3** `StockController::movements`: without dates the movements are read first, newest first; with dates the database keeps its own plan, which is faster
+  there. The number of rows is counted without the joins when nothing is searched. Both bar conditions stay on the rows.
+- **F4** `DailySales`: the date index for periods up to 31 days. Longer periods keep the old plan, because the date index is slower there (one year 0.2 against 314 ms).
+
+No schema, index, package, formula, role or API change.
+
+**Other pages.** The yearly product and profit reports measured slower on this day (gross profit 876 to 1,931 ms). Their code did not change. The changed
+yearly dashboard queries were timed old against new in turns and are equal or faster, so the difference is put down to the laptop, not proven by a full old-against-new run.
+
+**Tests.** `PerformanceP1Test` (3): midnight and last second of a day, a number taken five times by another bar, order, count and bar of the movements.
+Full suite: 8 skipped, 454 passed (30858 assertions).
+
+**Left:** the yearly dashboard and profit reports (P4); expense codes and purchase references still have the old three attempts, with the same weakness at
+a much lower frequency (not seen in the load test, which does not create them); all bars still share one receipt series (owner decision).

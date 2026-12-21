@@ -25,7 +25,7 @@ use Illuminate\Validation\ValidationException;
  * Locks: session → draft lines → the open sale (the tab) → each product
  * (draft lines are read in product_id order, as legacy). Each line is billed
  * at its price snapshot with the frozen weighted-average cost of the moment
- * of serving. A receipt-number collision is retried up to 3 times.
+ * of serving. A taken receipt number goes on with the next one (ReceiptNumbers).
  *
  * @return array{sale: Sale, served: int}
  */
@@ -38,17 +38,10 @@ class ServeRound
 
     public function __invoke(int $sessionId, int $userId): array
     {
-        for ($attempt = 1; ; $attempt++) {
-            try {
-                return DB::transaction(fn (): array => $this->serve($sessionId, $userId));
-            } catch (UniqueConstraintViolationException $e) {
-                if (preg_match("/for key '(receipt_no|uq_sales_receipt_org)'/", $e->getMessage()) !== 1) {
-                    throw $e;
-                }
-                if ($attempt >= 3) {
-                    throw ValidationException::withMessages(['session' => 'The serving round could not be saved. Please try again.']);
-                }
-            }
+        try {
+            return DB::transaction(fn (): array => $this->serve($sessionId, $userId));
+        } catch (UniqueConstraintViolationException $e) {
+            throw ReceiptNumbers::isTaken($e) ? ValidationException::withMessages(['session' => 'The serving round could not be saved. Please try again.']) : $e;
         }
     }
 
@@ -66,8 +59,8 @@ class ServeRound
             throw ValidationException::withMessages(['session' => 'There are no unserved draft items to serve.']);
         }
 
-        $sale = Floor::lockOpenSale($sessionId) ?? Sale::create([
-            'receipt_no' => ReceiptNumbers::next(),
+        $sale = Floor::lockOpenSale($sessionId) ?? ReceiptNumbers::issue(fn (string $number): Sale => Sale::create([
+            'receipt_no' => $number,
             'table_session_id' => $sessionId,
             'subtotal' => '0',
             'discount' => '0',
@@ -76,7 +69,7 @@ class ServeRound
             'credit_amount' => '0',
             'status' => 'open',
             'sold_by' => $userId,
-        ]);
+        ]));
 
         $delta = '0';
         foreach ($drafts as $item) {

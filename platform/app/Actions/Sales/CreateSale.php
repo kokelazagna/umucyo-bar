@@ -40,7 +40,7 @@ use Illuminate\Validation\ValidationException;
  * payments, cash payments as `sale`/in (CashLedger), the credit debt and
  * customers.current_debt, audit `credit_limit_override`, `discount`,
  * `sale_create`. A typed "Other" customer is created inside the transaction
- * (S6). A receipt-number collision is retried up to 3 times (S5).
+ * (S6). A taken receipt number goes on with the next one (S5, ReceiptNumbers).
  */
 class CreateSale
 {
@@ -62,20 +62,13 @@ class CreateSale
 
     public function __invoke(CheckoutInput $in, int $userId, bool $isManager): Sale
     {
-        for ($attempt = 1; ; $attempt++) {
-            try {
-                return DB::transaction(fn (): Sale => $this->sell($in, $userId, $isManager));
-            } catch (UniqueConstraintViolationException $e) {
-                if ($in->clientId !== null && str_contains($e->getMessage(), "for key 'uq_sync_client'")) {
-                    throw $this->duplicate($in);
-                }
-                if (preg_match("/for key '(receipt_no|uq_sales_receipt_org)'/", $e->getMessage()) !== 1) {
-                    throw $e;
-                }
-                if ($attempt >= 3) {
-                    throw ValidationException::withMessages(['sale' => self::NOT_SAVED]);
-                }
+        try {
+            return DB::transaction(fn (): Sale => $this->sell($in, $userId, $isManager));
+        } catch (UniqueConstraintViolationException $e) {
+            if ($in->clientId !== null && str_contains($e->getMessage(), "for key 'uq_sync_client'")) {
+                throw $this->duplicate($in);
             }
+            throw ReceiptNumbers::isTaken($e) ? ValidationException::withMessages(['sale' => self::NOT_SAVED]) : $e;
         }
     }
 
@@ -211,9 +204,8 @@ class CreateSale
             ?? throw ValidationException::withMessages(['cash_session' => self::NO_SESSION]);
 
         // ---- 3. save (:159-198) ----
-        $receipt = ReceiptNumbers::next();
-        $sale = Sale::create([
-            'receipt_no' => $receipt,
+        $sale = ReceiptNumbers::issue(fn (string $number): Sale => Sale::create([
+            'receipt_no' => $number,
             'customer_id' => $customer?->id,
             'cash_session_id' => $session->id,
             'subtotal' => $subtotal,
@@ -224,7 +216,8 @@ class CreateSale
             'status' => 'completed',
             'sold_by' => $userId,
             'discount_by' => Money::cmp($discount, '0') > 0 ? $userId : null,
-        ]);
+        ]));
+        $receipt = $sale->receipt_no;
         foreach ($lines as $line) {
             SaleItem::create([
                 'sale_id' => $sale->id,
