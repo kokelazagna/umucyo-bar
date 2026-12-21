@@ -7,13 +7,16 @@ so and that you are at least 18.
 ## 1. The service
 
 ServeGrid is software for running a bar: table orders, bills, stock, purchases, cash, customers' debts, expenses and
-reports. You use it in a web browser, with an internet connection.
+reports. You use it in a web browser. Most of it needs an internet connection.
 
 Please know what it does **not** do today:
 
 - It does not take payments. It records the payments you receive in cash, by mobile money, bank or card.
 - It does not issue EBM receipts. Your tax receipts and tax returns remain your responsibility.
-- It does not record sales while you have no internet connection.
+- Without an internet connection it does only part of its work: table orders, counter sales and already open bills paid in
+  cash or by mobile money, and expenses, on a device that is signed in. These records stay on that device only until the
+  connection is back and they are sent. Our system then checks them again and may refuse one, for example when the stock is
+  not enough. You see which, and why. If the device is lost or its browser data is cleared before that, they are lost.
 
 ## 2. Free trial
 

@@ -1,7 +1,7 @@
 {{--
     D-123, redesigned D-127 (owner: professional, a real light and a real dark theme, no gradients). One theme for the
     whole page, light by default, with the same switch as the app. Pictures: the real app with an invented sample bar.
-    Every claim here must be true of the app today: no customer numbers, no offline claim, no EBM claim, and mobile
+    Every claim here must be true of the app today: no customer numbers, offline only what F7 does (docs/reports/F7B_OFFLINE_REPORT.md), no EBM claim, and mobile
     money is recorded, not collected. Prices: D-109 (config/landing.php). Roles: App\Support\Auth\Abilities.
 --}}
 @php
@@ -43,7 +43,7 @@
     $faq = [
         ['Do I need special equipment?', 'No. It runs in the browser of the phone, tablet or computer you already have. If you want paper receipts, use a printer your computer can print to.'],
         ['Can staff use their own phones?', 'Yes. Each person has their own account and sees only what their job needs.'],
-        ['What happens when the internet goes down?', 'Today you need a connection to record sales. Selling without internet is what we are building next, and this answer will change when it is ready.'],
+        ['What happens when the internet goes down?', 'You keep selling. On a phone or computer that is already signed in, you can take table orders, sell at the counter, settle the bills that were already open in cash or mobile money, and record expenses. It is all sent when the connection is back. Card, bank and credit sales, stock and reports need the connection.'],
         ['Does it give EBM receipts?', 'Not yet. ServeGrid prints its own receipts for you and your guest. Keep using your EBM for tax receipts.'],
         ['Can I bring my product list?', 'Yes. You can type it in yourself, or we load your products and prices with you as part of set-up and training.'],
         ['Who can see my figures?', 'Only the people you add, each according to their role. Every bar’s records are kept apart from every other bar’s.'],

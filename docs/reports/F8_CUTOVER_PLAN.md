@@ -40,21 +40,22 @@ Each step names who runs it. Steps on the server are run by the owner (`CLAUDE.m
 2. **Done (D-141, 2026-12-18).** **One approved code change**: Laravel refuses databases by a fixed name. For the server, the refused list and the allowed database
    come from the server's settings, so the server database can be used and `bar_management_db` stays refused everywhere else. With
    tests. (Needs approval: it lifts a safety guard for one named database.)
-3. **Rehearsal on this laptop**, on a throwaway database `umucyo_f8_rehearsal_test`: build it exactly as step 5, enter the bar, sign in
+3. **Done (2026-12-21, §8).** **Rehearsal on this laptop**, on a throwaway database `umucyo_f8_rehearsal_test`: build it exactly as step 5, enter the bar, sign in
    with every role, sell, take an order offline, close the cash session. Written result in this report.
 
 **The day (about 2 hours, outside opening hours)**
 4. **Freeze the old app**: no more sales on it. Last backup of `bar_management_db` (checked and copied off the laptop).
-5. **Build the server database**: the legacy schema without rows (a structure-only dump of `bar_management_db`, reviewed: 31 tables,
-   76 foreign keys, `schema_migrations` with 001–003), then `umucyo:adopt-baseline`, then `migrate` (13 migrations). Compare the result with
+5. **Build the server database**: `database/server_start.sql` (the legacy structure without rows: 31 tables,
+   76 foreign keys, the four base roles, `schema_migrations` with 001–003), then `umucyo:adopt-baseline`, then `migrate` (13 migrations). Compare the result with
    `umucyo_dev`: same tables, keys and indexes.
 6. **Platform admin**: `umucyo:platform-admin:create` for the owner, then turn on the authenticator app.
 7. **The bar**: from the console, New organization with its real name and plan; the owner account. The owner then adds the staff in
    Administration → Users, each with their own password, and the waiters' areas in Floor setup.
 8. **Master data**: categories, products with units and prices, suppliers, customers (typed, or the reviewed copy of the 7 products
-   and 2 customers, §7 Q2). Opening stock through stock adjustments, so every unit has a movement.
+   and 2 customers, §7 Q2). Opening stock as a purchase from "Opening stock", paid by bank, with the real costs (never an
+   adjustment, §8): every unit has a movement and the right cost.
 9. **Check**: every role signs in and sees only its menu; a test sale paid in cash, then cancelled; a cash session opened and closed.
-   Each device: sign in once with the internet, so it is ready offline (F7).
+   Each device: sign in once with the internet, after the stock is entered, so it is ready offline (F7).
 
 **After**
 10. **First real day** with owner, cashier, waiter and stock manager on the real devices (remaining work, step 7). Claude reads the day's
@@ -75,7 +76,7 @@ Each step names who runs it. Steps on the server are run by the owner (`CLAUDE.m
 | Laravel reaches the wrong database | The refused-name guard stays; the server allows only its own database by name |
 | Lost `APP_KEY` | Authenticator codes and sessions stop working; kept in a safe place, `umucyo:platform-admin:recover` exists |
 | A device still holds offline work for the old app | The old app is frozen first; the new app never accepts the old app's queue (different paths and keys) |
-| Wrong prices or stock typed in | Step 9 checks; stock enters through adjustments, so it can be corrected with a movement |
+| Wrong prices or stock typed in | Step 9 checks; quantities can be corrected with an adjustment; a wrong cost by cancelling the opening purchase and entering it again, before sales |
 | No e-mail yet | Password reset by the owner in Administration; sign-up stays closed |
 
 ## 6. Outside F8, still needed
@@ -91,3 +92,32 @@ spreadsheet-formula fix before other bars join (O27). Public sign-up opens only 
 4. **The bar's real name** and which plan it uses.
 5. **The people:** who works there, with which role, and which areas each waiter serves.
 6. **The server:** company and country (data in Rwanda or a certificate), and the day for the switch.
+
+## 8. Rehearsal, 2026-12-21 (real results)
+
+On this laptop: a production copy of commit `1dbd51f` (installed without development packages, settings cached), an empty database
+`umucyo_f8_rehearsal_test` and a database user with exactly the rights of the server guide. The live database was only read, for its
+structure. Script: `platform/tests/Browser/f8-rehearsal.mjs`; the connection was really cut.
+
+| Part | Result |
+|---|---|
+| Empty database built with the guide's steps | 48 tables, 5 roles; structure identical to `umucyo_dev` |
+| Platform admin, plan, two bars, five roles, tables, products | passed |
+| Each role sees only its menu; the server refuses the rest | passed |
+| Without internet: 2 counter sales and 1 waiter order, sent by themselves later | passed, each once |
+| Day's figures against hand calculation: cash 56,700, revenue 10,800, cost 8,400, net profit 900, stock value 87,600, debt 2,000 | exact |
+| The second bar sees nothing of the first | passed |
+| Backup with the app user, restored into a second empty database | 48 tables, same row counts and checksums |
+| **Total of the last run** | **42 of 42; nothing in the error log** |
+
+**Found and corrected in the guide**
+1. The database step did not work as written: the dump used `DROP`, which the app's user may not do, and had no roles.
+   `database/server_start.sql` replaces it.
+2. **Opening stock as an adjustment has cost 0** (the same rule as the old app): in the rehearsal the average cost of a product
+   became 400 instead of 800, so profits would be too high. Enter it as a purchase paid by bank. It shows once in the purchases of
+   that day and does not touch the cash drawer.
+3. Staff sign in on their devices after the stock is entered, not before.
+4. The numbers of tables and migrations, and three settings missing from `.env.example`.
+
+**Not rehearsed:** the Linux server itself (Nginx, HTTPS, the daily tasks), the encryption and second place of the backup, the
+authenticator app, a real phone and a receipt printer. The two rehearsal databases stay on this laptop; nothing was deleted.

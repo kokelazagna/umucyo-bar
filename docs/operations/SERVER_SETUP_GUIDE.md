@@ -97,7 +97,8 @@ sudo chown -R <you>:www-data storage bootstrap/cache && sudo chmod -R ug+rwX sto
 chmod 640 .env
 ```
 
-`.env` (only these lines change; leave the rest as in `.env.example`):
+`.env` (change these lines and leave the rest as in `.env.example`; `DB_SERVER_DATABASE`, `SESSION_SECURE_COOKIE` and
+`SANCTUM_STATEFUL_DOMAINS` are not in that file, so add them):
 
 ```ini
 APP_NAME="ServeGrid"               # also names the session cookie: set it once, before the first sign-in
@@ -125,16 +126,25 @@ e-mail (`REMAINING_WORK` step 8).
 ## 5. Build the database (F8 plan §3, step 5; on the day)
 
 ```bash
-# bar_management_db_structure.sql: the reviewed structure-only dump made on the laptop (no rows), copied here with scp
-mariadb -u umucyo -p umucyo_prod < bar_management_db_structure.sql
+# database/server_start.sql comes with the code: 31 empty tables, the four base roles, the record of migrations 001-003
+mariadb -u umucyo -p umucyo_prod < /srv/umucyo/repo/database/server_start.sql
 php artisan umucyo:adopt-baseline --database=mariadb
 php artisan migrate --force      # the 13 Laravel migrations
 php artisan umucyo:platform-admin:create
 php artisan config:cache && php artisan route:cache && php artisan view:cache
 ```
 
-Check: 47 tables, `migrations` holds 13 rows, `SELECT @@global.time_zone, NOW(), UTC_TIMESTAMP();` shows `+02:00` and two
+Check: 48 tables, `migrations` holds 14 rows (the baseline and 13 more), 5 roles, `SELECT @@global.time_zone, NOW(), UTC_TIMESTAMP();` shows `+02:00` and two
 hours' difference. Never run `migrate:fresh`, `db:wipe` or seeders here (the app refuses them).
+
+**Then, in this order** (found in the rehearsal of 2026-12-21, `docs/reports/F8_CUTOVER_PLAN.md` §8):
+
+1. The bar, its details, staff, areas, tables and each waiter's tables.
+2. Products with units and prices.
+3. **Opening stock as a purchase** from a supplier named "Opening stock", with the real cost of each product, paid in full by
+   bank, then confirmed. Never as a stock adjustment: on a new product that has cost 0, and every profit would be too high.
+4. Only now the staff sign in on their devices. A device keeps the product list for up to 15 minutes; one that signed in before
+   the stock was entered shows "out of stock" when the internet is cut.
 
 ## 6. Nginx and HTTPS
 
@@ -227,5 +237,5 @@ previous commit and, only if a migration changed data, the backup. Every update 
 
 ## 11. Open until the owner decides
 
-Server company and country, the second backup place, the domain, the e-mail account (O22), the business details for invoices
-(O29). See `F8_CUTOVER_PLAN.md` §7.
+Server company and country, the second backup place, the e-mail account (O22), the address, phone and TIN for invoices (O29).
+The domain is `servegrid.codebridgecademy.com` (D-143). See `F8_CUTOVER_PLAN.md` §7.

@@ -48,7 +48,9 @@ We use only what the service needs:
 
 - a sign-in cookie, which ends after 30 minutes without activity;
 - a security cookie that protects forms against misuse;
-- settings kept in your own browser, such as the light or dark theme.
+- settings kept in your own browser, such as the light or dark theme;
+- on a device that is signed in: the products, tables and open bills it needs to work without internet, and the records made
+  then until they are sent. Signing out removes them.
 
 There are no advertising or tracking cookies, and we do not use an outside analytics service.
 

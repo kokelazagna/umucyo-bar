@@ -96,14 +96,14 @@ suite then ran again: 451 passed, 8 skipped, 0 failed (30,803 assertions).
    owner of the bar fills them in at Administration, Organization. New table `organization_profiles`, on the copies only; the
    server gets it when its database is built. The logo is redrawn as a PNG of at most 480 px and kept in the database.
 5. **The name ServeGrid, checked on the web on 2026-12-21** (not a legal search):
-   - no registered trade mark was found, but no official register was searched (RDB, ARIPO, WIPO);
+   - no registered trade mark was found. The owner asked RDB, which reported the name as new (2026-12-21); ARIPO and WIPO were not searched;
    - a public GitHub project `servegrid-pos` is a point of sale for restaurants, made in October 2026, without stars or a site;
    - `servegrid.com` (since 2021) and `servegrid.net` (since 2022) belong to others and showed no page;
    - `servegrid.app`, `.io` and `.rw` had no registration record;
    - near names in use: ServiceGrid (field service software), ServGrid (cloud hosting), AppServGrid.
 
-Still open: the export file names start with `bssbms_`; the bar's exact name for its record (§4); an official trade mark
-search and registration at RDB.
+Still open: the export file names start with `bssbms_`; the bar's exact name for its record (§4); registering the
+trade mark at RDB.
 
 ## 7. Needed later for hosting (nothing was changed)
 
