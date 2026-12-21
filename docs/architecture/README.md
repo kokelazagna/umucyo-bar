@@ -1,7 +1,7 @@
 # Architecture documentation
 
-System architecture, audits and architecture decision records (ADRs) for Umucyo Bar
-BSSBMS. Rules: [CLAUDE.md](../../CLAUDE.md) §2–§3, §16, §18.
+System architecture, audits and architecture decision records (ADRs) for ServeGrid
+(formerly Umucyo Bar BSSBMS). Rules: [CLAUDE.md](../../CLAUDE.md) §2–§3, §16, §18.
 
 ## Contents
 

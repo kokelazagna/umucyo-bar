@@ -38,17 +38,17 @@ class PlatformSecurityMail extends Notification
         $mail = (new MailMessage)->greeting('Hello '.$this->name.',');
 
         return match ($this->kind) {
-            'reset' => $mail->subject('Reset your Umucyo Bar platform password')
+            'reset' => $mail->subject('Reset your ServeGrid platform password')
                 ->line('We received a request to reset the password of your platform administrator account.')
                 ->action('Choose a new password', (string) $this->url)
                 ->line('You will also need a code from your authenticator app, or one of your backup codes.')
                 ->line('This link works once and expires in '.PlatformPasswordResetController::MINUTES.' minutes. We never ask for your code by e-mail or phone.')
                 ->line('If you did not ask for this, ignore this e-mail: your password stays the same.'),
-            'unavailable' => $mail->subject('Umucyo Bar platform password: recovery is not set up')
+            'unavailable' => $mail->subject('ServeGrid platform password: recovery is not set up')
                 ->line('We received a request to reset the password of your platform administrator account.')
                 ->line('No reset link was created, because this account has no authenticator app. The person who runs the server can recover the account.')
                 ->line('If you did not ask for this, ignore this e-mail: your password stays the same.'),
-            default => $mail->subject('Your Umucyo Bar platform password was changed')
+            default => $mail->subject('Your ServeGrid platform password was changed')
                 ->line('The password of your platform administrator account was just changed and your other sessions were signed out.')
                 ->line('If this was not you, contact the person who runs the server at once.'),
         };

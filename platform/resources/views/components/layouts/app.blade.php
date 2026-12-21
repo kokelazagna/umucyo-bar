@@ -14,7 +14,7 @@
     <div class="ub-shell" data-ub-shell data-sidebar="expanded">
         <aside class="ub-sidebar" id="ub-sidebar" aria-label="Sidebar">
             <div class="ub-sidebar__head">
-                @if ($shell)<a href="{{ route('home') }}" class="ub-sidebar__brand" aria-label="Umucyo Bar home"><x-ui.logo /></a>@else<x-ui.logo />@endif
+                @if ($shell)<a href="{{ route('home') }}" class="ub-sidebar__brand" aria-label="{{ config('product.name') }} home"><x-ui.logo /></a>@else<x-ui.logo />@endif
             </div>
             <nav class="ub-sidebar__nav" aria-label="Main">
                 @isset($nav)

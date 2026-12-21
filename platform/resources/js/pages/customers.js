@@ -4,6 +4,7 @@
 import { api } from '../api';
 import { toast } from '../ui/toast';
 import { money, cents, dateText, dateTimeText, METHOD_LABELS } from '../lib/format';
+import { setPageTitle } from '../lib/page-title';
 import { fromTemplate, fill } from '../lib/dom';
 import { createListPage, rowActions } from '../lib/list-page';
 import { bindActionForm, resetActionForm, amountValue } from '../lib/action-form';
@@ -232,7 +233,7 @@ function initStatement(root) {
             const mismatch = body.querySelector('[data-statement-mismatch]');
             mismatch.hidden = cents(s.reconciliation_difference) === 0;
             mismatch.textContent = `The debts on record differ from this statement by ${money(s.reconciliation_difference)}. Ask the owner to check the customer's history.`;
-            document.title = `Statement ${c.full_name} · Umucyo Bar`;
+            setPageTitle(`Statement ${c.full_name}`);
             body.hidden = false;
             show('[data-invoice-loading]', false);
             if (printOnce) { printOnce = false; window.print(); }

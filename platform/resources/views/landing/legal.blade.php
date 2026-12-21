@@ -1,7 +1,7 @@
 {{-- Privacy notice and terms of service: the text comes from resources/legal, escaped by LegalText. --}}
 <x-layouts.base :title="$text['title']" theme="light" body-class="lp">
     <x-slot:head>
-        <meta name="description" content="{{ $text['title'] }} of Umucyo Bar.">
+        <meta name="description" content="{{ $text['title'] }} of ServeGrid.">
         <link rel="canonical" href="{{ route('legal', $text['name']) }}">
         @if ($text['open'])<meta name="robots" content="noindex">@endif
         @vite('resources/css/landing.css')
@@ -9,7 +9,7 @@
 
     <header class="lp-top">
         <div class="lp-wrap lp-top__in">
-            <a class="lp-top__logo" href="{{ route('home') }}" aria-label="Umucyo Bar"><x-ui.logo /></a>
+            <a class="lp-top__logo" href="{{ route('home') }}" aria-label="ServeGrid"><x-ui.logo /></a>
             <div class="lp-top__go">
                 <x-ui.theme-menu />
                 @guest('web')<a class="lp-top__sign-in" href="{{ route('login') }}">Sign in</a>@endguest
@@ -32,7 +32,7 @@
 
     <footer class="lp-foot">
         <div class="lp-wrap lp-foot__in">
-            <div><x-ui.logo /><p>Bar management software, made in Rwanda.</p></div>
+            <div><x-ui.logo :endorsed="true" /><p>{{ config('product.category') }}, made in Rwanda.</p></div>
             <nav aria-label="Footer">@include('landing._legal-links')</nav>
         </div>
     </footer>

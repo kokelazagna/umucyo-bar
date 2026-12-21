@@ -1,7 +1,12 @@
-# Project Status – Umucyo Bar BSSBMS
+# Project Status – ServeGrid (formerly Umucyo Bar BSSBMS)
 
 **Updated:** 2026-12-17 · **Branch:** `phase-4-b1-laravel-foundation` @ `d64a270` (in sync with
 `origin`; `master` untouched at `5bdf5ce`; no merge, no PR)
+
+### Rebranding (2026-12-21, D-142)
+
+The software is now **ServeGrid**, a CodeBridge Academy product; Umucyo Bar stays an organization that uses it. Built in
+`platform/`, not committed yet: `docs/reports/SERVEGRID_REBRANDING_REPORT.md`.
 
 ### Where the project is now (2026-12-17)
 

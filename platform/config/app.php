@@ -13,7 +13,7 @@ return [
     |
     */
 
-    'name' => env('APP_NAME', 'Laravel'),
+    'name' => 'ServeGrid', // D-142: fixed, same as config/product.php; APP_NAME still names the session cookie and cache prefix
 
     /*
     |--------------------------------------------------------------------------

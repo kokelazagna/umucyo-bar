@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "Umucyo Bar",
-  "short_name": "Umucyo Bar",
-  "description": "Sales, tables, stock and cash for your bar.",
+  "name": "ServeGrid",
+  "short_name": "ServeGrid",
+  "description": "Sales, tables, stock and cash for your hospitality business.",
   "lang": "en",
   "start_url": "/",
   "scope": "/",

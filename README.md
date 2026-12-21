@@ -1,4 +1,14 @@
-# Umucyo Bar - BSSBMS (Bar Stock, Sales and Business Management System)
+# ServeGrid
+
+**Run Your Hospitality Business Smarter.** A CodeBridge Academy Product.
+
+ServeGrid is a multi-tenant hospitality management platform that helps bars, restaurants, cafés, lounges, hotels and other
+hospitality businesses manage their operations from one connected system.
+
+**Names:** ServeGrid is the software (`platform/`). Umucyo Bar is an organization that uses it. The software grew out of that
+bar's own system, *Umucyo Bar – BSSBMS* (Bar Stock, Sales and Business Management System): the old app in this folder, the
+repository, the databases and some technical names still carry that name on purpose (D-142,
+`docs/reports/SERVEGRID_REBRANDING_REPORT.md`).
 
 The **legacy app** (repository root) is plain PHP, written with **functions only** (no classes, no framework, no ORM, no build
 step), arranged in the same MVC style as the ILMS project: a single `route.php` front

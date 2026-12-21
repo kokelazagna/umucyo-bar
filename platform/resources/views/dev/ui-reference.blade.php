@@ -42,7 +42,7 @@
 
     <x-ui.section title="What each reference teaches" id="principles">
         <x-ui.card :flush="true">
-            <x-ui.table caption="Reference products and what Umucyo Bar takes from them" :caption-hidden="true">
+            <x-ui.table caption="Reference products and what ServeGrid takes from them" :caption-hidden="true">
                 <x-slot:head><x-ui.th>Reference</x-ui.th><x-ui.th>What we take</x-ui.th><x-ui.th>Where it shows</x-ui.th></x-slot:head>
                 <tr><td>Linear</td><td>Quiet surfaces, tight type scale, consistent spacing and keyboard-first interactions</td><td>Shell, navigation, every component</td></tr>
                 <tr><td>Stripe Dashboard</td><td>Figures first: tabular numbers, honest charts, transaction tables that read at a glance</td><td>Dashboard, reports, cash</td></tr>

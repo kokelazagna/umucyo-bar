@@ -4,6 +4,7 @@
 import { api } from '../api';
 import { toast } from '../ui/toast';
 import { number, money, dateText, dateTimeText } from '../lib/format';
+import { setPageTitle } from '../lib/page-title';
 import { fromTemplate, fill } from '../lib/dom';
 import { createListPage } from '../lib/list-page';
 
@@ -182,7 +183,7 @@ if (invoiceRoot) {
         if (heading) {
             heading.replaceChildren(document.createTextNode(`Invoice ${inv.number} `), statusBadge(inv));
         }
-        document.title = `Invoice ${inv.number} · Umucyo Bar`;
+        setPageTitle(`Invoice ${inv.number}`);
         q('[data-invoice-lines]').replaceChildren(...inv.lines.map((l) => {
             const tr = document.createElement('tr');
             tr.append(cell(l.description), cell(number(l.quantity), 'ub-num'), cell(money(l.unit_price), 'ub-num ub-nowrap'), cell(money(l.amount), 'ub-num ub-nowrap'));

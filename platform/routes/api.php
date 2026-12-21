@@ -262,6 +262,8 @@ Route::middleware(['auth:sanctum', 'tenant'])->group(function () {
     Route::middleware('can:organization.manage')->group(function () {
         Route::get('/organization', [OrganizationController::class, 'show'])->name('organization.show');
         Route::put('/organization', [OrganizationController::class, 'update'])->name('organization.update');
+        Route::put('/organization/logo', [OrganizationController::class, 'updateLogo'])->name('organization.logo.update'); // D-143
+        Route::delete('/organization/logo', [OrganizationController::class, 'removeLogo'])->name('organization.logo.destroy');
         Route::get('/organization/subscription', [OrganizationController::class, 'subscription'])->name('organization.subscription');
     });
     Route::get('/organization/export', [OrganizationController::class, 'export'])->middleware('can:organization.export')->name('organization.export');

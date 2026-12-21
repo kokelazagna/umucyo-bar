@@ -9,10 +9,10 @@
     $whatsapp = preg_replace('/\D/', '', (string) config('landing.whatsapp'));
     $email = (string) config('landing.email');
     $demo = $whatsapp !== ''
-        ? 'https://wa.me/'.$whatsapp.'?text='.rawurlencode('Hello, I would like a demo of Umucyo Bar.')
-        : ($email !== '' ? 'mailto:'.$email.'?subject='.rawurlencode('Umucyo Bar demo') : (app()->isLocal() ? '#contact' : null)); // no contact yet: no demo button online
+        ? 'https://wa.me/'.$whatsapp.'?text='.rawurlencode('Hello, I would like a demo of ServeGrid.')
+        : ($email !== '' ? 'mailto:'.$email.'?subject='.rawurlencode('ServeGrid demo') : (app()->isLocal() ? '#contact' : null)); // no contact yet: no demo button online
     $days = config('landing.trial_days');
-    $description = 'Umucyo Bar is bar management software made in Rwanda: table orders, bills, stock, cash and reports in one place, priced in RWF.';
+    $description = 'ServeGrid is a hospitality management platform made in Rwanda: table orders, bills, stock, cash and reports in one place, priced in RWF.';
     $tour = [
         ['orders', 'Tables and orders', 'Take the order at the table, on a phone.', [
             'Waiters see only their own tables',
@@ -44,22 +44,23 @@
         ['Do I need special equipment?', 'No. It runs in the browser of the phone, tablet or computer you already have. If you want paper receipts, use a printer your computer can print to.'],
         ['Can staff use their own phones?', 'Yes. Each person has their own account and sees only what their job needs.'],
         ['What happens when the internet goes down?', 'Today you need a connection to record sales. Selling without internet is what we are building next, and this answer will change when it is ready.'],
-        ['Does it give EBM receipts?', 'Not yet. Umucyo Bar prints its own receipts for you and your guest. Keep using your EBM for tax receipts.'],
+        ['Does it give EBM receipts?', 'Not yet. ServeGrid prints its own receipts for you and your guest. Keep using your EBM for tax receipts.'],
         ['Can I bring my product list?', 'Yes. You can type it in yourself, or we load your products and prices with you as part of set-up and training.'],
         ['Who can see my figures?', 'Only the people you add, each according to their role. Every bar’s records are kept apart from every other bar’s.'],
         ['What if I stop?', 'Your data stays yours: the owner can download all of it at any time.'],
     ];
     $structured = ['@context' => 'https://schema.org', '@graph' => [
-        ['@type' => 'SoftwareApplication', 'name' => 'Umucyo Bar', 'applicationCategory' => 'BusinessApplication', 'operatingSystem' => 'Web', 'description' => $description,
+        ['@type' => 'SoftwareApplication', 'name' => 'ServeGrid', 'applicationCategory' => 'BusinessApplication', 'operatingSystem' => 'Web', 'description' => $description,
+            'publisher' => ['@type' => 'Organization', 'name' => config('product.company')],
             'offers' => array_map(fn ($p) => ['@type' => 'Offer', 'name' => $p['name'], 'price' => $p['month'], 'priceCurrency' => 'RWF'], array_values(config('landing.plans')))],
         ['@type' => 'FAQPage', 'mainEntity' => array_map(fn ($q) => ['@type' => 'Question', 'name' => $q[0], 'acceptedAnswer' => ['@type' => 'Answer', 'text' => $q[1]]], $faq)],
     ]];
 @endphp
-<x-layouts.base title="Bar management software in Rwanda" theme="light" body-class="lp">
+<x-layouts.base title="Hospitality management platform in Rwanda" theme="light" body-class="lp">
     <x-slot:head>
         <meta name="description" content="{{ $description }}">
         <link rel="canonical" href="{{ route('home') }}">
-        <meta property="og:title" content="Umucyo Bar: bar management software in Rwanda">
+        <meta property="og:title" content="ServeGrid: hospitality management platform in Rwanda">
         <meta property="og:description" content="{{ $description }}">
         <meta property="og:type" content="website">
         <meta property="og:image" content="{{ asset('landing/floor-light.webp') }}">
@@ -69,7 +70,7 @@
 
     <header class="lp-top">
         <div class="lp-wrap lp-top__in">
-            <a class="lp-top__logo" href="{{ route('home') }}" aria-label="Umucyo Bar"><x-ui.logo /></a>
+            <a class="lp-top__logo" href="{{ route('home') }}" aria-label="ServeGrid"><x-ui.logo /></a>
             <nav class="lp-top__nav" aria-label="On this page">
                 <a href="#product">Product</a>
                 <a href="#roles">Roles</a>
@@ -89,8 +90,8 @@
             <div class="lp-wrap">
                 <div class="lp-hero__text">
                     <div>
-                        <h1>See the whole night clearly.</h1>
-                        <p class="lp-lead">Umucyo Bar runs your table orders, bills, stock and cash in one place. You close with the right count, and you know what you made.</p>
+                        <h1>{{ config('product.tagline') }}</h1>
+                        <p class="lp-lead">ServeGrid runs your table orders, bills, stock and cash in one place. You close with the right count, and you know what you made.</p>
                         <div class="lp-cta">
                             @if ($register)<x-ui.button variant="primary" size="lg" href="{{ $register }}">Start free trial</x-ui.button>@endif
                             @if ($demo)<x-ui.button :variant="$register ? 'secondary' : 'primary'" size="lg" href="{{ $demo }}">Book a demo</x-ui.button>@endif
@@ -104,7 +105,7 @@
                     </dl>
                 </div>
                 <figure class="lp-hero__shot">
-                    @include('landing._shot', ['name' => 'floor', 'w' => 2160, 'h' => 1350, 'alt' => 'The Tables screen of Umucyo Bar: each table with its state, the amount due and its waiter.'])
+                    @include('landing._shot', ['name' => 'floor', 'w' => 2160, 'h' => 1350, 'alt' => 'The Tables screen of ServeGrid: each table with its state, the amount due and its waiter.'])
                     <figcaption>All pictures show the real app with sample data.</figcaption>
                 </figure>
             </div>
@@ -239,8 +240,8 @@
     <footer class="lp-foot">
         <div class="lp-wrap lp-foot__in">
             <div>
-                <x-ui.logo />
-                <p>Bar management software, made in Rwanda.</p>
+                <x-ui.logo :endorsed="true" />
+                <p>{{ config('product.category') }}, made in Rwanda.</p>
             </div>
             <nav aria-label="Footer">
                 <a href="#product">Product</a><a href="#roles">Roles</a><a href="#pricing">Pricing</a><a href="#questions">Questions</a><a href="{{ route('login') }}">Sign in</a>

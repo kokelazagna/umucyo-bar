@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Reports;
 
 use App\Http\Controllers\Catalog\PerPage;
 use App\Http\Controllers\Controller;
+use App\Models\Organization;
 use App\Reports\Export\CsvWriter;
 use App\Reports\Export\ReportMatrix;
 use App\Reports\Export\XlsxWriter;
@@ -72,14 +73,15 @@ class ReportController extends Controller
 
         $builder = ReportCatalog::make($slug, $period, TenantContext::current()->require());
         [$tally, $finish] = $runner->totals($builder);
+        $organization = (string) Organization::query()->whereKey(TenantContext::current()->require())->value('name');
         $by = (string) $user->full_name;
         $generatedAt = now()->format('Y-m-d H:i');
         $fileName = 'bssbms_'.$slug.'_'.$period->from.'_'.$period->to;
 
         if ($format === 'csv') {
-            return response()->streamDownload(function () use ($builder, $finish, $period, $by, $generatedAt) {
+            return response()->streamDownload(function () use ($builder, $finish, $organization, $period, $by, $generatedAt) {
                 $out = fopen('php://output', 'w');
-                CsvWriter::write(ReportMatrix::lines($builder, $finish, $period->label, $by, $generatedAt), $out);
+                CsvWriter::write(ReportMatrix::lines($builder, $finish, $organization, $period->label, $by, $generatedAt), $out);
                 fclose($out);
             }, $fileName.'.csv', ['Content-Type' => 'text/csv; charset=utf-8']);
         }
@@ -88,7 +90,7 @@ class ReportController extends Controller
             return response()->json(['message' => 'Too many rows for Excel; use CSV.',
                 'errors' => ['format' => ['Too many rows for Excel; use CSV.']]], 422);
         }
-        $file = XlsxWriter::build(ReportMatrix::lines($builder, $finish, $period->label, $by, $generatedAt), $builder->title());
+        $file = XlsxWriter::build(ReportMatrix::lines($builder, $finish, $organization, $period->label, $by, $generatedAt), $builder->title());
 
         return response()->download($file, $fileName.'.xlsx',
             ['Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'])->deleteFileAfterSend();

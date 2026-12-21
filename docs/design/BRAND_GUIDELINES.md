@@ -1,15 +1,21 @@
-# Umucyo Bar – Brand Guidelines
+# ServeGrid – Brand Guidelines
 
-**Status: Approved – 2026-11-27.** The palette and tokens are in
+**Status: Approved – 2026-11-27; name and logo changed to ServeGrid by D-142 (2026-12-21).** The palette and tokens are in
 [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md).
 
 ## 1. Positioning
 
-Umucyo Bar BSSBMS is a business-management platform for hospitality: bars,
-restaurants, hotels, lounges and groups with several outlets or organizations. It must
-feel like a paid, trustworthy commercial product.
-*Umucyo* (Kinyarwanda: "light") gives the identity its idea: clarity, warmth and
-visibility into the business.
+**ServeGrid** is a hospitality management platform for bars, restaurants, cafés, lounges, hotels and groups. It must feel like
+a paid, trustworthy commercial product.
+
+| | Exact text | Where |
+|---|---|---|
+| Name | ServeGrid (one word, capital S and G) | sign-in, navigation, console, e-mails, page titles, installed app |
+| Tagline | Run Your Hospitality Business Smarter. | landing page headline, under the sign-in card; nowhere inside the work screens |
+| Endorsement | A CodeBridge Academy Product | under the logo at sign-in, in the landing footer, on our own invoices |
+
+**The software is not the bar.** A bar's name comes from its own record. It stands in the top bar and leads on receipts,
+statements, purchase invoices, report prints and exports; there the software is at most the small line "Printed with ServeGrid".
 
 ## 2. Personality
 
@@ -27,8 +33,8 @@ Never blame the user in error messages.
 
 ## 3. Colour
 
-The existing brand is **violet plus a warm three-arc mark** (amber `#ffb347`, orange
-`#ff9a3c`, coral `#f2706b`). Decision: **keep it**. It is already distinctive in
+The brand is **violet plus a warm accent** (amber `#ffb347`, orange
+`#ff9a3c`, coral `#f2706b`). Decision: **keep it**, also for ServeGrid. It is already distinctive in
 the app, the login page and the PWA manifest, and replacing it would break the
 recognition users already have.
 
@@ -47,17 +53,16 @@ recognition users already have.
 
 ## 4. Logo
 
-- The current mark is the SVG three-arc ring in `app/Views/partials/sidebar.php`,
-  followed by the wordmark "Umucyo Bar".
-- Extract the mark into one shared SVG asset (sidebar, login, favicon, PWA
-  icons, print headers). Then define a full-colour, a monochrome (white on violet/dark)
-  and a single-colour (ink) version.
-- Clear space is at least the ring's stroke width × 2 on every side. The minimum size
-  is 20 px for the mark and 96 px wide for mark + wordmark.
-- Don't recolour the arcs, stretch the mark, add effects or put it on busy imagery.
-- Organization branding (when approved): a tenant logo appears in the top bar or
-  sidebar header next to "Powered by Umucyo Bar". It never replaces product UI colours
-  that carry meaning.
+- The mark is an **S made of two pieces of a grid around one round table**: the floor of the business, and the table being
+  served. Violet pieces, one orange table.
+- One source: `platform/resources/views/components/ui/logo.blade.php` (`<x-ui.logo>`): colour, `variant="mono"` (white),
+  `variant="ink"` (one colour), `:mark-only`, `:endorsed`. The violet follows the theme.
+- Files for other uses: `platform/public/brand/`. `node tests/Browser/brand-assets.mjs` writes them, the app icons and the favicon.
+- Clear space: a quarter of the mark on every side. Smallest: 16 px for the mark, 96 px wide with the word.
+- Don't recolour it, stretch it, add effects or put it on busy pictures.
+- The logo is never used as a bar's logo. A bar uploads its own at Administration, Organization (D-143); it is printed on
+  that bar's documents only.
+- The three-arc ring with "Umucyo Bar" was the logo until D-142 and stays in the old app.
 
 ## 5. Iconography
 
@@ -87,4 +92,4 @@ sentence case for titles and buttons. Use tabular figures for all money and quan
 
 Don't copy another product's layout, illustrations, icons or colour scheme. The
 current `design.css` says it was adapted 1:1 from an outside "Orders – Admin" design.
-The approved system replaces that look with the Umucyo identity above.
+The approved system replaces that look with the identity above.

@@ -103,7 +103,7 @@ class PlatformBillingTest extends TestCase
         $today = CarbonImmutable::today();
 
         $inv = $this->issue(['organization_id' => $org->id, 'plan_id' => $plan, 'period' => 'month', 'setup_fee' => true])->assertCreated()->json('data');
-        $this->assertMatchesRegularExpression('/^UB-'.$today->format('Y').'-\d{4}$/', $inv['number']);
+        $this->assertMatchesRegularExpression('/^SG-'.$today->format('Y').'-\d{4}$/', $inv['number']);
         $this->assertSame([95000, 0, 95000, 'issued'], [$inv['total'], $inv['paid'], $inv['balance'], $inv['status']]);
         $this->assertSame([$today->toDateString(), $today->addMonthNoOverflow()->subDay()->toDateString()], [$inv['period_start'], $inv['period_end']]);
         $this->assertSame($today->addDays(14)->toDateString(), $inv['due_date']);

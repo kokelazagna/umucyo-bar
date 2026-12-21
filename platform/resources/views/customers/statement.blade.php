@@ -61,7 +61,7 @@
                     <div class="ub-invoice__due"><dt>Owed today</dt><dd data-field="owed"></dd></div>
                 </dl>
             </div>
-            <p class="ub-invoice__foot">Amounts in Rwandan francs (RWF). Credit sales add to the balance; payments reduce it. Records are kept in Umucyo Bar and never deleted.</p>
+            <p class="ub-invoice__foot">Amounts in Rwandan francs (RWF). Credit sales add to the balance; payments reduce it. Records are kept in ServeGrid and never deleted.</p>
         </div>
 
         <div class="ub-row ub-no-print ub-invoice__actions">

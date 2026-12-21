@@ -1,4 +1,4 @@
-// F6b platform console (2026-12-10): the organizations on Umucyo Bar, for SUPER_ADMIN only, over the
+// F6b platform console (2026-12-10): the organizations on ServeGrid, for SUPER_ADMIN only, over the
 // accepted B11 API (/api/v1/platform/*). The server authorizes the platform guard again on every read
 // and write; these pages only show what it answered.
 import { api } from '../api';

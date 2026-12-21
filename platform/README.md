@@ -1,4 +1,6 @@
-# Umucyo Bar – Laravel platform (`platform/`)
+# ServeGrid – Laravel platform (`platform/`)
+
+ServeGrid is the software, a CodeBridge Academy product. Umucyo Bar is one of the organizations that use it (D-142).
 
 The Laravel 13 backend that will gradually replace the legacy PHP app at the repository
 root (backend first, D-019; architecture D-020). **Status: B1 foundation + B2 models + B3

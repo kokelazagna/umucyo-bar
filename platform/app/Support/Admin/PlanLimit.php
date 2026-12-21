@@ -15,7 +15,7 @@ use Illuminate\Validation\ValidationException;
  */
 final class PlanLimit
 {
-    public const USERS = 'Your plan allows %d active users. Deactivate a user or ask Umucyo Bar support to change the plan.';
+    public const USERS = 'Your plan allows %d active users. Deactivate a user or ask ServeGrid support to change the plan.';
 
     public static function activeUsers(int $organizationId): int
     {

@@ -124,7 +124,7 @@ await page.click('button[type="submit"]');
 await page.waitForURL(`${BASE}/`, { timeout: 15000 }).catch(() => {});
 await page.waitForLoadState('networkidle');
 const body = await page.textContent('body');
-check('sign-up opens the new bar’s home', body.includes(`Test Bar ${stamp}`) && !body.includes('See the whole night clearly'), page.url());
+check('sign-up opens the new bar’s home', body.includes(`Test Bar ${stamp}`) && !body.includes('Run Your Hospitality Business Smarter'), page.url());
 check('home has no errors after sign-up', !page.problems.some((p) => !p.includes('422')), page.problems.join(' | '));
 if (SHOTS) await page.screenshot({ path: `${SHOTS}/after.png` });
 

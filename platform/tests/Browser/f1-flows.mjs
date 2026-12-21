@@ -118,7 +118,7 @@ const navLabels = (page) => page.locator('.ub-sidebar__nav .ub-sidebar__label').
 
     // Expired session: the next API call shows the dialog instead of losing the user's place.
     await page.goto(BASE + '/profile', { waitUntil: 'networkidle' }); // nothing in flight may set the cookies again
-    await page.waitForTimeout(3000);
+    await page.waitForTimeout(10000); // the page also saves data for offline use; a late answer would sign in again
     await context.clearCookies();
     await page.getByRole('button', { name: 'Save profile' }).click();
     const dialog = page.locator('#ub-session-dialog');

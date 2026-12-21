@@ -28,7 +28,7 @@
                 </table>
             </div>
             <div class="ub-report-notes" data-print-notes hidden></div>
-            <p class="ub-invoice__foot">Amounts in Rwandan francs (RWF). Figures as recorded in Umucyo Bar on the print date.</p>
+            <p class="ub-invoice__foot">Amounts in Rwandan francs (RWF). Figures as recorded in ServeGrid on the print date.</p>
         </div>
 
         <div class="ub-row ub-no-print ub-invoice__actions">

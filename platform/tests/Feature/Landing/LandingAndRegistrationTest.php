@@ -91,11 +91,11 @@ class LandingAndRegistrationTest extends TestCase
 
     public function test_a_guest_sees_the_landing_page_and_a_member_keeps_the_dashboard(): void
     {
-        $this->get('/')->assertOk()->assertSee('See the whole night clearly.')->assertSee('45,000')->assertSee('750,000')
+        $this->get('/')->assertOk()->assertSee('Run Your Hospitality Business Smarter.')->assertSee('45,000')->assertSee('750,000')
             ->assertSee(route('register'))->assertDontSee('LANDING_');
 
         $this->actingMember('owner');
-        $this->get('/')->assertOk()->assertDontSee('See the whole night clearly.')->assertViewIs('dashboard.index');
+        $this->get('/')->assertOk()->assertDontSee('Run Your Hospitality Business Smarter.')->assertViewIs('dashboard.index');
     }
 
     public function test_switched_off_the_home_page_asks_for_sign_in_and_sign_up_does_not_exist(): void

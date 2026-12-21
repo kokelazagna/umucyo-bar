@@ -8,7 +8,7 @@
         <div class="ub-stack" data-login-password>
             <div class="ub-auth__head">
                 <h1>Platform sign in</h1>
-                <p class="ub-muted">For Umucyo Bar platform administrators only.</p>
+                <p class="ub-muted">For ServeGrid platform administrators only.</p>
             </div>
             @if (request()->boolean('reset'))
                 <x-ui.alert variant="success" title="Password changed">Sign in with your new password.</x-ui.alert>
@@ -25,7 +25,7 @@
         <div class="ub-stack" data-login-code hidden>
             <div class="ub-auth__head">
                 <h1>Enter your code</h1>
-                <p class="ub-muted">Open your authenticator app and enter the 6-digit code for Umucyo Bar. No phone? Use one of your backup codes.</p>
+                <p class="ub-muted">Open your authenticator app and enter the 6-digit code for ServeGrid. No phone? Use one of your backup codes.</p>
             </div>
             <form class="ub-stack" data-ub-api="POST platform/auth/challenge" data-ub-success="event" data-ub-guest novalidate>
                 <x-ui.form-alert />

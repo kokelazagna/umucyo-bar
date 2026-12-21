@@ -1,4 +1,4 @@
-# Umucyo Bar – Component Library
+# ServeGrid – Component Library
 
 **Status: Approved – 2026-11-27; implemented in F0 (2026-12-08) as Blade components
 `<x-ui.*>` in `platform/resources/views/components/ui/`** (the name `x-ub.*` below was the

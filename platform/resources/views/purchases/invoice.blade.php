@@ -73,7 +73,7 @@
                 <p>Received by (name, signature)</p>
                 <p>Supplier (name, signature)</p>
             </div>
-            <p class="ub-invoice__foot">Amounts in Rwandan francs (RWF). Recorded in Umucyo Bar; the purchase is kept in the history and never deleted.</p>
+            <p class="ub-invoice__foot">Amounts in Rwandan francs (RWF). Recorded in ServeGrid; the purchase is kept in the history and never deleted.</p>
         </div>
 
         <div class="ub-row ub-no-print ub-invoice__actions">

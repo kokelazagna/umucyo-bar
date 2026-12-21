@@ -1,4 +1,4 @@
-# Umucyo Bar – Frontend conventions (Laravel `platform/`)
+# ServeGrid – Frontend conventions (Laravel `platform/`)
 
 **Since F0 (2026-12-08, D-054, P-072, P-073).** How module screens (F1–F8) are built on the
 foundation. The visual rules are in [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) and

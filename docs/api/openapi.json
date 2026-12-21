@@ -1,9 +1,9 @@
 {
     "openapi": "3.1.0",
     "info": {
-        "title": "Umucyo Bar BSSBMS API",
+        "title": "ServeGrid API",
         "version": "1.0.0-b13",
-        "description": "The Laravel backend of Umucyo Bar BSSBMS (B1–B11, B13; D-102 waiter). Every tenant endpoint works on the organization of the signed-in session, never on an organization id from the request. Money is sent and answered as a decimal string with two places (RWF). Abilities per role are in `platform/app/Support/Auth/Abilities.php`; the owner has every ability. `x-ability` names the ability each operation needs. Maintained by hand; `tests/Feature/Api/OpenApiCoverageTest.php` keeps it in step with the routes."
+        "description": "The Laravel backend of ServeGrid, formerly Umucyo Bar BSSBMS (B1–B11, B13; D-102 waiter). Every tenant endpoint works on the organization of the signed-in session, never on an organization id from the request. Money is sent and answered as a decimal string with two places (RWF). Abilities per role are in `platform/app/Support/Auth/Abilities.php`; the owner has every ability. `x-ability` names the ability each operation needs. Maintained by hand; `tests/Feature/Api/OpenApiCoverageTest.php` keeps it in step with the routes."
     },
     "servers": [
         {
@@ -2856,7 +2856,7 @@
                 "tags": [
                     "Administration"
                 ],
-                "summary": "Rename the organization",
+                "summary": "Rename the organization and save its business details (only the fields sent; an empty one is cleared)",
                 "operationId": "organization.update",
                 "requestBody": {
                     "required": true,
@@ -2873,6 +2873,62 @@
                                         "description": "2 to 150 characters",
                                         "minLength": 2,
                                         "maxLength": 150
+                                    },
+                                    "legal_name": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "description": "Registered name of the business",
+                                        "maxLength": 150
+                                    },
+                                    "tin": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "description": "9 digits",
+                                        "maxLength": 9
+                                    },
+                                    "phone": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "description": "Printed on receipts",
+                                        "maxLength": 40
+                                    },
+                                    "email": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "description": "Printed on documents",
+                                        "maxLength": 120
+                                    },
+                                    "website": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "description": "For example www.mybar.rw",
+                                        "maxLength": 150
+                                    },
+                                    "address": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "description": "Printed on receipts",
+                                        "maxLength": 250
+                                    },
+                                    "receipt_note": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "description": "Last line of a receipt; empty: \"Thank you!\"",
+                                        "maxLength": 200
                                     }
                                 }
                             }
@@ -2912,6 +2968,104 @@
                         "$ref": "#/components/responses/TooManyRequests"
                     }
                 }
+            }
+        },
+        "/organization/logo": {
+            "put": {
+                "tags": [
+                    "Administration"
+                ],
+                "x-ability": "organization.manage",
+                "security": [
+                    {
+                        "memberSession": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Data"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "419": {
+                        "$ref": "#/components/responses/CsrfMismatch"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Invalid"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "summary": "Set the bar's logo (drawn again as a PNG of at most 480 px)",
+                "operationId": "organization.logo.update",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "logo"
+                                ],
+                                "properties": {
+                                    "logo": {
+                                        "type": "string",
+                                        "description": "data: URI of a PNG, JPEG or WebP picture of at most 2 MB"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "tags": [
+                    "Administration"
+                ],
+                "x-ability": "organization.manage",
+                "security": [
+                    {
+                        "memberSession": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Data"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "419": {
+                        "$ref": "#/components/responses/CsrfMismatch"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "summary": "Remove the bar's logo",
+                "operationId": "organization.logo.destroy"
             }
         },
         "/organization/export": {

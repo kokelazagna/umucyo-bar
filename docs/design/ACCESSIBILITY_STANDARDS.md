@@ -1,4 +1,4 @@
-# Umucyo Bar – Accessibility Standards
+# ServeGrid – Accessibility Standards
 
 **Status: Approved – 2026-11-27.** Target: **WCAG 2.2 level AA** wherever
 practical, for staff using phones, tablets and desktops in bright, dim and busy

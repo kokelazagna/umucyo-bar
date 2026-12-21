@@ -9,6 +9,7 @@
 import { api, ApiError } from '../api';
 import { toast } from '../ui/toast';
 import { money, number, cents } from '../lib/format';
+import { setPageTitle } from '../lib/page-title';
 import { fromTemplate, fill, uid, clientKey, fieldError, clearFieldErrors } from '../lib/dom';
 import { createCatalogue } from '../lib/catalogue';
 import { createPaymentPanel } from '../lib/payment-panel';
@@ -338,7 +339,7 @@ function initTab(root) {
         const local = here();
         el.waiting.hidden = !(local.orders || local.paid);
         el.code.textContent = tab.table_code;
-        document.title = `Table ${tab.table_code} · Umucyo Bar`;
+        setPageTitle(`Table ${tab.table_code}`);
         el.meta.textContent = [tab.area_name, `opened ${hhmm(tab.opened_at)}`, tab.waiter_name ? `waiter ${tab.waiter_name}` : 'no waiter assigned'].join(' · ');
         const isOpen = open();
         el.status.className = `ub-badge ub-badge--${isOpen ? 'primary' : 'neutral'}`;

@@ -25,6 +25,7 @@ final class OrganizationExport
     /** table => 'org' | 'self' | 'lookup' | 'members' | [parent table, column] */
     public const TABLES = [
         'organizations' => 'self',
+        'organization_profiles' => 'org',
         'roles' => 'lookup',
         'users' => 'members',
         'organization_user' => 'org',
@@ -58,7 +59,7 @@ final class OrganizationExport
     ];
 
     /** Columns never exported. */
-    public const HIDDEN = ['users' => ['password_hash', 'remember_token']];
+    public const HIDDEN = ['users' => ['password_hash', 'remember_token'], 'organization_profiles' => ['logo']];
 
     /**
      * @return array{file: string, name: string, tables: int, rows: int, counts: array<string, int>}
@@ -84,6 +85,10 @@ final class OrganizationExport
                 $csvFiles[] = $csv;
                 $counts[$table] = self::writeTable($table, $organizationId, $csv);
                 $zip->addFile($csv, $table.'.csv');
+            }
+            $logo = DB::table('organization_profiles')->where('organization_id', $organizationId)->value('logo');
+            if ($logo !== null) {
+                $zip->addFromString('logo.png', (string) base64_decode($logo));
             }
             $zip->addFromString('README.txt', self::readme((string) $org->name, $slug, $exportedBy, $counts));
             if ($zip->close() !== true) {
@@ -195,7 +200,7 @@ final class OrganizationExport
     private static function readme(string $name, string $slug, string $by, array $counts): string
     {
         $lines = [
-            'Umucyo Bar BSSBMS - organization export',
+            config('product.name').' - organization export',
             'Organization: '.$name.' ('.$slug.')',
             'Exported: '.now()->format('Y-m-d H:i:s').' by '.$by,
             "One CSV file per table (UTF-8). Only this organization's rows; passwords are never exported.",

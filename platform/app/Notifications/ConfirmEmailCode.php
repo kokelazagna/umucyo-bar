@@ -20,11 +20,11 @@ class ConfirmEmailCode extends Notification
     public function toMail(object $notifiable): MailMessage
     {
         return (new MailMessage)
-            ->subject('Your Umucyo Bar code: '.$this->code)
+            ->subject('Your ServeGrid code: '.$this->code)
             ->greeting('Hello '.$this->name.',')
             ->line('Enter this code to confirm your e-mail and create your bar:')
             ->line('**'.$this->code.'**')
             ->line('It works for '.PendingSignUp::MINUTES.' minutes. We will never ask you for it by phone or message.')
-            ->line('If you did not sign up for Umucyo Bar, you can ignore this e-mail: no account is created.');
+            ->line('If you did not sign up for ServeGrid, you can ignore this e-mail: no account is created.');
     }
 }

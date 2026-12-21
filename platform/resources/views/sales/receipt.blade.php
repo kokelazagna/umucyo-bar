@@ -30,7 +30,7 @@
                 <div data-receipt-credit><dt>On credit</dt><dd data-field="credit"></dd></div>
             </dl>
             <div data-receipt-payments class="ub-receipt__totals ub-num"></div>
-            <p class="ub-receipt__foot">Thank you!</p>
+            <p class="ub-receipt__foot">{{ \App\Models\OrganizationProfile::query()->value('receipt_note') ?: 'Thank you!' }}</p>
         </div>
         <div class="ub-row ub-no-print">
             <x-ui.button variant="primary" icon="printer" data-receipt-print>Print</x-ui.button>

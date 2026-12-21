@@ -1,5 +1,5 @@
 {{--
-    F6b platform organizations (2026-12-10): every organization on Umucyo Bar, over the accepted B11
+    F6b platform organizations (2026-12-10): every organization on ServeGrid, over the accepted B11
     API (GET platform/organizations), for SUPER_ADMIN only. Search and the status filter run in the
     page (lib/list-page.js, local mode) because the platform API pages but does not search. Suspending
     keeps every record (CLAUDE.md §9): it only stops the organization from signing in.
@@ -7,7 +7,7 @@
 <x-layouts.platform title="Organizations">
     <x-slot:head>@vite('resources/js/pages/platform.js')</x-slot:head>
 
-    <x-ui.page-header title="Organizations" description="The businesses that run on Umucyo Bar, with their status and active members.">
+    <x-ui.page-header title="Organizations" description="The businesses that run on ServeGrid, with their status and active members.">
         <x-slot:actions>
             <x-ui.button variant="primary" icon="plus" data-ub-open="organization-new">New organization</x-ui.button>
         </x-slot:actions>

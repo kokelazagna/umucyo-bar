@@ -90,7 +90,7 @@ class ReportsBenchmarkTest extends TestCase
             [$seconds, $size] = $timed(function () use ($period, $org, $format) {
                 $builder = ReportCatalog::make('daily_sales', $period, $org);
                 [, $finish] = (new ReportRunner)->totals($builder);
-                $lines = ReportMatrix::lines($builder, $finish, $period->label, 'Bench', now()->format('Y-m-d H:i'));
+                $lines = ReportMatrix::lines($builder, $finish, 'Bench Bar', $period->label, 'Bench', now()->format('Y-m-d H:i'));
                 if ($format === 'csv') {
                     $file = tempnam(sys_get_temp_dir(), 'b9b');
                     $out = fopen($file, 'wb');

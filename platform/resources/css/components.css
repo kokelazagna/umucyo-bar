@@ -1,5 +1,5 @@
 /*
- * Umucyo Bar components (docs/design/COMPONENT_LIBRARY.md; F0). BEM with the ub- prefix.
+ * ServeGrid components (docs/design/COMPONENT_LIBRARY.md; F0). BEM with the ub- prefix.
  * Token values only: tests/Unit/Design/TokenUsageTest.php refuses raw colours here.
  */
 
@@ -40,18 +40,33 @@
     width: 32px;
     height: 32px;
     min-width: 20px;
+    fill: var(--ub-primary);
+}
+
+.ub-logo__mark circle {
+    fill: var(--ub-orange-500);
+}
+
+.ub-logo__by {
+    display: block;
+    color: var(--ub-text-muted);
+    font-size: var(--ub-text-xs);
+    font-weight: var(--ub-weight-regular);
+    letter-spacing: 0;
 }
 
 .ub-logo--mono {
     color: var(--ub-white);
 }
 
+.ub-logo--ink .ub-logo__mark,
 .ub-logo--ink .ub-logo__mark circle {
-    stroke: var(--ub-text);
+    fill: var(--ub-text);
 }
 
+.ub-logo--mono .ub-logo__mark,
 .ub-logo--mono .ub-logo__mark circle {
-    stroke: var(--ub-white);
+    fill: var(--ub-white);
 }
 
 /* ---------------------------------------------------------------- App shell */
@@ -1921,6 +1936,52 @@
     padding: var(--ub-space-8) var(--ub-space-6);
     background: var(--ub-white);
     color: var(--ub-ink-900);
+}
+
+.ub-print__business {
+    font-size: var(--ub-text-xl);
+    font-weight: var(--ub-weight-bold);
+    overflow-wrap: anywhere;
+}
+
+.ub-print__logo {
+    display: block;
+    max-width: 200px;
+    max-height: 80px;
+    margin-bottom: var(--ub-space-2);
+}
+
+.ub-print__contact {
+    color: var(--ub-text-muted);
+    font-size: var(--ub-text-sm);
+    overflow-wrap: anywhere;
+}
+
+/* The logo is shown on white, as on paper, in both themes. */
+.ub-org-logo {
+    justify-self: start;
+    align-self: flex-start;
+    padding: var(--ub-space-3);
+    border: var(--ub-border-width) solid var(--ub-border);
+    border-radius: var(--ub-radius-md);
+    background: var(--ub-white);
+}
+
+.ub-org-logo[hidden] {
+    display: none;
+}
+
+.ub-org-logo img {
+    display: block;
+    max-width: 200px;
+    max-height: 80px;
+}
+
+.ub-print__by {
+    margin-top: var(--ub-space-6);
+    color: var(--ub-text-muted);
+    font-size: var(--ub-text-xs);
+    text-align: center;
 }
 
 .ub-print__header {

@@ -1,10 +1,10 @@
 Last updated: [date of publication]
 
-This notice says what personal data Umucyo Bar holds, why, and what you can do about it.
+This notice says what personal data ServeGrid holds, why, and what you can do about it.
 
 ## Who we are
 
-Umucyo Bar is bar management software run by [legal name of the business], [registered address], Rwanda
+ServeGrid is a hospitality management platform run by [legal name of the business], [registered address], Rwanda
 ("we"). [Registration number with the data protection authority.]
 
 Contact for privacy questions: {email}, {phone}.
@@ -13,7 +13,7 @@ Contact for privacy questions: {email}, {phone}.
 ## Two kinds of data
 
 **1. Account data: we decide how it is used.** This is data about the people who sign up and work in a bar that uses
-Umucyo Bar, and about our own dealings with that bar. We are the data controller.
+ServeGrid, and about our own dealings with that bar. We are the data controller.
 
 **2. The bar's records: the bar decides.** A bar may write down its customers' and suppliers' names, phone numbers,
 addresses and debts. The bar is the data controller. We keep the data for the bar and follow its instructions, as a
@@ -24,6 +24,7 @@ data processor. If you are a customer or supplier of a bar, please ask that bar 
 | Data | Why | Must you give it? |
 |---|---|---|
 | Name of the bar, your name, phone and e-mail | To create the account, let you sign in and contact you about the service | Yes, to open an account. We send a code to your e-mail first; without it, no account is created |
+| Business details of the bar: registered name, TIN, phone, e-mail, website, address, logo | To print them on its receipts and documents | No |
 | Password, stored only in a scrambled form that we cannot read | To sign you in | Yes |
 | Username, role, account status, last sign-in | To show each person only what their job needs | Set by you or by the owner of your bar |
 | Activity history: who did what, when, and from which internet address (IP) | To let the owner see who did what, and to protect accounts | Recorded automatically |
@@ -32,7 +33,7 @@ data processor. If you are a customer or supplier of a bar, please ask that bar 
 | Messages you send us by WhatsApp, e-mail or phone | To answer you | No |
 | Technical records of errors | To keep the service working and safe | Recorded automatically |
 
-We do not ask for identity card numbers, card numbers or mobile money PINs. Umucyo Bar records how a guest paid. It does
+We do not ask for identity card numbers, card numbers or mobile money PINs. ServeGrid records how a guest paid. It does
 not take the payment itself.
 
 We use this data because we need it to give you the service you signed up for, to meet our legal duties (such as
@@ -109,7 +110,7 @@ Authority: complaint@dpo.gov.rw, toll-free 9080, dpo.gov.rw.
 
 ## Children
 
-Umucyo Bar is for businesses. We do not knowingly open accounts for anyone under 18.
+ServeGrid is for businesses. We do not knowingly open accounts for anyone under 18.
 
 ## Changes
 

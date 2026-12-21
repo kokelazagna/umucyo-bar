@@ -233,13 +233,55 @@ function initOrganization(root) {
     const fact = (name) => root.querySelector(`[data-org="${name}"]`);
 
     function renderOrganization(org) {
-        form.elements.name.value = org.name || '';
+        ['name', 'legal_name', 'tin', 'phone', 'email', 'website', 'address', 'receipt_note'].forEach((field) => { form.elements[field].value = org[field] || ''; });
+        renderLogo(org.logo);
         fact('slug').textContent = org.slug || '–';
         setBadge(fact('status'), ORG_STATUS[org.status] || ['neutral', org.status]);
         fact('created').textContent = org.created_at ? dateText(org.created_at) : '–';
         fact('members').textContent = number(org.members);
         body.removeAttribute('aria-busy');
     }
+
+    // The logo (D-143): sent as text, checked and drawn again by the server.
+    const logo = (name) => root.querySelector(`[data-org-logo-${name}]`);
+    function renderLogo(uri) {
+        logo('empty').hidden = !!uri;
+        logo('frame').hidden = !uri;
+        logo('remove').hidden = !uri;
+        if (uri) logo('image').src = uri;
+    }
+    function logoError(message) {
+        logo('error').textContent = message;
+        logo('error').hidden = !message;
+        if (message) { logo('file').setAttribute('aria-invalid', 'true'); logo('file').setAttribute('aria-describedby', 'org-logo-error'); }
+        else { logo('file').removeAttribute('aria-invalid'); logo('file').removeAttribute('aria-describedby'); }
+    }
+    async function saveLogo(options, message) {
+        logo('file').disabled = true;
+        logo('remove').disabled = true;
+        try {
+            const { data } = await api('organization/logo', options);
+            renderLogo(data.logo);
+            toast(message);
+        } catch (e) {
+            if (!e?.isSessionExpired) logoError(e?.errors?.logo?.[0] || e?.message || 'The logo could not be saved.');
+        } finally {
+            logo('file').disabled = false;
+            logo('remove').disabled = false;
+            logo('file').value = '';
+        }
+    }
+    logo('file').addEventListener('change', () => {
+        const file = logo('file').files[0];
+        logoError('');
+        if (!file) return;
+        if (file.size > 2 * 1024 * 1024) { logoError('Choose a PNG, JPG or WebP picture of at most 2 MB.'); logo('file').value = ''; return; }
+        const reader = new FileReader();
+        reader.onload = () => saveLogo({ method: 'PUT', body: { logo: reader.result } }, 'Logo saved.');
+        reader.onerror = () => logoError('The picture could not be read. Choose it again.');
+        reader.readAsDataURL(file);
+    });
+    logo('remove').addEventListener('click', () => { logoError(''); saveLogo({ method: 'DELETE' }, 'Logo removed.'); });
 
     function renderPlan(sub) {
         plan.replaceChildren();

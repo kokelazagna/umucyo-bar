@@ -1,4 +1,4 @@
-# Umucyo Bar – UX Standards
+# ServeGrid – UX Standards
 
 **Status: Approved – 2026-11-27.** These rules apply to every screen in the
 legacy PHP app and in the Laravel/Blade migration.

@@ -1,5 +1,5 @@
 /*
- * Umucyo Bar design tokens (docs/design/DESIGN_SYSTEM.md §3, approved 2026-11-27; F0).
+ * ServeGrid design tokens (docs/design/DESIGN_SYSTEM.md §3, approved 2026-11-27; F0).
  * Every component value comes from here. Light is the default; dark is a full token
  * set, applied by [data-theme="dark"] or, when the user has not chosen, by
  * prefers-color-scheme. tests/Unit/Design/ContrastTest.php reads this file and checks

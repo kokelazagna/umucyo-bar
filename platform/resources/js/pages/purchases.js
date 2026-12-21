@@ -5,6 +5,7 @@
 import { api } from '../api';
 import { toast } from '../ui/toast';
 import { money, number, dateText, dateTimeText, todayKigali, cents, fromCents } from '../lib/format';
+import { setPageTitle } from '../lib/page-title';
 import { fromTemplate, fill, fieldError, clearFieldErrors } from '../lib/dom';
 import { createListPage, rowActions } from '../lib/list-page';
 import { fetchAll } from '../lib/fetch-all';
@@ -535,7 +536,7 @@ async function initInvoice(root) {
         show('[data-invoice-when="notes"]', !!p.notes);
         show('[data-invoice-when="cancelled"]', p.status === 'cancelled');
         show('[data-invoice-cancelled]', p.status === 'cancelled');
-        document.title = `Purchase invoice ${p.reference_no} · Umucyo Bar`;
+        setPageTitle(`Purchase invoice ${p.reference_no}`);
         body.hidden = false;
         show('[data-invoice-loading]', false);
         if (new URLSearchParams(window.location.search).get('print') === '1') window.print();

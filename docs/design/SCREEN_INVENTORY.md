@@ -1,4 +1,4 @@
-# Umucyo Bar – Screen Inventory
+# ServeGrid – Screen Inventory
 
 **Status: Baseline inventory (2026-11-27).** It lists every view in `app/Views`.
 Nothing has been redesigned yet. Update the row whenever a screen changes.

@@ -82,7 +82,7 @@ class PlatformAccountController
         $this->checkPassword($request, $admin);
         $secret = $this->secondFactor->begin($admin);
 
-        return response()->json(['data' => ['secret' => $secret, 'uri' => Totp::uri($secret, $admin->username, 'Umucyo Bar')]]);
+        return response()->json(['data' => ['secret' => $secret, 'uri' => Totp::uri($secret, $admin->username, 'ServeGrid')]]);
     }
 
     /** Step 2: a first code proves the app works; the backup codes are shown this once. */

@@ -7,7 +7,7 @@ approval (P-012).
 
 ## 1. Positioning
 
-Umucyo Bar is an operations and finance platform for hospitality businesses (bars,
+ServeGrid (called Umucyo Bar until D-142) is an operations and finance platform for hospitality businesses (bars,
 restaurants, hotels, lounges, multi-outlet groups) in Rwanda and the region. It is
 offline-capable at the till, exact with stock and money, and multi-organization from the
 start. **Promise:** "Know your stock, your cash and your profit every night, even when

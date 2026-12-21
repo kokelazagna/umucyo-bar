@@ -63,7 +63,7 @@ class BackendSecurityTest extends TestCase
     public function test_every_route_sits_behind_its_guard_and_an_ability(): void
     {
         $routes = $this->apiRoutes();
-        $this->assertCount(146, $routes, // D-123: auth/register, with confirm and resend (D-130); D-102: GET tables/my-orders; D-105: tables/orders, waiter-assignments (3), table-sessions waiter; D-108: platform overview, reports/organizations; D-115: invoices (5), invoice-payments void; D-119: PUT platform/me, me/password; D-120: platform auth (3), me/authenticator (4), settings (2)
+        $this->assertCount(148, $routes, // D-143: the logo (2); D-123: auth/register, with confirm and resend (D-130); D-102: GET tables/my-orders; D-105: tables/orders, waiter-assignments (3), table-sessions waiter; D-108: platform overview, reports/organizations; D-115: invoices (5), invoice-payments void; D-119: PUT platform/me, me/password; D-120: platform auth (3), me/authenticator (4), settings (2)
             'A route was added or removed: update this inventory and docs/api/openapi.json.');
 
         $unexplained = [];

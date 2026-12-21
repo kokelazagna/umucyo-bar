@@ -100,6 +100,7 @@ chmod 640 .env
 `.env` (only these lines change; leave the rest as in `.env.example`):
 
 ```ini
+APP_NAME="ServeGrid"               # also names the session cookie: set it once, before the first sign-in
 APP_ENV=production
 APP_DEBUG=false
 APP_URL=https://<domain>
@@ -112,7 +113,7 @@ DB_SERVER_DATABASE=umucyo_prod     # the only database migrate and the setup com
 SESSION_SECURE_COOKIE=true
 SANCTUM_STATEFUL_DOMAINS=<domain>
 MAIL_MAILER=log                  # until the e-mail account exists (O22)
-BILLING_SELLER_NAME=...          # the owner's business details (O29), when known
+BILLING_SELLER_NAME="CodeBridge Academy"   # registered name (D-143); address, phone and TIN: console, Settings
 LOG_LEVEL=warning
 ```
 

@@ -1,6 +1,6 @@
 # Operations documentation
 
-Deployment, hosting, backups, restore, rollback and monitoring for Umucyo Bar BSSBMS.
+Deployment, hosting, backups, restore, rollback and monitoring for ServeGrid (formerly Umucyo Bar BSSBMS).
 Rules: [CLAUDE.md](../../CLAUDE.md) §15 and §17. Procedure: the `/deployment` skill.
 
 **Status: nothing deployed from this repository's tooling.** Production steps are always

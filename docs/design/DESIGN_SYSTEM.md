@@ -1,4 +1,4 @@
-# Umucyo Bar – Design System
+# ServeGrid – Design System
 
 **Status: Approved – 2026-11-27 (all decisions in §6 approved as proposed).**
 Not yet implemented: no application CSS has been changed.

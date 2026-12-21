@@ -5,7 +5,7 @@
 <x-layouts.platform title="Platform admins">
     <x-slot:head>@vite('resources/js/pages/platform-console.js')</x-slot:head>
 
-    <x-ui.page-header title="Platform admins" description="The people who run Umucyo Bar itself. They never see inside an organization's sales, stock or cash.">
+    <x-ui.page-header title="Platform admins" description="The people who run ServeGrid itself. They never see inside an organization's sales, stock or cash.">
         <x-slot:actions>
             <x-ui.button variant="primary" icon="user-plus" data-ub-open="admin-dialog">New admin</x-ui.button>
         </x-slot:actions>

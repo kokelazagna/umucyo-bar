@@ -1,4 +1,4 @@
-# CLAUDE.md – Umucyo Bar BSSBMS (permanent project rulebook)
+# CLAUDE.md – ServeGrid, formerly Umucyo Bar BSSBMS (permanent project rulebook)
 
 These rules apply to every task in this repository. Step-by-step procedures live in
 the specialist skills (`.claude/skills/`, table in §19). Use the matching skill instead
@@ -6,7 +6,14 @@ of improvising, and don't copy its procedure here.
 
 ## 1. Project identity and objectives
 
-**Umucyo Bar – BSSBMS** (Bar Stock, Sales and Business Management System) runs a
+**Three names, never mixed (D-142):** **ServeGrid** is the software ("Run Your Hospitality Business Smarter."), **CodeBridge
+Academy** the company behind it, **Umucyo Bar** one organization that uses it. The product name comes only from
+`platform/config/product.php`; a bar's name only from its organization record, and it leads on every document of that bar.
+Technical names (`ub-`, `umucyo_*`, `umucyo:*`, `bssbms_`, `APP_NAME` in an existing `.env`) stay. The old app keeps its name.
+**Bar details (D-143, the copies only):** `organization_profiles` holds a bar's contacts, TIN, receipt message and logo (a small PNG from
+`LogoImage`); `OrganizationController` is the only writer, `layouts/print` prints them. Invoices of the platform start with `SG`.
+
+The system began as **Umucyo Bar – BSSBMS** (Bar Stock, Sales and Business Management System) runs a
 hospitality business: POS and sales, table tabs and served rounds, products, categories
 and unit conversions, stock and stock movements, purchases, cash sessions and
 reconciliation, customers and debts, expenses, reports and exports, audit logs, backup
@@ -239,7 +246,7 @@ Never assume more exists. See
 
 ## 11. Premium SaaS product requirements (mandatory)
 
-Umucyo Bar must look and behave like a premium commercial B2B SaaS product for
+ServeGrid must look and behave like a premium commercial B2B SaaS product for
 hospitality businesses (bars, restaurants, hotels, lounges, multi-outlet groups). It must
 never look like a school project, a generic admin template, a set of unrelated pages,
 an unfinished internal tool or an auto-generated AI dashboard.

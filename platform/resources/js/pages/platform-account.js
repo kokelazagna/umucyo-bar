@@ -61,12 +61,12 @@ if (security) {
     part('scan')?.querySelector('form').addEventListener('ub:api-success', (event) => showCodes(event.detail.data.backup_codes));
     document.querySelector('[data-new-codes-form]')?.addEventListener('ub:api-success', (event) => showCodes(event.detail.data.backup_codes));
 
-    const text = () => `Umucyo Bar platform: backup codes for ${security.dataset.username}\nEach code works once. Keep them away from your password.\n\n${codes.join('\n')}\n`;
+    const text = () => `ServeGrid platform: backup codes for ${security.dataset.username}\nEach code works once. Keep them away from your password.\n\n${codes.join('\n')}\n`;
     security.querySelector('[data-codes-download]').addEventListener('click', () => {
         const url = URL.createObjectURL(new Blob([text()], { type: 'text/plain' }));
         const link = document.createElement('a');
         link.href = url;
-        link.download = 'umucyo-bar-backup-codes.txt';
+        link.download = 'servegrid-backup-codes.txt';
         link.click();
         URL.revokeObjectURL(url);
     });

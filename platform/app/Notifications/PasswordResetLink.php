@@ -29,9 +29,9 @@ class PasswordResetLink extends Notification
     public function toMail(object $notifiable): MailMessage
     {
         return (new MailMessage)
-            ->subject('Reset your Umucyo Bar password')
+            ->subject('Reset your ServeGrid password')
             ->greeting('Hello '.$this->name.',')
-            ->line('We received a request to reset the password of your Umucyo Bar account.')
+            ->line('We received a request to reset the password of your ServeGrid account.')
             ->action('Choose a new password', $this->url())
             ->line('This link works once and expires in '.config('auth.passwords.users.expire').' minutes.')
             ->line('If you did not ask for this, you can ignore this e-mail: your password stays the same.');

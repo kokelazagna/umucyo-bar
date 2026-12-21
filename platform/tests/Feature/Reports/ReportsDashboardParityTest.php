@@ -65,6 +65,9 @@ class ReportsDashboardParityTest extends TestCase
             $csv = $this->nextRequest()->spa()->get('/api/v1/reports/'.$slug.'/export?'.http_build_query(['format' => 'csv'] + $query),
                 ['Accept' => 'application/json'])->assertOk()->streamedContent();
             [$report, $csv] = $this->withoutCardRow($report, $csv);
+            // D-142 deliberate difference: line 2 names the bar itself; the legacy app writes "Umucyo Bar" for every bar.
+            $this->assertSame(1, substr_count($csv, $organization->name.' - '), "{$slug}: the bar's name once");
+            $csv = str_replace($organization->name.' - ', 'Umucyo Bar - ', $csv);
             $actual = [
                 'request' => [$slug, $from, $to],
                 'from' => reports_dashboard_norm_text($report['from'], $run, $today),

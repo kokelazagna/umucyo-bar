@@ -1,12 +1,12 @@
 Last updated: [date of publication]
 
 These terms are the agreement between [legal name of the business], [registered address], Rwanda ("we") and the business
-that uses Umucyo Bar ("you"). By creating an account you accept them for your business, and you confirm that you may do
+that uses ServeGrid ("you"). By creating an account you accept them for your business, and you confirm that you may do
 so and that you are at least 18.
 
 ## 1. The service
 
-Umucyo Bar is software for running a bar: table orders, bills, stock, purchases, cash, customers' debts, expenses and
+ServeGrid is software for running a bar: table orders, bills, stock, purchases, cash, customers' debts, expenses and
 reports. You use it in a web browser, with an internet connection.
 
 Please know what it does **not** do today:
@@ -52,7 +52,7 @@ You are responsible for what your staff do with their accounts.
 
 ## 6. Fair use
 
-Do not use Umucyo Bar to break the law, to get into other people's data, to damage or overload the service, or to resell
+Do not use ServeGrid to break the law, to get into other people's data, to damage or overload the service, or to resell
 it without our written agreement.
 
 ## 7. Your data

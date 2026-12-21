@@ -6,7 +6,7 @@
 <x-layouts.platform title="Overview">
     <x-slot:head>@vite(['resources/js/pages/platform-console.js', 'resources/js/pages/platform-billing.js'])</x-slot:head>
 
-    <x-ui.page-header title="Overview" description="How Umucyo Bar is doing as a business: organizations, subscriptions and activity.">
+    <x-ui.page-header title="Overview" description="How ServeGrid is doing as a business: organizations, subscriptions and activity.">
         <x-slot:actions>
             <x-ui.button icon="chart-column" href="{{ route('web.platform.reports') }}">Reports</x-ui.button>
         </x-slot:actions>
