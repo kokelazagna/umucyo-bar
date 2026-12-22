@@ -30,6 +30,30 @@
             'Download to Excel or print',
         ]],
     ];
+    // How it holds up on a busy night. Measured in docs/reports/PERFORMANCE_P0_BASELINE_2026-12-21.md (P5, P6); offline: F7a/F7b.
+    $qualities = [
+        ['Keeps working offline', 'When the internet drops, a phone or computer that is already signed in keeps taking orders, sales and expenses. They are sent when the connection is back.'],
+        ['Never counted twice', 'Every order and payment carries its own key. If it is sent twice, or the answer gets lost on the way, it is still recorded once.'],
+        ['Installs like an app', 'Add it to the home screen of a phone or tablet, or to a computer. It opens in its own window, without the browser bar.'],
+        ['Quick on any phone', 'The point of sale stays quick on an ordinary phone, even with hundreds of products. Tested with 100 people in 10 bars working at once: no request refused.'],
+        ['Your bar only', 'Each bar’s records are kept apart from every other bar’s. What a person may do is checked on the server for every action, not only by hiding buttons.'],
+        ['A name on every change', 'Sales, cancellations, discounts, stock counts and cash are recorded with who did it and when. Records are cancelled, never deleted.'],
+        ['Light or dark', 'A light and a dark theme, or the one your device uses. Large buttons for fingers, and it also works with a keyboard.'],
+        ['Your data stays yours', 'The owner can download all of the bar’s data at any time, and every report goes to Excel or the printer.'],
+    ];
+    // Before and after (owner, 2026-12-22): only what the app does today.
+    $before = [
+        ['Orders on paper, carried to the bar', 'Every round on the table’s bill, sent once from the waiter’s phone'],
+        ['Stock counted in a notebook', 'Stock taken off with every sale, in bottles, from deliveries in crates'],
+        ['The cash counted by eye at night', 'What should be in the drawer, against what was counted'],
+        ['Who owes what, on scraps of paper', 'Each customer’s debts and payments, with a statement to print'],
+        ['Phoning in for the night’s numbers', 'Sales, costs and profit on the owner’s phone, in the morning or right now'],
+    ];
+    $steps = [
+        ['Sign up and set up', 'Add your products with their prices, your areas and tables, and your staff.'],
+        ['Sign in on your phones', 'Each person signs in with their own account, on the phone, tablet or computer you already have.'],
+        ['Take the first order', 'The waiter picks the table, the cashier takes the payment, and stock and cash follow by themselves.'],
+    ];
     $roles = ['Waiter', 'Cashier', 'Stock manager', 'Manager', 'Owner'];
     $access = [
         ['Take table orders', [1, 1, 0, 1, 1]],
@@ -74,6 +98,7 @@
             <nav class="lp-top__nav" aria-label="On this page">
                 <a href="#product">Product</a>
                 <a href="#roles">Roles</a>
+                <a href="#reliability">Reliability</a>
                 <a href="#pricing">Pricing</a>
                 <a href="#questions">Questions</a>
             </nav>
@@ -86,6 +111,14 @@
     </header>
 
     <main id="main" tabindex="-1">
+        @if ($register)
+            <div class="lp-strip">
+                <div class="lp-wrap lp-strip__in">
+                    <p><strong>Free for {{ $days }} days.</strong> Every feature included. No payment details.</p>
+                    <x-ui.link href="{{ $register }}">Start free</x-ui.link>
+                </div>
+            </div>
+        @endif
         <section class="lp-hero">
             <div class="lp-wrap">
                 <div class="lp-hero__text">
@@ -108,6 +141,24 @@
                     @include('landing._shot', ['name' => 'floor', 'w' => 2160, 'h' => 1350, 'alt' => 'The Tables screen of ServeGrid: each table with its state, the amount due and its waiter.'])
                     <figcaption>All pictures show the real app with sample data.</figcaption>
                 </figure>
+            </div>
+        </section>
+
+        <section class="lp-section" id="before" aria-labelledby="before-title">
+            <div class="lp-wrap">
+                <div class="lp-head">
+                    <h2 id="before-title">One place instead of five</h2>
+                    <p class="lp-lead">The paper, the notebook and the phone calls a bar runs on, and what does their work in ServeGrid.</p>
+                </div>
+                <table class="lp-compare">
+                    <caption class="ub-visually-hidden">Without and with ServeGrid</caption>
+                    <thead><tr><th scope="col">Without ServeGrid</th><th scope="col">With ServeGrid</th></tr></thead>
+                    <tbody>
+                        @foreach ($before as [$without, $with])
+                            <tr><td data-label="Without ServeGrid">{{ $without }}</td><td data-label="With ServeGrid">{{ $with }}</td></tr>
+                        @endforeach
+                    </tbody>
+                </table>
             </div>
         </section>
 
@@ -186,6 +237,35 @@
             </div>
         </section>
 
+        <section class="lp-section" id="reliability" aria-labelledby="reliability-title">
+            <div class="lp-wrap">
+                <div class="lp-head">
+                    <h2 id="reliability-title">Made for a busy night</h2>
+                    <p class="lp-lead">The internet drops, ten people tap at once, a phone is old. The count stays right.</p>
+                </div>
+                <ul class="lp-qualities">
+                    @foreach ($qualities as [$quality, $detail])
+                        <li><h3>{{ $quality }}</h3><p>{{ $detail }}</p></li>
+                    @endforeach
+                </ul>
+            </div>
+        </section>
+
+        <section class="lp-section" id="start" aria-labelledby="start-title">
+            <div class="lp-wrap">
+                <div class="lp-head">
+                    <h2 id="start-title">Open tonight</h2>
+                    <p class="lp-lead">Nothing to install and no equipment to buy from us.</p>
+                </div>
+                <ol class="lp-steps">
+                    @foreach ($steps as $i => [$step, $detail])
+                        <li><span class="lp-steps__n" aria-hidden="true">{{ $i + 1 }}</span><h3>{{ $step }}</h3><p>{{ $detail }}</p></li>
+                    @endforeach
+                </ol>
+                @if ($register)<div class="lp-cta lp-cta--after"><x-ui.button variant="primary" href="{{ $register }}">Start free</x-ui.button></div>@endif
+            </div>
+        </section>
+
         <section class="lp-section" id="pricing" aria-labelledby="price-title">
             <div class="lp-wrap">
                 <div class="lp-head">
@@ -244,7 +324,7 @@
                 <p>{{ config('product.category') }}, made in Rwanda.</p>
             </div>
             <nav aria-label="Footer">
-                <a href="#product">Product</a><a href="#roles">Roles</a><a href="#pricing">Pricing</a><a href="#questions">Questions</a><a href="{{ route('login') }}">Sign in</a>
+                <a href="#product">Product</a><a href="#roles">Roles</a><a href="#reliability">Reliability</a><a href="#pricing">Pricing</a><a href="#questions">Questions</a><a href="{{ route('login') }}">Sign in</a>
                 @include('landing._legal-links')
             </nav>
         </div>

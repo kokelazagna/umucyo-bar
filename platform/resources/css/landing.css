@@ -178,6 +178,31 @@
 .lp-table td .ub-icon { margin-inline: auto; }
 .lp-table__no { color: var(--ub-text-muted); }
 
+/* Trial strip above the hero */
+.lp-strip { border-bottom: 1px solid var(--ub-border); background: var(--ub-surface); font-size: 0.9375rem; }
+.lp-strip__in { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--ub-space-2) var(--ub-space-4); padding-block: var(--ub-space-3); text-align: center; }
+
+/* Before and after: a two-column table; on a phone each pair stacks with its label */
+.lp-compare { width: 100%; border-collapse: collapse; font-size: 0.9375rem; }
+.lp-compare th { padding: 0 var(--ub-space-4) var(--ub-space-3) 0; color: var(--ub-text-muted); font-size: 0.8125rem; font-weight: var(--ub-weight-semibold); text-align: left; }
+.lp-compare td { padding: var(--ub-space-4) var(--ub-space-4) var(--ub-space-4) 0; border-top: 1px solid var(--ub-border); vertical-align: top; }
+.lp-compare td:first-child { width: 45%; color: var(--ub-text-muted); }
+.lp-compare td:last-child { font-weight: var(--ub-weight-medium); }
+
+/* Three steps */
+.lp-steps { display: grid; gap: 0 var(--ub-space-8); margin: 0; padding: 0; list-style: none; }
+.lp-steps li { padding-block: var(--ub-space-5) var(--ub-space-6); border-top: 1px solid var(--ub-border); }
+.lp-steps__n { display: block; margin-bottom: var(--ub-space-2); color: var(--ub-text-muted); font-size: 0.875rem; font-variant-numeric: tabular-nums; font-weight: var(--ub-weight-semibold); }
+.lp-steps h3 { font-size: 1rem; font-weight: var(--ub-weight-semibold); }
+.lp-steps p { margin-top: var(--ub-space-2); color: var(--ub-text-muted); font-size: 0.9375rem; }
+.lp-cta--after { margin-top: var(--ub-space-6); }
+
+/* Reliability: plain columns with a hairline above each item (D-127: no icon boxes, no coloured edges) */
+.lp-qualities { display: grid; gap: 0 var(--ub-space-8); margin: 0; padding: 0; list-style: none; }
+.lp-qualities li { padding-block: var(--ub-space-5) var(--ub-space-6); border-top: 1px solid var(--ub-border); }
+.lp-qualities h3 { font-size: 1rem; font-weight: var(--ub-weight-semibold); }
+.lp-qualities p { margin-top: var(--ub-space-2); color: var(--ub-text-muted); font-size: 0.9375rem; }
+
 /* Prices: one panel with three columns */
 .lp-plans { display: grid; overflow: hidden; border: 1px solid var(--ub-border); border-radius: var(--ub-radius-lg); }
 .lp-plan { display: flex; flex-direction: column; padding: clamp(1.5rem, 1rem + 1.5vw, 2rem); }
@@ -233,6 +258,11 @@
 
 /* On a phone a whole screen would be too small to read: show the part that matters, larger. */
 @media (max-width: 767.98px) {
+    .lp-compare thead { display: none; }
+    .lp-compare tr { display: block; padding-block: var(--ub-space-4); border-top: 1px solid var(--ub-border); }
+    .lp-compare td { display: block; width: auto; padding: 0; border-top: 0; }
+    .lp-compare td:first-child { width: auto; margin-bottom: var(--ub-space-1); }
+    .lp-compare td::before { content: attr(data-label); display: block; color: var(--ub-text-muted); font-size: 0.75rem; font-weight: var(--ub-weight-semibold); }
     .lp-shot { aspect-ratio: 1; object-fit: cover; object-position: 0 0; }
     .lp-shot--right { object-position: 100% 0; }
     .lp-hero__shot .lp-shot { aspect-ratio: 4 / 5; object-position: 30% 0; }
@@ -247,12 +277,15 @@
 }
 
 @media (min-width: 768px) {
+    .lp-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .lp-qualities { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .lp-plans { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .lp-plan + .lp-plan { border-top: 0; border-inline-start: 1px solid var(--ub-border); }
     .lp-pair { grid-template-columns: 1486fr 500fr; } /* both pictures end at the same height */
 }
 
 @media (min-width: 1024px) {
+    .lp-qualities { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     .lp-top__nav { display: flex; }
     .lp-hero__text { grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: var(--ub-space-16); align-items: end; }
     .lp-feature { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: var(--ub-space-16); }
