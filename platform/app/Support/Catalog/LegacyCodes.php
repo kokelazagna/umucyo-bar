@@ -8,6 +8,7 @@ use App\Models\Product;
 use App\Models\Supplier;
 use App\Support\Tenancy\OrganizationScope;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\UniqueConstraintViolationException;
 
 /**
  * Record codes exactly like the legacy generators (PRD-0001, SUP-0001, CUS-0001):
@@ -45,6 +46,28 @@ final class LegacyCodes
     public static function nextExpenseCode(): string
     {
         return self::next(Expense::class, 'expense_code', 'EXP-');
+    }
+
+    /**
+     * Inserts one expense under the next free code. When another bar took that code a moment before, the insert
+     * goes on with the following one, like ReceiptNumbers::issue(): inside one transaction (an offline item) the
+     * highest code is read from an old picture, so reading it again would not help (performance P5).
+     *
+     * @param  callable(string): Expense  $insert
+     */
+    public static function issueExpense(callable $insert): Expense
+    {
+        $code = self::nextExpenseCode();
+        for ($try = 1; ; $try++) {
+            try {
+                return $insert($code);
+            } catch (UniqueConstraintViolationException $e) {
+                if (! str_contains($e->getMessage(), "for key 'expense_code'") || $try >= 100) {
+                    throw $e;
+                }
+                $code = 'EXP-'.str_pad((string) ((int) substr($code, 4) + 1), 4, '0', STR_PAD_LEFT);
+            }
+        }
     }
 
     private static function next(string $model, string $column, string $prefix): string

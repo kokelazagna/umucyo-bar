@@ -107,7 +107,7 @@ organization (a user has one bar at a time in this app), hours of continuous use
 | P2 | F5, F6 | Tap under 200 ms and shift under 0.1 on the same simulated phone; offline tests pass |
 | P3 | F7 in the server guide (written, §8) | Values checked on the real server (at F8) |
 | P4 | Yearly reports and dashboard, only if still slow after F7 (§9) | Same figures, less time |
-| P5 | Offline: re-test, with many devices sending at once | No duplicate, none lost |
+| P5 | Offline: re-test, with many devices sending at once (§10) | No duplicate, none lost |
 | P6 | The same tests again, then on the server | Before and after table |
 
 **Owner decisions:** start P1; F1 at the switch: one receipt series per bar or not; Lighthouse as a development package or not.
@@ -248,3 +248,39 @@ every sale. **Not proposed now:** a year at a glance in about 1.2 s is acceptabl
 slow-query log of the real server shows it.
 
 **Tests.** Full suite: 454 passed, 8 skipped, 0 failed; it holds the report and dashboard parity, tenancy, role and export tests.
+
+## 10. Phase P5 – many devices sending offline work at once (2026-12-22, accepted)
+
+The measuring database of P4 (10 bars, 290,000 sales), the new app before and after the change. 90 devices (owner, manager, 4 cashiers and 3 waiters
+in each bar) each hold 25 offline actions: sales (cash and Mobile Money), expenses and table orders. All of them start sending at the same moment,
+one action per request as the app does. On purpose, about 1 in 10 answers is lost (the device sends again) and 1 in 10 actions is sent twice at the
+same moment. Afterwards every device sends its whole queue once more. Script: `p5.mjs` in the notes folder.
+
+| 2,250 actions, everybody at once | Before | After |
+|---|---:|---|
+| Answer "the server could not process this action" | **371** | **0** |
+| Actions still not through after 8 tries | 18 | 0 |
+| Refused, shown under Needs attention | 2 table orders | 1 sale ("Please try again"; sent again it was accepted) |
+| Stored twice | 0 | 0 |
+| Lost | 0 | 0 |
+| Time for all queues | 62 s | 55 s |
+
+Checked in the database after each run: one sync record per action, every accepted sale, expense and order line stored once, payments equal
+to what was paid, a cash row for every cash sale, no duplicate receipt, no stock below zero, stock equal to the last movement, nothing in
+another bar. The second sending of every queue created nothing new.
+
+**Causes found** (server log of the run before): two bars taking the same expense number at the same moment (`EXP-0021`; most of the failures),
+and database deadlocks between sales and table orders of the same bar.
+
+**Changed**
+- `LegacyCodes::issueExpense`: a taken expense number goes on with the next one, as receipt numbers do since P1. The old three attempts did not
+  help inside an offline item, which reads the highest number from an old picture.
+- `ProcessSyncItem`: a deadlock or lock timeout undoes the whole item, its key included, and runs it again, up to 3 times. Because everything is
+  undone first, nothing can be stored twice.
+
+No schema, formula, role, API or app page changed.
+
+**Left:** one sale in 2,250 was still refused once with "Please try again"; it is listed under Needs attention and the Retry button sends it safely
+with the same key. Online pages (not offline) can still meet a deadlock at the same rate as before; at a realistic pace none was seen in P1.
+
+**Tests.** Full suite: 456 passed, 9 skipped, 0 failed (new: `PerformanceP5Test`, 2). On demand: `SyncConcurrencyTest` 2 passed, with the new check that an item hit by a deadlock runs again and counts once.

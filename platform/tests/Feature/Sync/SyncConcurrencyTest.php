@@ -3,6 +3,7 @@
 namespace Tests\Feature\Sync;
 
 use App\Models\User;
+use Illuminate\Database\DeadlockException;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
@@ -58,6 +59,33 @@ class SyncConcurrencyTest extends TestCase
         $this->assertSame(44, (int) DB::table('products')->where('id', $product)->value('quantity_in_stock'));
         $this->assertSame(2, DB::table('sales')->where('organization_id', $org)->count());
         $this->assertSame(2, DB::table('audit_logs')->where('organization_id', $org)->where('action', 'sync_pos_sale')->count());
+    }
+
+    /** P5: a deadlock undoes the whole item and it runs again, so the device gets "accepted" and everything exists once. */
+    public function test_an_item_hit_by_a_deadlock_runs_again_and_counts_once(): void
+    {
+        [$cashier] = $this->actingMember('cashier');
+        $this->colleague('manager', $cashier);
+        [$product, $units] = $this->stockedProduct(48, '800');
+        $this->openSession('0');
+        $org = (int) $cashier->organization_id;
+        $hits = 0;
+        DB::listen(function ($query) use (&$hits): void {
+            if (str_starts_with($query->sql, 'insert into `sales`') && ++$hits === 1) { // after the sale row, before its lines and payment
+                throw new DeadlockException('SQLSTATE[40001]: Serialization failure: 1213 Deadlock found when trying to get lock', 40001);
+            }
+        });
+        $key = $this->key();
+        $result = $this->pushResult('pos_sale', ['items' => [['product_id' => $product, 'unit_id' => $units['bottle'], 'quantity' => 1]],
+            'payments' => [['method' => 'cash', 'amount' => 1200, 'reference' => '']], 'discount' => 0, 'customer_id' => 0], $key);
+
+        $this->assertSame('accepted', $result['status'], json_encode($result));
+        $this->assertSame(2, $hits, 'the item ran twice');
+        $this->assertSame(1, DB::table('sync_log')->where('client_id', $key)->count());
+        $this->assertSame(1, DB::table('sales')->where('organization_id', $org)->count());
+        $this->assertSame(1, DB::table('payments')->whereIn('sale_id', DB::table('sales')->where('organization_id', $org)->select('id'))->count());
+        $this->assertSame(47, (int) DB::table('products')->where('id', $product)->value('quantity_in_stock'));
+        $this->assertSame(1, DB::table('audit_logs')->where('organization_id', $org)->where('action', 'sync_pos_sale')->count());
     }
 
     /** @return list<array<string, mixed>> */

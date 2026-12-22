@@ -66,8 +66,8 @@ class CreateExpense
             $this->ledger->assertCashAvailable($session, $d['amount']);
         }
 
-        $expense = Expense::create([
-            'expense_code' => LegacyCodes::nextExpenseCode(),
+        $expense = LegacyCodes::issueExpense(fn (string $code): Expense => Expense::create([
+            'expense_code' => $code,
             'expense_category_id' => $categoryId,
             'cash_session_id' => $session?->id,
             'description' => $d['description'],
@@ -75,7 +75,7 @@ class CreateExpense
             'payment_method' => $d['payment_method'],
             'expense_date' => $d['expense_date'],
             'recorded_by' => $userId,
-        ]);
+        ]));
         if ($d['payment_method'] === 'cash') {
             $this->ledger->record($session, CashTransactionType::Expense, $d['amount'], 'expense', $expense->id, $d['description'], $userId);
         }

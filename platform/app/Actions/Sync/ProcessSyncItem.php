@@ -63,6 +63,12 @@ class ProcessSyncItem
         'table_order' => 'tables.order',
     ];
 
+    /**
+     * P5: a deadlock or lock timeout undoes the whole item (its key included) and runs it again from the start,
+     * so many devices sending at once never see a refusal that was only bad timing.
+     */
+    public const ATTEMPTS = 3;
+
     public const KEY_FORMAT = '/^[A-Za-z0-9._-]{8,64}$/';
 
     public const BAD_KEY = 'Invalid idempotency key (this action cannot be accepted).';
@@ -162,7 +168,7 @@ class ProcessSyncItem
                     'Synced from offline queue (key '.$clientId.'): '.$ref['message']);
 
                 return ['status' => 'accepted', 'client_id' => $clientId, 'message' => $ref['message'], 'ref' => $ref];
-            });
+            }, self::ATTEMPTS);
         } catch (SyncRejected|ValidationException $e) {
             $message = $e instanceof ValidationException ? (string) collect($e->errors())->flatten()->first() : $e->getMessage();
             $this->recordRejected($row, $message, $retry);
