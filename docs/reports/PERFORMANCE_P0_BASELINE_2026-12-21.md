@@ -108,7 +108,7 @@ organization (a user has one bar at a time in this app), hours of continuous use
 | P3 | F7 in the server guide (written, §8) | Values checked on the real server (at F8) |
 | P4 | Yearly reports and dashboard, only if still slow after F7 (§9) | Same figures, less time |
 | P5 | Offline: re-test, with many devices sending at once (§10) | No duplicate, none lost |
-| P6 | The same tests again, then on the server | Before and after table |
+| P6 | The same tests again (§11), then on the server | Before and after table |
 
 **Owner decisions:** start P1; F1 at the switch: one receipt series per bar or not; Lighthouse as a development package or not.
 
@@ -284,3 +284,50 @@ No schema, formula, role, API or app page changed.
 with the same key. Online pages (not offline) can still meet a deadlock at the same rate as before; at a realistic pace none was seen in P1.
 
 **Tests.** Full suite: 456 passed, 9 skipped, 0 failed (new: `PerformanceP5Test`, 2). On demand: `SyncConcurrencyTest` 2 passed, with the new check that an item hit by a deadlock runs again and counts once.
+
+## 11. Phase P6 – the same tests again (2026-12-22, laptop part)
+
+Same laptop, same measuring data and the same scripts as the baseline (§2), with the app of commit `cece8d6` (P1 to P5). Database memory 128 MB as in
+the baseline, so the numbers compare; the server guide sets 1 GB (§8). The offline browser test ran at the same time as the first measurement of every
+route, so the smallest pages read about 100 ms slower than they are.
+
+### One user, the busy bar (p50 / p95, ms)
+
+| Request | Before (P0) | After (P6) |
+|---|---|---|
+| Dashboard, today | 771 / 828 | **96 / 302** |
+| Dashboard, this week | 1,412 / 1,503 | **267 / 299** |
+| Dashboard, this month | 1,467 / 1,490 | **342 / 469** |
+| Stock movements | 2,611 / 2,805 | **199 / 235** |
+| Stock movements, today | 1,702 / 1,772 | **195 / 229** |
+| Daily sales report, today | 410 / 525 | **82 / 107** |
+| Offline data (`sync/data`) | 431 / 459 | **101 / 125** |
+| Routes with p95 over 500 ms | 11 of 75 | **5 of 75** |
+
+The 5 left are the one-year views (alone, 5 calls each): dashboard 2,673 / 2,735 before, 2,370 / 2,500 after; product sales 1,578 / 1,837 before,
+1,820 / 2,339 after; gross profit 876 / 1,508 before, 864 / 1,004 after; net profit 881 / 1,096 before, 848 / 860 after; daily sales 610 / 708 before,
+660 / 734 after. With 128 MB they wait for the disk; with the 1 GB of the server guide the yearly dashboard took 1.2-1.3 s and the product report 0.8 s (§8, §9).
+
+### Many users
+
+| Test | Before (P0) | After (P6) |
+|---|---|---|
+| Stress, 50 users, no pauses | 132 of 1,389 refused, p95 1,843 ms | **0 of 1,254**, p95 382 ms |
+| Stress, 100 users, no pauses | 241 of 1,956 refused, p95 3,335 ms | **0 of 2,014**, p95 924 ms |
+| Realistic, 100 users | 0 of 606 refused, p95 538 ms | 0 of 312 refused, p95 282 ms |
+| 90 devices sending offline work at once (P5) | 371 "could not process" | **0** |
+
+After every run: every confirmed sale stored, no duplicate receipt, no stock below zero, no sale with items of another bar, every payment equal to its sale.
+
+### Phone (P2, simulated slow phone, same scripts)
+
+Point of sale: choose a unit 200 to 64 ms, tap 88 to 56 ms, clear the search 128 to 40 ms; layout shift 0.65 to 0.00.
+
+### Tests
+
+Full suite 456 passed, 9 skipped, 0 failed; offline browser test (tables and expenses) 64 of 64.
+
+### Left for the server (the second part of P6)
+
+On the real server, after the steps of the server guide: the same route, load and offline scripts against a copy of the data there, the checks of
+the guide (memory, compression, caching, slow-query log), and real phones. Lighthouse is still not installed (needs approval).
