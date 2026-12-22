@@ -104,9 +104,9 @@ final class DashboardData
         $org = $this->organizationId;
         $range = [$from, $to];
         $after = self::dayAfter($to); // whole days as a range, so the date indexes serve them (performance F2)
-        $sales = Values::num(DB::table('sales')->where('status', 'completed')->where('sale_date', '>=', $from)->where('sale_date', '<', $after)
-            ->where('organization_id', $org)->value(DB::raw('COALESCE(SUM(total_amount), 0)')));
-        $count = DB::table('sales')->where('status', 'completed')->where('sale_date', '>=', $from)->where('sale_date', '<', $after)->where('organization_id', $org)->count();
+        $sold = DB::table('sales')->where('status', 'completed')->where('sale_date', '>=', $from)->where('sale_date', '<', $after)
+            ->where('organization_id', $org)->selectRaw('COALESCE(SUM(total_amount), 0) AS total, COUNT(*) AS n')->first();
+        $sales = Values::num($sold->total);
         $cogs = Values::num(DB::table('sale_items as i')->join('sales as s', 's.id', '=', 'i.sale_id')
             ->where('s.status', 'completed')->where('i.line_status', 'active')->where('s.sale_date', '>=', $from)->where('s.sale_date', '<', $after)
             ->where('s.organization_id', $org)->value(DB::raw('COALESCE(SUM(i.cost_total), 0)')));
@@ -124,7 +124,7 @@ final class DashboardData
 
         return [
             'sales' => Values::money($sales),
-            'sales_n' => $count,
+            'sales_n' => (int) $sold->n,
             'purchases' => Values::money($purchases),
             'cash' => Values::money(Money::add($cashSales, $cashDebts)),
             'expenses' => Values::money($expenses),

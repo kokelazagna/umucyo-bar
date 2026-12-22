@@ -106,7 +106,7 @@ organization (a user has one bar at a time in this app), hours of continuous use
 | **P1** | F1 (more attempts), F2, F3, F4 | Same figures as before in the parity tests; dashboard and movements p95 under 500 ms on this data; no refused sale at 50 users |
 | P2 | F5, F6 | Tap under 200 ms and shift under 0.1 on the same simulated phone; offline tests pass |
 | P3 | F7 in the server guide (written, §8) | Values checked on the real server (at F8) |
-| P4 | Yearly profit reports, only if still slow after F7 | - |
+| P4 | Yearly reports and dashboard, only if still slow after F7 (§9) | Same figures, less time |
 | P5 | Offline: re-test, with many devices sending at once | No duplicate, none lost |
 | P6 | The same tests again, then on the server | Before and after table |
 
@@ -227,3 +227,24 @@ disk reads do not depend on the speed. One bar was asked at a time; more bars at
 | CSS, compressed | 105 to 18 KB | gzip |
 | Scripts, compressed | 249 to 96 KB (all pages together) | gzip |
 | Fonts | 219 KB, compressed already | no gzip; kept a year like all `/build` files |
+
+## 9. Phase P4 – yearly reports and dashboard (2026-12-21, accepted 2026-12-22)
+
+Database memory 1 GB as in the server guide; one bar with 109,076 completed sales in a year (about 300 a day). Old and new code in turns, median of 7, twice:
+
+| One year | Old | New |
+|---|---|---|
+| Product sales report, its query and rows | 1,055 / 1,149 ms | **767 / 796 ms** |
+| Dashboard figures | 1,135 / 1,258 ms | 1,105 / 1,189 ms |
+
+**Changed:** `ProductSales` adds up per product first and fetches the names after; `DashboardData::figures` reads the sales total and count in one query.
+**Same figures:** 4 bars × 4 periods, old against new: 3,407 product rows and every dashboard figure identical. No formula, API or table changed.
+
+**Tried, not used:** other reading orders of the database (hash join, batched access) gave no reliable gain or were slower.
+
+**Later option, needs approval (a change to the tables):** two indexes, `sale_items (sale_id, line_status, cost_total)` and `payments (sale_id, method, paid_at,
+amount)`. Tested in the measuring database and removed again: cost of goods 519 to 277 ms, cash payments 260 to 193 ms. They take 31 MB there and add work to
+every sale. **Not proposed now:** a year at a glance in about 1.2 s is acceptable for the busiest bar, and today's dashboard does not gain. Look again when the
+slow-query log of the real server shows it.
+
+**Tests.** Full suite: 454 passed, 8 skipped, 0 failed; it holds the report and dashboard parity, tenancy, role and export tests.

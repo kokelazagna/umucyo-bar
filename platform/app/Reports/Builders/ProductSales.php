@@ -30,12 +30,16 @@ final class ProductSales extends ReportBuilder
     public function rows(): iterable
     {
         [$a, $b] = $this->period->dayBounds();
-        $rows = DB::table('sale_items as i')->join('sales as s', 's.id', '=', 'i.sale_id')->join('products as p', 'p.id', '=', 'i.product_id')
-            ->selectRaw('p.product_code AS code, p.name AS product, SUM(i.base_quantity) AS qty, SUM(i.subtotal) AS revenue,
+        // The sums per product first, their names after: a year reads 330,000 lines (performance P4).
+        $sums = DB::table('sale_items as i')->join('sales as s', 's.id', '=', 'i.sale_id')
+            ->selectRaw('i.product_id, SUM(i.base_quantity) AS qty, SUM(i.subtotal) AS revenue,
                 SUM(i.cost_total) AS cost, SUM(i.subtotal) - SUM(i.cost_total) AS profit')
             ->where('s.status', 'completed')->where('i.line_status', 'active')->whereBetween('s.sale_date', [$a, $b])
             ->where('s.organization_id', $this->organizationId)
-            ->groupBy('p.id')->orderByDesc('revenue')->orderBy('p.id')->get();
+            ->groupBy('i.product_id');
+        $rows = DB::query()->fromSub($sums, 't')->join('products as p', 'p.id', '=', 't.product_id')
+            ->select(['p.product_code as code', 'p.name as product', 't.qty', 't.revenue', 't.cost', 't.profit'])
+            ->orderByDesc('t.revenue')->orderBy('p.id')->get();
         foreach ($rows as $r) {
             $revenue = Values::money($r->revenue);
             $profit = Values::money($r->profit);
